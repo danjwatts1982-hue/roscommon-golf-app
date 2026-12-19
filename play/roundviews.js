@@ -1,13 +1,13 @@
 // The round in play, seen whole: the round sheet, the card on one page, and the finish check.
-import {esc, icon, dayText, toPar, plural, ordinal, scoreName, signed, yardsIn} from './ui.js?v=ux-r451240';
-import {roundFacts, statsFor, pointsFor} from './facts.js?v=ux-r451240';
-import {holeCountText, holeStatus} from './rounds-book.js?v=ux-r451240';
-import {scoringCard} from './tee-cards.js?v=ux-r451240';
-import {roundCardHole, roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451240';
-import {carryGaps} from './bag.js?v=ux-r451240';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451240';
-import {scoreAfterPuttEdit} from './round.js?v=ux-r451240';
-import {roundChecks} from './story-facts.js?v=ux-r451240';
+import {esc, icon, dayText, toPar, plural, ordinal, scoreName, signed, yardsIn} from './ui.js?v=ux-r451241r3';
+import {roundFacts, statsFor, pointsFor} from './facts.js?v=ux-r451241r3';
+import {holeCountText, holeStatus} from './rounds-book.js?v=ux-r451241r3';
+import {scoringCard} from './tee-cards.js?v=ux-r451241r3';
+import {roundCardHole, roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451241r3';
+import {carryGaps} from './bag.js?v=ux-r451241r3';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451241r3';
+import {scoreAfterPuttEdit} from './round.js?v=ux-r451241r3';
+import {roundChecks} from './story-facts.js?v=ux-r451241r3';
 export {roundChecks};
 
 const FRONT9 = [1, 2, 3, 4, 5, 6, 7, 8, 9], BACK9 = [10, 11, 12, 13, 14, 15, 16, 17, 18], HOLES18 = [...FRONT9, ...BACK9];
@@ -498,7 +498,7 @@ function tourGridHtml(f, holes, totalLabel, nineTotals, {rated = false, showPutt
     ptsRow + puttRow + '</tbody></table></div>';
 }
 
-// Release 2 item 9 (J3-6, J9-4, J5-4, J12-3) + 45.12.40 PGA Tour Heritage Scorecard & Tour Grid toggle.
+// Release 2 item 9 (J3-6, J9-4, J5-4, J12-3) + 45.12.41 PGA Tour Heritage Scorecard & Tour Grid toggle.
 export function cardPageHtml(entry, {nine = null, now = null, changed = new Set(), unit = 'yd', clubTotal, picking = false, look = false, editing = false} = {}) {
   const f = roundFacts(entry, 'h18', clubTotal), state = entry.state;
   const playing = HOLES18.includes(now) ? now : state.hole;
@@ -592,10 +592,15 @@ export function cardPageHtml(entry, {nine = null, now = null, changed = new Set(
   return head + hero + seg + pickNote + listTable + gridTable + legend + foot + dock;
 }
 
-// Release 3 (D16): "Read back to marker", the card read out in large type, hole by hole in play order, with the nine
-// totals (and points in Stableford). Read only: its one data-act is close ("Back to the card"), and "Say the scores"
-// (data-act="say") carries the words to speak in data-say, built from what is on the page; canSay shows it.
-export function readBackHtml(entry, {clubTotal, canSay = false} = {}) {
+// Release 3 (D16) + Release 45.12.41 (Competition Design Review 05): "Read back to marker", the card read out
+// in large type, hole by hole in play order, with the nine totals (and points in Stableford).
+// In-round (editable: false): read-only, back goes to the card.
+// Saved round (editable: true): allows editing any hole's gross score in place with live totals preview,
+// preserving scroll position, keeping shot data honest (no invented shots), and only showing saved after write succeeds.
+export function readBackHtml(entry, {
+  clubTotal, canSay = false, editable = false, backLabel = 'Back to the card',
+  editingHole = null, draftGross = null, savedHole = null, saveError = null, mismatch = null
+} = {}) {
   const f = roundFacts(entry, 'h18', clubTotal), rated = f.rated && f.hcp !== null;
   const spoken = [];
   const line = n => {
@@ -604,31 +609,94 @@ export function readBackHtml(entry, {clubTotal, canSay = false} = {}) {
     const pts = rated && h.points !== null ? h.points : null;
     const said = 'Hole ' + n + ', ' + (h.gross !== null ? h.gross : h.pickedUp ? 'picked up' : 'no score') + (pts !== null ? ', ' + plural(pts, 'point') : '');
     if (h.gross !== null || h.pickedUp) spoken.push(said);
-    return '<li class="rdb-row' + (h.gross === null && !h.pickedUp ? ' is-blank' : '') + '" aria-label="' + esc(said) + '"><b class="rdb-hole">' + n + '</b><span class="rdb-dot" aria-hidden="true">·</span>' +
-      '<b class="rdb-score">' + score + '</b>' + (rated ? '<span class="rdb-pts">' + (pts !== null ? plural(pts, 'point') : '') + '</span>' : '') + '</li>';
+    const active = editable && (editingHole === n || (editingHole == null && savedHole === n));
+    const editBtn = editable
+      ? '<button type="button" class="rdb-edit-btn" data-act="rdb-edit:' + n + '" aria-label="Edit Hole ' + n + '">Edit</button>'
+      : '';
+    const mmHtml = editable && mismatch && mismatch.hole === n
+      ? '<div class="rdb-mismatch"><span>Card says ' + mismatch.gross + ' · tracked shots &amp; putts add to ' + mismatch.tracked + '. Your ' + mismatch.gross + ' is saved.</span>' +
+        '<button type="button" class="rdb-review-btn" data-act="rdb-review:' + n + '">Review shots</button></div>'
+      : '';
+    return '<li class="rdb-row' + (h.gross === null && !h.pickedUp ? ' is-blank' : '') + (editable ? ' is-editable' : '') + (active ? ' is-active' : '') + '" data-rdb-hole="' + n + '" aria-label="' + esc(said) + '">' +
+      '<b class="rdb-hole">' + n + '</b><span class="rdb-dot" aria-hidden="true">·</span>' +
+      '<b class="rdb-score">' + score + '</b>' +
+      '<span class="rdb-pts">' + (rated && pts !== null ? plural(pts, 'point') : '') + '</span>' +
+      editBtn + mmHtml + '</li>';
   };
-  const nineBlock = (label, list, t) => {
-    if (!list.length || !(t.scored || t.pickedUp)) return '';
+  const nineBlock = (label, heading, list, t) => {
+    if (!list.length || (!editable && !(t.scored || t.pickedUp))) return '';
     const total = t.scored ? (t.pickedUp ? plural(t.scored, 'hole') + ' scored' : String(t.gross)) : '–';
     const ptsText = rated && t.points !== null ? plural(t.points, 'point') : '';
     if (t.scored || t.pickedUp) spoken.push(label + ', ' + (t.pickedUp ? plural(t.scored, 'hole') + ' scored, ' + plural(t.pickedUp, 'pick-up') : t.gross) + (ptsText ? ', ' + ptsText : ''));
-    return '<section class="rdb-nine" aria-label="' + label + '"><ol class="rdb-list">' + list.map(line).join('') + '</ol>' +
+    const nineHead = editable ? '<p class="rdb-nine-head"><span>' + heading + '</span><small>Holes ' + list[0] + '–' + list.at(-1) + ' of 18</small></p>' : '';
+    return '<section class="rdb-nine" aria-label="' + label + '">' + nineHead + '<ol class="rdb-list">' + list.map(line).join('') + '</ol>' +
       '<p class="rdb-total"><span>' + label + '</span><b>' + esc(total) + '</b>' + (ptsText ? '<span class="rdb-pts">' + ptsText + '</span>' : '') + '</p></section>';
   };
   // play order: a round started on the 10th reads the back nine first
   const order = f.order.length ? f.order : HOLES18;
-  const nines = order[0] >= 10 ? [['In', BACK9, f.in], ['Out', FRONT9, f.out]] : [['Out', FRONT9, f.out], ['In', BACK9, f.in]];
-  const body = nines.map(([label, list, t]) => nineBlock(label, list, t)).join('');
+  const nines = order[0] >= 10
+    ? [['In', 'BACK NINE', BACK9, f.in], ['Out', 'FRONT NINE', FRONT9, f.out]]
+    : [['Out', 'FRONT NINE', FRONT9, f.out], ['In', 'BACK NINE', BACK9, f.in]];
+  const body = nines.map(([label, heading, list, t]) => nineBlock(label, heading, list, t)).join('');
   const played = f.scored + f.pickedUp;
   const all = !played ? 'No scores yet' : f.pickedUp ? plural(f.scored, 'hole') + ' scored · ' + plural(f.pickedUp, 'pick-up') : f.total + ' · ' + (f.toPar === 0 ? 'Level par' : toPar(f.toPar));
   const allPts = rated && f.points !== null ? plural(f.points, 'point') : '';
   if (played) spoken.push('In all, ' + (f.pickedUp ? plural(f.scored, 'hole') + ' scored' : f.total) + (allPts ? ', ' + allPts : ''));
   const speaker = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
   const say = canSay && spoken.length ? '<button type="button" class="btn btn-line wide rdb-say" data-act="say" data-say="' + esc(spoken.join('. ') + '.') + '">' + speaker + 'Say the scores</button>' : '';
-  return '<div class="sheet-head rdb-head"><div><h2 class="sheet-title">Read back to marker</h2><p>' + esc(teeText(entry.state) + (rated ? ' · Playing handicap ' + handicapText(f.hcp) : '')) + '</p></div>' +
-    '<button type="button" class="btn btn-line sheet-close-words" data-act="close">' + icon('left') + 'Back to the card</button></div>' +
+
+  let trayHtml = '';
+  if (editable && HOLES18.includes(editingHole)) {
+    const holeMeta = roundCardHole(entry.state, editingHole);
+    const par = holeMeta?.par ?? f.holes[editingHole]?.par ?? null;
+    const g = Number.isInteger(draftGross) ? draftGross : (f.holes[editingHole]?.gross ?? par ?? 4);
+    // Compute non-mutating preview totals using roundFacts on a shallow hole copy
+    const previewEntry = {
+      ...entry,
+      state: {
+        ...entry.state,
+        holes: {
+          ...entry.state.holes,
+          [editingHole]: {
+            ...entry.state.holes[editingHole],
+            gross: g,
+            pickedUp: false
+          }
+        }
+      }
+    };
+    const pf = roundFacts(previewEntry, 'h18', clubTotal);
+    const previewParts = [];
+    if (pf.total != null && !pf.pickedUp) previewParts.push(pf.total + ' gross');
+    else if (pf.scored) previewParts.push(pf.total + ' on ' + pf.scored);
+    if (pf.net != null && !pf.pickedUp) previewParts.push(pf.net + ' net');
+    if (rated && pf.points != null) previewParts.push(pf.points + ' pts');
+    const previewLine = previewParts.join(' · ');
+    trayHtml = '<div class="rdb-editor" role="region" aria-label="Edit Hole ' + editingHole + '">' +
+      '<div class="rdb-ed-head"><b>Edit Hole ' + editingHole + '</b>' + (par ? '<span>Par ' + par + '</span>' : '') + '</div>' +
+      '<div class="rdb-ed-step-row">' +
+        '<span class="rdb-ed-lbl">Gross score</span>' +
+        '<div class="rdb-ed-stepper">' +
+          '<button type="button" class="rdb-step" data-act="rdb-step:-1" aria-label="Decrease gross score"' + (g <= 1 ? ' disabled' : '') + '>−</button>' +
+          '<b class="rdb-ed-val" aria-live="polite">' + g + '</b>' +
+          '<button type="button" class="rdb-step" data-act="rdb-step:1" aria-label="Increase gross score"' + (g >= 20 ? ' disabled' : '') + '>+</button>' +
+        '</div>' +
+      '</div>' +
+      (previewLine ? '<p class="rdb-ed-preview"><span>New totals</span><b>' + esc(previewLine) + '</b></p>' : '') +
+      (saveError ? '<p class="rdb-ed-error" role="alert">' + esc(saveError) + '</p>' : '') +
+      '<div class="pair rdb-ed-actions">' +
+        '<button type="button" class="btn btn-line" data-act="rdb-cancel">Cancel</button>' +
+        '<button type="button" class="btn btn-gold" data-act="rdb-save">Save ' + g + ' &amp; return</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  return '<div class="rdb-wrap' + (trayHtml ? ' has-editor' : '') + '">' +
+    '<div class="sheet-head rdb-head"><div><h2 class="sheet-title">Read back to marker</h2><p>' + esc(teeText(entry.state) + (rated ? ' · Playing handicap ' + handicapText(f.hcp) : '')) + '</p></div>' +
+    '<button type="button" class="btn btn-line sheet-close-words" data-act="close">' + icon('left') + esc(backLabel) + '</button></div>' +
     say + body + '<p class="rdb-all"><span>In all</span><b>' + esc(all) + '</b>' + (allPts ? '<span class="rdb-pts">' + allPts + '</span>' : '') + '</p>' +
-    '<p class="cp-record">A personal record. Your marker’s card is the official one.</p>';
+    '<p class="cp-record">A personal record. Your marker’s card is the official one.</p>' +
+    trayHtml + '</div>';
 }
 
 // Release 2 items 9 and 12 (J12-1): the card's Fix sheet for one hole. The same data-acts as the release 1 card, so

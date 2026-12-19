@@ -1,31 +1,29 @@
-// Unified Ready to play setup screen (Release 45.12.40 — Fix 1 & Fix 2).
-import {teeReference} from './course.js?v=ux-r451240';
-import {esc, icon, ordinal} from './ui.js?v=ux-r451240';
-import {defaultCardForTee, scoringCard, teeName, teeOffCardNote} from './tee-cards.js?v=ux-r451240';
-import {formatIndex, validIndex} from './whs.js?v=ux-r451240';
-import {handicapText} from './round-card.js?v=ux-r451240';
+// Unified Ready to play setup screen (Release 45.12.41 — Competition Design Review 01).
+import {teeReference} from './course.js?v=ux-r451241r3';
+import {esc, icon, ordinal} from './ui.js?v=ux-r451241r3';
+import {defaultCardForTee, scoringCard, teeName, teeOffCardNote} from './tee-cards.js?v=ux-r451241r3';
+import {formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451241r3';
+import {handicapText} from './round-card.js?v=ux-r451241r3';
 
-function handicapRowParts(setup, tee) {
+let settingsExpanded = false;
+
+function handicapParts(setup) {
   if (setup.needsHandicapConfirm) {
-    return {title:'Handicap Index', detail:'Confirm before starting', action:'Check'};
+    return {value: setup.handicap != null ? handicapText(setup.handicap) : '—', detail: 'Confirm before starting', action: 'Check', warn: true};
   }
-  if (validIndex(setup.handicapIndex)) {
-    const play = setup.handicap != null
-      ? 'Playing handicap ' + handicapText(setup.handicap) + ' off ' + teeName(tee)
-      : 'Check tees for playing handicap';
-    return {title:'Handicap Index ' + formatIndex(setup.handicapIndex), detail:play, action:'Edit'};
+  const hasPlaying = setup.handicap != null;
+  const hasIndex = validIndex(setup.handicapIndex);
+  const allowance = hasIndex && validAllowance(setup.handicapAllowance) ? setup.handicapAllowance : null;
+  if (hasPlaying) {
+    const detail = hasIndex
+      ? 'Index ' + formatIndex(setup.handicapIndex) + (allowance ? ' · ' + allowance + '% allowance' : '')
+      : '';
+    return {value: handicapText(setup.handicap), detail, action: 'Edit', warn: false};
   }
-  if (setup.handicap != null) {
-    return {title:'Playing handicap ' + handicapText(setup.handicap), detail:'Off ' + teeName(tee) + ' tees', action:'Edit'};
+  if (hasIndex) {
+    return {value: '—', detail: 'Index ' + formatIndex(setup.handicapIndex) + ' · Check tees', action: 'Edit', warn: false};
   }
-  return {title:'Handicap Index', detail:setup.type === 'competition' ? 'Add for handicap scoring' : 'Optional for points', action:'Add'};
-}
-
-function actionRow(ic, title, detail, actionText, act, highlight = false) {
-  return '<button type="button" class="rs2-row rs2-row-stack' + (highlight ? ' rs2-row-warn' : '') + '" data-rs="' + act + '">' +
-    (ic ? '<span class="rs2-ic" aria-hidden="true">' + icon(ic) + '</span>' : '') +
-    '<span class="rs2-copy"><b>' + esc(title) + '</b>' + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</span>' +
-    '<span class="rs2-action">' + esc(actionText) + '<span class="rs2-chev" aria-hidden="true">' + icon('chevron') + '</span></span></button>';
+  return {value: '—', detail: setup.type === 'competition' ? 'Add for handicap scoring' : 'Optional for points', action: 'Add', warn: false};
 }
 
 function rowButton(ic, label, value, act) {
@@ -49,16 +47,29 @@ export function renderRoundSetup(root, ctx) {
   const tee = setup.tee || 'white';
   const card = scoringCard(setup.card ?? defaultCardForTee(tee));
   const cardLabel = card.id === 'women' ? 'Women’s card' : 'Men’s card';
+  const cardPar = card.verified && Array.isArray(card.pars) ? card.pars.reduce((s, p) => s + (p || 0), 0) : null;
+  const rating = teeRating(tee, card.id);
   const hole = setup.startHole || 1;
   const tracking = setup.tracking !== false;
-  const style = !tracking ? 'score' : (!comp && caddieOn ? 'caddie' : 'shots');
-  const hcp = handicapRowParts(setup, tee);
+  const hcp = handicapParts(setup);
   const teeNote = teeOffCardNote(tee, card.id);
   const estimate = teeReference(hole, tee);
-  const prior = root.dataset.page === 'round-setup' && root.contains(document.activeElement)
+  const wasSetup = root.dataset.page === 'round-setup';
+  if (!wasSetup) settingsExpanded = false;
+  const prior = wasSetup && root.contains(document.activeElement)
     ? document.activeElement?.closest('[data-rs]') : null;
   const scroll = root.scrollTop;
   const optionsScroll = root.querySelector('.rs2-body')?.scrollTop ?? 0;
+
+  const settingsSummary = 'Hole ' + hole + ' · ' + (unit === 'm' ? 'Metres' : 'Yards') + ' · ' + (gpsOn ? 'GPS on' : 'GPS off');
+  const ratingLine = rating
+    ? 'Course rating ' + rating.courseRating.toFixed(1) + ' · Slope ' + rating.slopeRating
+    : 'No verified course rating for this card';
+  const exceptionNote = !gpsOn
+    ? '<p class="rs2-gps-note">GPS is off. Check the tee marker and place your ball on the map.</p>'
+    : estimate?.tag === 'estimated'
+      ? '<p class="rs2-amber-note">Estimated tee · Check today’s marker on the map.</p>'
+      : '';
 
   root.dataset.page = 'round-setup';
   root.innerHTML = '<div class="rs2-page">' +
@@ -76,32 +87,57 @@ export function renderRoundSetup(root, ctx) {
       '</div>' +
       '<div class="rs2-style-wrap">' +
         '<span class="rs2-kicker" id="rsStyleLbl">Play style</span>' +
-        '<div class="rs2-seg ' + (comp ? 'rs2-seg-2' : 'rs2-seg-3') + '" role="group" aria-labelledby="rsStyleLbl">' +
-          '<button type="button" data-rs="play-style" data-val="score" aria-pressed="' + String(style === 'score') + '">Score only</button>' +
-          '<button type="button" data-rs="play-style" data-val="shots" aria-pressed="' + String(style === 'shots') + '">Track shots</button>' +
-          (comp ? '' : '<button type="button" data-rs="play-style" data-val="caddie" aria-pressed="' + String(style === 'caddie') + '">Caddie as well</button>') +
+        '<div class="rs2-seg rs2-seg-2" role="group" aria-labelledby="rsStyleLbl">' +
+          '<button type="button" data-rs="play-style" data-val="score" aria-pressed="' + String(!tracking) + '">Score only</button>' +
+          '<button type="button" data-rs="play-style" data-val="shots" aria-pressed="' + String(tracking) + '">Track shots</button>' +
         '</div>' +
-        (!comp && style === 'caddie' && !personalCarries
-          ? '<button type="button" class="rs2-carries-link" data-rs="set-carries">Starts with sample carries · <b>Set my club distances ›</b></button>' : '') +
+        (!comp
+          ? '<div class="rs2-card rs2-caddie-card">' +
+              toggleRow('caddie', 'Caddie', caddieOn ? 'Club advice and plays-like on.' : 'Off · Flat distances only.', 'toggle-caddie', caddieOn) +
+            '</div>' +
+            (caddieOn && !personalCarries
+              ? '<button type="button" class="rs2-carries-link" data-rs="set-carries">Starts with sample carries · <b>Set my club distances ›</b></button>' : '')
+          : '') +
       '</div>' +
-      '<section class="rs2-card" aria-label="Course and handicap">' +
-        rowButton('tee', 'Tees', teeName(tee), 'tees') +
-        (teeNote ? '<button type="button" class="rs2-tee-note" data-rs="tees">' + esc(teeNote) + ' <b>Change tees</b></button>' : '') +
-        rowButton('card', 'Scorecard', cardLabel, 'scorecard') +
-        actionRow('handicap', hcp.title, hcp.detail, hcp.action, 'handicap', !!setup.needsHandicapConfirm) +
-        rowButton('flag', 'Starting hole', ordinal(hole), 'start-hole') +
-        '<div class="rs2-row rs2-row-static">' +
-          '<span class="rs2-ic" aria-hidden="true">' + icon('landing') + '</span>' +
-          '<span class="rs2-lbl">Distances</span>' +
-          '<div class="rs2-unit-seg" role="group" aria-label="Distance units">' +
-            '<button type="button" data-rs="unit" data-val="m" aria-pressed="' + String(unit === 'm') + '">Metres</button>' +
-            '<button type="button" data-rs="unit" data-val="yd" aria-pressed="' + String(unit === 'yd') + '">Yards</button>' +
+      '<section class="rs2-card rs2-scoring-card" aria-label="Course and handicap">' +
+        '<button type="button" class="rs2-score-head" data-rs="tees">' +
+          '<div class="rs2-score-main">' +
+            '<div class="rs2-score-title-row">' +
+              '<b class="rs2-score-tee">' + esc(teeName(tee) + ' tees') + '</b>' +
+              '<span class="rs2-gold-action">Change<span class="rs2-chev" aria-hidden="true">' + icon('chevron') + '</span></span>' +
+            '</div>' +
+            '<span class="rs2-score-card">' + esc(cardLabel + (cardPar ? ' · Par ' + cardPar : '')) + '</span>' +
+            '<span class="rs2-score-rating">' + esc(ratingLine) + '</span>' +
           '</div>' +
-        '</div>' +
-        toggleRow('gps', 'Live GPS', gpsOn ? 'Uses your location with permission.' : 'Off · Place your ball on the map.', 'toggle-gps', gpsOn) +
+        '</button>' +
+        (teeNote ? '<button type="button" class="rs2-tee-note" data-rs="tees">' + esc(teeNote) + ' <b>Change tees</b></button>' : '') +
+        '<button type="button" class="rs2-hcp-row' + (hcp.warn ? ' rs2-row-warn' : '') + '" data-rs="handicap">' +
+          '<span class="rs2-hcp-copy"><b>Playing handicap</b>' + (hcp.detail ? '<small>' + esc(hcp.detail) + '</small>' : '') + '</span>' +
+          '<span class="rs2-hcp-right">' +
+            '<strong class="rs2-hcp-num">' + esc(hcp.value) + '</strong>' +
+            '<span class="rs2-gold-action">' + esc(hcp.action) + '</span>' +
+          '</span>' +
+        '</button>' +
       '</section>' +
-      (estimate?.tag === 'estimated'
-        ? '<p class="rs2-amber-note">Estimated tee · Check today’s marker on the map.</p>' : '') +
+      '<section class="rs2-card rs2-settings-card' + (settingsExpanded ? ' is-open' : '') + '" aria-label="Course and phone settings">' +
+        '<button type="button" class="rs2-settings-toggle" data-rs="toggle-settings" aria-expanded="' + String(settingsExpanded) + '" aria-controls="rs2SettingsPanel">' +
+          '<span class="rs2-settings-copy"><b>Course &amp; phone settings</b><small>' + esc(settingsSummary) + '</small></span>' +
+          '<span class="rs2-chev rs2-settings-chev" aria-hidden="true">' + icon('chevron') + '</span>' +
+        '</button>' +
+        '<div class="rs2-settings-panel" id="rs2SettingsPanel"' + (settingsExpanded ? '' : ' hidden') + '>' +
+          rowButton('flag', 'Starting hole', ordinal(hole), 'start-hole') +
+          '<div class="rs2-row rs2-row-static">' +
+            '<span class="rs2-ic" aria-hidden="true">' + icon('landing') + '</span>' +
+            '<span class="rs2-lbl">Distances</span>' +
+            '<div class="rs2-unit-seg" role="group" aria-label="Distance units">' +
+              '<button type="button" data-rs="unit" data-val="m" aria-pressed="' + String(unit === 'm') + '">Metres</button>' +
+              '<button type="button" data-rs="unit" data-val="yd" aria-pressed="' + String(unit === 'yd') + '">Yards</button>' +
+            '</div>' +
+          '</div>' +
+          toggleRow('gps', 'Live GPS', gpsOn ? 'Uses your location with permission.' : 'Off · Place your ball on the map.', 'toggle-gps', gpsOn) +
+        '</div>' +
+      '</section>' +
+      exceptionNote +
     '</div>' +
     '<div class="rs2-foot">' +
       '<button type="button" class="rs2-start" data-rs="start">' +
@@ -120,6 +156,11 @@ export function renderRoundSetup(root, ctx) {
   root.onclick = event => {
     const b = event.target.closest('[data-rs]');
     if (!b || !root.contains(b)) return;
+    if (b.dataset.rs === 'toggle-settings') {
+      settingsExpanded = !settingsExpanded;
+      renderRoundSetup(root, ctx);
+      return;
+    }
     ctx.on(b.dataset.rs, b.dataset.val);
   };
 }

@@ -2,17 +2,17 @@
 // (J7-2), the replay of one hole (J11-2) and "Against your usual". Release 3 (package C) rewrote the first and added
 // the story; every number shown is read from roundFacts() and the release 3 helpers (story-facts.js, facts.js
 // againstHandicap, honours.js), never computed again here.
-import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451240';
-import {roundFacts, story, pointsStory, expected, YARDSTICKS, PART_NAMES, PART_WORDS, againstHandicap, storyHandicap} from './facts.js?v=ux-r451240';
-import {HOLES, distanceYards, lieAt} from './map.js?v=ux-r451240';
-import {roundProgress} from './rounds-book.js?v=ux-r451240';
-import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451240';
-import {compass} from './wind.js?v=ux-r451240';
-import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451240';
-import {holeWord} from './course.js?v=ux-r451240';
-import {headlineFor, holeOfDay, shareSpecFor, shotLineFor as storyShotLine, roundChecks, firstPuttWords, DROP_MISSING_WORDS, NOT_VALUED_WORDS, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451240';
-import {personalMilestones, honoursFor} from './honours.js?v=ux-r451240';
-import {clubText} from './fix-sheet.js?v=ux-r451240';
+import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451241r3';
+import {roundFacts, story, pointsStory, expected, YARDSTICKS, PART_NAMES, PART_WORDS, againstHandicap, storyHandicap} from './facts.js?v=ux-r451241r3';
+import {HOLES, distanceYards, lieAt} from './map.js?v=ux-r451241r3';
+import {roundProgress} from './rounds-book.js?v=ux-r451241r3';
+import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451241r3';
+import {compass} from './wind.js?v=ux-r451241r3';
+import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451241r3';
+import {holeWord} from './course.js?v=ux-r451241r3';
+import {headlineFor, holeOfDay, shareSpecFor, shotLineFor as storyShotLine, roundChecks, firstPuttWords, DROP_MISSING_WORDS, NOT_VALUED_WORDS, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451241r3';
+import {personalMilestones, honoursFor} from './honours.js?v=ux-r451241r3';
+import {clubText} from './fix-sheet.js?v=ux-r451241r3';
 
 const PARTS = ['driving', 'approach', 'short', 'putting'];
 
@@ -545,6 +545,7 @@ function bindCommonClicks(root, ctx, id, extra = null) {
     else if (b.hasAttribute('data-edit')) ctx.onEdit?.(id);
     else if (b.hasAttribute('data-hcp')) ctx.onHandicap?.(id);
     else if (b.hasAttribute('data-fullcard')) ctx.onFullCard?.(id, b);
+    else if (b.hasAttribute('data-readback')) ctx.onReadBack?.(id, b);
     else if (b.dataset.replayHole) ctx.go('round/' + id + '/replay/' + b.dataset.replayHole + (ctx.fromSummary?'/saved':''));
   };
 }
@@ -666,6 +667,7 @@ function renderRoundComplete(root, ctx, entry, f) {
   const {id, justSaved, unit = 'yd'} = ctx;
   if (justSaved) STORY_FROM.set(id, 'saved'); else if (!STORY_FROM.has(id)) STORY_FROM.set(id, 'round');
   const date = dayText(entry.finishedAt || entry.startedAt);
+  const compSaved = !!entry.finishedAt && !ctx.sample && entry.state?.mode === 'distances';
   // A round with a pick-up has no full gross total: it leads with its points when it has them, and its strokes are
   // always said with their scope ("99 strokes on 17 holes"), as the 41.0.0 page did, so old rounds show what they showed.
   const pickUp = f.pickedUp > 0;
@@ -685,7 +687,29 @@ function renderRoundComplete(root, ctx, entry, f) {
     ? personalMilestones(f, phoneRounds(ctx.book), ctx.clubTotal) : null;
   const achievement = comparison ? milestonePanel(f, comparison)
     : justSaved && entry.finishedAt && !need.length ? savedAchievement(f) : '';
-  const head = '<section class="card sty-done-card">' +
+  const splitParts = [];
+  if (f.out.scored === 9 && !f.out.pickedUp) splitParts.push('Out ' + f.out.gross);
+  if (f.in.scored === 9 && !f.in.pickedUp) splitParts.push('In ' + f.in.gross);
+  if (showGross && !pickUp && f.toPar != null) splitParts.push(f.toPar === 0 ? 'Level par' : toPar(f.toPar) + ' to par');
+  else if (pickUp) splitParts.push(plural(f.pickedUp, 'pick-up'));
+  const compMetaParts = [
+    teeText(entry.state),
+    f.hcp !== null && f.rated ? 'Playing ' + handicapText(f.hcp) : null,
+    'Competition'
+  ].filter(Boolean);
+  const compScoreTiles = [];
+  if (showGross) compScoreTiles.push('<div class="sty-comp-tile is-lead"><small>Gross</small><b>' + esc(String(f.total)) + '</b></div>');
+  if (f.rated && f.points !== null) compScoreTiles.push('<div class="sty-comp-tile' + (!showGross ? ' is-lead' : '') + '"><small>Points</small><b>' + esc(String(f.points)) + '</b></div>');
+  if (showGross && !pickUp && f.net !== null) compScoreTiles.push('<div class="sty-comp-tile"><small>Net</small><b>' + esc(String(f.net)) + '</b></div>');
+  const compHead = '<section class="card sty-done-card sty-comp-head">' +
+    '<p class="sty-comp-meta">' + esc(compMetaParts.join(' · ')) + '</p>' +
+    '<p class="sty-comp-saved">' + icon('check') + (justSaved ? 'Round saved' : 'Saved · ' + esc(date)) + '</p>' +
+    (compScoreTiles.length
+      ? '<div class="sty-comp-scores sty-comp-scores-' + compScoreTiles.length + '">' + compScoreTiles.join('') + '</div>'
+      : '<p class="sty-big" aria-label="' + esc((big + ' ' + bigLabel).trim()) + '">' + big + (bigLabel ? '<small>' + esc(bigLabel) + '</small>' : '') + '</p>') +
+    (splitParts.length ? '<p class="sty-comp-splits">' + esc(splitParts.join(' · ')) + '</p>' : '') +
+    achievement + '</section>';
+  const head = compSaved ? compHead : '<section class="card sty-done-card">' +
     (ctx.sample ? sampleBadge(ctx) : entry.finishedAt ? '<span class="chip chip-blue sty-saved">' + icon('check') + 'Saved on this phone</span>' : '') +
     '<p class="sty-big" aria-label="' + esc((big + ' ' + bigLabel).trim()) + '">' + big + (bigLabel ? '<small>' + esc(bigLabel) + '</small>' : '') + '</p>' +
     '<p class="sty-done-line">' + line + (line ? '<span class="sty-sep" aria-hidden="true"> · </span>' : '') + '<span class="sty-tee"><i class="tee-disc tee-disc-' + esc(tee) + '" aria-hidden="true"></i>' + esc(teeText(entry.state)) + '</span></p>' +
@@ -721,21 +745,43 @@ function renderRoundComplete(root, ctx, entry, f) {
   const clubless = clublessShots(entry);
   const clubsHtml = clubless ? '<section class="card sty-clubs"><p><b>' + (clubless === 1 ? 'One shot has no club' : clubless + ' shots have no club') + '</b><span>Add the clubs you remember. Your score does not change.</span></p>' +
     '<button type="button" class="btn btn-line" data-go="round/' + esc(id) + '/clubs">Add your clubs</button></section>' : '';
-  const storyBtn = f.scored || f.pickedUp ? '<button type="button" class="btn btn-gold wide sty-story-btn" data-go="round/' + esc(id) + '/story/1">' + xicon('book') + 'See your round story</button>' : '';
-  const fullCardBtn = !ctx.sample && !justSaved && entry.finishedAt ? '<button type="button" class="btn btn-line wide" data-fullcard>Full scorecard</button>' : '';
+  const compMarkerBlock = compSaved && (f.scored || f.pickedUp)
+    ? '<div class="sty-comp-marker">' +
+        '<button type="button" class="btn btn-gold wide sty-readback-btn" data-readback>Read back to marker' + icon('chevron') + '</button>' +
+        '<button type="button" class="btn btn-line wide sty-fullcard-btn" data-fullcard>Full card' + icon('chevron') + '</button>' +
+        '<p class="sty-personal-note">Personal record only</p>' +
+      '</div>'
+    : '';
+  const storyBtn = f.scored || f.pickedUp
+    ? '<button type="button" class="btn ' + (compSaved ? 'btn-line' : 'btn-gold') + ' wide sty-story-btn" data-go="round/' + esc(id) + '/story/1">' + xicon('book') + 'See your round story</button>'
+    : '';
+  const fullCardBtn = !ctx.sample && !justSaved && entry.finishedAt && !compSaved ? '<button type="button" class="btn btn-line wide" data-fullcard>Full scorecard</button>' : '';
   const hbh = !justSaved && f.sg ? '<button type="button" class="btn btn-line wide" data-go="round/' + esc(id) + '/holes">Shots gained and lost, hole by hole</button>' : '';
   const more = !ctx.sample && !justSaved && entry.finishedAt ? '<div class="sty-more"><button type="button" class="sty-more-btn" data-more aria-expanded="false" aria-controls="styMore">More<span aria-hidden="true">Show</span></button><div class="sty-more-list" id="styMore" hidden>' +
     (f.rated && f.hcp === null ? '<button type="button" class="btn btn-line" data-hcp>Add a handicap for points</button>' : '') +
     '<button type="button" class="btn btn-line" data-round-backup>Backup</button>' +
     (ctx.onDelete ? '<button type="button" class="btn btn-ink" data-round-delete>' + icon('close') + 'Delete saved round</button>' : '') + '</div></div>' : '';
-  const bar = justSaved
-    ? '<div class="sub-bar sty-bar"><img class="sty-crest" src="icons/crest.webp" alt="" width="40" height="46"><span class="sty-bar-words"><small>Roscommon Golf Club</small><b>' + (f.allAccounted ? 'Round complete' : 'Round saved') + '</b></span></div>'
-    : renderSubBar('rounds', ctx.sample ? 'Sample stats' : 'Rounds', date, entry.finishedAt && !ctx.sample ? '<button type="button" class="sub-edit" data-edit>' + icon('edit') + 'Edit</button>' : '');
-  root.innerHTML = '<div class="page round-page sty-page sty-done' + (justSaved ? ' round-just-saved' : '') + '">' + bar +
-    '<div class="page-body sty-body">' + (justSaved ? '' : '<h1 class="sty-page-title">' + esc(ctx.sample ? 'Sample round' : entry.finishedAt ? 'Your round' : 'Round in play') + '</h1>') +
-    head + highlight + countsHtml + checkHtml + clubsHtml +
-    '<div class="sty-actions">' + (entry.finishedAt && ctx.competitionLocked===false ? '<button type="button" class="btn btn-line wide" data-go="elite/player/complete/1/7i/' + esc(encodeURIComponent(id)) + '">Round highlights' + (Object.values(f.holes).some(h=>h.shots?.some(s=>s.yards!=null)) ? ' &amp; replay' : '') + '</button>' : '') + storyBtn + fullCardBtn + hbh + (justSaved ? '<button type="button" class="btn btn-line wide" data-go="home">Done</button>' : '') + '</div>' + more +
-    '</div></div>';
+  const bar = compSaved && justSaved
+    ? renderSubBar('rounds', 'Rounds', '', '<button type="button" class="sub-edit" data-edit>' + icon('edit') + 'Edit</button>')
+    : justSaved
+      ? '<div class="sub-bar sty-bar"><img class="sty-crest" src="icons/crest.webp" alt="" width="40" height="46"><span class="sty-bar-words"><small>Roscommon Golf Club</small><b>' + (f.allAccounted ? 'Round complete' : 'Round saved') + '</b></span></div>'
+      : renderSubBar('rounds', ctx.sample ? 'Sample stats' : 'Rounds', date, entry.finishedAt && !ctx.sample ? '<button type="button" class="sub-edit" data-edit>' + icon('edit') + 'Edit</button>' : '');
+  const highlightsBtn = entry.finishedAt && ctx.competitionLocked === false
+    ? '<button type="button" class="btn btn-line wide" data-go="elite/player/complete/1/7i/' + esc(encodeURIComponent(id)) + '">Round highlights' + (Object.values(f.holes).some(h=>h.shots?.some(s=>s.yards!=null)) ? ' &amp; replay' : '') + '</button>'
+    : '';
+  const compFooter = compSaved && justSaved
+    ? '<div class="pair sty-comp-foot"><button type="button" class="btn btn-line" data-round-backup>Backup</button><button type="button" class="btn btn-line" data-go="home">Done</button></div>'
+    : (justSaved ? '<button type="button" class="btn btn-line wide" data-go="home">Done</button>' : '');
+  const bodyHtml = compSaved
+    ? head + checkHtml + compMarkerBlock +
+      (countsHtml || highlight ? '<h2 class="sty-analysis-h">Round analysis</h2>' + countsHtml + highlight : '') +
+      clubsHtml +
+      '<div class="sty-actions">' + highlightsBtn + storyBtn + hbh + compFooter + '</div>' + more
+    : (justSaved ? '' : '<h1 class="sty-page-title">' + esc(ctx.sample ? 'Sample round' : entry.finishedAt ? 'Your round' : 'Round in play') + '</h1>') +
+      head + highlight + countsHtml + checkHtml + clubsHtml +
+      '<div class="sty-actions">' + highlightsBtn + storyBtn + fullCardBtn + hbh + (justSaved ? '<button type="button" class="btn btn-line wide" data-go="home">Done</button>' : '') + '</div>' + more;
+  root.innerHTML = '<div class="page round-page sty-page sty-done' + (justSaved ? ' round-just-saved' : '') + (compSaved ? ' sty-comp-done' : '') + '">' + bar +
+    '<div class="page-body sty-body">' + bodyHtml + '</div></div>';
   bindCommonClicks(root, ctx, id, b => {
     if (!b.hasAttribute('data-more')) return false;
     const open = b.getAttribute('aria-expanded') !== 'true', list = root.querySelector('#styMore');
@@ -879,7 +925,7 @@ async function prepareShare(root, ctx, entry, f, sf) {
   const prevUrl = st.url; st.url = null;
   try {
     if (!spec) throw new Error('no hole of the day');
-    const mod = await import('./share-card.js?v=ux-r451240');
+    const mod = await import('./share-card.js?v=ux-r451241r3');
     const blob = await mod.makeShareCard(spec);
     if (st.key !== key) { if (prevUrl) URL.revokeObjectURL(prevUrl); return; }
     if (!blob || !blob.size) throw new Error('empty picture');
@@ -941,7 +987,7 @@ function renderStoryCard(root, ctx, entry, f, k) {
       const day = new Date(entry.finishedAt || entry.startedAt);
       const file = 'roscommon-round-' + (Number.isNaN(day.getTime()) ? 'card' : day.toISOString().slice(0, 10)) + '.png';
       // called inside the tap, with the picture already made
-      import('./share-card.js?v=ux-r451240').then(mod => mod.shareCard(s.blob, file)).then(result => {
+      import('./share-card.js?v=ux-r451241r3').then(mod => mod.shareCard(s.blob, file)).then(result => {
         s.status = result === 'shared' || result === 'saved' ? result : s.status;
         const line = root.querySelector('.sty-share-status');
         if (line) line.textContent = result === 'shared' ? 'Shared.' : result === 'saved' ? 'Saved as a picture on this phone.' : '';

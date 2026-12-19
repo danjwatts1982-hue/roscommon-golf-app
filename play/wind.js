@@ -1,6 +1,6 @@
 // Course conditions and the "plays like" sum that uses them.
-import {HOLES, elevation, distanceYards} from './map.js?v=ux-r451240';
-import {ensureSurveyGround, surveyGroundHeight, surveyGroundState} from './survey-ground.js?v=ux-r451240';
+import {HOLES, elevation, distanceYards} from './map.js?v=ux-r451241r3';
+import {ensureSurveyGround, surveyGroundHeight, surveyGroundState} from './survey-ground.js?v=ux-r451241r3';
 export {ensureSurveyGround};
 
 // 42.0.9 (item 1): the ground heights a plan stands on. 'grid' (the hole carries its own heights) and 'survey' (the hole's

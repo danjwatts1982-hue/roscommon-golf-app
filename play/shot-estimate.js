@@ -3,7 +3,7 @@
 // estimate: on the straight line from the shot before to the next start (or the first putt), as far
 // along as the earlier club usually goes, but never closer than 30 % or further than 85 % of the gap.
 // The shot is stored as estimated (approx) and the one before it is kept out of club distances.
-import {distanceYards} from './map.js?v=ux-r451240';
+import {distanceYards} from './map.js?v=ux-r451241r3';
 
 const NEAREST = .3, FURTHEST = .85;
 const valid = p => !!p && Number.isFinite(p.x) && Number.isFinite(p.y);

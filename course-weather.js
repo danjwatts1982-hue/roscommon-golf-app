@@ -1,4 +1,4 @@
-import {weatherAppearance} from './weather-icons.js?v=ux-r451240';
+import {weatherAppearance} from './weather-icons.js?v=ux-r451241r3';
 
 // First tee at Roscommon. The welcome screen works without device location.
 const endpoint = 'https://api.open-meteo.com/v1/forecast?latitude=53.6186&longitude=-8.1811&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m&wind_speed_unit=mph&temperature_unit=celsius&timeformat=unixtime';

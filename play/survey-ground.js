@@ -1,7 +1,7 @@
 // The course guide's GSI/OPW bare-earth surveys, CC BY 4.0. Tracker positions
 // are normalized map coordinates; the source grids use metres along/right of
 // the guide's reference tee line. The selected playing tee is a point in it.
-import course from './maps/hole-2-shared-course.js?v=ux-r451240';
+import course from './maps/hole-2-shared-course.js?v=ux-r451241r3';
 
 const surveys = new Map();
 const loading = new Set();
@@ -14,7 +14,7 @@ export function ensureSurveyGround(number) {
   const hole = course[number];
   if (!hole || hole.elevation || surveys.has(number) || loading.has(number) || unavailable.has(number)) return null;
   loading.add(number);
-  return import(`../survey/hole-${number}.js?v=ux-r451240`).then(({default:g}) => {
+  return import(`../survey/hole-${number}.js?v=ux-r451241r3`).then(({default:g}) => {
     const latScale = 111195;
     const lonScale = latScale * Math.cos(g.tee[0] * Math.PI / 180);
     const east = (g.centreLL[1] - g.tee[1]) * lonScale;

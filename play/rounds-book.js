@@ -1,13 +1,13 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451240';
-import {alignGreenLanding, createRound, holeAudit, recoverDeletedLanding} from './round.js?v=ux-r451240';
+import {deviceStorage} from './device-storage.js?v=ux-r451241r3';
+import {alignGreenLanding, createRound, holeAudit, recoverDeletedLanding} from './round.js?v=ux-r451241r3';
 
 const BOOK_KEY = 'roscommon.shot-tracking.rounds.v2';
 const LEGACY_KEY = 'roscommon.shot-tracking.prototype.v1';
 const SELECTION_KEY = 'roscommon.shot-tracking.review.v2';
 // Release 3 (D14): the last round thrown away, kept in one slot until the next round starts. Not in backups.
 export const THROWN_AWAY_KEY = 'roscommon.shot-tracking.thrown-away.v1';
-import {HOLE_NUMBERS as HOLES} from './course.js?v=ux-r451240';
-import {restoreCard, roundCardHole, snapshotCard, snapshotHandicap} from './round-card.js?v=ux-r451240';
+import {HOLE_NUMBERS as HOLES} from './course.js?v=ux-r451241r3';
+import {restoreCard, roundCardHole, snapshotCard, snapshotHandicap} from './round-card.js?v=ux-r451241r3';
 
 
 export function holeStatus(h) {
@@ -530,6 +530,42 @@ export function createRoundBook(options = {}) {
     controller = null;
     return 'saved';
   }
+  // Competition Design Review 05: edit one hole's gross score in place on a saved round (e.g. during
+  // Read back to marker). Runs through the real round engine on a scratch copy without inventing or
+  // altering tracked shots, writes atomically via write() with cross-tab conflict protection, and
+  // reports 'saved' | 'unchanged' | 'conflict' | 'changed' | 'failed'.
+  function editSavedScore(id, holeNum, gross) {
+    const hNum = Number(holeNum), g = Number(gross);
+    if (holePreview || !HOLES.includes(hNum) || !Number.isInteger(g) || g < 1 || g > 20) return {status:'changed'};
+    read();
+    const entry = byId(id);
+    if (!entry || !entry.finishedAt || entry.id === snapshot.activeId) return {status:'changed'};
+    if (!storage || corruptRaw !== null || dirty) return {status:saveFailureReason === 'conflict' ? 'conflict' : 'failed', reason:saveFailureReason || 'storage'};
+    const currentHole = entry.state?.holes?.[hNum];
+    if (!currentHole) return {status:'changed'};
+    if (!currentHole.pickedUp && currentHole.gross === g) return {status:'unchanged', entry};
+    let scratch = JSON.stringify({v:1, round:entry.state});
+    const engine = createRound({...options, storage:{getItem:() => scratch, setItem:(_key, value) => { scratch = value; }}});
+    engine.configure({hole:hNum});
+    const prevPutts = Number.isInteger(currentHole.putts) ? currentHole.putts : null;
+    const puttsOpt = prevPutts !== null && prevPutts >= g ? {putts:Math.max(0, g - 1)} : {};
+    if (!engine.saveScore({gross:g, ...puttsOpt})) return {status:'failed', reason:'invalid'};
+    const updatedHole = engine.state.holes[hNum];
+    const copy = JSON.parse(JSON.stringify(entry));
+    const target = copy.state.holes[hNum];
+    target.gross = updatedHole.gross;
+    target.putts = updatedHole.putts;
+    if (updatedHole.pickedUp) target.pickedUp = true; else delete target.pickedUp;
+    if (updatedHole.paces != null) target.paces = updatedHole.paces; else delete target.paces;
+    if (updatedHole.firstPuttFt != null) target.firstPuttFt = updatedHole.firstPuttFt; else delete target.firstPuttFt;
+    if (updatedHole.puttDistancesFt != null) target.puttDistancesFt = updatedHole.puttDistancesFt; else delete target.puttDistancesFt;
+    const next = {...snapshot, rounds:snapshot.rounds.map(r => r === entry ? copy : r)};
+    if (!write(next)) {
+      return {status:saveFailureReason === 'conflict' ? 'conflict' : 'failed', reason:saveFailureReason || 'storage'};
+    }
+    controller = null;
+    return {status:'saved', entry:byId(id)};
+  }
   // D14: the thrown-away round, or null. {at, entry, id, startedAt, holes} where holes counts the holes it had
   // anything on. A slot whose round is back in the book is ignored.
   function thrownAway() {
@@ -565,7 +601,7 @@ export function createRoundBook(options = {}) {
   }
   return {
     round, start, finish, openGuide, openHolePreview, discard, discardIfUnchanged, removeSaved, setPlayingHandicap, importEarlier, byId:byIdPublic,
-    editSavedShots, thrownAway, bringBack, clearThrownAway,
+    editSavedShots, editSavedScore, thrownAway, bringBack, clearThrownAway,
     closeHolePreview() {holePreview = null;},
     get current(){read();return getCurrent();},
     get active(){read();return byId(snapshot.activeId);},

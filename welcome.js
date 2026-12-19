@@ -1,14 +1,14 @@
-import {mapCredits} from './map-credits.js?v=ux-r451240';
-import {teeTotal} from './play/tee-cards.js?v=ux-r451240';
-import {holes, guideScorecard} from './course-guide.js?v=ux-r451240';
-import {mountHoleGuide} from './guest-viewer.js?v=ux-r451240';
-import {createSponsorBoard} from './sponsor-board.js?v=ux-r451240';
-import {roundProgress} from './play/rounds-book.js?v=ux-r451240';
-import {icon as tileIcon} from './play/ui.js?v=ux-r451240';
-import {ordinal} from './play/course.js?v=ux-r451240';
-import {activePlayer, BAG_KEY, BOOK_KEY, listSavedPlayers, MEMBER_KEY, playerStorage, PREFS_KEY, PROFILE_KEY, readPlayerProfile, signInPlayer, withProfileChange} from './play/player-store.js?v=ux-r451240';
-import {deviceStorage} from './play/device-storage.js?v=ux-r451240';
-import {readTextSize, setTextSize, zoomSupported} from './play/looks.js?v=ux-r451240';
+import {mapCredits} from './map-credits.js?v=ux-r451241r3';
+import {teeTotal} from './play/tee-cards.js?v=ux-r451241r3';
+import {holes, guideScorecard} from './course-guide.js?v=ux-r451241r3';
+import {mountHoleGuide} from './guest-viewer.js?v=ux-r451241r3';
+import {createSponsorBoard} from './sponsor-board.js?v=ux-r451241r3';
+import {roundProgress} from './play/rounds-book.js?v=ux-r451241r3';
+import {icon as tileIcon} from './play/ui.js?v=ux-r451241r3';
+import {ordinal} from './play/course.js?v=ux-r451241r3';
+import {activePlayer, BAG_KEY, BOOK_KEY, listSavedPlayers, MEMBER_KEY, playerStorage, PREFS_KEY, PROFILE_KEY, readPlayerProfile, signInPlayer, withProfileChange} from './play/player-store.js?v=ux-r451241r3';
+import {deviceStorage} from './play/device-storage.js?v=ux-r451241r3';
+import {readTextSize, setTextSize, zoomSupported} from './play/looks.js?v=ux-r451241r3';
 const device = deviceStorage();
 let profile = activePlayer(device);
 const playerData = () => playerStorage(device, profile.id);
@@ -31,8 +31,8 @@ function enterTracker(start = false) {
   dest.hash = active ? 'play' : start ? 'round-setup' : 'home';
   location.assign(dest);
 }
-import './first-hole-motion.js?v=ux-r451240';
-import {fetchCourseWeather, isCurrent, refreshInterval} from './course-weather.js?v=ux-r451240';
+import './first-hole-motion.js?v=ux-r451241r3';
+import {fetchCourseWeather, isCurrent, refreshInterval} from './course-weather.js?v=ux-r451241r3';
 
 const content = document.querySelector('#content');
 const dialog = document.querySelector('#sheet');
@@ -288,7 +288,7 @@ function showWelcome() {
   const teeList = Array.from({length:18},(_,i) =>
     '<option value="hole'+(i+1)+'">'+ordinal(i+1)+' tee · Par '+teePars[i]+'</option>').join('');
   const trial = '<details class="wl-demo" id="wlDemo"><summary>Try a demo round</summary><section class="wl-try" aria-labelledby="wl-try-title">'+
-    '<div class="wl-try-head"><h2 id="wl-try-title">Demo · 18 holes</h2><span>45.12.40</span></div>'+
+    '<div class="wl-try-head"><h2 id="wl-try-title">Demo · 18 holes</h2><span>45.12.41</span></div>'+
     '<p>Play as Jamie from the white tees with GPS off. Your own round stays separate.</p>'+
     '<label class="wl-try-start">Start from<select name="tryStart">'+
       '<optgroup label="White tees">'+teeList+'</optgroup>'+
@@ -390,7 +390,7 @@ function showRestore() {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      const {readPlayerBackup} = await import('./play/player-backup.js?v=ux-r451240');
+      const {readPlayerBackup} = await import('./play/player-backup.js?v=ux-r451241r3');
       const backup = readPlayerBackup(await file.text());
       if (!backup.personal) throw new Error('This is an older copy that can hold several golfers. Sign in first, then use Copy or restore rounds in your profile.');
       restoreDraft = {backup, summary:backupSummary(backup)};
@@ -407,7 +407,7 @@ async function restoreFromCopy() {
   const button = content.querySelector('[data-restore-go]');
   if (button) button.disabled = true;
   try {
-    const {restorePlayerBackup} = await import('./play/player-backup.js?v=ux-r451240');
+    const {restorePlayerBackup} = await import('./play/player-backup.js?v=ux-r451241r3');
     await withProfileChange(() => signIn(d.backup.player.name));
     await restorePlayerBackup(d.backup, {device, storage:playerData(), owner:profile.id});
     // Home's one-shot "Restored: ..." line (J12-10); app.js reads and removes this key.
@@ -614,7 +614,7 @@ async function openFlight(number) {
     status.textContent = message;
   }
   try {
-    const {mountFlyover} = await import('./flyover.js?v=ux-r451240');
+    const {mountFlyover} = await import('./flyover.js?v=ux-r451241r3');
     if (!current()) return;
     flight = mountFlyover(stage, {
       holeNumber:number,
