@@ -13,7 +13,7 @@ This is a report only. No app file was changed or deleted. Daniel decides what h
 | `ground-engine.js` | `ground-models/` | Welcome page: visitor Ground view (`guest-ground.js`, `guest-sponsor.js`) | The `play/first/` copy adds removal of the baked-in flag, a ground-under-ray test and a different turf shader. The Shot Tracker cannot run on the visitor copy | **Keep both as they are.** Ground is part of the 3D views (D-010) |
 | | `play/first/` | Shot Tracker: Ground view (`first/hole-ui.js`, loaded on demand) | | |
 | `hole-ranges.js` | `survey/` | Welcome page: hole preview plan and 3D (`guest-terrain.js`, `survey/geometry.js`, `guest-plan.js`) | Different behaviour on par 5s, different global name, different wording. Details below | **Keep both for now.** Daniel to say whether the welcome page and the Shot Tracker should show the same distance lines (question 1) |
-| | `play/guide/terrain/` | Shot Tracker (`app.js`, `guide/play-terrain.js`) and the standalone terrain page | | |
+| | `play/guide/terrain/` | Shot Tracker (`app.js`, `guide/play-terrain.js`) and the standalone terrain page. Loaded, but today's hole screen draws none of its lines | | |
 | `sw.js` | root | Offline cache for the welcome site (scope `/`) | Not copies: two different service workers, registered together on purpose by `offline-register.js` | **Keep both and never rename or merge them.** But see the bug below: the welcome worker never finishes installing |
 | | `play/` | Offline cache for the Shot Tracker (scope `/play/`) | | |
 
@@ -75,8 +75,9 @@ These are the 100, 150 and 200 m distance lines across mapped fairways, shown on
 | Screen-reader wording | Can say metres only or yards only, to match the golfer's unit | Always "100 metres (about 110 yards)" |
 | `markersForPar` | Not offered | Offered; `app.js` uses it for the rings on the map |
 
-- So on par 5s a visitor previewing the hole on the welcome page sees three lines, and the same golfer sees one line once in the Shot Tracker. I could not tell from the code or comments whether that is on purpose.
-- **Recommendation:** keep both for now. If Daniel wants the two to match, that is a Round pod change for Wave 1, not plumbing, because it changes what is drawn on the hole maps. Any merge must keep both global names so the pages that read them do not break.
+- **Correction (added after taking screenshots):** the first version of this report said that on par 5s the Shot Tracker shows only the 200 m line. That is wrong for what is on screen today. The Shot Tracker's hole screen (`play/first/hole-ui.js`, used on all 18 holes) draws no 100, 150 or 200 m lines on any hole I checked (holes 1, 4 and 5, in Plan and 3D, casual and competition). The Shot Tracker copy of `hole-ranges.js` is still loaded, but its lines and rings are drawn only by the older map in `app.js` and by `play-terrain.js`, which the hole screen has replaced. The welcome page draws 100 and 150 m on par 4s and 100, 150 and 200 m on par 5s.
+- So a visitor previewing a hole on the welcome page sees fairway distance lines, but the same golfer sees none in the Shot Tracker. Whether the Shot Tracker should show them is a design question.
+- **Recommendation:** keep both for now and change nothing on screen in Wave 0. Adding the lines to the Shot Tracker would change the hole screen, so it would be a Wave 1 item with a storyboard. Any merge must keep both global names so the pages that read them do not break.
 
 ### 4. `sw.js`
 
@@ -88,7 +89,7 @@ These are the 100, 150 and 200 m distance lines across mapped fairways, shown on
 
 The root `sw.js` lists `phone.html` as a required file (line 26). Its own check (`validAsset`) rejects every HTML page except `index.html`, because it treats an HTML response as an error page. So the install fails every time, the welcome worker is thrown away, and only the Shot Tracker worker stays registered.
 
-What I saw in headless Chromium on the unchanged code: after 30 seconds only the `/play/` worker was registered, only the Shot Tracker cache existed, and the app's own offline check (`roscommonOffline()`) said `"unverified"`.
+What I saw in headless Chromium on the unchanged code: after 30 seconds only the `/play/` worker was registered, only the Shot Tracker cache existed, and the app's own offline check (`roscommonOffline()`) said `"unverified"`. On the "Ready to play" setup screen, every golfer sees "Offline copy unconfirmed" with a Retry button that never clears it. With the browser's normal cache cleared and no signal, the welcome page doesn't open.
 
 I then tried the same thing on a scratch copy outside the repository with only that one `phone.html` line removed. Both workers registered, both caches were filled, and the offline check said `"ready"` with all 18 maps.
 
@@ -98,7 +99,9 @@ I have not fixed it: W0-04 is report-only and any code change needs Daniel's yes
 
 ## Questions for Daniel
 
-1. **Distance lines on par 5s:** should the Shot Tracker show the 100 and 150 m lines on par 5s as the welcome page does, or should the welcome page show only the 200 m line? Or leave them as they are?
+1. **Distance lines:** should the Shot Tracker's hole map also show the fairway distance lines that the welcome page's hole preview shows? Or leave both as they are?
+
+Storyboards comparing today with each option, using phone screenshots, are on the "W0-04 decision storyboards" page shared with Daniel.
 2. **Welcome offline bug (I-001):** do you want a backlog item to fix the root `sw.js` so the welcome pages work offline, tested on the Oppo before it goes to the QR link?
 3. **Labels only:** happy for a later item to add a one-line comment at the top of each duplicated file saying which page loads it, and nothing else?
 
