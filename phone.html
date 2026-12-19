@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Roscommon Golf Club · Phone app</title>
+<meta name="theme-color" content="#09140f">
+<link rel="manifest" href="play/manifest.webmanifest">
+<link rel="apple-touch-icon" href="play/icons/icon-192.png">
+<link rel="icon" href="play/icons/icon-192.png">
+<script>
+let offer;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e});
+</script>
+<script defer src="offline-register.js?v=ux-r451213"></script>
+<style>
+@font-face{font-family:HK;src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format('woff2');font-display:swap}
+*{box-sizing:border-box}
+body{background:#09140f;color:#faf8ef;font:17px/1.35 HK,system-ui;margin:0}
+main{width:min(100%,480px);margin:auto;padding:calc(18px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom))}
+header,nav{display:flex;align-items:center;gap:12px}
+header{font-weight:750;margin-bottom:18px}header img{width:32px;height:40px;object-fit:contain}
+small{margin-left:auto;color:#c5d0ca;font-size:14px;font-weight:500}
+section{background:linear-gradient(transparent 15%,#09140f 100%),url(covers/hole-01.webp) center 45%/cover;border-radius:20px;min-height:clamp(170px,29svh,280px);display:flex;align-items:end;padding:54px 12px 14px}
+h1{font-size:clamp(34px,9vw,44px);line-height:1.04;letter-spacing:-.04em;margin:0;text-shadow:0 2px 9px #000}h1 span{color:#f2d080}
+a,button{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#14251e;border:1px solid #53675c;border-radius:14px;color:inherit;font:inherit;font-weight:700;min-height:54px;cursor:pointer;width:100%;padding:10px 6px}
+button{color:#151811;background:#edce82;border:none;margin:12px 0;font-size:19px}
+button[hidden],div[hidden]{display:none}
+a:active,button:active{opacity:.8}
+h2{font-size:22px;margin:26px 0 6px}p{color:#c3d0c8;margin:0 0 16px;font-size:16px}
+#help{background:#192d24;padding:15px;border-radius:14px;margin-bottom:12px}#help p{margin:5px 0;color:#e5eee7}
+nav a{gap:7px;flex:1;min-width:0}nav a:first-child{color:#ccbaff}nav a:last-child{color:#9fe6d4}
+</style></head>
+<body><main>
+<header><img alt="" src="roscommon-golf-club-crest.webp">Roscommon Golf Club<small>45.12.13</small></header>
+<section><h1>Your round.<br><span>All 18 holes.</span></h1></section>
+<button id="install" aria-controls="help" aria-expanded="false">Add to home screen</button>
+<div id="help" role="status" hidden></div>
+<a id="open" href="./#welcome">Open Roscommon</a>
+<h2>Try Hole 1</h2><p>These demos use sample data and keep your own rounds separate.</p>
+<nav aria-label="Sample rounds"><a href="play/?test=jamie&amp;trial=hole1#play">Casual</a><a href="play/?test=competition&amp;trial=hole1#play">Competition</a></nav>
+</main>
+<script>
+const install=document.querySelector('#install'),help=document.querySelector('#help');
+function message(title,text){
+ help.replaceChildren();
+ const b=document.createElement('b'),p=document.createElement('p');
+ b.textContent=title;p.textContent=text;help.append(b,p);help.hidden=false;install.setAttribute('aria-expanded','true');
+}
+function done(){install.hidden=true;message('Roscommon is installed','Use the Roscommon icon on your home screen or in your apps.')}
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)install.hidden=true;
+window.addEventListener('appinstalled',done);
+install.onclick=async()=>{
+ if(offer){
+  const ev=offer;offer=null;
+  try{await ev.prompt();const choice=await ev.userChoice;if(choice.outcome==='accepted'||install.hidden)return;}catch{}
+ }
+ if(/iPhone|iPad|iPod/.test(navigator.userAgent))message('On iPhone or iPad','Open this page in Safari. Tap Share, then Add to Home Screen and Add.');
+ else message('On Android','Open this page in Chrome. Tap ⋮, then Add to Home screen. Choose Install if offered, or create a shortcut.');
+};
+</script></body></html>

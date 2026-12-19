@@ -1,0 +1,165 @@
+/* All dimensions are local to the physical sign, including its turf contact points. */
+.sponsor-board {
+  display:block;
+  position:relative;
+  width:560px;
+  height:430px;
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  color:#faf6e9;
+  font:400 16px/1 var(--font-ui);
+  transform-origin:0 0;
+  pointer-events:none;
+  user-select:none;
+}
+.sponsor-board *, .sponsor-board *::before, .sponsor-board *::after { box-sizing:border-box; }
+.sponsor-board-post {
+  position:absolute;
+  top:299px;
+  bottom:0;
+  width:16px;
+  border:1px solid #29392c;
+  background:linear-gradient(90deg,#25382c 0%,#4c6050 20%,#485a49 62%,#26372b 72%,#26372b 100%);
+}
+.sponsor-board-post.left { left:59px; }
+.sponsor-board-post.right { right:59px; }
+.sponsor-board-frame {
+  position:absolute;
+  inset:0 0 auto;
+  height:357px;
+  padding:7px;
+  border:2px solid #263a2e;
+  border-radius:4px;
+  background:linear-gradient(115deg,#c7b174 0%,#b59e63 20%,#d1c495 48%,#ac975f 77%,#9c885b 100%);
+  box-shadow:inset 0 1px 0 #f6e8ac, inset 0 -2px 0 #88743e;
+}
+.sponsor-board-card {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  overflow:hidden;
+  border:1px solid #344d37;
+  border-radius:1px;
+  background:#143a2d;
+}
+.sponsor-board-numbers {
+  display:grid;
+  grid-template-columns:1fr .86fr .98fr 1.86fr;
+  align-items:center;
+  height:124px;
+  flex:none;
+  padding:9px 22px 10px;
+  background:linear-gradient(100deg,#123a2d,#214635);
+  color:#fff9e8;
+}
+.sponsor-board-numbers>div { display:flex; flex-direction:column; justify-content:center; height:88px; }
+.sponsor-board-numbers>div+div { border-left:1.5px solid #78917a; padding-left:18px; }
+.sponsor-board-caption {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:#eddbab;
+  font:700 22px/1 var(--font-ui);
+  letter-spacing:0;
+  text-transform:none;
+  white-space:nowrap;
+}
+.sponsor-board-numbers strong {
+  display:block;
+  margin:6px 0 0;
+  color:#fffbed;
+  font:700 59px/.98 var(--font-ui);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-2.5px;
+}
+.sponsor-board-numbers strong small { margin-left:6px; font:600 31px/1 var(--font-ui); letter-spacing:-1px; }
+.sponsor-board-tee { display:block; width:15px; height:15px; border:1.5px solid #f1e8ca; border-radius:50%; }
+.sponsor-board-tee.white { background:#fffbee; }
+.sponsor-board-tee.red { background:#c44f52; }
+.sponsor-board-tee.green { background:#548567; }
+.sponsor-board-tee.blue { background:#5789b2; }
+.sponsor-board-partner {
+  position:relative;
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  background:#f6f0dc;
+  border-block:2px solid #bfac74;
+  color:#1e402e;
+}
+.sponsor-board-lockup { display:flex;align-items:center;justify-content:center;gap:12px; }
+.sponsor-board-name { font:600 70px/.99 var(--font-display);letter-spacing:-1.6px;white-space:nowrap; }
+.sponsor-board-mark {
+  display:block;
+  position:relative;
+  flex:none;
+  width:56px;
+  height:61px;
+  overflow:hidden;
+  border:3px solid #a68a4d;
+  border-radius:28px 28px 7px 7px;
+  color:#2f5c46;
+}
+.sponsor-board-mark i { position:absolute;display:block; }
+.sponsor-board-ridge {
+  top:22px; left:3px; width:36px; height:36px;
+  border-top:4px solid currentColor; border-left:4px solid currentColor;
+  transform:rotate(45deg);
+}
+.sponsor-board-water {
+  left:-5px; right:-5px; bottom:5px; height:13px;
+  background:#f6f0dc;
+  border-block:3px solid #927743;
+  transform:rotate(-9deg);
+}
+.sponsor-board-disclosure {
+  color:#65583a;
+  font:600 24px/1.15 var(--font-ui);
+  letter-spacing:.25px;
+}
+.sponsor-board-club {
+  display:flex; flex:none; height:48px; align-items:center; justify-content:center; gap:15px;
+  color:#f5e3ad;
+  font:600 29px/1 var(--font-display);
+  letter-spacing:.6px;
+}
+.sponsor-board-club::before,.sponsor-board-club::after {content:"";width:32px;height:1px;background:#ae975f;}
+
+/* The button covers the sign face in model space. The posts and the
+   surrounding fairway stay available for the ordinary look-around gesture. */
+.sponsor-board-open {
+  appearance:none;
+  position:absolute;
+  top:0; left:0;
+  width:100%; height:357px;
+  min-height:0;
+  margin:0; padding:0;
+  border:0; border-radius:4px;
+  background:transparent;
+  box-shadow:none;
+  cursor:pointer;
+  pointer-events:auto;
+  touch-action:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.sponsor-board-open[hidden] { display:none; }
+.sponsor-board-open::after {
+  content:"";
+  position:absolute;
+  right:17px; bottom:11px;
+  width:28px; height:28px;
+  background:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5e3ad' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5'/%3E%3C/svg%3E");
+}
+.sponsor-board-open:focus-visible {
+  outline:7px solid #fff9da;
+  outline-offset:3px;
+  box-shadow:inset 0 0 0 5px #23553f;
+}
+@media (hover:hover) {
+  .sponsor-board-open:hover { box-shadow:inset 0 0 0 5px #f4e3ac; }
+}

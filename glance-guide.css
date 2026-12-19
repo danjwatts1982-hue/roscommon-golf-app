@@ -1,0 +1,406 @@
+/* Release 1 "Glance": the public guide (landing page, sign-in sheet, directory, hole pages). Owner: package 5. Loaded after polish-welcome.css; see notes/tokens.md. */
+
+/* The guide does not load glance-core.css: its .btn and .units mean their own things here. Everything below starts
+   with #glance (the id on <html>), so one id outweighs the older class rules in style.css, guest-viewer.css and
+   polish-welcome.css without !important. Paint and type only: the flow, the words and the markup are 39.9.88's. */
+
+/* ---------- 1. Page ---------- */
+#glance body { font-size:17px; line-height:1.45; }
+
+/* ---------- 2. Top bar: paper, crest and wordmark, the profile button with a 2 px edge (as #siteHead in the player) ---------- */
+#glance .site-head { background:var(--paper); border-bottom:1.5px solid var(--line); }
+#glance .brand { color:var(--ink); font:var(--t-display-s); letter-spacing:var(--ls-display); }
+#glance .head-action { min-height:var(--tap); padding:0 14px 0 12px; border:var(--edge-w) solid var(--ink); border-radius:var(--r-btn);
+  background:var(--raised); color:var(--ink); font:var(--t-title); }
+#glance .head-action::before { content:none; }
+#glance .head-action:active { background:var(--sage); }
+#glance .head-action:focus-visible { outline:3px solid var(--rg-focus); outline-offset:2px; box-shadow:0 0 0 2px var(--rg-focus-gap); }
+#glance .head-action:focus-visible::before { content:none; }
+#glance .account-menu { border:var(--edge-w) solid var(--ink); border-radius:var(--r-card); background:var(--raised); box-shadow:0 8px 20px #0f2d2333; }
+#glance .account-menu :is(a,button) { min-height:var(--tap); color:var(--ink); font:var(--t-title); }
+#glance .account-menu p { color:var(--ink2); font:var(--t-small); }
+
+/* ---------- 3. Shared controls ---------- */
+/* m | yd, everywhere in the guide: the kit's segmented control. 2 px ink frame, the chosen part ink with paper words. */
+#glance .units { display:inline-flex; gap:0; padding:0; border:var(--edge-w) solid var(--ink); border-radius:var(--r-btn); background:var(--raised); overflow:hidden; overflow:clip; }
+#glance .units::before { content:none; }
+#glance .units button { min-width:52px; height:auto; min-height:var(--tap); padding:0 12px; border:0; border-left:var(--edge-w) solid var(--ink); border-radius:0;
+  background:transparent; color:var(--ink); font:700 17px/1.2 var(--font-ui); }
+#glance .units button:first-child { border-left:0; }
+#glance .units button::before { content:none; }
+#glance .units button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+#glance .units button:not([aria-pressed=true]):active { background:var(--sage); }
+#glance .units button:focus-visible { outline:3px solid var(--rg-focus); outline-offset:-5px; box-shadow:none; }
+#glance .units button[aria-pressed=true]:focus-visible { outline-color:var(--paper); }
+
+/* The 48 px quiet close button of every dialog (the player's .sheet-x). */
+#glance .close { width:var(--tap); height:var(--tap); min-width:var(--tap); min-height:var(--tap); border:var(--edge-w) solid var(--edge); border-radius:var(--r-2);
+  background:var(--raised); color:var(--ink); }
+#glance .close svg { width:24px; height:24px; stroke-width:2; }
+#glance .close:active { background:var(--sage); }
+
+/* A gold button: the one main action of the page or sheet. */
+#glance :is(.course-length .actions > .btn.gold, .sign-in button[type=submit], .flight-foot [data-play]) {
+  border:var(--edge-w) solid var(--gold-edge); border-radius:var(--r-btn); background:var(--gold); color:var(--gold-ink); box-shadow:0 3px 0 var(--gold-edge); }
+#glance :is(.course-length .actions > .btn.gold, .sign-in button[type=submit], .flight-foot [data-play]):active { background:var(--gold-press); box-shadow:0 1px 0 var(--gold-edge); }
+#glance :is(.course-length .actions > .btn.gold, .sign-in button[type=submit], .flight-foot [data-play]):focus-visible { outline:3px solid var(--rg-focus); outline-offset:3px; box-shadow:0 3px 0 var(--gold-edge); }
+#glance .flight-foot [data-play]:disabled { border-color:var(--line); background:var(--rg-well); color:var(--muted); box-shadow:none; }
+
+/* ---------- 4. Landing page ---------- */
+/* The painted first hole stays as the picture; its words move to Fraunces 600 and the interface face. */
+#glance .welcome { border:0; border-radius:var(--r-card); box-shadow:0 0 0 1.5px var(--card-edge); }
+#glance .club-title h1 { font:var(--t-display-xl); letter-spacing:var(--ls-display); }
+#glance .club-title div { font:var(--t-caps); letter-spacing:.3em; }
+#glance .hole-number { font-weight:600; letter-spacing:-.03em; }
+#glance .hole-title h2 { font-weight:600; letter-spacing:var(--ls-display); }
+#glance .hole-title p { font:var(--t-label); }
+@media (min-width:741px) {
+  #glance .club-title h1 { font-size:clamp(52px,6.4vw,104px); }
+}
+
+/* Course length: the card's title, then the four tees as rows with their discs and lengths. */
+#glance .course-length .score-title h2 { font:var(--t-display-m); letter-spacing:var(--ls-display); }
+#glance .course-card-basis { color:var(--muted); font:var(--t-label); }
+#glance .tee { border-bottom:1.5px solid var(--line); }
+#glance .tees { border-top:1.5px solid var(--line); }
+#glance .tee dt { color:var(--ink); font:var(--t-body-strong); }
+#glance .tee-par { color:var(--ink2); font:var(--t-body); }
+#glance .tee-length { color:var(--ink); font:var(--t-num-s); letter-spacing:var(--ls-num); }
+#glance .tee-length small { color:var(--muted); font:var(--t-label); letter-spacing:0; }
+
+/* Actions: the gold "Start a round" (or "Resume on the 3rd"), then the rest as rows of one card. */
+#glance .course-length .actions > .btn.gold { min-height:var(--cta-h); margin-bottom:var(--s-4); padding:0 var(--s-5); font:var(--t-action-l); }
+#glance .course-length .actions > .btn.gold svg { width:24px; height:24px; stroke-width:2; }
+#glance .course-length .actions::before { border:1.5px solid var(--card-edge); border-radius:var(--r-card); background:var(--raised); box-shadow:none; }
+#glance .course-length .actions > .btn:not(.gold) { min-height:var(--btn-h); padding:var(--s-2) var(--s-4); color:var(--ink); font:var(--t-title); }
+#glance .course-length .actions > .btn:not(.gold) + .btn { border-top:1.5px solid var(--line); }
+#glance .course-length .actions > .btn:nth-child(2) { border-radius:var(--r-card) var(--r-card) 0 0; }
+#glance .course-length .actions > .btn:last-child:not(.gold) { border-radius:0 0 var(--r-card) var(--r-card); }
+#glance .course-length .actions > .btn:not(.gold)::after { background:var(--ink2); }
+#glance .course-length .actions > .btn:not(.gold):active { background:var(--sage); }
+#glance .welcome-trust { color:var(--ink2); font:var(--t-small); }
+#glance .welcome .map-credits summary { color:var(--ink); font:var(--t-title); }
+@media (max-width:740px) {
+  #glance .course-length .actions > .btn.gold { margin-bottom:var(--s-3); }
+}
+
+/* ---------- 5. Sign-in sheet (and the flyover and tee-board dialogs) ---------- */
+/* Sheet chrome as in the player: no grab handle, a 2 px ink top edge on a phone, the Fraunces title on the left and
+   the quiet close button on the right of the same line. The round person icon was decoration and goes. */
+#glance dialog#sheet { background:var(--paper); color:var(--ink); }
+@media (max-width:540px) {
+  #glance dialog#sheet { border-top:var(--edge-w) solid var(--ink); box-shadow:none; }
+  #glance dialog#sheet::before { content:none; }
+}
+#glance .sheet-content { padding:18px var(--s-4) var(--s-5); }
+#glance .sign-in { position:relative; }
+#glance .sign-in .dialog-top { position:absolute; top:18px; right:var(--s-4); }
+#glance .sign-in .round-icon { display:none; }
+#glance .sign-in h2 { display:flex; align-items:center; min-height:var(--tap); margin:0 calc(var(--tap) + var(--s-3)) var(--s-2) 0; font:var(--t-display-m); letter-spacing:var(--ls-display); }
+#glance .sign-in > p:not(.note):not(.field-error) { margin:0 0 var(--s-5); color:var(--ink2); font:var(--t-body); }
+#glance .sign-in .name-field { display:block; color:var(--ink); font:var(--t-label); }
+#glance .sign-in .name-field input { min-height:var(--btn-h); margin:var(--s-2) 0 0; padding:0 var(--s-4); border:var(--edge-w) solid var(--ink); border-radius:var(--r-2);
+  background:var(--raised); color:var(--ink); font:600 20px/1.2 var(--font-ui); }
+#glance .sign-in .name-field input::placeholder { color:var(--muted); opacity:1; font-weight:400; }
+/* Nothing to say yet is a caution, not an error in red: amber words under an amber edge. */
+#glance .sign-in .name-field input[aria-invalid=true] { border-color:var(--amber-ink); box-shadow:0 0 0 2px var(--amber-soft); }
+#glance .sign-in p.field-error { margin:var(--s-2) 0 0; padding:var(--s-2) var(--s-3); border-left:6px solid var(--amber-ink); border-radius:var(--r-1); background:var(--amber-soft); color:var(--amber-ink); font:var(--t-label); }
+#glance .sign-in p.note { margin:var(--s-2) 0 var(--s-5); color:var(--ink2); font:var(--t-small); }
+#glance .sign-in button[type=submit] { width:100%; min-height:var(--cta-h); font:var(--t-action-l); }
+#glance .sign-in .saved-players { margin-top:var(--s-5); padding-top:var(--s-4); border-top:1.5px solid var(--line); }
+#glance .sign-in .saved-players-label { margin:0 0 var(--s-2); color:var(--ink2); font:var(--t-label); }
+#glance .sign-in .saved-players-list { gap:var(--s-2); }
+#glance .sign-in .saved-player-pill { min-height:var(--tap); padding:0 var(--s-4); border:var(--edge-w) solid var(--edge); border-radius:var(--r-2); background:var(--raised); color:var(--ink); font:var(--t-title); }
+#glance .sign-in .saved-player-pill:active { background:var(--sage); border-color:var(--ink); }
+@media (hover:hover) { #glance .sign-in .saved-player-pill:hover { background:var(--sage); border-color:var(--ink); } }
+
+#glance .flight-header { padding:var(--s-3) var(--s-4); border-bottom:1.5px solid var(--line); }
+#glance .flight-header h2 { font:var(--t-display-s); letter-spacing:var(--ls-display); }
+#glance .flight-foot [data-play] { min-height:var(--tap); padding:0 var(--s-5); font:var(--t-action); }
+#glance .flight-foot small, #glance .flight-status { color:var(--ink2); font:var(--t-small); }
+
+/* ---------- 6. Explore all 18 holes ---------- */
+#glance .guide-directory .guide-head h1 { font:var(--t-display-l); letter-spacing:var(--ls-display); }
+#glance .guide-nine h2 { font:var(--t-display-s); letter-spacing:var(--ls-display); }
+/* The tee choice: a four-part segmented control. */
+#glance .guide-tee-bar { gap:0; padding:0; border:var(--edge-w) solid var(--ink); border-radius:var(--r-btn); background:var(--raised); overflow:hidden; overflow:clip; }
+#glance .guide-tee-bar button { min-width:0; min-height:var(--tap); padding:0 4px; gap:6px; border:0; border-left:var(--edge-w) solid var(--ink); border-radius:0;
+  background:transparent; color:var(--ink); font:var(--t-title); }
+#glance .guide-tee-bar button:first-child { border-left:0; }
+#glance .guide-tee-bar button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+#glance .guide-tee-bar button[aria-pressed=true] .swatch { border-color:var(--on-ink); }
+#glance .guide-tee-bar button:not([aria-pressed=true]):active { background:var(--sage); }
+#glance .guide-tee-bar button:focus-visible { outline-offset:-5px; box-shadow:none; }
+#glance .guide-tee-bar button[aria-pressed=true]:focus-visible { outline-color:var(--paper); }
+/* Hole cards: the kit's card, the painted cover on top, then one row with the tee, par, index and length. */
+#glance .directory-card { border:1.5px solid var(--card-edge); border-radius:var(--r-card); background:var(--raised); box-shadow:none; overflow:hidden; }
+#glance .directory-hole { border-radius:0; }
+#glance .directory-caption small { font:var(--t-caps); letter-spacing:var(--ls-caps); }
+#glance .directory-single { flex-wrap:wrap; gap:2px 8px; min-height:var(--tap); padding:var(--s-2) var(--s-3); border-radius:0; background:var(--raised); }
+#glance .directory-single:active { background:var(--sage); }
+#glance .directory-single-meta { gap:6px; color:var(--ink2); font:var(--t-label); white-space:nowrap; }
+#glance .directory-single .directory-length { margin-inline-start:auto; color:var(--ink); font:var(--t-num-s); letter-spacing:var(--ls-num); }
+#glance .directory-length small { color:var(--muted); font:var(--t-label); letter-spacing:0; }
+@media (hover:hover) { #glance .directory-single:hover { background:var(--sage); } }
+#glance .guide-return { border:var(--edge-w) solid var(--ink); border-radius:var(--r-card); background:var(--paper); box-shadow:0 6px 18px #0f2d2340; }
+#glance .guide-return .btn { min-height:var(--btn-h); border-radius:var(--r-btn); font:var(--t-action); }
+#glance .guide-return .btn.forest { border:var(--edge-w) solid var(--ink); background:var(--ink); color:var(--paper); }
+#glance .guide-return .btn:not(.forest) { border:var(--edge-w) solid var(--edge); background:var(--raised); color:var(--ink); }
+
+/* ---------- 7. A hole page ---------- */
+/* Heading: "All 18 holes" and the two arrows are buttons with an edge; the hole's name in Fraunces. */
+#glance .review-heading .back-guide { min-height:var(--tap); padding:0 var(--s-4) 0 var(--s-3); border:var(--edge-w) solid var(--ink); border-radius:var(--r-2);
+  background:var(--raised); color:var(--ink); font:var(--t-title); text-decoration:none; }
+#glance .review-heading .back-guide:active { background:var(--sage); }
+#glance .review-heading h1 { font:var(--t-display-l); letter-spacing:var(--ls-display); }
+#glance .guide-par { color:var(--ink2); font:var(--t-label); }
+#glance .hole-steps { color:var(--ink); font:var(--t-label); font-weight:700; }
+#glance .step-hole { width:var(--tap); height:var(--tap); border:var(--edge-w) solid var(--ink); border-radius:var(--r-2); background:var(--raised); color:var(--ink); box-shadow:none; }
+#glance .step-hole:active { background:var(--sage); }
+#glance .step-hole:focus-visible { box-shadow:none; }
+#glance .step-hole:disabled { border-color:var(--line); background:var(--page); color:var(--muted); }
+/* Lead's decision (storyboard): on a hole page the one gold action is "Start a round"; "3D flyover" is a quiet button. */
+#glance .fly-entry { min-height:var(--tap); padding:0 var(--s-4); border:var(--edge-w) solid var(--edge); border-radius:var(--r-2); background:var(--raised); color:var(--ink);
+  box-shadow:none; font:var(--t-action); }
+#glance .fly-entry:active { background:var(--sage); }
+#glance .fly-entry:focus-visible { outline:3px solid var(--rg-focus); outline-offset:3px; }
+@media (hover:hover) { #glance .fly-entry:hover { background:var(--sage); } }
+#glance .round-entry.btn.forest { min-height:var(--btn-h); border:var(--edge-w) solid var(--gold-edge); background:var(--gold); color:var(--gold-ink); box-shadow:0 3px 0 var(--gold-edge); }
+#glance .round-entry.btn.forest:active { background:var(--gold-press); box-shadow:0 1px 0 var(--gold-edge); }
+#glance .round-entry.btn.forest:focus-visible { outline:3px solid var(--rg-focus); outline-offset:3px; box-shadow:0 3px 0 var(--gold-edge); }
+@media (hover:hover) { #glance .round-entry.btn.forest:hover { background:var(--gold-press); } }
+
+/* Scorecard distances: the kit's tee picker. Four tees with disc, name and length; the chosen one has a 3 px ink
+   edge on sage. On a phone the four tees take the whole width and m | yd moves to the line under them. */
+#glance :is(.guide-score, .scene-card) { border:1.5px solid var(--card-edge); border-radius:var(--r-card); background:var(--raised); box-shadow:none; }
+/* 42.0.1: the competition line at the top of the hole's view card sat on the card's rounded edge (its first letter cut off);
+   it gets the card's own inset. (The line itself is guest-viewer.js; its inline style keeps the gap under it.) */
+#glance .scene-card > .course-card-basis { padding:12px 12px 0; }
+#glance .score-tees { gap:6px; padding:0; border-radius:0; background:transparent; }
+#glance .score-tee { min-height:56px; padding:4px 2px; border:var(--edge-w) solid var(--edge); border-radius:var(--r-2); background:var(--raised); color:var(--ink); }
+#glance .score-tee[aria-pressed=true] { border:3px solid var(--ink); background:var(--sage); color:var(--ink); }
+#glance .score-tee[aria-pressed=true] .swatch { border-color:var(--ink); }
+#glance .score-tee:not([aria-pressed=true]):active { background:var(--sage); }
+#glance .score-tee span { font:var(--t-label); font-weight:700; }
+#glance .score-tee strong { font:var(--t-num-s); letter-spacing:var(--ls-num); }
+#glance .score-tee small { font:var(--t-small); }
+#glance .tee-note { color:var(--ink2); font:var(--t-small); }
+@media (max-width:740px) {
+  #glance .guide-score { grid-template-columns:minmax(0,1fr) auto; gap:var(--s-2); padding:var(--s-2); }
+  #glance .guide-score .score-tees { grid-column:1 / -1; grid-row:1; gap:4px; }
+  #glance .guide-score .units { grid-column:2; grid-row:2; }
+  #glance .guide-score .tee-note { grid-column:1; grid-row:2; align-self:center; }
+  #glance .score-tee { min-height:60px; }
+  #glance .score-tee strong { font-size:18px; }
+}
+
+/* Plan, 3D, Ground: the segmented control again, two or three parts. */
+#glance .review-tabs { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:0; margin:var(--s-2); padding:0;
+  border:var(--edge-w) solid var(--ink); border-radius:var(--r-btn); background:var(--raised); overflow:hidden; overflow:clip; }
+#glance .review-tabs button { min-height:var(--tap); padding:0 4px; border:0; border-left:var(--edge-w) solid var(--ink); border-radius:0; background:transparent; color:var(--ink); font:var(--t-title); }
+#glance .review-tabs button:first-child { border-left:0; }
+#glance .review-tabs button::before { content:none; }
+#glance .review-tabs button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+#glance .review-tabs button:not([aria-pressed=true]):active { background:var(--sage); }
+#glance .review-tabs button:focus-visible { outline-offset:-5px; }
+#glance .review-tabs button[aria-pressed=true]:focus-visible { outline-color:var(--paper); }
+
+/* The map. guest-plan.js writes data-surface="plan" on its panel when the daylight page is drawn (no photo). Its frame
+   turns light with it, and the focus ring turns to ink. The buttons laid over every view are paper plates with an ink
+   edge, like the labels on the plan. */
+#glance .scene-wrap:has(.guest-renderer[data-surface="plan"]) { background:var(--m-rough); --rg-focus:var(--ink); --rg-focus-gap:var(--raised); }
+#glance :is(.view-tool, .scene-notice button) { min-height:var(--tap); padding:0 var(--s-4); border:var(--edge-w) solid var(--ink); border-radius:var(--r-2);
+  background:var(--raised); color:var(--ink); box-shadow:0 2px 6px #0f2d2333; font:var(--t-title); }
+#glance .view-tool[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+#glance .view-tool:active { background:var(--sage); }
+#glance .view-tool:focus-visible { outline:3px solid var(--ink); outline-offset:2px; box-shadow:0 0 0 2px var(--raised); }
+#glance .scene-notice { border-radius:var(--r-2); background:var(--ink); color:var(--paper); font:var(--t-label); }
+#glance .scene-notice button { margin-left:var(--s-2); }
+#glance .view-target { color:var(--ink); font:var(--t-title); }
+#glance .view-target::before { inset:0; border:var(--edge-w) solid var(--ink); border-radius:var(--r-2); background:var(--raised); box-shadow:0 2px 6px #0f2d2333; }
+#glance .map-measure { border-top:1.5px solid var(--line); background:var(--sage); color:var(--ink); }
+#glance .map-legs small { color:var(--ink2); font:var(--t-label); }
+#glance .map-legs strong { color:var(--ink); font:var(--t-num-s); letter-spacing:var(--ls-num); }
+#glance .measure-origin { color:var(--ink2); font:var(--t-small); }
+#glance .clear-target { color:var(--ink); font:var(--t-title); text-decoration:underline; text-underline-offset:3px; }
+#glance .scene-foot { color:var(--ink2); font:var(--t-small); }
+#glance .survey-credit { font:var(--t-small); }
+/* "Start a round" under the map: the strong second choice, ink. */
+#glance .guide-actions .btn { min-height:var(--btn-h); border:var(--edge-w) solid var(--ink); border-radius:var(--r-btn); font:var(--t-action); }
+#glance .guide-actions .btn svg { width:22px; height:22px; }
+
+/* ---------- 8. Narrow phones (360 px and so) ---------- */
+@media (max-width:400px) {
+  /* The wordmark and the profile button share one line without cutting either off. */
+  #glance .brand { gap:8px; }
+  #glance .head-action { gap:6px; padding:0 10px; font:var(--t-label); font-weight:700; }
+  /* "All 18 holes", the two arrows and "Hole 12 / 18" stay on one line. */
+  #glance .review-heading .back-guide { padding:0 var(--s-3) 0 var(--s-2); font:var(--t-label); font-weight:700; white-space:nowrap; }
+  #glance .hole-steps { gap:6px; }
+  #glance .score-tee span { gap:4px; }
+  #glance .guide-tee-bar button { gap:4px; }
+}
+
+/* ---------- 9. Release 2 (package D): the front door (J1-1), who is playing (J1-2), a new phone (J12-9) ---------- */
+/* The picture is a page of the yardage book: its caption on the left, m | yd on the right, both at the foot. */
+#glance .wl-front .wl-foot { display:flex; align-items:flex-end; justify-content:space-between; gap:var(--s-3); align-self:stretch; margin-top:auto; }
+#glance .wl-front .wl-foot .hole-title { margin-top:0; }
+#glance .wl-book > div { display:flex; flex-direction:column; gap:2px; }
+#glance .wl-caps { color:#f3f0e6; font:600 14px/1.25 var(--font-ui); letter-spacing:0; text-transform:none; text-shadow:0 1px 4px #06140dcc; }
+#glance .wl-book h2 { margin:0; color:#f3f0e6; }
+#glance .wl-book p { margin:0; color:#f3f0e6; font:600 14px/1.3 var(--font-ui); text-shadow:0 1px 4px #06140dcc; }
+#glance .wl-front .wl-foot .units { flex:none; box-shadow:0 0 0 2px var(--paper); }
+#glance .wl-front .weather:empty { display:none; }
+#glance .wl-est { margin:6px 0 0; color:#f3f0e6; font:600 14px/1.2 var(--font-ui); letter-spacing:.08em; text-transform:none; text-align:center; text-shadow:0 1px 4px #06140dcc; }
+/* Three plain promises, then the quiet way in for a golfer with a new phone. */
+#glance .wl-ticks { display:flex; flex-direction:column; align-items:flex-start; gap:var(--s-1); width:max-content; max-width:100%; margin:var(--s-3) auto 0; padding:0; list-style:none;
+  color:var(--ink2); font:var(--t-body-strong); font-size:16px; }
+#glance .wl-ticks li { display:flex; align-items:center; gap:var(--s-2); }
+#glance .wl-ticks svg, #glance .wl-chip svg, #glance .wl-go svg { flex:none; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+#glance .wl-ticks svg { color:var(--ink); }
+#glance .wl-link { display:flex; align-items:center; justify-content:center; width:100%; min-height:var(--tap); margin:var(--s-2) 0 0; padding:0 var(--s-2); border:0; background:none;
+  color:var(--ink); font:var(--t-title); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+#glance .wl-link:focus-visible { outline:3px solid var(--rg-focus); outline-offset:2px; }
+/* The name sheet: gold Continue, then a quiet "Skip for now" of the same size. */
+#glance .sign-in .wl-skip { display:flex; align-items:center; justify-content:center; width:100%; min-height:var(--btn-h); margin-top:var(--s-3); padding:0 var(--s-4);
+  border:var(--edge-w) solid var(--edge); border-radius:var(--r-btn); background:var(--raised); color:var(--ink); font:var(--t-action); font-weight:600; box-shadow:none; }
+#glance .sign-in .wl-skip::before, #glance .sign-in .wl-skip::after { content:none; }
+#glance .sign-in .wl-skip:active { background:var(--sage); }
+#glance .sign-in > .wl-link { margin-top:var(--s-3); }
+/* A new phone: three steps, what the copy holds, one gold button. */
+#glance .wl-restore { display:flex; flex-direction:column; gap:var(--s-4); width:100%; max-width:560px; margin:0 auto; padding:var(--s-4) var(--gutter) var(--s-6); color:var(--ink); }
+#glance .wl-back { display:inline-flex; align-items:center; gap:4px; align-self:flex-start; min-height:var(--tap); padding:0 14px 0 8px; border:1.5px solid var(--edge); border-radius:var(--r-2);
+  background:var(--raised); color:var(--ink); font:var(--t-title); cursor:pointer; }
+#glance .wl-back svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+#glance .wl-restore h1 { margin:0; font:var(--t-display-l); letter-spacing:var(--ls-display); text-wrap:balance; }
+#glance .wl-steps { margin:0; padding:0; list-style:none; }
+#glance .wl-steps li { display:flex; align-items:flex-start; gap:var(--s-3); padding:10px 0; font:var(--t-body); }
+#glance .wl-steps li.wl-step-line { border-top:1.5px solid var(--line); }
+#glance .wl-steps li > b { display:flex; align-items:center; justify-content:center; flex:none; width:30px; height:30px; border:2.5px solid var(--edge); border-radius:50%; font:700 16px/1 var(--font-ui); }
+#glance .wl-steps li > span { padding-top:2px; }
+#glance .wl-found { display:flex; flex-direction:column; gap:6px; padding:var(--s-4); border:1.5px solid var(--card-edge); border-radius:var(--r-card); background:var(--raised); font:var(--t-body-strong); }
+#glance .wl-chip { display:inline-flex; align-items:center; gap:6px; align-self:flex-start; min-height:var(--chip-h); padding:0 12px 0 10px; border:1.5px solid var(--blue); border-radius:var(--r-full);
+  background:var(--blue-soft); color:var(--blue); font:var(--t-label); font-weight:700; }
+#glance .wl-found-name { margin-top:2px; font:600 36px/1.1 var(--font-display); letter-spacing:var(--ls-display); }
+#glance .wl-go { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:var(--cta-h); padding:0 var(--s-4);
+  border:var(--edge-w) solid var(--gold-edge); border-radius:var(--r-btn); background:var(--gold); color:var(--gold-ink); box-shadow:0 3px 0 var(--gold-edge); font:var(--t-action-l); cursor:pointer; }
+#glance .wl-go:active { background:var(--gold-press); box-shadow:0 1px 0 var(--gold-edge); }
+#glance .wl-go:focus-within, #glance .wl-go:focus-visible { outline:3px solid var(--rg-focus); outline-offset:3px; }
+#glance .wl-go:disabled { opacity:.6; }
+#glance .wl-go input { display:none; }
+#glance .wl-quiet { display:flex; align-items:center; justify-content:center; width:100%; min-height:var(--btn-h); margin-top:calc(var(--s-1) * -1); border:var(--edge-w) solid var(--edge); border-radius:var(--r-btn);
+  background:var(--raised); color:var(--ink); font:var(--t-action); font-weight:600; cursor:pointer; }
+#glance .wl-quiet::before, #glance .wl-quiet::after { content:none; }
+#glance .wl-warn { display:flex; align-items:flex-start; gap:var(--s-2); margin:0; padding:10px 12px; border-left:6px solid var(--amber-ink); border-radius:var(--r-1); background:var(--amber-soft);
+  color:var(--amber-ink); font:var(--t-body-strong); font-size:16px; }
+#glance .wl-warn svg { flex:none; width:22px; height:22px; margin-top:1px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+#glance .wl-small { margin:0; color:var(--ink2); font:var(--t-label); text-align:center; }
+
+/* ---------- 10. Release 3 (package D, item 2, D1): text size on the front door (J1-1) and in "Who's playing" (J1-2) ---------- */
+/* Three A's, small to large, before any reading. The choice is the phone's (play/looks.js); the head line of index.html sets
+   data-text and --text-zoom before first paint. Zoom reaches the front door, the new-phone page and the sign-in sheet only:
+   never the guide's hole pages, whose 3D and plan canvases take taps. A page never lays out narrower than 320 px. */
+#glance .wl-text { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:var(--s-3); padding:var(--s-3) var(--s-4); }
+/* 42.0.7 (item 8): under 400 px wide the app cannot make text much larger (Largest is capped so a page stays 320 px wide):
+   one plain line under the choice says so. Hidden on wider screens, where every size is what it says. */
+#glance .wl-text-narrow { display:none; flex:1 0 100%; margin:0; color:var(--ink2); font:var(--t-label); text-align:center; text-wrap:balance; }
+@media (max-width:399.98px) { #glance .wl-text-narrow { display:block; } }
+#glance .sign-in .dialog-top .wl-text-narrow { text-align:left; }
+#glance .wl-text-label { color:var(--ink2); font:var(--t-label); }
+#glance .wl-sizes { display:flex; overflow:hidden; border:var(--edge-w) solid var(--ink); border-radius:var(--r-2); background:var(--raised); }
+#glance .wl-size { display:grid; place-items:center; width:56px; min-height:var(--tap); padding:0; border:0; border-radius:0; background:var(--raised); color:var(--ink); font-family:var(--font-ui); font-weight:700; line-height:1; }
+#glance .wl-size + .wl-size { border-left:var(--edge-w) solid var(--ink); }
+#glance .wl-size-0 { font-size:16px; } #glance .wl-size-1 { font-size:21px; } #glance .wl-size-2 { font-size:27px; }
+#glance .wl-size[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+#glance .sign-in .dialog-top:has(.wl-text) { position:static; display:flex; align-items:center; justify-content:space-between; gap:var(--s-3); margin:0 0 var(--s-3); }
+#glance .sign-in .dialog-top .wl-text { justify-content:flex-start; padding:0; }
+#glance .sign-in .dialog-top:has(.wl-text) ~ h2 { margin-right:0; }
+:root[data-text] #content > .welcome, :root[data-text] #content > .wl-restore, :root[data-text] dialog#sheet.gate .sheet-content { zoom:var(--text-zoom); }
+
+/* The cover and the controls are the two columns at the clubhouse.
+   The text size setting belongs with the controls at every width. */
+#glance .wl-front .wl-card{min-width:0;gap:20px;padding:clamp(22px,2.7vw,44px)}
+#glance .wl-card .wl-round-now{display:flex;align-items:baseline;justify-content:space-between;gap:5px 14px;flex-wrap:wrap;margin-bottom:-8px;line-height:1.28}
+#glance .wl-round-now strong{font:600 clamp(1.35rem,2.15vw,1.8rem)/1.08 var(--font-display);letter-spacing:-.035em;color:var(--ink)}
+#glance .wl-round-now span{color:var(--ink2);font:var(--t-label);font-size:.94rem}
+#glance .wl-front .wl-card .actions{margin:0}
+#glance .wl-try{padding:21px 22px 22px;border-radius:18px;border:1px solid var(--line);color:var(--ink);background:var(--paper)}
+#glance .wl-try h2{color:var(--ink);font:600 1.4rem/1.15 var(--font-display);letter-spacing:-.02em;margin:0}
+#glance .wl-try p{margin:7px 0 14px;font:400 15px/1.4 var(--font-ui);text-wrap:pretty;color:var(--ink2)}
+#glance .wl-try-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#glance .wl-try-head span{font:500 14px var(--font-ui);color:var(--muted)}
+#glance .wl-try-start{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--ink2);font:500 14px var(--font-ui);margin:0 0 12px}
+#glance .wl-try-start select{flex:1 1 11rem;min-width:0;max-width:100%;border:1px solid var(--edge);border-radius:14px;background:var(--raised);color:var(--ink);font:600 15px var(--font-ui);min-height:48px;padding:8px 12px}
+#glance .wl-try-start select:focus-visible,#glance .wl-field summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#glance .wl-trial-actions button[data-trial="score"]{grid-column:1/-1;background:transparent;color:var(--ink);border:1px solid var(--edge);min-height:48px;font:600 15px var(--font-ui)}
+#glance .wl-trial-actions button[data-trial="score"]:hover{background:var(--raised)}
+#glance .wl-trial-actions button[hidden]{display:none}
+#glance .wl-field{margin:8px 0 -7px;color:var(--ink2);font:400 14px/1.45 var(--font-ui)}
+#glance .wl-field summary{padding:12px 0;cursor:pointer;font-weight:600;color:var(--ink)}
+#glance .wl-field ol{padding:0 0 5px 1.25rem;margin:0}
+#glance .wl-field li+li{margin-top:7px}
+#glance .wl-trial-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#glance .wl-trial-actions button{border:1px solid var(--edge);border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:11px 6px;line-height:1.22;gap:3px;background:var(--raised);color:var(--ink);min-height:64px}
+#glance .wl-trial-actions b{font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+#glance .wl-trial-actions span{font-size:14px;font-weight:400;color:var(--muted)}
+#glance .wl-trial-actions button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#glance .wl-trial-actions button:hover{border-color:var(--ink)}
+#glance .wl-card .wl-text{justify-content:space-between;padding:0;gap:6px}
+#glance .wl-card .map-credits{margin-block:0}
+#glance .wl-card .wl-ticks{width:100%;margin:0;gap:3px}
+#glance .wl-card .wl-link{margin:-12px 0}
+@media(min-width:741px){
+ #glance .wl-front{grid-template-columns:minmax(0,1.16fr) minmax(352px,1fr);align-items:stretch}
+ #glance .wl-front .hero{min-height:clamp(540px,66svh,740px)}
+ #glance .wl-front .club-title h1{font-size:clamp(3.2rem,7.5vw,7.4rem)}
+ #glance .wl-front .wl-card{padding-block:29px}
+ #glance main:has(>.wl-front){padding-block:clamp(20px,4.4vh,48px)}
+}
+@media(max-width:980px){
+ #glance .wl-front .wl-card{padding:20px;gap:17px}
+ #glance .wl-try{padding:17px}
+ #glance .wl-trial-actions{gap:8px}
+}
+@media(max-width:740px){
+ #glance .wl-front .hero{flex:0 0 auto;min-height:clamp(232px,32svh,330px);padding:12px 17px 17px}
+ #glance .wl-front .club-title{margin:9px auto 16px}
+ #glance .wl-front .club-title h1{font-size:clamp(2.7rem,13.4vw,4.2rem)}
+ #glance .wl-front .wl-book h2{font-size:clamp(1.75rem,8vw,2.8rem)}
+ #glance .wl-front .wl-card{padding:16px;gap:16px}
+ #glance .wl-try h2{font-size:1.4rem}
+ #glance .wl-try p{margin:5px 0 13px}
+ #glance .wl-round-now span{font-size:.875rem}
+ #glance .wl-card .wl-size{width:46px}
+ #glance .wl-card .wl-text{justify-content:center;gap:9px 16px}
+}
+@media(max-width:375px){
+ #glance .wl-front .wl-card{padding:12px}
+ #glance .wl-try{padding:14px 12px}
+ #glance .wl-trial-actions b{font-size:1rem}
+ #glance .wl-trial-actions button{padding-inline:1px}
+ #glance .wl-card .wl-text{column-gap:8px}
+}
+
+/* Keep playable distances and tee identification as legible as the controls. */
+#glance .wl-front .wl-book p,
+#glance .directory-caption small,
+#glance .directory-single .directory-length,
+#glance .sign-in .name-field { font-size:16px; }
+#glance .directory-caption small { font-weight:600; }
+#glance .wl-front .wl-caps, #glance .sign-in p.note, #glance .view-hint { font-size:15px; }
+#glance .directory-single { flex-wrap:wrap; row-gap:4px; }
+#glance .directory-single-meta { font-size:16px; }
+
+/* Accommodate the actual guide width, including enlarged text on a phone. */
+@media(max-width:600px) {
+  #glance .hole-review { container: guide-hole / inline-size; }
+}
+@container guide-hole (max-width:340px) {
+  #glance .review-heading .back-guide { padding-inline:6px; font-size:15px; }
+  #glance .review-heading .back-guide::before { content:none; }
+  #glance .review-heading .hole-steps { gap:4px; }
+}
+@container guide-hole (max-width:350px) {
+  #glance .score-tee span { flex-direction:column; gap:3px; }
+  #glance .score-tee { gap:2px; }
+}

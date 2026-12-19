@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en-IE" id="glance">
+<head>
+<script>
+  // Keep assets relative to /play/ if the host serves a page alias with a final slash.
+  if (/\/play\/[^/]+\/$/.test(location.pathname)) {
+    history.replaceState(history.state, '', location.pathname.slice(0, -1) + location.search + location.hash);
+  }
+  /* Slice 1: Night is the default look; Daylight and Sun are opt-in via roscommon.look.v1 (play/looks.js keeps them in step). */ try { var d = document.documentElement, t = localStorage.getItem('roscommon.text-size.v1'), l = localStorage.getItem('roscommon.look.v1'), z = {large: 1.125, largest: 1.25}[t]; if (z) { d.dataset.text = t; d.style.setProperty('--text-zoom', String(Math.max(1, Math.min(z, Math.min(innerWidth, screen.width || innerWidth) / 320)))); } d.dataset.look = (l === 'daylight' || l === 'sun') ? l : 'dusk'; } catch (e) { document.documentElement.dataset.look = 'dusk'; }
+</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a110f"><meta name="color-scheme" content="dark light">
+<title>Roscommon Shot Tracker</title><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213" crossorigin>
+<link rel="stylesheet" href="shell.css?v=ux-r451213">
+<link rel="stylesheet" href="home-polish.css?v=ux-r451213">
+<link rel="stylesheet" href="review-polish.css?v=ux-r451213">
+<link rel="stylesheet" href="green-polish.css?v=ux-r451213">
+<link rel="stylesheet" href="elite.css?v=ux-r451213">
+<script src="../scenery12.js?v=ux-r451213"></script>
+<script defer src="../offline-register.js?v=ux-r451213"></script>
+</head>
+<body data-route="home">
+<main id="app">
+ <aside id="roundStorageWarning" class="round-storage-warning" aria-label="Round save problem" hidden>
+  <div role="alert"><strong>Round not saved to this device</strong><small>Keep this tab open. Download a backup to keep your changes.</small></div>
+  <div class="round-storage-actions"><button type="button" id="roundStorageExport">Download backup</button><button type="button" id="roundStorageRetry">Retry save</button></div>
+ </aside>
+ <section id="playPage" aria-label="The hole in play" hidden>
+  <header class="hud" id="hud" data-signal="preview" data-plays="false">
+   <div class="hud-main">
+    <div class="hud-holebox">
+     <button type="button" id="dockPrev" class="hud-arrow" aria-label="Previous hole"><i data-icon="left"></i></button>
+     <button type="button" id="holeBtn" class="hud-hole" aria-label="Go to a hole"><small>Hole</small><b id="holeNumber">1</b></button>
+     <button type="button" id="dockNext" class="hud-arrow" aria-label="Next hole"><i data-icon="right"></i></button>
+    </div>
+    <div class="hud-nums" id="hudNums" aria-expanded="false" data-mode="three" data-dim="false" role="button" tabindex="0" aria-label="Distances to the green. Tap to set today's pin">
+     <div class="num"><small>Front</small><b id="front">&mdash;</b><em id="frontPlays"></em></div>
+     <div class="num centre"><small id="centreLabel">Centre</small><b><span id="centre">&mdash;</span></b><em id="centrePlays"></em></div>
+     <div class="num"><small>Back</small><b id="back">&mdash;</b><em id="backPlays"></em></div>
+     <p id="hudWord" class="hud-word" hidden>On the green</p>
+     <div id="hudMark" class="hud-mark" hidden></div>
+     <span id="hudGreenCue" class="hud-green-cue" aria-hidden="true" hidden>View green &#8250;</span>
+    </div>
+   </div>
+   <div class="hud-row">
+    <span id="hudPar" class="hud-par"></span>
+    <span id="hudWind" class="hud-wind"></span>
+    <button type="button" id="countChip" class="count-chip" aria-label="Competition mode. Show available features" hidden><span><i data-icon="lock"></i>Comp</span></button>
+    <span class="hud-signal" role="status"><i class="hud-dot" aria-hidden="true"></i><span id="hudSignalText"></span></span>
+    <button type="button" class="hud-location" id="hudLocation" hidden><span id="hudLocationSource"></span><strong>Use my location</strong></button>
+    <button type="button" class="fairway-plays" id="fairwayPlays" aria-pressed="false" hidden>Plays-like</button>
+   </div>
+   <div id="focusNav" hidden>
+    <button type="button" id="focusGreen" aria-haspopup="dialog" aria-label="View green"><i data-icon="flagstick" aria-hidden="true"></i>Green</button>
+    <button type="button" id="focusBag" aria-haspopup="dialog" aria-label="Your pre-round club carries" hidden><i data-icon="bag" aria-hidden="true"></i>Bag</button>
+    <button type="button" id="focusCaddie" aria-pressed="false" aria-label="Caddie strategy" hidden><span class="fc-top"><i class="decade-dot green" aria-hidden="true"></i><b id="focusCaddieClub">Driver</b></span><small>Caddie</small></button>
+    <span id="focusSpreadSlot" hidden></span>
+    <button type="button" id="focusViews" aria-controls="liveViewTools" aria-expanded="false" aria-label="Plan, change view">Plan<i data-icon="down" aria-hidden="true"></i></button>
+   </div>
+   <div id="hudConditions" class="hud-conditions" hidden></div>
+   <div class="fairway-switch" id="fairwaySwitch" hidden><span id="fairwayTitle"></span><button type="button" id="fairwayToggle"></button></div>
+   <div id="editBanner" class="edit-banner" hidden><span>A saved round. Changes are kept.</span><button type="button" id="backRounds">Back to rounds</button></div>
+  </header>
+  <div id="liveViewTools" role="group" aria-label="Hole map controls" hidden>
+   <div id="shotPlacement" hidden><div role="status"><strong id="shotPlacementLabel"></strong><span id="shotPlacementHint"></span></div><button type="button" id="cancelShotPoint">Cancel</button><button type="button" id="confirmShotPoint" hidden disabled>Use this position</button></div>
+   <div class="trial-modes" role="group" aria-label="Viewpoint">
+    <button type="button" id="quickPlan" aria-pressed="false">Plan</button>
+    <button type="button" id="quick3d" aria-pressed="false">3D</button>
+    <button type="button" id="quickGround" aria-pressed="false">Ground</button>
+   </div>
+   <button type="button" id="quickRangefinder" role="switch" aria-label="Big numbers rangefinder view" aria-checked="false" hidden>Big numbers view<span aria-hidden="true">Off</span></button>
+   <button type="button" id="quickSatellite" role="switch" aria-label="Satellite imagery" aria-checked="false" hidden>Satellite imagery<span aria-hidden="true">Off</span></button>
+   <button type="button" id="quickGoogleKey" aria-haspopup="dialog" hidden>Google satellite<span>Add key</span></button>
+   <button type="button" id="quickGps" role="switch" aria-label="GPS location" aria-checked="false" hidden>GPS location<span aria-hidden="true">Off</span></button>
+   <button type="button" id="quickGlance" role="switch" aria-label="Large rangefinder numbers" aria-checked="false" hidden>Large numbers<span aria-hidden="true">Off</span></button>
+   <button type="button" id="quickHeight" role="switch" aria-label="3D terrain height" aria-checked="false" hidden>3D height<span aria-hidden="true">1×</span></button>
+   <button type="button" id="quickDropView" hidden>Drop a viewpoint</button>
+   <button type="button" id="quickDecade" role="switch" aria-checked="true" hidden>DECADE tee<span>On</span></button>
+       <button type="button" id="quickGainZone" role="switch" aria-label="Where shots gain strokes" aria-checked="false" hidden><span class="vt-pill" aria-hidden="true">Off</span><span class="vt-copy"><b>Where shots gain strokes</b><small>From the app’s scoring model</small></span></button>
+       <button type="button" id="quickTracer" hidden><span class="vt-pill">Play</span><span class="vt-copy"><b>▶ Shot tracer</b><small>Ball-flight preview</small></span></button>
+   <button type="button" id="quickFlyover" hidden><span class="vt-pill">Drone</span><span class="vt-copy"><b>▶ 3D flyover</b><small>Tee-to-green tour</small></span></button>
+   <button type="button" id="quickHoleTools" hidden><span class="vt-pill">Open</span><span class="vt-copy"><b>Hole tools</b><small>Hazards &amp; settings</small></span></button>
+   <div id="toolbarAids" class="toolbar-aids" role="group" aria-label="Shot aids" hidden>
+    <button type="button" id="toolbarCaddie" class="aid-switch" role="switch" aria-checked="false"><i data-icon="check" aria-hidden="true"></i><span class="aid-copy"><b>Caddie</b><small>Club &amp; line</small></span><span class="aid-state" aria-hidden="true"></span></button>
+    <button type="button" id="toolbarPlays" class="aid-switch" role="switch" aria-checked="false"><i data-icon="check" aria-hidden="true"></i><span class="aid-copy"><b>Plays-like</b><small>Wind &amp; slope</small></span><span class="aid-state" aria-hidden="true"></span></button>
+    <button type="button" id="toolbarLine" class="aid-switch" role="switch" aria-checked="true"><i data-icon="check" aria-hidden="true"></i><span class="aid-copy"><b>Line</b><small>Aim guide</small></span><span class="aid-state" aria-hidden="true"></span></button>
+    <button type="button" id="toolbarSpread" class="aid-switch" role="switch" aria-checked="true"><i data-icon="check" aria-hidden="true"></i><span class="aid-copy"><b>Spread</b><small>Dispersion</small></span><span class="aid-state" aria-hidden="true"></span></button>
+    <button type="button" id="moreAids" aria-haspopup="dialog">Shot aids<i data-icon="down"></i></button>
+   </div>
+   <p id="compRulesNote" class="comp-rules-note" hidden><i data-icon="lock" aria-hidden="true"></i><span>Competition rules · Caddie, Plays-like, 3D &amp; Slope locked</span></p>
+  </div>
+  <div class="map-wrap" id="mapWrap">
+   <div id="courseMap" aria-label="Hole map"></div>
+   <details id="focusWeather" hidden>
+    <summary title="Weather"><span id="focusWeatherIcon" aria-hidden="true"></span><span id="focusWeatherReading" class="sr-only">Weather</span><i data-icon="down" aria-hidden="true"></i></summary>
+   </details>
+   <div id="focusDistanceDock" hidden></div>
+   <div id="liveModelStage" hidden></div>
+   <section id="rangefinderStage" class="rf-stage" aria-label="Big numbers rangefinder" hidden></section>
+   <section id="groundCaption" aria-label="Ground distances" hidden>
+    <div id="groundLegs"></div>
+    <div class="ground-card-actions">
+     <button type="button" id="groundAction" hidden></button>
+     <button type="button" id="groundSample" hidden>Try sample carries</button>
+    </div>
+   </section>
+   <p id="modelStatus" role="status" hidden></p>
+   <p id="gpsStrip" class="gps-strip" role="status" hidden></p>
+   <div id="gainZoneBar" class="gz-live-bar" role="status" hidden><div class="gz-live-copy"></div><button type="button" id="gainZoneClose" class="gz-live-close" aria-label="Hide gain zone">&#x2715;</button></div>
+   <button type="button" id="caddieStrip" class="caddie-strip" aria-label="Caddie: why this aim" hidden></button>
+   <button type="button" id="flyoverControl" class="trial-floating" hidden>Play flyover</button>
+   <button type="button" id="trialFeatures" class="trial-floating map-tools" aria-haspopup="dialog" aria-label="Map tools" hidden><i data-icon="layers"></i>Map tools</button>
+   <button type="button" id="planMarkStrategy" class="plan-mark-strategy" aria-haspopup="dialog" hidden><span></span><i data-icon="chevron" aria-hidden="true"></i></button>
+   <button type="button" id="quickShots" class="trial-floating" aria-haspopup="dialog" hidden>Shots</button>
+   <button type="button" id="quickOrigin" class="trial-floating" hidden><i id="viewpointPin" data-icon="pin" aria-hidden="true" hidden></i><span id="quickOriginLabel">Drop a viewpoint</span></button>
+   <button type="button" id="viewBtn" class="map-layers" aria-haspopup="dialog" aria-label="Map tools"><i data-icon="layers"></i></button>
+   <div id="mapTop" class="map-top"></div>
+   <div class="move-prompt" id="mapPrompt" hidden><span id="mapPromptText" role="status"></span><button type="button" id="viewpointTee" hidden>Back to tee</button><button type="button" id="cancelPoint">Cancel</button><button type="button" id="useRecoveredGps" hidden>Use GPS</button></div>
+   <div id="mapCards" class="map-cards"></div>
+   <div id="hole1Tip" class="hole1-tip" role="status" hidden><span>Tap the fairway to measure · Tap the flag for green · Open <b>Plan</b> for 3D &amp; Flyover</span><button type="button" id="hole1TipClose" aria-label="Dismiss tip">Got it</button></div>
+   <button type="button" id="wholeBtn" class="whole-pill" hidden><i data-icon="expand"></i><span id="fitLabel">Whole hole</span></button>
+  </div>
+  <button type="button" class="practice-landing-map" id="practiceLandingMap" hidden><i data-icon="pin"></i>Choose landing on map</button>
+  <nav class="bar bar-round" id="roundBar" aria-label="In the round">
+   <button type="button" id="homeBtn" class="bar-item" aria-label="Home, your rounds, stats and bag"><i data-icon="home"></i><span>Home</span></button>
+   <button type="button" id="shotsBtn" class="bar-item" aria-pressed="false" hidden><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18.5" r="2"/><circle cx="12" cy="11.5" r="2"/><circle cx="19" cy="5" r="2"/><path d="m6.5 17 4-4m3-3 4-3.5"/></svg></i><span>Shots</span><b id="shotsBadge" class="badge" hidden></b></button>
+   <div class="track-controls">
+    <button type="button" id="trackBtn" class="bar-track" data-kind="track"><i id="trackIcon"></i><span id="trackText">Track</span><b id="trackBadge" class="badge" hidden></b></button>
+    <button type="button" id="trackClubBtn" aria-label="Track with another club" aria-haspopup="dialog" hidden><i data-icon="down"></i></button>
+   </div>
+   <button type="button" id="cardBtn" class="bar-item" aria-pressed="false"><i data-icon="card"></i><span>Card</span></button>
+   <span class="bar-retired" hidden>
+    <button type="button" id="bagBtn" class="bar-item" aria-pressed="false" tabindex="-1"><i data-icon="bag"></i><span>Bag</span></button>
+    <button type="button" id="statsBtn" class="bar-item" aria-pressed="false" tabindex="-1"><i data-icon="stats"></i><span>Stats</span></button>
+    <button type="button" id="roundBtn" class="bar-item" aria-pressed="false" tabindex="-1"><i data-icon="grid"></i><span>Round</span></button>
+   </span>
+  </nav>
+ </section>
+ <header id="siteHead" class="site-head" hidden><a class="site-brand" href="#home" aria-label="Roscommon Golf Club player home"><img src="icons/crest.webp" alt="" width="160" height="204"><span>Roscommon</span></a><button type="button" id="profileBtn" class="site-profile" aria-label="Your profile and settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></svg><span id="profileName">Profile</span></button></header>
+ <section id="pageRoot" hidden></section>
+ <div id="roundRow" class="round-row-bar" role="region" aria-label="Round in play" hidden><span id="roundRowText"></span><button type="button" id="roundRowBtn"></button></div>
+ <nav class="bar bar-tabs" id="tabBar" aria-label="Main" hidden>
+  <button type="button" data-tab="home"><i data-icon="home"></i><span>Home</span><b id="homeDot" class="tab-dot" aria-hidden="true" hidden></b></button>
+  <button type="button" data-tab="rounds"><i data-icon="rounds"></i><span>Rounds</span></button>
+  <button type="button" data-tab="stats"><i data-icon="stats"></i><span>Stats</span></button>
+  <button type="button" data-tab="bag"><i data-icon="bag"></i><span>Bag</span></button>
+ </nav>
+</main>
+<div id="undoBar" class="undo-bar" role="status" hidden></div>
+<div id="savedScoreStatus" class="sr-only" role="status"></div>
+<div id="shotLandingStatus" class="sr-only" role="status"></div>
+<div id="toast" class="app-toast" role="status"></div>
+<!-- All tracker modules share the same shot model, including imports from earlier releases. -->
+<script type="importmap">
+{"imports":{"../survey/hole-2.js?v=ux-r451213":"../survey/hole-2-shared-pond.js?v=ux-r451213"}}
+</script>
+<script type="module">
+function profileReady() {
+  try {
+    const signedIn = (localStorage.getItem('qr-welcome-member') ?? sessionStorage.getItem('qr-welcome-member')) === 'sample';
+    return signedIn && !!JSON.parse(localStorage.getItem('roscommon.player.profile.v1') || '{}')?.name;
+  } catch { return false; }
+}
+import {testCase,isRetiredWalkEntry, phoneTrialHole} from './device-storage.js?v=ux-r451213';
+const isolatedEntry = !!phoneTrialHole() || !!testCase;
+if(testCase) await (await import('./release-sample.js?v=ux-r451213')).beginTest();
+if (isRetiredWalkEntry()) {
+  location.replace('./walk-test-retired.html');
+} else if (isolatedEntry || profileReady()) {
+  await import('./app.js?v=ux-r451213');
+  window.addEventListener('pageshow', event => { if (!isolatedEntry && event.persisted && !profileReady()) location.replace('../#player'); });
+  window.addEventListener('storage', event => {
+    if (!isolatedEntry && event.key === 'qr-welcome-member' && !profileReady()) location.replace('../#welcome');
+  });
+} else if (location.hash==='#bag/accuracy/7i/example') {
+  // Guest preview renders only synthetic shots. Leave profile and round storage untouched.
+  const {renderClubPattern}=await import('./iron-pattern-view.js?v=ux-r451213');
+  const root=document.getElementById('pageRoot');
+  document.body.dataset.route='bag';
+  root.hidden=false;
+  renderClubPattern(root,{tab:'bag',example:true,unit:'m',go:()=>location.assign('../#welcome')});
+  root.querySelector('[data-go="bag"]').lastChild.textContent=' Home';
+  window.addEventListener('hashchange',()=>location.reload());
+} else location.replace(new URLSearchParams(location.search).has('start') ? '../#round' : '../#player');
+</script>
+</body></html>

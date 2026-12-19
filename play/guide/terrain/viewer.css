@@ -1,0 +1,12 @@
+@font-face{font-family:DM;src:url(../../../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:500 14px DM,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#e4ede8;color:#17372c;overflow:hidden}
+#ground{grid-row:2;min-height:0;position:relative}
+.toolbar{grid-row:1;display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;padding:6px 10px;background:#edf1eb}
+.toolbar div{display:flex;gap:2px}
+button{min-height:44px;font:inherit;border:1px solid #b7c6bc;background:#fffef8;color:#17372c;padding:4px 10px;border-radius:9px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#204b3a;border-color:#204b3a}
+footer{grid-row:3;display:flex;flex-wrap:wrap;gap:2px 12px;padding:3px 8px;font-size:11px}
+a{color:inherit}
+#message{position:absolute;top:56px;left:8px;right:8px;width:fit-content;background:#17372c;color:white;padding:6px 10px;border-radius:6px}

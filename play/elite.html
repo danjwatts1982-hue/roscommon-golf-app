@@ -1,0 +1,52 @@
+<!doctype html>
+<html id="glance" lang="en-IE" data-look="dusk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091410">
+<title>Roscommon Golf Club · Sample round</title>
+<link rel="icon" href="icons/crest.webp">
+<link rel="stylesheet" href="shell.css?v=ux-r451213">
+<link rel="stylesheet" href="elite.css?v=ux-r451213">
+<script type="importmap">{"imports":{"../survey/hole-2.js?v=ux-r451213":"../survey/hole-2-shared-pond.js?v=ux-r451213"}}</script>
+</head>
+<body data-route="elite">
+<main id="app"><section id="pageRoot"><p role="status">Opening your sample round…</p></section><nav class="e-nav" aria-label="Sample navigation"></nav></main>
+<script type="module">
+import {renderElite,eliteRoute} from './elite.js?v=ux-r451213';
+import {applyLooks} from './looks.js?v=ux-r451213';
+import {icon} from './ui.js?v=ux-r451213';
+applyLooks();
+const root=document.querySelector('#pageRoot'), nav=document.querySelector('nav');
+const tabs={home:'menu',rounds:'complete',stats:'path',bag:'baglist'};
+nav.innerHTML=Object.keys(tabs).map(t=>'<button data-tab="'+t+'">'+icon(t)+'<span>'+t[0].toUpperCase()+t.slice(1)+'</span></button>').join('');
+function navigate(path) {
+ if(path==='home'){location.assign('../#welcome');return}
+ if(!path.startsWith('elite/'))path=eliteRoute(tabs[path]||'menu',{},true);
+ if(location.hash==='#'+path)return;
+ history.pushState({demoDepth:(history.state?.demoDepth||0)+1},'', '#'+path);
+ draw();
+}
+nav.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const [, , screen,hole,club]=location.hash.slice(1).split('/');
+ let name;try{name=decodeURIComponent(club||'7i')}catch{name='7i'}
+ navigate(eliteRoute(tabs[b.dataset.tab],{hole:Number(hole)||4,club:screen==='club'?name:'7i'},true))
+};
+function draw(){
+ const parts=location.hash.slice(1).split('/');
+ const screen=parts[2]||'complete';
+ nav.hidden=screen==='replay';
+ for(const b of nav.children)b.setAttribute('aria-current',tabs[b.dataset.tab]===screen||b.dataset.tab==='bag'&&screen==='club'||b.dataset.tab==='stats'&&['gain','week'].includes(screen)?'page':'false');
+ renderElite(root,parts,{standalone:true,navigate,rememberHole:hole=>{
+   parts[3]=String(hole);history.replaceState(history.state,'','#'+parts.join('/'))
+ },back:()=>{
+  if(history.state?.demoDepth)history.back();
+  else if(screen==='menu')navigate('home');
+  else navigate(eliteRoute('menu',{},true))
+ }});
+}
+if(!location.hash)history.replaceState({demoDepth:0},'', '#'+eliteRoute('complete',{},true));
+window.addEventListener('hashchange',draw);
+draw();
+</script>
+</body></html>

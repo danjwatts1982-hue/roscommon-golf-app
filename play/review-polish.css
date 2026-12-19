@@ -1,0 +1,54 @@
+/* Saved and off-hole corrections use their own header. Keep the editing
+   surface independent of the active round and the GPS instructions. */
+#app #playPage.review91 #hud {
+ display:block!important;position:relative;inset:auto;min-height:0;height:auto;
+ background:var(--paper);color:var(--ink);border:0;border-bottom:1px solid var(--line);
+ padding:calc(6px + env(safe-area-inset-top)) 10px 6px;box-shadow:none
+}
+#app #playPage.review91 #hud > :not(#reviewHead91) {display:none!important}
+#reviewHead91:not([hidden]) {display:flex;align-items:center;gap:10px;font:500 15px/1.2 var(--font-ui)}
+#reviewHead91 button:not([hidden]) {min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px 8px;border:1px solid var(--edge);background:var(--raised);border-radius:11px;color:var(--ink);font:600 15px/1.15 var(--font-ui)}
+#reviewHead91 .ic {width:17px;height:17px}
+#reviewHead91 .reviewHole91 {flex:1;min-width:0}
+#reviewHead91 strong,#reviewHead91 small {display:block;text-wrap:balance}
+#reviewHead91 strong {font-weight:650;font-size:18px}
+#reviewHead91 small {color:var(--ink2);font-size:14px;margin-top:3px}
+#reviewHead91 .reviewScore91 .ic {color:var(--violet)}
+#app #playPage.review91 #liveViewTools {background:var(--paper);color:var(--ink);padding:4px 10px}
+#app #playPage.review91 .trial-modes {background:var(--raised);border-color:var(--edge);border-radius:12px}
+#app #playPage.review91 .trial-modes button {color:var(--ink);background:var(--raised);border-color:var(--line);min-height:44px}
+#app #playPage.review91 .trial-modes button[aria-pressed=true] {background:var(--violet);color:var(--on-violet)}
+#app #playPage.review91 #roundBar {background:var(--paper);color:var(--ink)}
+#app #playPage.review91 #roundBar #trackBtn {background:var(--gold);color:var(--gold-ink);box-shadow:none;border:0;border-radius:14px}
+#app #playPage.review91 #roundBar #trackText {color:var(--gold-ink)}
+#app #playPage.review91.reviewPanel91 #roundBar {display:none!important}
+#app #playPage.review91 .shot-review-panel {background:var(--page);border:1px solid var(--edge);color:var(--ink);border-radius:18px;max-height:54dvh;overflow-y:auto;overscroll-behavior:contain}
+#app #playPage.review91 .shot-review-panel header {display:flex;align-items:center;gap:4px 8px}
+#app #playPage.review91 .shot-review-panel header h2 {min-width:100px;font-size:18px;line-height:1.15}
+#app #playPage.review91 .shot-review-panel header .sr-action {padding-inline:6px;min-height:44px}
+#app #playPage.review91 .shot-review-panel .sr-sync-card {background:var(--raised);color:var(--ink);border:1px solid var(--line);flex-wrap:wrap}
+#app #playPage.review91 .shot-review-panel .sr-sync-btn {background:var(--gold);color:var(--gold-ink);border:0}
+#app #playPage.review91 #mapCards:has(.shot-review-panel) {bottom:calc(8px + env(safe-area-inset-bottom) + var(--undo-h));left:6px;right:6px}
+@media(max-width:365px) {
+ #reviewHead91:not([hidden]) {gap:6px}
+ #reviewHead91 strong {font-size:16px}
+ #reviewHead91 button:not([hidden]) {padding:4px 6px;font-size:14px}
+ #reviewHead91 .reviewScore91 .ic {display:none}
+}
+#glance body[data-route=play]:has(#playPage.reviewPanel91) #undoBar:not(.in-sheet) {bottom:calc(8px + env(safe-area-inset-bottom))!important}
+#app #playPage.review91 #roundBar #trackBtn {background:var(--gold)!important;color:var(--gold-ink)!important}
+#app #playPage.review91 .shot-review-panel .sr-clubs {grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:5px}
+#app #playPage.review91 .shot-review-panel .sr-clubs button {overflow-wrap:anywhere;white-space:normal}
+#app #playPage.review91 .shot-review-panel .sr-rows {max-height:unset;overflow:visible}
+#app #playPage.review91 .shot-review-panel .sr-putts-green {white-space:nowrap;padding-inline:5px}
+#app #playPage.review91 .shot-review-panel .sr-putts-bar {gap:4px;padding-inline:5px}
+#app #playPage.review91 .shot-review-panel .sr-step-btn {min-width:44px}
+#app #playPage.review91 .shot-review-panel .sr-sync-btn {max-width:100%;white-space:normal}
+@media(max-width:370px) {
+ #app #playPage.review91 .shot-review-panel[data-mode=shots] header h2 {position:absolute;width:1px;height:1px;min-width:0;clip-path:inset(50%);overflow:hidden}
+ #app #playPage.review91 .shot-review-panel header .sr-done {margin-left:auto}
+ #app #playPage.review91 .shot-review-panel .sr-add {white-space:normal;flex:1}
+}
+#app #playPage.review91 #mapCards:has(.shot-review-panel) {width:auto;max-width:none;transform:none;margin-inline:auto}
+#app #playPage.review91 #mapCards .shot-review-panel {width:min(100%,32rem);margin-inline:auto}
+#app #playPage.review91 .shot-review-panel .sr-clubs {grid-template-columns:repeat(4,minmax(0,1fr))}

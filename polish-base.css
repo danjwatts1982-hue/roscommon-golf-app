@@ -1,0 +1,67 @@
+/* Shared polish: the few rules both sites share. Loaded after each site's own styles and before its
+   polish-*.css files. Owner: package 1. What is here: the older font names, tabular figures, the focus ring,
+   press feedback and the tee disc. The rules for the tee disc are the only ones that set a size. */
+
+/* Older family names pointed at Hanken Grotesk so legacy rules and canvas calls never fetch retired font files. */
+@font-face { font-family:"DM Sans"; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format("woff2"); }
+@font-face { font-family:DM; font-weight:400; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format("woff2"); }
+@font-face { font-family:DM; font-weight:600; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format("woff2"); }
+@font-face { font-family:DM; font-weight:700; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format("woff2"); }
+@font-face { font-family:Instrument; font-weight:400; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format("woff2"); }
+@font-face { font-family:Instrument; font-weight:401 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format("woff2"); }
+@font-face { font-family:"Instrument Serif"; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format("woff2"); }
+@font-face { font-family:"Gelasio"; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format("woff2"); }
+@font-face { font-family:Fraunces; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format("woff2"); }
+@font-face { font-family:Figures; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format("woff2"); }
+@font-face { font-family:Body; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format("woff2"); }
+@font-face { font-family:"Atkinson Hyperlegible Next"; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format("woff2"); }
+
+:root { --rg-focus:var(--ink); --rg-focus-gap:var(--raised); }
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+
+/* Tabular, lining figures everywhere, so a number never shifts sideways when it changes.
+   It cannot simply be inherited from <body>: every `font:` shorthand in the older files resets font-variant-numeric
+   on the element it styles, and there are several hundred of them. So this is set on every element, and the
+   selector is weighted above those rules on purpose (:is() takes the weight of its heaviest branch; the second
+   branch matches nothing). To opt one element out, set font-variant-numeric on it with a selector of five ids or more,
+   or ask package 1. */
+:is(#glance, #_#_#_#_#_) * { font-variant-numeric:var(--num); }
+a, button, summary, label, input, select, textarea, [role=button], [role=switch], [tabindex] { -webkit-tap-highlight-color:transparent; }
+::selection { background:#e8bf4d99; color:var(--ink); }
+
+/* One focus ring, for keyboards and switch controls: 3 px of ink with a paper gap on light surfaces, paper with a
+   night gap on dark ones. Never blue (blue means saved) and never gold (gold is the main action). Older rules keep
+   their own offsets; the colour is forced. */
+:where(button,a,input,select,textarea,summary,canvas,[role=button],[role=switch],[tabindex]):focus-visible {
+  outline:3px solid var(--rg-focus); outline-offset:2px; box-shadow:0 0 0 2px var(--rg-focus-gap);
+}
+:focus-visible { outline-color:var(--rg-focus)!important; }
+:is(#roundBar,#tabBar,#roundRow,#undoBar,#toast,#mapWrap,.band,.map-card.dark,.hero,.ph-cover,.art,.directory-art,.round-detail-band) { --rg-focus:var(--on-ink); --rg-focus-gap:var(--night); }
+
+/* Tee discs, for both sites: a fill, an ink ring and a letter, so a tee never depends on colour alone.
+   New markup: <i class="tee-disc tee-disc-white" aria-hidden="true"></i> (blue, white, green, red), 28 px.
+   Old markup is covered where it stands, at 24 px: .ph-dot-<tee> (player home), .hs-dot-<tee> (setup sheets),
+   .swatch.<tee> (guide). The name of the tee must still be written beside the disc or be in its control's label. */
+#glance :is(.tee-disc,.ph-dot,.hs-dot,.swatch) { display:inline-grid; place-items:center; flex:none; box-sizing:border-box; width:24px; height:24px; margin:0; vertical-align:middle;
+  border:2px solid var(--ink); border-radius:50%; box-shadow:none; font:700 14px/1 var(--font-ui); font-style:normal; letter-spacing:0; text-transform:none; }
+#glance .tee-disc { width:28px; height:28px; }
+#glance :is(.tee-disc-blue,.ph-dot-blue,.hs-dot-blue,.swatch.blue) { background:var(--tee-blue); color:var(--tee-blue-ink); }
+#glance :is(.tee-disc-white,.ph-dot-white,.hs-dot-white,.swatch.white) { background:var(--tee-white); color:var(--tee-white-ink); }
+#glance :is(.tee-disc-green,.ph-dot-green,.hs-dot-green,.swatch.green) { background:var(--tee-green); color:var(--tee-green-ink); }
+#glance :is(.tee-disc-red,.ph-dot-red,.hs-dot-red,.swatch.red) { background:var(--tee-red); color:var(--tee-red-ink); }
+#glance :is(.tee-disc-blue,.ph-dot-blue,.hs-dot-blue,.swatch.blue)::after { content:"B"; }
+#glance :is(.tee-disc-white,.ph-dot-white,.hs-dot-white,.swatch.white)::after { content:"W"; }
+#glance :is(.tee-disc-green,.ph-dot-green,.hs-dot-green,.swatch.green)::after { content:"G"; }
+#glance :is(.tee-disc-red,.ph-dot-red,.hs-dot-red,.swatch.red)::after { content:"R"; }
+/* on an ink surface (a chosen tee button in the guide, or add .on-ink to the parent) the ring turns to paper */
+#glance :is(.score-tee[aria-pressed=true],.on-ink) :is(.tee-disc,.swatch,.ph-dot,.hs-dot) { border-color:var(--on-ink); }
+
+/* Press feedback. A filter, not a transform: scaling a pressed button makes taps near its edge miss, and the map
+   moves its labels with transforms. In at once, out over 140 ms. */
+:where(button,summary,a.btn,[role=button],[role=switch]) { transition:filter var(--rg-dur-fast) var(--rg-ease-out); }
+:where(button,summary,a.btn,[role=button],[role=switch]):active { filter:brightness(.93); transition-duration:0s; }
+:where(button):disabled:active, :where([aria-disabled=true]):active { filter:none; }
+
+/* Entrances the polish files share. */
+@keyframes rg-rise { from { opacity:0; translate:0 var(--rg-rise); } }
+@keyframes rg-fade { from { opacity:0; } }

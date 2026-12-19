@@ -1,0 +1,19 @@
+.map-credits {
+  color: var(--rg-ink, #17392c);
+  font: 400 .9375rem/1.5 var(--font-ui, system-ui);
+  border-top: 1px solid var(--rg-line, #cbd4c8);
+  margin: 12px 0 0;
+}
+.map-credits summary {
+  min-height: 48px;
+  padding: 11px 2px;
+  box-sizing: border-box;
+  font-weight: 600;
+  cursor: pointer;
+}
+.map-credits p { margin: 0 0 .75rem; }
+.map-credits a { color: inherit; text-decoration: underline; }
+.course-map-credit.credit-intro:not(:focus) {
+  animation: hide-map-credit 0s 6s forwards;
+}
+@keyframes hide-map-credit { to { visibility: hidden; } }

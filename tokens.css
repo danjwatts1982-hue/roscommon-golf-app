@@ -1,0 +1,258 @@
+/* Roscommon design tokens: one place for what both sites share. Loaded before every other stylesheet.
+   Slice 1 (Release 45.12.13): Night (default), Daylight, and Sun themes with Hanken Grotesk typography.
+   Colour grammar, never broken:
+     gold   = the one main action on a screen (one gold button per screen)
+     violet = the Caddie talking (club, target, plays-like, est. score; never in competition)
+     blue   = saved, tracked, measured, done
+     petrol = better, rust = worse (always with a sign, arrow or word as well; never red against green)
+     amber  = a warning, always with words */
+
+/* ---- Face: Hanken Grotesk variable (latin), OFL licence in fonts/HANKEN-GROTESK-OFL.txt ---- */
+@font-face {
+  font-family:"Hanken Grotesk";
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+  src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451213) format("woff2");
+}
+
+/* ---- Night (primary default look) ----
+        Written as :root:root so it wins over any legacy :root alias block.
+        Applies across all routes (clubhouse, sheets, and play). ---- */
+:root:root,
+:root:root[data-look="dusk"],
+:root:root[data-look="night"],
+[data-preview-look="dusk"],
+[data-preview-look="night"] {
+  color-scheme:dark;
+  /* surfaces */
+  --page:#0a110f;         /* ground: page behind everything */
+  --paper:#111a17;        /* surface: bars, headers, grouped rows, tiles */
+  --raised:#18241f;       /* raised: cards and lifted controls */
+  --rg-well:#0d1613;      /* sunken: segmented tracks, off switches, empty progress bars */
+  --sage:#1c1736;         /* advice / caddie surface (violet-soft) */
+  /* ink */
+  --ink:#f3f0e6;          /* primary words, numbers, icon strokes, chosen segment fill */
+  --ink2:#cdd6cd;         /* secondary words, front and back distances */
+  --muted:#a3b3a7;        /* labels and captions */
+  --line:#24332c;         /* hairlines between rows and 1px card edges */
+  --edge:#62796c;         /* quiet control outline (3:1+) */
+  --card-edge:#24332c;    /* card outline in Night */
+  /* gold: the one main action */
+  --gold:#e4c780;
+  --gold-press:#cfb062;
+  --gold-edge:#b89a4a;
+  --gold-ink:#1f1804;
+  --gold-hi:#fff3c9;
+  /* violet: the Caddie talking (never in competition) */
+  --violet:#a995ff;
+  --violet-soft:#1c1736;
+  --on-violet:#150d36;
+  /* blue: saved, tracked, measured, done */
+  --blue:#a9c8ff;
+  --blue-soft:#13294d;
+  --on-blue:#0a1f44;
+  --navy:#13294d;
+  --blue-on-dark:#a9c8ff;
+  --blue-on-dark-ink:#0a1f44;
+  /* better and worse */
+  --petrol:#8fd3e8;
+  --petrol-soft:#0f3640;
+  --rust:#ffb38a;
+  --rust-soft:#3f2216;
+  /* warning */
+  --amber-ink:#f3cd85;
+  --amber-soft:#3d2f12;
+  /* course green: live GPS dot */
+  --fair:#8cc873;
+  /* chrome & overlays */
+  --night:#060b0a;
+  --on-ink:#0a110f;       /* dark text when sitting on a light --ink fill */
+  --on-ink2:#cdd6cd;
+  --on-night:#dfe7dc;     /* light text on dark dock/bands */
+  --rg-on-ink:#f3f0e6;
+  --rg-on-ink-2:#cdd6cd;
+  --rg-on-night-2:#cdd6cd;
+  --scrim:#000000b3;
+  --rg-float:#0a110fe8;
+  --rg-tint-ink:#ffffff14;
+  --rg-tint-light:#ffffff1a;
+  --rg-wash:#ffffff14;
+  --rg-wash-night:#ffffff1f;
+  --edge-w:1px;
+  --elev-1:0 0 0 1px var(--line);
+  --elev-2:0 0 0 1px var(--line),0 8px 24px #00000080;
+  --elev-float:0 6px 18px #00000066;
+  --elev-sheet:0 -1px 0 var(--line);
+  --gold-shadow:0 0 0 1px var(--gold-edge);
+  --gold-pressed:0 0 0 1px var(--gold-edge);
+  /* tee discs */
+  --tee-blue:#1f5fc4;  --tee-blue-ink:#ffffff;
+  --tee-white:#ffffff; --tee-white-ink:#0f2d23;
+  --tee-green:#7ab530; --tee-green-ink:#0b1a0f;
+  --tee-red:#a80f3a;   --tee-red-ink:#ffffff;
+  /* fallback plan map palette (Night) */
+  --m-rough:#17362c; --m-trees:#10281f; --m-fair:#4f8a4b; --m-tee:#5e9a58; --m-green:#8cc873;
+  --m-sand:#e3cd98; --m-water:#3f7fa6; --m-stroke:#00000055;
+}
+
+/* ---- Daylight (second look) ---- */
+:root:root[data-look="daylight"],
+[data-preview-look="daylight"] {
+  color-scheme:light;
+  /* surfaces */
+  --page:#f0f0e7;
+  --paper:#fbf9f1;
+  --raised:#fffdf6;
+  --rg-well:#e8ecdf;
+  --sage:#ece7fb;
+  /* ink */
+  --ink:#0f2d23;
+  --ink2:#2b4338;
+  --muted:#3f5448;
+  --line:#d3d8c9;
+  --edge:#657868;
+  --card-edge:#d3d8c9;
+  /* gold */
+  --gold:#e8bf4d;
+  --gold-press:#d9ac34;
+  --gold-edge:#6f5311;
+  --gold-ink:#1f1804;
+  --gold-hi:#fff3c9;
+  /* violet */
+  --violet:#5a3fc0;
+  --violet-soft:#ece7fb;
+  --on-violet:#ffffff;
+  /* blue */
+  --blue:#0f3d82;
+  --blue-soft:#dbe7fb;
+  --on-blue:#ffffff;
+  --navy:#132a55;
+  --blue-on-dark:#a9c8ff;
+  --blue-on-dark-ink:#0a1f44;
+  /* better and worse */
+  --petrol:#00566e;
+  --petrol-soft:#d9edf2;
+  --rust:#943509;
+  --rust-soft:#f8e4d8;
+  /* warning */
+  --amber-ink:#5a2e00;
+  --amber-soft:#f6e9c8;
+  /* course green */
+  --fair:#2f6b3f;
+  /* chrome & overlays */
+  --night:#0d1815;
+  --on-ink:#fffdf6;
+  --on-ink2:#c7d3c8;
+  --on-night:#dfe7dc;
+  --rg-on-ink:#fffdf6;
+  --rg-on-ink-2:#c7d3c8;
+  --rg-on-night-2:#c7d3c8;
+  --scrim:#0d181599;
+  --rg-float:#fbf9f1f2;
+  --rg-tint-ink:#0f2d231f;
+  --rg-tint-light:#ffffff1a;
+  --rg-wash:#0f2d2314;
+  --rg-wash-night:#ffffff1f;
+  --edge-w:2px;
+  --elev-1:0 0 0 1.5px var(--card-edge);
+  --elev-2:0 0 0 2px var(--ink),0 8px 20px #0f2d2333;
+  --elev-float:0 6px 18px #0f2d2340;
+  --elev-sheet:0 -2px 0 var(--ink);
+  --gold-shadow:0 0 0 2px var(--gold-edge),0 3px 0 2px var(--gold-edge);
+  --gold-pressed:0 0 0 2px var(--gold-edge);
+  /* fallback plan map palette (Daylight) */
+  --m-rough:#dfe6cd; --m-trees:#b4c69d; --m-fair:#a5cd7f; --m-tee:#8dbb68; --m-green:#62a552;
+  --m-sand:#f2dba8; --m-water:#7fb9de; --m-stroke:#0f2d2340;
+}
+
+/* ---- Sun (high-contrast bright-sunlight look, preserved) ---- */
+:root:root[data-look="sun"],
+[data-preview-look="sun"] {
+  color-scheme:light;
+  --paper:#ffffff; --page:#f3f4f1; --raised:#ffffff; --rg-well:#e9ece4; --sage:#f1ecff;
+  --ink:#0b0f0d; --ink2:#262d29; --muted:#3e4842; --line:#b3bab2; --edge:#5d6861; --card-edge:#5d6861;
+  --gold:#ffd400; --gold-edge:#0b0f0d; --gold-ink:#0b0f0d; --gold-press:#e6bf00;
+  --violet:#4a2fb0; --violet-soft:#f1ecff; --on-violet:#ffffff;
+  --blue:#0f3d82; --blue-soft:#dbe7fb; --on-blue:#ffffff; --navy:#132a55;
+  --petrol:#00566e; --petrol-soft:#d9edf2; --rust:#943509; --rust-soft:#f8e4d8;
+  --amber-ink:#5a2e00; --amber-soft:#f6e9c8;
+  --fair:#1f5a32;
+  --night:#0d1815; --on-ink:#ffffff; --on-ink2:#c7d3c8; --on-night:#dfe7dc;
+  --rg-on-ink:#ffffff; --rg-on-ink-2:#c7d3c8; --rg-on-night-2:#c7d3c8;
+  --rg-float:#fffffff5; --rg-tint-ink:#0b0f0d1f; --rg-wash:#0b0f0d14;
+  --edge-w:3px;
+  --elev-1:0 0 0 2px var(--card-edge);
+  --elev-2:0 0 0 2px var(--ink),0 8px 20px #0b0f0d33;
+  --elev-float:0 6px 18px #0b0f0d40;
+  --elev-sheet:0 -2px 0 var(--ink);
+  --scrim:#0b0f0d99;
+  --m-rough:#eef0ea; --m-trees:#c9cec4; --m-fair:#b9d99a; --m-tee:#8dbb68; --m-green:#5fa64e;
+  --m-sand:#f2dba8; --m-water:#7fb9de; --m-stroke:#0b0f0d;
+}
+
+:root {
+  /* ---- Legacy alias mapping ---- */
+  --rg-page:var(--page); --rg-paper:var(--paper); --rg-raised:var(--raised);
+  --rg-ink:var(--ink); --rg-ink-2:var(--ink2); --rg-muted:var(--muted); --rg-night:var(--night);
+  --rg-line:var(--line); --rg-line-strong:var(--card-edge); --rg-edge:var(--edge);
+  --rg-gold:var(--gold); --rg-gold-ink:var(--gold-ink);
+  --rg-gold-rim:var(--gold-edge);
+  --rg-gold-edge:var(--gold-press);
+  --rg-gold-lo:var(--gold-press); --rg-gold-hi:var(--gold-hi);
+  --rg-blue:var(--blue); --rg-blue-soft:var(--blue-soft);
+  --rg-amber:var(--amber-ink); --rg-amber-soft:var(--amber-soft);
+  --rg-danger:var(--ink);
+
+  /* ---- Type: One family — Hanken Grotesk (weights 400, 500, 600). Sentence case, 14px floor, tabular figures. ---- */
+  --font-ui:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-display:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --num:tabular-nums lining-nums;
+  /* titles (600, tight tracking) */
+  --t-display-xl:600 clamp(38px,11vw,44px)/1 var(--font-display);
+  --t-display-l:600 26px/1.1 var(--font-display);
+  --t-display-m:600 22px/1.15 var(--font-display);
+  --t-display-s:600 20px/1.15 var(--font-display);
+  /* words */
+  --t-h:600 18px/1.25 var(--font-ui);
+  --t-action-l:600 18px/1.15 var(--font-ui);
+  --t-action:600 16px/1.2 var(--font-ui);
+  --t-title:600 16px/1.3 var(--font-ui);
+  --t-body:400 16px/1.4 var(--font-ui);
+  --t-body-strong:500 16px/1.4 var(--font-ui);
+  --t-label:600 15px/1.2 var(--font-ui);
+  --t-small:400 14px/1.35 var(--font-ui);
+  --t-caps:500 14px/1.2 var(--font-ui);
+  /* numbers (600, tabular) */
+  --t-num-hero:600 56px/.9 var(--font-ui);
+  --t-num-xl:600 36px/1 var(--font-ui);
+  --t-num-l:600 24px/1 var(--font-ui);
+  --t-num-m:600 20px/1 var(--font-ui);
+  --t-num-s:600 15px/1 var(--font-ui);
+  --ls-display:-.025em; --ls-num:-.035em; --ls-caps:0;
+
+  /* ---- Space, size, radius ---- */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px; --s-10:40px;
+  --gutter:clamp(12px,4vw,16px);
+  --tap:48px;
+  --control-h:48px;
+  --seg-h:48px;
+  --btn-h:48px;
+  --cta-h:60px;
+  --chip-h:36px;
+  --row-h:54px;
+  --top-h:56px;
+  --nav-h:64px;
+  --r-1:8px; --r-2:10px; --r-3:16px; --r-4:24px; --r-full:999px;
+  --r-btn:16px; --r-card:18px;
+
+  /* ---- Lines & motion ---- */
+  --dash:1.5px dashed var(--edge);
+  --rg-dur-press:90ms; --rg-dur-fast:140ms; --rg-dur-base:200ms; --rg-dur-sheet:280ms; --rg-dur-slow:480ms;
+  --rg-ease-out:cubic-bezier(.22,.8,.3,1); --rg-ease-in-out:cubic-bezier(.45,0,.2,1);
+  --rg-ease-in:cubic-bezier(.4,0,1,1); --rg-ease-sheet:cubic-bezier(.2,.9,.25,1);
+  --rg-stagger:40ms; --rg-rise:10px;
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation-duration:.01ms!important; animation-delay:0s!important; animation-iteration-count:1!important; transition-duration:.01ms!important; transition-delay:0s!important; scroll-behavior:auto!important; }
+}

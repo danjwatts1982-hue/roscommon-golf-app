@@ -1,0 +1,63 @@
+/* Clubhouse and setup. Keep the primary action ahead of secondary links. */
+#app .ch-hero { min-height:clamp(210px, 34dvh, 336px); }
+#app .ch-hero .ch-title-wrap { padding-top:24px; }
+#app .ch-live-actions, #app .ch-live-top { flex-wrap:wrap; }
+#app .ch-live-link { min-height:44px; }
+#app .ch-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+#app .ch-tile {
+  min-height:78px; padding:9px; gap:5px; background:transparent;
+  border-color:var(--edge); border-radius:14px;
+}
+#app .ch-tile .ch-tile-ic .ic { width:32px; height:32px; }
+#app .ch-tile-lbl { font-weight:600; }
+#app .ch-tile-ic { color:var(--blue); --icon-accent:var(--petrol); }
+#app .ch-tile[data-home="bag"] .ch-tile-ic { color:var(--petrol); --icon-accent:var(--blue); }
+#app .ch-you-cell { min-width:0; overflow-wrap:anywhere; }
+#app .ch-spark { max-width:100%; }
+#app .ch-cta { padding-block:8px; }
+#app .rs2-unit-seg button { min-height:44px; }
+#app .rs2-tee-note {
+  display:block; width:100%; padding:12px 14px; text-align:left;
+  color:var(--ink); background:var(--raised); border:0;
+  font:500 15px/1.35 var(--font-ui);
+}
+#app .rs2-tee-note b { text-decoration:underline; }
+#app .rs2-val { min-width:0; text-align:right; }
+#app .rs2-toggle-row, #app .rs2-row { scroll-margin-block-end:96px; }
+#app :is(.ch-main,.rs2-page,.fr-page) button:focus-visible {
+  outline:3px solid var(--blue); outline-offset:-4px;
+}
+#app .rs2-sw { box-sizing:border-box; }
+@media (max-width:380px) {
+  #app .rs2-row, #app .rs2-toggle-row, #app .rs2-locked-row { gap:8px; padding-inline:10px; }
+  #app .rs2-unit-seg button { padding-inline:8px; }
+
+  #app .rs2-val { max-width:48%; }
+  #app .rs2-club { display:none; }
+  #app .ch-you-cell { padding-inline:7px; }
+}
+@media (min-width:660px) {
+  #app .ch-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+/* Match the welcome screen while preserving the contrast palettes outdoors. */
+:root:is([data-look=dusk],[data-look=night]) #app .ch-tile[data-home="rounds"] .ch-tile-ic { color:#42c8ff; --icon-accent:#49e4c0; }
+:root:is([data-look=dusk],[data-look=night]) #app .ch-tile[data-home="stats"] .ch-tile-ic { color:#45df9b; --icon-accent:#ffdc58; }
+:root:is([data-look=dusk],[data-look=night]) #app .ch-tile[data-home="bag"] .ch-tile-ic { color:#ffd34a; --icon-accent:#ffb842; }
+:root:is([data-look=dusk],[data-look=night]) #app .ch-tile[data-home="course"] .ch-tile-ic { color:#3bd1ff; --icon-accent:#5af39d; }
+:root:is([data-look=dusk],[data-look=night]) #app .ch-tile[data-home="gain-zone"] .ch-tile-ic { color:#33d9f4; --icon-accent:#ffdc58; }
+:root:is([data-look=dusk],[data-look=night]) #app .ch-tile[data-home="improve"] .ch-tile-ic { color:#53e1ac; --icon-accent:#ffdc58; }
+:root:is([data-look=dusk],[data-look=night]) #app .ch-tile .ch-tile-ic .ic { --icon-accent:inherit; }
+/* Keep controls legible when the page is zoomed to an effective 320px. */
+#app .ch-title { line-height:1.1; }
+#app .fr-page .fr-link { min-height:44px; }
+#app .fr-page .fr-mode { margin-top:12px; }
+#app .fr-page .fr-pic { height:clamp(112px, 19dvh, 150px); }
+#app .fr-page .fr-row-words { overflow-wrap:anywhere; }
+#app .fr-page { padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px)); }
+#app .rs2-row-static { flex-wrap:wrap; }
+#app .rs2-start { padding-block:8px; }
+@media (max-width:480px) {
+  :root[data-text] #app .rs2-unit-seg button { padding-inline:8px; }
+  :root[data-text] #app .rs2-club { display:none; }
+  :root[data-text] #app .ch-you-cell { padding-inline:7px; }
+}

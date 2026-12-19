@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-IE" id="privacy">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a110f">
+<title>Privacy and storage · Roscommon Golf Club</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:42rem;padding:1rem 1.25rem 3rem;background:#0a110f;color:#f9faf7;font:1rem/1.55 system-ui,sans-serif}
+a{color:#8ce4ca;text-underline-offset:.2em}#back{display:inline-flex;align-items:center;padding:0 1rem;min-height:48px;color:#0a110f;background:#f1d48c;border-radius:12px;font-weight:700;text-decoration:none}
+h1{font-size:1.9rem;line-height:1.15}h2{font-size:1.18rem;color:#f1d48c;margin:1.5rem 0 .25rem}p{margin:.5rem 0;color:#e3eae6}
+</style>
+<main>
+<a id="back" href="./round.html#home">‹ Back to golf</a>
+<h1>Privacy and storage</h1>
+<p>Roscommon Golf Club · Test release</p>
+<h2>Who can see your rounds?</h2>
+<p>Your name, preferences, handicap, bag, scores, practice results, saved tee forecasts and recorded shot positions are saved in this browser or app on this device. A golfer profile is local. Anyone using the same browser or app can reopen it by name. Signing out leaves your data on the device.</p>
+<h2>Your location</h2>
+<p>Location is optional. When allowed, GPS helps measure distances and place your ball. Recording a shot can save its position with the round. You can play without GPS by using tee distances or placing the ball on the map. To revoke access, change location permissions for this site or app in your device settings.</p>
+<h2>Connections</h2>
+<p>Weather requests use the course coordinates. Online maps can request tiles for the area being viewed. These requests may disclose your IP address and request details to the service provider. The web host also receives requests when loading or updating the app.</p>
+<p>Providers include <a href="https://open-meteo.com/en/terms" rel="noreferrer">Open-Meteo</a> for weather and <a href="https://www.esri.com/en-us/privacy/overview" rel="noreferrer">Esri</a> for imagery. If configured, map tiles can also come from <a href="https://policies.google.com/privacy" rel="noreferrer">Google</a>.</p>
+<h2>Keep a copy</h2>
+<p>In your profile, choose <strong>Save a copy of my rounds</strong> before switching phones, browsers or app versions. Backup files may include personal details, practice results, forecasts and shot locations. Keep them private. Sharing or downloading a copy creates a separate file that you control.</p>
+<h2>Remove data</h2>
+<p>Delete individual saved rounds from their review screen. Clearing this site's stored data in your browser, or clearing app storage on Android, removes <strong>all local profiles, rounds and offline content</strong> in that installation. Back up anything you want to keep first. Remove saved backup files separately.</p>
+</main>
+<script>
+document.getElementById('back').addEventListener('click',e=>{
+ if(document.referrer && new URL(document.referrer).origin===location.origin && history.length>1){e.preventDefault();history.back()}
+});
+</script>
+</html>

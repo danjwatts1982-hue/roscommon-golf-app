@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en-IE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hole 1 LiDAR terrain</title><link rel="stylesheet" href="viewer.css?v=ux-r451213">
+<script src="hole1-trees.js?v=ux-r451213" defer></script><script src="hole-ranges.js?v=ux-r451213" defer></script>
+<script type="module" src="../../satellite-provider.js?v=ux-r451213"></script>
+<script src="mapped.js?v=ux-r451213" defer></script><script src="terrain3d.js?v=ux-r451213" defer></script>
+<script src="aerial-surface.js?v=ux-r451213" defer></script><script src="viewer.js?v=ux-r451213" defer></script></head>
+<body>
+<main id="ground" aria-label="Interactive Hole 1 terrain"></main>
+<div class="toolbar" aria-label="Terrain controls">
+  <div role="group" aria-label="Terrain height"><button type="button" data-scale="1" aria-pressed="true">True scale</button><button type="button" data-scale="3" aria-pressed="false">3× height</button></div>
+  <button type="button" id="surface" aria-pressed="false">Satellite surface</button>
+</div>
+<p id="message" role="status" hidden></p>
+<footer><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Terrain © GSI / OPW 2011 · CC BY 4.0</a><a id="credit" target="_blank" rel="noopener" hidden></a></footer>
+</body></html>

@@ -1,0 +1,116 @@
+/* Fit the putting sheet to its contents. Keep only the Save bar fixed
+   so the score and optional edits can scroll together on small devices. */
+#glance .sheet-layer.pt-sheet.focus-putting .sheet {
+  height:auto;
+  max-height:calc(100% - max(16px, env(safe-area-inset-top,0px)));
+}
+#glance .sheet-layer.pt-sheet.focus-putting :is(.sheet-body,.pg-scroll) {
+  flex:0 1 auto;
+  min-height:0;
+}
+#glance .sheet-layer.pt-sheet .ge-footer {
+  flex:none;
+  padding:12px var(--sh-pad) max(16px, env(safe-area-inset-bottom,0px));
+}
+#glance .sheet-layer.pt-sheet[data-sheet=putting-green] .ge-footer .btn-main { margin-top:0; }
+#glance .sheet-layer.pt-sheet .ge-footer .btn-main:disabled,
+#glance .sheet-layer[data-sheet=putting-green] .ge-footer .btn-main:disabled,
+#glance .sheet-layer[data-sheet=green-editor] .ge-footer .btn-main:disabled {
+  background:var(--raised);
+  color:var(--muted);
+  border:var(--edge-w, 1.5px) dashed var(--edge);
+  box-shadow:none;
+  opacity:.72;
+  cursor:not-allowed;
+}
+#glance .sheet-layer.pt-sheet .pg-scroll { padding-bottom:8px; }
+#glance .sheet-layer.pt-sheet :is(.fx-putt,.fx-four,.fx-pickup) { border-color:var(--line); }
+#glance .sheet-layer.pt-sheet :is(.fx-putt,.fx-four,.fx-pickup)[aria-pressed=true] {
+  border:2px solid var(--blue);
+  font-weight:700;
+}
+@media (max-height:680px) {
+  #glance .sheet-layer.pt-sheet .fx-score { margin-top:8px; padding-top:6px; }
+  #glance .sheet-layer.pt-sheet .pt-head { margin-bottom:4px; }
+  #glance .sheet-layer.pt-sheet .pt-more { margin-top:4px; }
+  #glance .sheet-layer.pt-sheet .ge-footer .btn-main { min-height:52px; }
+}
+
+/* === Release 45.12.13 — Progressive Per-Putt Distance Chips & Comp Pin Header === */
+.ge-pt-strip:not([hidden]) {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:10px;
+  padding:10px 11px;
+  border-radius:14px;
+  background:var(--raised);
+  border:1px solid var(--line);
+}
+.ge-pt-row:not([hidden]) {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.ge-pt-lbl {
+  font:650 13px/1.1 var(--font-ui);
+  color:var(--muted);
+  letter-spacing:.01em;
+}
+.ge-pt-chips {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.ge-pt-chip {
+  flex:1 1 auto;
+  min-height:38px;
+  min-width:54px;
+  padding:6px 9px;
+  border-radius:10px;
+  border:1px solid var(--edge);
+  background:var(--surface);
+  color:var(--ink);
+  font:650 14px/1.1 var(--font-ui);
+  font-variant-numeric:tabular-nums;
+  cursor:pointer;
+  transition:background .12s ease, border-color .12s ease, color .12s ease;
+}
+.ge-pt-chip[aria-pressed="true"] {
+  background:#134c3a;
+  color:#f8f5e8;
+  border-color:#e4c465;
+  box-shadow:inset 0 0 0 1px rgba(228, 196, 101, 0.35);
+}
+:root[data-look="daylight"] .ge-pt-chip[aria-pressed="true"],
+:root[data-look="sun"] .ge-pt-chip[aria-pressed="true"] {
+  background:#0e3b2d;
+  color:#fffef6;
+  border-color:#c79d2e;
+}
+.comp-range-copy {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:4px;
+  min-width:0;
+}
+.comp-flat-pill {
+  display:inline-flex;
+  align-items:center;
+  padding:3px 9px;
+  border-radius:999px;
+  font:650 12px/1.15 var(--font-ui);
+  background:color-mix(in srgb, #134c3a 22%, var(--raised));
+  color:var(--ink);
+  border:1px solid color-mix(in srgb, #e4c465 55%, var(--edge));
+}
+:root:not([data-look="daylight"]):not([data-look="sun"]) .ge-map .map-credit,
+:root:not([data-look="daylight"]):not([data-look="sun"]) .pin-map .map-credit {
+  background:rgba(11, 24, 19, 0.8);
+  color:rgba(242, 244, 236, 0.84);
+  border:1px solid rgba(255, 255, 255, 0.14);
+  font-size:11px;
+  padding:2px 8px;
+}
+

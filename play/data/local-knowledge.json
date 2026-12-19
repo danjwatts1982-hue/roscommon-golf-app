@@ -1,0 +1,6 @@
+{
+  "v": 1,
+  "about": "Local knowledge for the yardage-book pages, supplied by Roscommon Golf Club. The app shows a hole's line only when 'from' names who wrote it and that hole has text. The app team writes none. Example: {\"v\":1, \"from\":\"The greens committee, 2027\", \"holes\":{\"12\":\"All carry over the pond.\"}}",
+  "from": "",
+  "holes": {}
+}

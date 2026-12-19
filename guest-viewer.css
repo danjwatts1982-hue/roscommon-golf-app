@@ -1,0 +1,133 @@
+main:has(.hole-review) { max-width:1420px; padding-top:clamp(16px,2.1vw,32px); }
+.hole-review { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+.review-heading { grid-column:1/-1; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; }
+.hole-intro { display:flex; align-items:center; flex-wrap:wrap; gap:4px 16px; }
+.hole-name { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 12px; }
+.fly-entry { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:48px; padding:5px 12px; border:1px solid #cdb679; border-radius:24px; background:#f3e7c5; color:#244638; font-size:.875rem; font-weight:700; }
+.fly-entry svg { width:13px; height:13px; }
+@media(hover:hover) { .fly-entry:hover { background:#ebd9a8; } }
+.review-heading h1 { font:600 clamp(38px,4.4vw,65px)/1.02 var(--font-display); margin:4px 0 0; letter-spacing:-.025em; }
+.back-guide { border:none; background:none; padding:0; color:#405c48; font-size:.9rem; font-weight:600; text-decoration:underline; text-underline-offset:3px; min-height:36px; }
+.hole-steps { display:flex; align-items:center; gap:11px; font-size:.9rem; font-weight:600; white-space:nowrap; }
+.step-hole { width:48px; height:48px; border:1px solid #bec9bb; background:var(--paper); border-radius:50%; display:grid; place-items:center; }
+.step-hole span { font:400 28px/1 system-ui,sans-serif; margin-top:-4px; }
+.step-hole:disabled { opacity:.35; }
+.scene-card,.guide-score { border:1px solid #c7d0c0; background:var(--paper); border-radius:17px; }
+.scene-card { min-width:0; overflow:hidden; }
+.review-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:8px; gap:3px; border-bottom:1px solid var(--line); }
+.review-tabs button { min-width:0; min-height:48px; padding:5px 4px; border:0; border-radius:9px; background:transparent; color:#42604b; font-weight:600; line-height:1.15; }
+.review-tabs button[aria-pressed=true] { color:#fffbee; background:#244c38; }
+.scene-wrap { position:relative; isolation:isolate; height:clamp(380px,65svh,700px); background:#dbe3cf; }
+.scene-stage,.guest-renderer { position:absolute; inset:0; overflow:hidden; }
+.guest-renderer canvas { display:block; width:100%; height:100%; touch-action:none; }
+.scene-tools { position:absolute; top:12px; right:12px; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; pointer-events:none; }
+.view-tool,.scene-notice button { pointer-events:auto; border:1px solid #ffffffa6; color:#fffaf0; background:#1b382ded; border-radius:22px; min-height:48px; padding:7px 15px; font-weight:600; font-size:.9rem; }
+.view-tool[aria-pressed=true] { background:#eee2b9; border-color:#766c48; color:#233b2e; }
+.scene-notice { position:absolute; left:50%; bottom:13px; transform:translateX(-50%); max-width:calc(100% - 24px); width:max-content; padding:7px 12px; border-radius:9px; color:#fff; background:#1c342be8; font-size:.88rem; }
+.scene-notice button { border-radius:7px; padding:3px 8px; margin-left:8px; min-height:34px; }
+.scene-foot { padding:8px 13px; display:flex; align-items:center; flex-wrap:wrap; gap:4px 13px; color:var(--muted); font-size:14px; }
+.tee-note { grid-column:1/-1; margin:0; color:var(--muted); font-size:14px; }
+.survey-credit { margin-left:auto; font-size:14px; }
+.survey-credit a { color:inherit; }
+.map-measure { display:flex; align-items:center; gap:6px 16px; flex-wrap:wrap; justify-content:space-between; background:#e9efdf; color:#244533; border-top:1px solid #c7d0bc; padding:8px 13px; }
+.measure-readings { min-width:0; flex:1 1 190px; }
+.measure-origin { margin:2px 0 0; font-size:14px; color:#405744; }
+.measure-actions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+.view-target { position:relative; isolation:isolate; border:0; border-radius:22px; background:transparent; color:#fffbee; padding:8px 10px; min-height:48px; font-size:.875rem; font-weight:600; white-space:nowrap; }
+/* Inset the visible pill while keeping the full button available to touch. */
+.view-target::before { content:""; position:absolute; z-index:-1; inset:5px 0; border:1px solid #e8c773; border-radius:inherit; background:#183a2e; }
+.scene-wrap > .view-target { position:absolute; z-index:1; }
+.scene-wrap > .view-target::before { box-shadow:0 1px 3px #152b2655; }
+.map-legs { display:flex; align-items:stretch; gap:clamp(12px,4vw,36px); }
+.map-legs > span { display:grid; align-content:start; }
+.map-legs small { font-size:14px; font-weight:600; }
+.map-legs strong { font-size:1.04rem; font-variant-numeric:tabular-nums; }
+.clear-target { border:0; border-radius:8px; background:transparent; color:#31583d; text-decoration:underline; text-underline-offset:3px; min-height:48px; min-width:48px; font-size:14px; padding:3px 6px; }
+.scene-notice { text-align:center; }
+.scene-notice:empty { display:none; }
+@media(max-width:420px) {
+  .map-measure { padding:5px 8px; }
+  .map-legs { gap:18px; }
+  .map-legs small { font-size:14px; }
+}
+.guide-score { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:6px clamp(14px,2vw,28px); padding:10px 14px; }
+.guide-score-head { display:flex; align-items:center; gap:12px; }
+.guide-score-head h2 { font:600 clamp(23px,2vw,30px)/1.1 var(--font-display); margin:0; }
+.guide-score .units { padding:2px; }
+.guide-score .units button { min-width:48px; height:48px; }
+.score-tees { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.score-tee { min-width:0; min-height:48px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 10px; padding:5px 6px; background:#fffdf6; border:1px solid #c6d0bf; border-radius:9px; font-weight:600; }
+.score-tee[aria-pressed=true] { color:#fffaf0; background:var(--rg-ink); border-color:var(--rg-ink); }
+.score-tee[aria-pressed=true] .swatch { border-color:#fffaf0b3; }
+.score-tee span { display:flex; align-items:center; gap:6px; }
+.score-tee strong { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.score-tee small { font-size:14px; font-weight:400; }
+.guide-par { margin:0; font-size:.92rem; color:#52654f; white-space:nowrap; }
+.guide-actions { display:flex; gap:8px; flex-wrap:wrap; }
+dialog.sponsor-sheet { max-width:min(650px,calc(100vw - 24px)); }
+.enlarged-board-stage { display:grid; place-items:center; padding:clamp(12px,3vw,24px); background:linear-gradient(155deg,#e1e6d9,#b6c3aa); }
+.enlarged-board-frame { position:relative; width:min(100%,560px,calc((100dvh - 128px) * 1.3023)); aspect-ratio:560/430; }
+.enlarged-board-frame > :first-child { position:absolute; inset:0 auto auto 0; transform-origin:0 0; }
+@media(max-width:740px) {
+  main:has(.hole-review) { padding:9px 10px 19px; }
+  .hole-review { gap:8px; }
+  .review-heading { padding:0 3px; align-items:center; }
+  .review-heading h1 { font-size:clamp(34px,8.5vw,47px); margin:0; }
+  .hole-name { flex-direction:column; gap:0; }
+  .back-guide { min-height:32px; }
+  .hole-steps { gap:6px; font-size:14px; }
+  .scene-wrap { height:clamp(292px,52svh,520px); }
+  .scene-tools { right:8px; top:8px; gap:4px; }
+  .view-tool { padding:6px 12px; }
+  .review-tabs { padding:5px; }
+  .scene-foot { padding:6px 10px; font-size:14px; }
+  .survey-credit { font-size:14px; }
+  .guide-score { grid-template-columns:minmax(0,1fr); padding:6px 9px 9px; gap:4px; }
+  .guide-score-head { justify-content:space-between; }
+  .guide-score-head h2 { font-size:24px; }
+  .score-tees { gap:4px; }
+  .score-tee { flex-direction:column; flex-wrap:nowrap; padding:4px 1px; gap:0; }
+  .score-tee span { font-size:14px; }
+  .guide-par { font-size:14px; }
+  .guide-actions .btn { flex:1; }
+}
+@media(max-width:540px) {
+  dialog.sponsor-sheet { max-width:100%; }
+}
+@media(max-width:440px) {
+  .review-heading { display:grid; grid-template-columns:1fr auto; grid-template-areas:"back steps" "title title"; gap:2px 8px; }
+  .review-heading > div:first-child { display:contents; }
+  .review-heading .back-guide { grid-area:back; justify-self:start; min-height:48px; }
+  .hole-intro { grid-area:title; justify-content:space-between; gap:2px 8px; }
+  .hole-steps { grid-area:steps; }
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:540px) {
+  .site-head:has(+ main .hole-review) .head-inner { padding:1px 14px; }
+  .site-head:has(+ main .hole-review) .brand { font-size:22px; }
+  .site-head:has(+ main .hole-review) .crest { height:27px; }
+  main:has(.hole-review) { padding:4px 10px 12px; }
+  .hole-review { gap:5px 12px; }
+  .review-heading { align-items:center; }
+  .review-heading > div:first-child { display:grid; grid-template-columns:auto auto; column-gap:12px; align-items:center; }
+  .review-heading .back-guide { min-height:48px; }
+  .review-heading h1 { margin:0; font-size:28px; }
+  .review-heading .guide-par { margin:0; font-size:14px; }
+  .guide-score { grid-template-columns:auto minmax(0,1fr); padding:4px 8px; }
+  .guide-score-head { gap:6px; }
+  .guide-score-head h2 { font-size:22px; }
+  .review-tabs { padding:3px; }
+  .scene-wrap { height:clamp(170px,calc(100svh - 172px),340px); }
+  .scene-foot { padding:4px 10px; }
+  .scene-tools { right:6px; top:6px; }
+  .scene-tools .view-tool { min-height:48px; padding:4px 12px; }
+}
+@media (max-width:740px), (max-width:1000px) and (max-height:520px) and (orientation:landscape) and (pointer:coarse) {
+  .review-tabs button { font-size:clamp(.875rem,4vw,1rem); padding-inline:2px; min-height:46px; }
+  .scene-wrap { --plan-bottom-tools:1; }
+  .scene-tools:has([data-view-action="height"]) { inset:0; padding:8px; align-items:flex-start; }
+  .scene-tools:has([data-view-action="height"]) [data-view-action="reset"] { position:absolute; }
+  .scene-tools.plan-tools,
+  .scene-tools:has([data-view-action="height"]) [data-view-action="reset"] { inset:auto auto 8px 8px; }
+  .scene-tools [data-view-action="reset"] { min-height:48px; }
+  .scene-tools:has([data-view-action="reset"]) + .scene-notice { bottom:60px; }
+}

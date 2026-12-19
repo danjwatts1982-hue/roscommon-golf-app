@@ -1,0 +1,2228 @@
+{
+ "about": {
+  "file": "daniel-bag-seed.json",
+  "version": 2,
+  "made": "2026-11-26",
+  "golfer": "Daniel",
+  "what": "Thirteen clubs and a putter from six TrackMan launch-monitor reports, April 2022 to November 2024. carryYd and the totals are medians.",
+  "units": "yards. sideYd: plus is right of the target line, minus is left",
+  "cautions": [
+   "TrackMan sets these numbers to a premium ball at 25 C with no wind. Cold days play shorter.",
+   "Range shots, not course shots. totalFirmYd assumes firm ground; plan on totalSoftYd.",
+   "Left or right lean is not known: the target line differs between sessions. Use the spread only."
+  ],
+  "fields": {
+   "name": "the short name the app uses in the bag and on the club sheet",
+   "carryYd": "stock carry (median)",
+   "totalSoftYd": "carry plus a short run on soft ground: +10 driver, +5 woods and long irons, +2 from the 6-iron down",
+   "totalFirmYd": "TrackMan total (median), firm ground",
+   "shots": "launch-monitor shots behind the number",
+   "source": "trackman for every club here; the app also has typed",
+   "flag": "null, \"few shots\" (under 5), \"to confirm\" (the 3-wood), or \"part swings\" (the 58)",
+   "carry8in10": "8 in 10 shots carry between these two numbers",
+   "carry8in10Own": "false when the range is borrowed from similar clubs because this club has too few shots",
+   "side8in10EachWayYd": "8 in 10 shots finish within this many yards either side of the aim line"
+  },
+  "trust_steps": [
+   "Typed: a number the golfer typed",
+   "TrackMan: measured on a launch monitor, not on the course",
+   "Building: 10 to 29 shots tracked on the course",
+   "Trusted: 30 or more shots tracked on the course"
+  ],
+  "to_confirm": "All 16 3-wood shots come from a November 2024 report in another name. confirmed=false on those shots. Daniel has not yet said whether they are his.",
+  "driver_note": "The Driver row is his own driver only: 31 shots, 263 carry. 28 shots hit with test heads and shafts on fitting days are left out."
+ },
+ "clubs": [
+  {
+   "name": "Driver",
+   "label": "Driver",
+   "group": "Woods",
+   "carryYd": 263,
+   "totalSoftYd": 273,
+   "totalFirmYd": 293,
+   "shots": 31,
+   "source": "trackman",
+   "flag": null,
+   "carry8in10": [
+    224,
+    278
+   ],
+   "carry8in10Own": true,
+   "side8in10EachWayYd": 45,
+   "side8in10Own": true,
+   "sessions": [
+    "2022-07",
+    "2023-05",
+    "2023-06"
+   ],
+   "notes": [
+    "Your own driver only: 31 shots. 28 more were hit with test heads and shafts on a fitting day and are left out.",
+    "Gap: 28 yd of carry down to the next club (2-iron 235), 39 to the 3-wood (224)."
+   ]
+  },
+  {
+   "name": "3W",
+   "label": "3-wood",
+   "group": "Woods",
+   "carryYd": 224,
+   "totalSoftYd": 229,
+   "totalFirmYd": 232,
+   "shots": 16,
+   "source": "trackman",
+   "flag": "to confirm",
+   "carry8in10": [
+    214,
+    236
+   ],
+   "carry8in10Own": true,
+   "side8in10EachWayYd": 27,
+   "side8in10Own": true,
+   "sessions": [
+    "2024-11"
+   ],
+   "notes": [
+    "Bunched: 3-wood 224, 2-iron 235 and 4-iron 223 carry sit inside 12 yd. 3-wood and 4-iron are 1 yd apart on carry and 1 on total (232 and 233). The 2-iron is 11 LONGER than the 3-wood, on 2 shots.",
+    "To confirm: all 16 shots are from Nov 2024, in a report under another name, across six test set-ups."
+   ]
+  },
+  {
+   "name": "2i",
+   "label": "2-iron",
+   "group": "Irons",
+   "carryYd": 235,
+   "totalSoftYd": 240,
+   "totalFirmYd": 264,
+   "shots": 2,
+   "source": "trackman",
+   "flag": "few shots",
+   "carry8in10": [
+    212,
+    247
+   ],
+   "carry8in10Own": false,
+   "side8in10EachWayYd": 25,
+   "side8in10Own": false,
+   "sessions": [
+    "2022-07"
+   ],
+   "notes": [
+    "Bunched: 3-wood 224, 2-iron 235 and 4-iron 223 carry sit inside 12 yd. 3-wood and 4-iron are 1 yd apart on carry and 1 on total (232 and 233). The 2-iron is 11 LONGER than the 3-wood, on 2 shots.",
+    "Two shots only. Total 264 is 29 of run on a firm range: do not plan on it. Unconfirmed Nov 2024 long irons carried 191 to 227."
+   ]
+  },
+  {
+   "name": "4i",
+   "label": "4-iron",
+   "group": "Irons",
+   "carryYd": 223,
+   "totalSoftYd": 228,
+   "totalFirmYd": 233,
+   "shots": 3,
+   "source": "trackman",
+   "flag": "few shots",
+   "carry8in10": [
+    201,
+    234
+   ],
+   "carry8in10Own": false,
+   "side8in10EachWayYd": 24,
+   "side8in10Own": false,
+   "sessions": [
+    "2022-07"
+   ],
+   "notes": [
+    "Bunched: 3-wood 224, 2-iron 235 and 4-iron 223 carry sit inside 12 yd. 3-wood and 4-iron are 1 yd apart on carry and 1 on total (232 and 233). The 2-iron is 11 LONGER than the 3-wood, on 2 shots.",
+    "Gap: 24 yd of carry down to the 5-iron (223 to 199)."
+   ]
+  },
+  {
+   "name": "5i",
+   "label": "5-iron",
+   "group": "Irons",
+   "carryYd": 199,
+   "totalSoftYd": 204,
+   "totalFirmYd": 207,
+   "shots": 2,
+   "source": "trackman",
+   "flag": "few shots",
+   "carry8in10": [
+    179,
+    209
+   ],
+   "carry8in10Own": false,
+   "side8in10EachWayYd": 21,
+   "side8in10Own": false,
+   "sessions": [
+    "2022-07"
+   ],
+   "notes": []
+  },
+  {
+   "name": "6i",
+   "label": "6-iron",
+   "group": "Irons",
+   "carryYd": 184,
+   "totalSoftYd": 186,
+   "totalFirmYd": 187,
+   "shots": 9,
+   "source": "trackman",
+   "flag": null,
+   "carry8in10": [
+    168,
+    188
+   ],
+   "carry8in10Own": true,
+   "side8in10EachWayYd": 18,
+   "side8in10Own": true,
+   "sessions": [
+    "2022-07",
+    "2023-07"
+   ],
+   "notes": []
+  },
+  {
+   "name": "7i",
+   "label": "7-iron",
+   "group": "Irons",
+   "carryYd": 173,
+   "totalSoftYd": 175,
+   "totalFirmYd": 176,
+   "shots": 4,
+   "source": "trackman",
+   "flag": "few shots",
+   "carry8in10": [
+    155,
+    181
+   ],
+   "carry8in10Own": false,
+   "side8in10EachWayYd": 18,
+   "side8in10Own": false,
+   "sessions": [
+    "2022-07"
+   ],
+   "notes": [
+    "Gap: 17 yd of carry down to the 8-iron (173 to 156)."
+   ]
+  },
+  {
+   "name": "8i",
+   "label": "8-iron",
+   "group": "Irons",
+   "carryYd": 156,
+   "totalSoftYd": 158,
+   "totalFirmYd": 159,
+   "shots": 4,
+   "source": "trackman",
+   "flag": "few shots",
+   "carry8in10": [
+    141,
+    164
+   ],
+   "carry8in10Own": false,
+   "side8in10EachWayYd": 19,
+   "side8in10Own": true,
+   "sessions": [
+    "2022-07"
+   ],
+   "notes": []
+  },
+  {
+   "name": "9i",
+   "label": "9-iron",
+   "group": "Irons",
+   "carryYd": 143,
+   "totalSoftYd": 145,
+   "totalFirmYd": 145,
+   "shots": 12,
+   "source": "trackman",
+   "flag": null,
+   "carry8in10": [
+    115,
+    147
+   ],
+   "carry8in10Own": true,
+   "side8in10EachWayYd": 9,
+   "side8in10Own": true,
+   "sessions": [
+    "2022-07",
+    "2023-07"
+   ],
+   "notes": [
+    "Gap: 17 yd of carry down to the PW (143 to 126).",
+    "Two of 12 shots carried about 110. They stay in the short edge (115)."
+   ]
+  },
+  {
+   "name": "PW",
+   "label": "Pitching wedge",
+   "group": "Wedges",
+   "carryYd": 126,
+   "totalSoftYd": 128,
+   "totalFirmYd": 129,
+   "shots": 27,
+   "source": "trackman",
+   "flag": null,
+   "carry8in10": [
+    117,
+    132
+   ],
+   "carry8in10Own": true,
+   "side8in10EachWayYd": 10,
+   "side8in10Own": true,
+   "sessions": [
+    "2022-04",
+    "2022-07",
+    "2023-07"
+   ],
+   "notes": []
+  },
+  {
+   "name": "50°",
+   "label": "50 degree wedge",
+   "group": "Wedges",
+   "carryYd": 118,
+   "totalSoftYd": 120,
+   "totalFirmYd": 120,
+   "shots": 13,
+   "source": "trackman",
+   "flag": null,
+   "carry8in10": [
+    112,
+    121
+   ],
+   "carry8in10Own": true,
+   "side8in10EachWayYd": 6,
+   "side8in10Own": true,
+   "sessions": [
+    "2022-07",
+    "2023-07"
+   ],
+   "notes": []
+  },
+  {
+   "name": "54°",
+   "label": "54 degree wedge",
+   "group": "Wedges",
+   "carryYd": 108,
+   "totalSoftYd": 110,
+   "totalFirmYd": 111,
+   "shots": 11,
+   "source": "trackman",
+   "flag": null,
+   "carry8in10": [
+    105,
+    113
+   ],
+   "carry8in10Own": true,
+   "side8in10EachWayYd": 6,
+   "side8in10Own": true,
+   "sessions": [
+    "2022-04",
+    "2022-07",
+    "2023-07"
+   ],
+   "notes": []
+  },
+  {
+   "name": "58°",
+   "label": "58 degree wedge",
+   "group": "Wedges",
+   "carryYd": 95,
+   "totalSoftYd": 96,
+   "totalFirmYd": 96,
+   "shots": 5,
+   "source": "trackman",
+   "flag": "part swings",
+   "carry8in10": [
+    89,
+    99
+   ],
+   "carry8in10Own": false,
+   "side8in10EachWayYd": 8,
+   "side8in10Own": true,
+   "sessions": [
+    "2022-07"
+   ],
+   "notes": [
+    "Five shots of mixed length (80 to 101). Looks like part swings: the stock number is soft."
+   ]
+  },
+  {
+   "name": "Putter",
+   "label": "Putter",
+   "group": "Putters",
+   "carryYd": null,
+   "source": null,
+   "flag": null,
+   "shots": 0
+  }
+ ],
+ "driverOval8in10": {
+  "sideEachWayYd": 60,
+  "carryFromToYd": [
+   227,
+   299
+  ],
+  "holds": "25 of 31 shots, counted",
+  "note": "The oval that holds 8 in 10 of his own-driver shots, long-and-short and left-and-right together."
+ },
+ "shots": [
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 131.4,
+   "totalYd": 134.6,
+   "sideYd": -13.4
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 135.8,
+   "totalYd": 139.9,
+   "sideYd": -20.1
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 129.8,
+   "totalYd": 131.8,
+   "sideYd": -6.5
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 132.1,
+   "totalYd": 135.4,
+   "sideYd": -6.4
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 121.8,
+   "totalYd": 125.2,
+   "sideYd": 4.5
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 125.9,
+   "totalYd": 129.7,
+   "sideYd": -3.1
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 114.9,
+   "totalYd": 119.4,
+   "sideYd": -4.7
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 125.6,
+   "totalYd": 128.7,
+   "sideYd": -2.3
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 125.6,
+   "totalYd": 131.3,
+   "sideYd": -8.5
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 108.8,
+   "totalYd": 112.1,
+   "sideYd": 13.1
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 130.4,
+   "totalYd": 142.1,
+   "sideYd": 1.9
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 120.4,
+   "totalYd": 126.2,
+   "sideYd": -8.1
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 118.1,
+   "totalYd": 121.5,
+   "sideYd": 2.8
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 118.8,
+   "totalYd": 122.7,
+   "sideYd": 7.3
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 113.3,
+   "totalYd": 117.2,
+   "sideYd": 6.8
+  },
+  {
+   "club": "PW",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 120.4,
+   "totalYd": 124.8,
+   "sideYd": 3.7
+  },
+  {
+   "club": "54°",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 108.0,
+   "totalYd": 110.9,
+   "sideYd": -6.9
+  },
+  {
+   "club": "54°",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 97.2,
+   "totalYd": 103.9,
+   "sideYd": -2.6
+  },
+  {
+   "club": "54°",
+   "date": "2022-04-22",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 105.3,
+   "totalYd": 107.4,
+   "sideYd": -2.1
+  },
+  {
+   "club": "Driver",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 287.1,
+   "totalYd": 307.4,
+   "sideYd": -25.2,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 250.2,
+   "totalYd": 254.6,
+   "sideYd": 35.9,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 238.8,
+   "totalYd": 241.6,
+   "sideYd": 44.4,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 294.6,
+   "totalYd": 307.8,
+   "sideYd": -3.1,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 284.1,
+   "totalYd": 299.4,
+   "sideYd": -39.3,
+   "own": true
+  },
+  {
+   "club": "2i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 229.0,
+   "totalYd": 258.4,
+   "sideYd": -60.8
+  },
+  {
+   "club": "2i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 241.9,
+   "totalYd": 269.7,
+   "sideYd": -3.3
+  },
+  {
+   "club": "4i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 213.2,
+   "totalYd": 227.8,
+   "sideYd": -49.8
+  },
+  {
+   "club": "4i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 223.0,
+   "totalYd": 232.5,
+   "sideYd": -31.0
+  },
+  {
+   "club": "4i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 230.2,
+   "totalYd": 252.4,
+   "sideYd": -26.0
+  },
+  {
+   "club": "5i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 197.4,
+   "totalYd": 200.4,
+   "sideYd": -9.2
+  },
+  {
+   "club": "5i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 200.7,
+   "totalYd": 212.6,
+   "sideYd": -29.4
+  },
+  {
+   "club": "6i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 188.3,
+   "totalYd": 191.8,
+   "sideYd": -16.2
+  },
+  {
+   "club": "6i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 183.3,
+   "totalYd": 186.0,
+   "sideYd": 0.8
+  },
+  {
+   "club": "6i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 188.4,
+   "totalYd": 192.9,
+   "sideYd": -29.1
+  },
+  {
+   "club": "7i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 171.5,
+   "totalYd": 174.7,
+   "sideYd": -22.0
+  },
+  {
+   "club": "7i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 172.1,
+   "totalYd": 175.7,
+   "sideYd": -30.4
+  },
+  {
+   "club": "7i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 173.2,
+   "totalYd": 175.3,
+   "sideYd": -28.1
+  },
+  {
+   "club": "7i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 174.4,
+   "totalYd": 176.3,
+   "sideYd": -26.9
+  },
+  {
+   "club": "8i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 148.2,
+   "totalYd": 149.7,
+   "sideYd": 4.5
+  },
+  {
+   "club": "8i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 157.0,
+   "totalYd": 159.6,
+   "sideYd": -6.6
+  },
+  {
+   "club": "8i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 155.5,
+   "totalYd": 159.1,
+   "sideYd": -19.9
+  },
+  {
+   "club": "8i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 160.2,
+   "totalYd": 163.2,
+   "sideYd": -35.5
+  },
+  {
+   "club": "9i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 136.9,
+   "totalYd": 138.2,
+   "sideYd": -4.4
+  },
+  {
+   "club": "9i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 137.9,
+   "totalYd": 140.1,
+   "sideYd": -29.9
+  },
+  {
+   "club": "9i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 143.5,
+   "totalYd": 145.7,
+   "sideYd": -7.2
+  },
+  {
+   "club": "9i",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 145.0,
+   "totalYd": 146.9,
+   "sideYd": -10.7
+  },
+  {
+   "club": "58°",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 79.8,
+   "totalYd": 83.7,
+   "sideYd": 0.3
+  },
+  {
+   "club": "58°",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 82.3,
+   "totalYd": 88.7,
+   "sideYd": -1.1
+  },
+  {
+   "club": "58°",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 94.5,
+   "totalYd": 95.7,
+   "sideYd": -1.1
+  },
+  {
+   "club": "58°",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 101.1,
+   "totalYd": 104.3,
+   "sideYd": -9.7
+  },
+  {
+   "club": "58°",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 94.8,
+   "totalYd": 97.5,
+   "sideYd": 7.7
+  },
+  {
+   "club": "54°",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 105.5,
+   "totalYd": 107.8,
+   "sideYd": -6.6
+  },
+  {
+   "club": "54°",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 107.4,
+   "totalYd": 109.1,
+   "sideYd": -2.2
+  },
+  {
+   "club": "54°",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 112.5,
+   "totalYd": 114.7,
+   "sideYd": -9.8
+  },
+  {
+   "club": "50°",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 115.1,
+   "totalYd": 120.1,
+   "sideYd": -5.5
+  },
+  {
+   "club": "50°",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 112.1,
+   "totalYd": 113.4,
+   "sideYd": -5.9
+  },
+  {
+   "club": "50°",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 108.8,
+   "totalYd": 113.0,
+   "sideYd": 9.6
+  },
+  {
+   "club": "50°",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 114.0,
+   "totalYd": 115.1,
+   "sideYd": -1.9
+  },
+  {
+   "club": "PW",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 124.2,
+   "totalYd": 126.9,
+   "sideYd": -1.8
+  },
+  {
+   "club": "PW",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 125.9,
+   "totalYd": 126.9,
+   "sideYd": -5.2
+  },
+  {
+   "club": "PW",
+   "date": "2022-07-23",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 125.2,
+   "totalYd": 128.3,
+   "sideYd": -16.0
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "own driver",
+   "confirmed": true,
+   "carryYd": 277.9,
+   "totalYd": 310.8,
+   "sideYd": -23.0,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "own driver",
+   "confirmed": true,
+   "carryYd": 259.2,
+   "totalYd": 293.2,
+   "sideYd": 10.8,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "own driver",
+   "confirmed": true,
+   "carryYd": 255.2,
+   "totalYd": 296.8,
+   "sideYd": -58.1,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "own driver",
+   "confirmed": true,
+   "carryYd": 267.9,
+   "totalYd": 289.1,
+   "sideYd": 53.2,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "own driver",
+   "confirmed": true,
+   "carryYd": 263.7,
+   "totalYd": 291.1,
+   "sideYd": 50.8,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "own driver",
+   "confirmed": true,
+   "carryYd": 264.9,
+   "totalYd": 299.8,
+   "sideYd": 26.4,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "own driver",
+   "confirmed": true,
+   "carryYd": 245.3,
+   "totalYd": 289.4,
+   "sideYd": -38.1,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Cobra Hulk",
+   "confirmed": true,
+   "carryYd": 270.3,
+   "totalYd": 283.0,
+   "sideYd": 37.5,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Cobra Hulk",
+   "confirmed": true,
+   "carryYd": 273.9,
+   "totalYd": 295.7,
+   "sideYd": -7.2,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Cobra Hulk",
+   "confirmed": true,
+   "carryYd": 288.5,
+   "totalYd": 311.4,
+   "sideYd": -16.7,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Cobra Hulk",
+   "confirmed": true,
+   "carryYd": 268.9,
+   "totalYd": 296.7,
+   "sideYd": -39.2,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Paradym Kaili 60x",
+   "confirmed": true,
+   "carryYd": 276.8,
+   "totalYd": 301.3,
+   "sideYd": -4.8,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Paradym Kaili 60x",
+   "confirmed": true,
+   "carryYd": 273.6,
+   "totalYd": 304.2,
+   "sideYd": -5.6,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Paradym Kaili 60x",
+   "confirmed": true,
+   "carryYd": 269.8,
+   "totalYd": 296.3,
+   "sideYd": -23.8,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Paradym Kaili 60x",
+   "confirmed": true,
+   "carryYd": 277.5,
+   "totalYd": 303.5,
+   "sideYd": 7.6,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Cobra Kaili 60x",
+   "confirmed": true,
+   "carryYd": 282.4,
+   "totalYd": 303.1,
+   "sideYd": 4.7,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Cobra Kaili 60x",
+   "confirmed": true,
+   "carryYd": 279.9,
+   "totalYd": 294.7,
+   "sideYd": 38.2,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Cobra Kaili 60x",
+   "confirmed": true,
+   "carryYd": 279.5,
+   "totalYd": 302.3,
+   "sideYd": -9.2,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Cobra Kaili 60x",
+   "confirmed": true,
+   "carryYd": 282.6,
+   "totalYd": 298.1,
+   "sideYd": 27.0,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Cobra Kaili 60x",
+   "confirmed": true,
+   "carryYd": 283.1,
+   "totalYd": 301.3,
+   "sideYd": 6.0,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Cobra Kaili 60x",
+   "confirmed": true,
+   "carryYd": 276.9,
+   "totalYd": 304.9,
+   "sideYd": -40.7,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Stealth 2 Kaili 60x",
+   "confirmed": true,
+   "carryYd": 268.7,
+   "totalYd": 285.2,
+   "sideYd": -31.3,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Stealth 2 Kaili 60x",
+   "confirmed": true,
+   "carryYd": 270.2,
+   "totalYd": 284.2,
+   "sideYd": -24.3,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Stealth 2 Kaili 60x",
+   "confirmed": true,
+   "carryYd": 269.1,
+   "totalYd": 286.6,
+   "sideYd": -0.9,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Stealth 2 Kaili 60x",
+   "confirmed": true,
+   "carryYd": 280.0,
+   "totalYd": 297.5,
+   "sideYd": -12.6,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Stealth 2 Kaili 60x",
+   "confirmed": true,
+   "carryYd": 272.1,
+   "totalYd": 280.7,
+   "sideYd": -8.0,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Stealth 2 Kaili 60x",
+   "confirmed": true,
+   "carryYd": 273.8,
+   "totalYd": 285.8,
+   "sideYd": -22.9,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Stealth 2 Kaili 60x",
+   "confirmed": true,
+   "carryYd": 273.4,
+   "totalYd": 283.3,
+   "sideYd": -25.1,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Stealth 2 Kaili 60x",
+   "confirmed": true,
+   "carryYd": 262.7,
+   "totalYd": 276.0,
+   "sideYd": -21.7,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Stealth 2 Kaili 60x",
+   "confirmed": true,
+   "carryYd": 273.7,
+   "totalYd": 279.0,
+   "sideYd": -12.4,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Ventus 6x",
+   "confirmed": true,
+   "carryYd": 267.5,
+   "totalYd": 290.6,
+   "sideYd": -44.6,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Ventus 6x",
+   "confirmed": true,
+   "carryYd": 259.0,
+   "totalYd": 297.5,
+   "sideYd": -51.3,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Ventus 6x",
+   "confirmed": true,
+   "carryYd": 274.1,
+   "totalYd": 304.4,
+   "sideYd": -38.4,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Ventus 6x",
+   "confirmed": true,
+   "carryYd": 266.2,
+   "totalYd": 284.9,
+   "sideYd": 23.3,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-05-12",
+   "setup": "Ventus 6x",
+   "confirmed": true,
+   "carryYd": 267.6,
+   "totalYd": 299.9,
+   "sideYd": -22.1,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 255.7,
+   "totalYd": 300.4,
+   "sideYd": 18.1,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 270.2,
+   "totalYd": 293.2,
+   "sideYd": 26.5,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 258.2,
+   "totalYd": 276.7,
+   "sideYd": -4.4,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 261.4,
+   "totalYd": 299.7,
+   "sideYd": 17.8,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 211.4,
+   "totalYd": 256.8,
+   "sideYd": -49.3,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 268.5,
+   "totalYd": 311.1,
+   "sideYd": 1.3,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 263.0,
+   "totalYd": 306.1,
+   "sideYd": -5.4,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 275.6,
+   "totalYd": 293.8,
+   "sideYd": 0.1,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 269.2,
+   "totalYd": 307.2,
+   "sideYd": 31.7,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 276.7,
+   "totalYd": 297.3,
+   "sideYd": 45.8,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 203.8,
+   "totalYd": 249.9,
+   "sideYd": -49.6,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 271.0,
+   "totalYd": 301.9,
+   "sideYd": 42.4,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 271.2,
+   "totalYd": 298.7,
+   "sideYd": 17.7,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 233.1,
+   "totalYd": 278.1,
+   "sideYd": 2.2,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 232.3,
+   "totalYd": 240.5,
+   "sideYd": 44.6,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 214.2,
+   "totalYd": 260.5,
+   "sideYd": 27.3,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 255.8,
+   "totalYd": 287.3,
+   "sideYd": 36.6,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 268.1,
+   "totalYd": 288.5,
+   "sideYd": 34.9,
+   "own": true
+  },
+  {
+   "club": "Driver",
+   "date": "2023-06-02",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 224.2,
+   "totalYd": 267.0,
+   "sideYd": 61.4,
+   "own": true
+  },
+  {
+   "club": "6i",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 184.2,
+   "totalYd": 204.6,
+   "sideYd": -19.8
+  },
+  {
+   "club": "6i",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 187.9,
+   "totalYd": 191.6,
+   "sideYd": -21.1
+  },
+  {
+   "club": "6i",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 178.0,
+   "totalYd": 182.1,
+   "sideYd": -5.0
+  },
+  {
+   "club": "6i",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 157.1,
+   "totalYd": 164.5,
+   "sideYd": 6.7
+  },
+  {
+   "club": "6i",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 185.0,
+   "totalYd": 187.4,
+   "sideYd": 12.2
+  },
+  {
+   "club": "6i",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 170.3,
+   "totalYd": 172.7,
+   "sideYd": 3.7
+  },
+  {
+   "club": "54°",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 112.7,
+   "totalYd": 113.8,
+   "sideYd": 3.1
+  },
+  {
+   "club": "54°",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 105.3,
+   "totalYd": 107.5,
+   "sideYd": 4.2
+  },
+  {
+   "club": "54°",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 110.2,
+   "totalYd": 112.0,
+   "sideYd": 8.6
+  },
+  {
+   "club": "54°",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 111.1,
+   "totalYd": 111.8,
+   "sideYd": 8.5
+  },
+  {
+   "club": "54°",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 109.9,
+   "totalYd": 110.8,
+   "sideYd": 4.8
+  },
+  {
+   "club": "50°",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 119.3,
+   "totalYd": 121.0,
+   "sideYd": 8.1
+  },
+  {
+   "club": "50°",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 117.7,
+   "totalYd": 117.7,
+   "sideYd": 8.5
+  },
+  {
+   "club": "50°",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 124.8,
+   "totalYd": 126.5,
+   "sideYd": 0.2
+  },
+  {
+   "club": "50°",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 117.6,
+   "totalYd": 119.8,
+   "sideYd": 2.9
+  },
+  {
+   "club": "50°",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 117.6,
+   "totalYd": 119.5,
+   "sideYd": 3.9
+  },
+  {
+   "club": "50°",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 121.0,
+   "totalYd": 123.0,
+   "sideYd": 6.6
+  },
+  {
+   "club": "50°",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 111.8,
+   "totalYd": 113.8,
+   "sideYd": -2.3
+  },
+  {
+   "club": "50°",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 119.6,
+   "totalYd": 120.4,
+   "sideYd": 2.1
+  },
+  {
+   "club": "50°",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 117.7,
+   "totalYd": 119.5,
+   "sideYd": 11.0
+  },
+  {
+   "club": "PW",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 131.5,
+   "totalYd": 132.9,
+   "sideYd": -10.8
+  },
+  {
+   "club": "PW",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 119.0,
+   "totalYd": 121.0,
+   "sideYd": -4.5
+  },
+  {
+   "club": "PW",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 127.8,
+   "totalYd": 129.6,
+   "sideYd": -7.1
+  },
+  {
+   "club": "PW",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 132.0,
+   "totalYd": 133.4,
+   "sideYd": 1.2
+  },
+  {
+   "club": "PW",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 129.5,
+   "totalYd": 131.2,
+   "sideYd": 3.9
+  },
+  {
+   "club": "PW",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 121.6,
+   "totalYd": 123.9,
+   "sideYd": -2.9
+  },
+  {
+   "club": "PW",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 138.0,
+   "totalYd": 139.8,
+   "sideYd": 5.5
+  },
+  {
+   "club": "PW",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 133.0,
+   "totalYd": 134.5,
+   "sideYd": -7.1
+  },
+  {
+   "club": "9i",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 109.5,
+   "totalYd": 113.2,
+   "sideYd": -1.8
+  },
+  {
+   "club": "9i",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 113.9,
+   "totalYd": 117.1,
+   "sideYd": 0.7
+  },
+  {
+   "club": "9i",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 147.0,
+   "totalYd": 148.8,
+   "sideYd": -0.8
+  },
+  {
+   "club": "9i",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 143.0,
+   "totalYd": 144.9,
+   "sideYd": -6.6
+  },
+  {
+   "club": "9i",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 127.7,
+   "totalYd": 133.3,
+   "sideYd": -5.3
+  },
+  {
+   "club": "9i",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 148.4,
+   "totalYd": 150.0,
+   "sideYd": -2.9
+  },
+  {
+   "club": "9i",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 144.9,
+   "totalYd": 146.3,
+   "sideYd": -6.0
+  },
+  {
+   "club": "9i",
+   "date": "2023-07-15",
+   "setup": null,
+   "confirmed": true,
+   "carryYd": 142.1,
+   "totalYd": 145.3,
+   "sideYd": -4.0
+  },
+  {
+   "club": "2i",
+   "date": "2024-11-13",
+   "setup": "1 Iron",
+   "confirmed": false,
+   "carryYd": 227.2,
+   "totalYd": 235.8,
+   "sideYd": -31.1
+  },
+  {
+   "club": "2i",
+   "date": "2024-11-13",
+   "setup": "1 Iron",
+   "confirmed": false,
+   "carryYd": 191.2,
+   "totalYd": 224.0,
+   "sideYd": 23.5
+  },
+  {
+   "club": "2i",
+   "date": "2024-11-13",
+   "setup": "1 Iron",
+   "confirmed": false,
+   "carryYd": 203.5,
+   "totalYd": 212.8,
+   "sideYd": 34.6
+  },
+  {
+   "club": "2i",
+   "date": "2024-11-13",
+   "setup": "1 Iron",
+   "confirmed": false,
+   "carryYd": 216.8,
+   "totalYd": 231.2,
+   "sideYd": 16.3
+  },
+  {
+   "club": "2i",
+   "date": "2024-11-13",
+   "setup": "T200",
+   "confirmed": false,
+   "carryYd": 223.4,
+   "totalYd": 232.1,
+   "sideYd": -32.4
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "B2 15 GT2",
+   "confirmed": false,
+   "carryYd": 213.9,
+   "totalYd": 217.8,
+   "sideYd": 32.5
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "B2 15 GT2",
+   "confirmed": false,
+   "carryYd": 223.8,
+   "totalYd": 233.1,
+   "sideYd": 13.7
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "13.5 A2 GT2",
+   "confirmed": false,
+   "carryYd": 224.2,
+   "totalYd": 231.1,
+   "sideYd": 16.2
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "13.5 A2 GT2",
+   "confirmed": false,
+   "carryYd": 194.5,
+   "totalYd": 228.0,
+   "sideYd": 6.4
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "13.5 A2 GT2",
+   "confirmed": false,
+   "carryYd": 220.2,
+   "totalYd": 224.8,
+   "sideYd": 28.1
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "13.5 A2 GT2",
+   "confirmed": false,
+   "carryYd": 216.2,
+   "totalYd": 225.8,
+   "sideYd": 34.7
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "GT3 15 H1",
+   "confirmed": false,
+   "carryYd": 228.8,
+   "totalYd": 246.4,
+   "sideYd": -28.0
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "GT3 15 H1",
+   "confirmed": false,
+   "carryYd": 224.1,
+   "totalYd": 229.0,
+   "sideYd": 1.5
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "GT3 15 H1",
+   "confirmed": false,
+   "carryYd": 233.6,
+   "totalYd": 239.4,
+   "sideYd": -41.0
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "GT3 15 H1",
+   "confirmed": false,
+   "carryYd": 213.1,
+   "totalYd": 224.1,
+   "sideYd": 6.5
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "GT3 15",
+   "confirmed": false,
+   "carryYd": 228.2,
+   "totalYd": 234.8,
+   "sideYd": 7.7
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "15 A2 GT2",
+   "confirmed": false,
+   "carryYd": 238.2,
+   "totalYd": 247.3,
+   "sideYd": -6.7
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "15 A2 GT2",
+   "confirmed": false,
+   "carryYd": 224.4,
+   "totalYd": 234.2,
+   "sideYd": -32.7
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "15 A2 GT2",
+   "confirmed": false,
+   "carryYd": 215.6,
+   "totalYd": 222.7,
+   "sideYd": 26.2
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "A1 15 GT2",
+   "confirmed": false,
+   "carryYd": 240.9,
+   "totalYd": 254.8,
+   "sideYd": -11.4
+  },
+  {
+   "club": "3W",
+   "date": "2024-11-13",
+   "setup": "A1 15 GT2",
+   "confirmed": false,
+   "carryYd": 227.5,
+   "totalYd": 233.1,
+   "sideYd": -22.4
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "8 C3 GT2",
+   "confirmed": false,
+   "carryYd": 278.0,
+   "totalYd": 297.0,
+   "sideYd": -42.5,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "8 C3 GT2",
+   "confirmed": false,
+   "carryYd": 262.7,
+   "totalYd": 275.2,
+   "sideYd": 25.1,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "8 C3 GT2",
+   "confirmed": false,
+   "carryYd": 269.4,
+   "totalYd": 294.4,
+   "sideYd": -2.7,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "8 C3 GT3 H1",
+   "confirmed": false,
+   "carryYd": 268.1,
+   "totalYd": 284.9,
+   "sideYd": 26.7,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "8 C3 GT3 H1",
+   "confirmed": false,
+   "carryYd": 266.1,
+   "totalYd": 295.0,
+   "sideYd": -50.9,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "1K Black D3 8 GT3",
+   "confirmed": false,
+   "carryYd": 262.7,
+   "totalYd": 284.0,
+   "sideYd": -28.2,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "1K Black D3 8 GT3",
+   "confirmed": false,
+   "carryYd": 254.5,
+   "totalYd": 261.9,
+   "sideYd": 66.1,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "1K Black D3 8 GT3",
+   "confirmed": false,
+   "carryYd": 265.1,
+   "totalYd": 291.9,
+   "sideYd": -58.2,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "1K Black D3 8 GT3",
+   "confirmed": false,
+   "carryYd": 195.9,
+   "totalYd": 240.3,
+   "sideYd": -52.5,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "D3 8 GT3 H1",
+   "confirmed": false,
+   "carryYd": 270.2,
+   "totalYd": 291.8,
+   "sideYd": 3.0,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "D3 8 GT3 H1",
+   "confirmed": false,
+   "carryYd": 266.8,
+   "totalYd": 294.7,
+   "sideYd": -78.3,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "D3 8 GT3 H1",
+   "confirmed": false,
+   "carryYd": 258.9,
+   "totalYd": 279.9,
+   "sideYd": 47.6,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "D4 8 GT3 H1",
+   "confirmed": false,
+   "carryYd": 261.1,
+   "totalYd": 279.2,
+   "sideYd": 1.1,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "9 A1 GT3",
+   "confirmed": false,
+   "carryYd": 273.3,
+   "totalYd": 290.2,
+   "sideYd": 13.6,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "9 A1 GT3",
+   "confirmed": false,
+   "carryYd": 238.2,
+   "totalYd": 257.0,
+   "sideYd": 58.6,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "9 A1 GT3",
+   "confirmed": false,
+   "carryYd": 238.4,
+   "totalYd": 259.4,
+   "sideYd": 60.7,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "65X 8 A1 GT2",
+   "confirmed": false,
+   "carryYd": 243.4,
+   "totalYd": 280.9,
+   "sideYd": -41.1,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "65X 8 A1 GT2",
+   "confirmed": false,
+   "carryYd": 253.5,
+   "totalYd": 284.2,
+   "sideYd": -62.8,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "55X 8 A1 GT2",
+   "confirmed": false,
+   "carryYd": 233.1,
+   "totalYd": 243.4,
+   "sideYd": 48.6,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "55X 8 A1 GT2",
+   "confirmed": false,
+   "carryYd": 263.8,
+   "totalYd": 298.2,
+   "sideYd": -12.0,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "55X 8 A1 GT2",
+   "confirmed": false,
+   "carryYd": 251.9,
+   "totalYd": 274.9,
+   "sideYd": -25.7,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "own driver",
+   "confirmed": false,
+   "carryYd": 259.4,
+   "totalYd": 278.0,
+   "sideYd": -2.3,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "own driver",
+   "confirmed": false,
+   "carryYd": 252.8,
+   "totalYd": 269.7,
+   "sideYd": 11.4,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "own driver",
+   "confirmed": false,
+   "carryYd": 249.4,
+   "totalYd": 275.5,
+   "sideYd": -31.9,
+   "own": false
+  },
+  {
+   "club": "Driver",
+   "date": "2024-11-13",
+   "setup": "own driver",
+   "confirmed": false,
+   "carryYd": 261.8,
+   "totalYd": 272.8,
+   "sideYd": 14.1,
+   "own": false
+  }
+ ]
+}

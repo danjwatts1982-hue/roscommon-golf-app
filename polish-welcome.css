@@ -1,0 +1,398 @@
+/* Release 39 polish layer: welcome site (welcome, 18 holes, hole pages, sign-in). Loaded last.
+   Ink on paper, wells not boxes: cards lie on the page with a contact shadow, anything you set sits in a well,
+   and drawn lines are kept for hairlines inside a surface and the edge of a text input. One gold object per screen. */
+
+/* ---- Local values (not in tokens.css): one chevron at two sizes, one glyph, the 52 px row ---- */
+:root {
+  --w-row-h:52px;
+  --w-chev-16:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 3.5 4.5 4.5L6 12.5'/%3E%3C/svg%3E");
+  --w-chev-20:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7.5 4.5 5.5 5.5-5.5 5.5'/%3E%3C/svg%3E");
+  --w-stats-20:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 20v-6M12 20V9M19 20V4'/%3E%3C/svg%3E");
+}
+
+/* ---- Focus: the ring is polish-base.css. Here the older offsets are brought into line, dark surfaces are
+   named, and rings inside containers that clip turn inward. No colours of our own. ---- */
+button:focus-visible, input:focus-visible, a:focus-visible { outline:3px solid var(--rg-focus); outline-offset:2px; }
+.directory-hole, .scene-wrap, .flight-stage { --rg-focus:var(--rg-on-ink); --rg-focus-gap:var(--rg-night); }
+.welcome [data-guide]:focus-visible { outline:3px solid var(--rg-focus); outline-offset:2px; }
+:is(.directory-hole,.directory-tee,.score-tee,.units button,.review-tabs button,.account-menu a,.account-menu button,.guest-renderer,.guest-renderer canvas,.flight-stage canvas):focus-visible,
+.course-length .actions > .btn:not(.gold):focus-visible { outline-offset:-3px; box-shadow:none; }
+
+/* ---- Icons: 16 / 20 px on the shared 1.5 px line ---- */
+.btn svg, .round-icon svg, .close svg { width:20px; height:20px; stroke-width:1.8; }
+.head-action svg { width:16px; height:16px; stroke-width:2.25; }
+.head-action .account-chevron { width:16px; height:16px; stroke-width:1.5; }
+
+/* ---- Site header and account ---- */
+/* Same header as the tracker: 55 px, and the account pill is a 36 px well painted inside its 44 px target. */
+.brand { flex:none; gap:var(--s-3); font:var(--t-display-s); letter-spacing:var(--ls-display); }
+.account-wrap { min-width:0; display:flex; justify-content:flex-end; }
+.head-action { position:relative; isolation:isolate; min-width:0; max-width:100%; gap:var(--s-2); padding:0 14px 0 12px; border:0; border-radius:var(--r-full); background:transparent; color:var(--rg-ink); font:var(--t-label); }
+.head-action::before { content:""; position:absolute; z-index:-1; inset:var(--s-1) 0; border-radius:var(--r-full); background:var(--rg-well); }
+.head-action:focus-visible { outline:0; box-shadow:none; }
+.head-action:focus-visible::before { outline:3px solid var(--rg-focus); outline-offset:2px; box-shadow:0 0 0 2px var(--rg-focus-gap); }
+.head-action span { min-width:0; }
+.account-menu { top:calc(100% + var(--s-2)); padding:var(--s-2); border:0; border-radius:var(--r-3); background:var(--rg-raised); box-shadow:var(--elev-2); animation:rgw-menu var(--rg-dur-fast) var(--rg-ease-out); }
+.account-menu a, .account-menu button { padding:var(--s-2) var(--s-3); border-radius:var(--r-1); font:var(--t-title); }
+.account-menu :is(a,button):is(:hover,:focus-visible,:active) { background:var(--rg-well); }
+.account-menu button { position:relative; margin-top:var(--s-2); }
+.account-menu button::before { content:""; position:absolute; inset:calc(var(--s-1) * -1) var(--s-3) auto; height:1px; background:var(--rg-line); }
+.account-menu p { padding:var(--s-1) var(--s-3) var(--s-2); color:var(--rg-ink-2); font:var(--t-small); }
+@keyframes rgw-menu { from { opacity:0; translate:0 -4px; } }
+
+/* ---- Buttons shared by the site: ink is the plain main button, a well is "not ready yet" ---- */
+.btn { border-color:var(--rg-line-strong); border-radius:var(--r-2); font:var(--t-title); }
+.btn.forest { border-color:var(--rg-ink); background:var(--rg-ink); color:var(--rg-on-ink); }
+.btn:disabled { opacity:1; border-color:transparent; background:var(--rg-well); color:var(--rg-muted); font-weight:600; box-shadow:none; }
+
+/* ---- Segmented control, one recipe: well track radius 12, 4 px inset, ink thumb radius 8, weight 600 in
+   both states. The thumb is painted inside a 44 px button so the target stays finger-sized. ---- */
+:is(.course-length,.guide-directory,.guide-score) .units { position:relative; isolation:isolate; display:inline-flex; padding:0; border-radius:var(--r-2); background:var(--rg-well); }
+:is(.course-length,.guide-directory,.guide-score) .units::before { content:none; }
+:is(.course-length,.guide-directory,.guide-score) .units button,
+.review-tabs button { position:relative; isolation:isolate; min-width:48px; height:auto; min-height:48px; padding:0 var(--s-1); border:0; border-radius:var(--r-2); background:transparent; color:var(--rg-ink); font:var(--t-body-strong); line-height:1.2;
+  transition:color var(--rg-dur-fast) var(--rg-ease-out),filter var(--rg-dur-fast) var(--rg-ease-out); }
+:is(.course-length,.guide-directory,.guide-score) .units button::before,
+.review-tabs button::before { content:""; position:absolute; z-index:-1; inset:var(--s-1); border-radius:var(--r-1); background:transparent; transition:background-color var(--rg-dur-fast) var(--rg-ease-out); }
+:is(.course-length,.guide-directory,.guide-score) .units button[aria-pressed=true],
+.review-tabs button[aria-pressed=true] { background:transparent; color:var(--rg-on-ink); }
+:is(.course-length,.guide-directory,.guide-score) .units button[aria-pressed=true]::before,
+.review-tabs button[aria-pressed=true]::before { inset:var(--s-1); border-radius:var(--r-1); background:var(--rg-ink); }
+:is(.course-length,.guide-directory,.guide-score) .units button:not([aria-pressed=true]):active::before,
+.review-tabs button:not([aria-pressed=true]):active::before { background:var(--rg-wash); transition-duration:0s; }
+
+/* ---- Welcome: one card on elevation ---- */
+.welcome { border:0; border-radius:var(--r-3); box-shadow:var(--elev-1); }
+.weather { color:var(--rg-on-ink); font:var(--t-label); }
+.weather small { color:var(--rg-on-ink-2); font:400 14px/1.3 var(--font-ui); }
+.weather a { min-width:48px; min-height:48px; margin:-12px -8px -12px -12px; align-items:center; justify-content:center; border-radius:var(--r-2); }
+.weather a:focus-visible { outline-offset:-4px; box-shadow:none; }
+.weather svg { width:20px; height:20px; }
+
+/* Course length: words in the serif, lengths in the sans at 700 */
+.course-length .score-title h2 { font:var(--t-display-m); letter-spacing:var(--ls-display); }
+.course-card-basis { margin:var(--s-1) 0 0; color:var(--rg-muted); font:var(--t-small); }
+.tees { border-top-color:var(--rg-line); }
+.tee { border-bottom-color:var(--rg-line); }
+.tee dt { font:var(--t-body-strong); }
+.tee-par { color:var(--rg-muted); font:var(--t-body); }
+.tee-length { font:var(--t-num-s); letter-spacing:var(--ls-num); }
+.tee-length small { margin-left:2px; color:var(--rg-muted); font:var(--t-small); letter-spacing:0; }
+
+/* Welcome actions: gold first at 56, then the rest as one raised card of 52 px rows. The card is painted by
+   a pseudo-element laid in the same grid rows as the buttons, so no wrapper is needed. */
+.course-length .actions { grid-template-columns:minmax(0,1fr); gap:0; isolation:isolate; }
+.course-length .actions::before { content:""; grid-column:1; grid-row:2 / span 2; z-index:-1; border-radius:var(--r-2); background:var(--rg-raised); box-shadow:var(--elev-1); }
+.course-length .actions:has(> .btn:nth-child(4))::before { grid-row:2 / span 3; }
+.course-length .actions > .btn { grid-column:1; }
+.course-length .actions > .btn:nth-child(1) { grid-row:1; }
+.course-length .actions > .btn:nth-child(2) { grid-row:2; }
+.course-length .actions > .btn:nth-child(3) { grid-row:3; }
+.course-length .actions > .btn:nth-child(4) { grid-row:4; }
+.course-length .actions > .btn.gold { min-height:var(--cta-h); margin-bottom:var(--s-3); padding:0 var(--s-5); border:0; border-radius:var(--r-2); background:var(--rg-gold); color:var(--rg-gold-ink); box-shadow:var(--gold-shadow); font:var(--t-action);
+  transition:filter var(--rg-dur-fast) var(--rg-ease-out),background-color var(--rg-dur-fast) var(--rg-ease-out),box-shadow var(--rg-dur-fast) var(--rg-ease-out); }
+.course-length .actions > .btn.gold:active { background:var(--rg-gold-edge); box-shadow:var(--gold-pressed); transition-duration:0s; }
+.course-length .actions > .btn.gold:focus-visible { box-shadow:0 0 0 2px var(--rg-focus-gap),var(--gold-shadow); }
+.course-length .actions > .btn:not(.gold) { min-height:var(--w-row-h); justify-content:flex-start; gap:var(--s-3); padding:var(--s-2) var(--s-4); border:0; border-radius:0; background:transparent; color:var(--rg-ink); font:var(--t-title); font-weight:600; text-align:start;
+  transition:filter var(--rg-dur-fast) var(--rg-ease-out),background-color var(--rg-dur-fast) var(--rg-ease-out); }
+.course-length .actions > .btn:not(.gold) + .btn { border-top:1px solid var(--rg-line); }
+.course-length .actions > .btn:nth-child(2) { border-radius:var(--r-2) var(--r-2) 0 0; }
+.course-length .actions > .btn:last-child { border-radius:0 0 var(--r-2) var(--r-2); }
+.course-length .actions > .btn:not(.gold):active { background:var(--rg-wash); transition-duration:0s; }
+.course-length .actions > .btn:not(.gold)::after { content:""; flex:none; width:16px; height:16px; margin-inline-start:auto; background:var(--rg-edge); -webkit-mask:var(--w-chev-16) center / contain no-repeat; mask:var(--w-chev-16) center / contain no-repeat; }
+.course-length .actions > [data-tracker]::before { content:""; flex:none; width:20px; height:20px; background:currentColor; -webkit-mask:var(--w-stats-20) center / contain no-repeat; mask:var(--w-stats-20) center / contain no-repeat; }
+.welcome-trust { margin:var(--s-3) 0 0; color:var(--rg-muted); font:500 14px/1.4 var(--font-ui); text-align:center; }
+@media (hover:hover) { .course-length .actions > .btn:not(.gold):hover { background:var(--rg-wash); } }
+
+/* The teal border and pulse are gone. In their place one soft gold ring passes once, after the hero settles. */
+.welcome [data-guide]::after { inset:0; border:0; box-shadow:0 0 0 4px #e4c78066; }
+@media (prefers-reduced-motion:no-preference) {
+  .welcome [data-guide]::after { animation:rgw-ring 1200ms var(--rg-ease-in-out) 520ms 1 both; }
+}
+@keyframes rgw-ring { 0%,100% { opacity:0; } 40% { opacity:1; } }
+
+/* Hero entrance: the lockup, then the card, 40 ms apart, all home inside 400 ms. From-only keyframes, so
+   nothing is hidden if the animation never runs; reduced motion is handled once in tokens.css. */
+.welcome .weather { animation:rg-fade var(--rg-dur-sheet) var(--rg-ease-out) backwards; }
+.welcome .club-title h1 { animation:rg-rise var(--rg-dur-sheet) var(--rg-ease-out) backwards; }
+.welcome .club-title div { animation:rg-rise var(--rg-dur-sheet) var(--rg-ease-out) var(--rg-stagger) backwards; }
+.welcome .hole-title { animation:rg-rise var(--rg-dur-sheet) var(--rg-ease-out) calc(var(--rg-stagger) * 2) backwards; }
+.welcome .course-length { animation:rg-rise var(--rg-dur-sheet) var(--rg-ease-out) calc(var(--rg-stagger) * 3) backwards; }
+
+/* ---- Explore all 18 holes ---- */
+.guide-directory .guide-head h1 { font:var(--t-display-l); letter-spacing:var(--ls-display); }
+.guide-nine h2 { margin:0 0 var(--s-3); font:var(--t-display-s); }
+.directory-card { border:0; border-radius:var(--r-3); box-shadow:var(--elev-1); }
+.directory-hole { border-radius:var(--r-3) var(--r-3) 0 0; }
+.directory-hole:active { filter:brightness(.93); }
+/* The caption scrim: the old one stays, and a pool of shade is added behind the caption itself, so it follows
+   "Hole n" wherever the name puts it. The flag and green stay clear. Only ever darker than before. */
+.directory-caption { position:relative; flex:1 1 auto; font:var(--t-display-s); font-size:min(24px,15cqw); }
+.directory-caption::before { content:""; position:absolute; z-index:-1; inset:-44px 0 0 -15px; pointer-events:none; background:radial-gradient(ellipse 84px 38px at 47px 51px,#0e241a99,#0e241a8c 45%,#0e241a00); }
+.directory-caption small { font:var(--t-caps); letter-spacing:0; text-transform:none; }
+@container (min-width:246px) { .directory-caption { font:var(--t-display-m); } }
+/* Four tee links: a hairline grid inside the card instead of four outlined boxes */
+.directory-tees { gap:1px; padding:0; overflow:hidden; border-radius:0 0 var(--r-3) var(--r-3); background:var(--rg-line); }
+.directory-tee { min-height:48px; gap:1px; padding:var(--s-1) 2px; border:0; border-radius:0; background:var(--rg-paper); color:var(--rg-ink); }
+.directory-tee:active { background:var(--rg-well); }
+.directory-colour { gap:var(--s-1); color:var(--rg-ink-2); font:var(--t-caps); }
+.directory-length { font:var(--t-num-s); letter-spacing:var(--ls-num); }
+.directory-length small { font:400 14px/1.2 var(--font-ui); letter-spacing:0; }  /* ready for the unit, once the script wraps it */
+@media (hover:hover) { .directory-tee:hover { background:var(--rg-well); } }
+.directory-tee:first-child { border-bottom-left-radius:var(--r-3); }
+.directory-tee:last-child { border-bottom-right-radius:var(--r-3); }
+@container (max-width:245px) {
+  .directory-tee:first-child { border-bottom-left-radius:0; }
+  .directory-tee:nth-child(3) { border-bottom-left-radius:var(--r-3); }
+}
+.guide-directory .directory-card:nth-child(-n+4) { animation:rg-fade var(--rg-dur-base) var(--rg-ease-out) backwards; }
+.guide-directory .directory-card:nth-child(2) { animation-delay:var(--rg-stagger); }
+.guide-directory .directory-card:nth-child(3) { animation-delay:calc(var(--rg-stagger) * 2); }
+.guide-directory .directory-card:nth-child(4) { animation-delay:calc(var(--rg-stagger) * 3); }
+/* Single tee switcher at top of #guide + clean single-row hole footer */
+.guide-tee-bar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin:0 0 var(--s-4); padding:4px; border-radius:var(--r-2); background:var(--rg-well); }
+.guide-tee-bar button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:48px; padding:0 var(--s-2); border:0; border-radius:var(--r-1); background:transparent; color:var(--rg-ink); font:var(--t-body-strong); transition:background-color var(--rg-dur-fast) var(--rg-ease-out),color var(--rg-dur-fast) var(--rg-ease-out); }
+.guide-tee-bar button[aria-pressed=true] { background:var(--rg-ink); color:var(--rg-on-ink); }
+.directory-single { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:46px; padding:8px 12px; border-radius:0 0 var(--r-3) var(--r-3); background:var(--rg-paper); color:var(--rg-ink); text-decoration:none; }
+.directory-single:active { background:var(--rg-well); }
+@media (hover:hover) { .directory-single:hover { background:var(--rg-well); } }
+.directory-single-meta { display:inline-flex; align-items:center; gap:6px; font:600 14px/1.2 var(--font-ui); color:var(--rg-ink-2); min-width:0; }
+.directory-single .directory-length { font:var(--t-num-s); letter-spacing:var(--ls-num); flex:none; }
+
+/* Round in play: the way back floats as one paper tray */
+.guide-return { gap:var(--s-2); margin:var(--s-5) 0 var(--s-1); padding:var(--s-2); border-radius:var(--r-3); background:var(--rg-paper); box-shadow:var(--elev-2); }
+.guide-return .btn { min-height:var(--control-h); border:0; border-radius:var(--r-1); box-shadow:none; }
+.guide-return .btn:not(.forest) { background:var(--rg-well); color:var(--rg-ink); }
+
+/* ---- Hole page ---- */
+.review-heading .back-guide { display:inline-flex; align-items:center; gap:var(--s-1); min-height:48px; color:var(--rg-ink); font:var(--t-body-strong); text-decoration:none; }
+.review-heading .back-guide::before { content:""; flex:none; width:16px; height:16px; rotate:180deg; background:currentColor; -webkit-mask:var(--w-chev-16) center / contain no-repeat; mask:var(--w-chev-16) center / contain no-repeat; }
+.review-heading h1 { margin:0; font:var(--t-display-l); letter-spacing:var(--ls-display); }
+.guide-par { color:var(--rg-muted); font:var(--t-small); }
+.hole-steps { gap:var(--s-2); font:var(--t-label); }
+.step-hole { border:0; background:var(--rg-paper); box-shadow:var(--elev-1); color:var(--rg-ink); }
+.step-hole span { display:none; }
+.step-hole::before { content:""; width:20px; height:20px; background:currentColor; -webkit-mask:var(--w-chev-20) center / contain no-repeat; mask:var(--w-chev-20) center / contain no-repeat; }
+.hole-steps .step-hole:first-child::before { rotate:180deg; }
+.step-hole:focus-visible { box-shadow:0 0 0 2px var(--rg-focus-gap),var(--elev-1); }
+.step-hole:disabled { opacity:1; background:var(--rg-well); box-shadow:none; color:var(--rg-muted); }
+/* "3D flyover" is this page's gold object: the one recipe at its compact height */
+.fly-entry { min-height:48px; gap:var(--s-2); padding:0 var(--s-4); border:0; border-radius:var(--r-2); background:var(--rg-gold); color:var(--rg-gold-ink); box-shadow:var(--gold-shadow); font:var(--t-action);
+  transition:filter var(--rg-dur-fast) var(--rg-ease-out),background-color var(--rg-dur-fast) var(--rg-ease-out),box-shadow var(--rg-dur-fast) var(--rg-ease-out); }
+.fly-entry svg { width:16px; height:16px; }
+.fly-entry:active { background:var(--rg-gold-edge); box-shadow:var(--gold-pressed); transition-duration:0s; }
+.fly-entry:focus-visible { box-shadow:0 0 0 2px var(--rg-focus-gap),var(--gold-shadow); }
+@media (hover:hover) { .fly-entry:hover { background:var(--rg-gold-edge); } }
+
+/* Scorecard distances: a card, with the tee choice as a four-part segmented control */
+.scene-card, .guide-score { border:0; border-radius:var(--r-3); box-shadow:var(--elev-1); }
+.guide-score-head h2 { font:var(--t-display-s); }
+.score-tees { gap:0; padding:var(--s-1); border-radius:var(--r-2); background:var(--rg-well); }
+.score-tee { min-height:48px; border:0; border-radius:var(--r-1); background:transparent; color:var(--rg-ink); }
+@media (max-width:999px) { .score-tee { flex-direction:column; flex-wrap:nowrap; gap:0; } }
+.score-tee[aria-pressed=true] { background:var(--rg-ink); color:var(--rg-on-ink); }
+.score-tee:not([aria-pressed=true]):active { background:var(--rg-wash); }
+.score-tee span { gap:var(--s-1); font:var(--t-label); }
+.score-tee strong { font:var(--t-num-s); letter-spacing:var(--ls-num); }
+.score-tee small { font:var(--t-small); letter-spacing:0; }
+.tee-note { color:var(--rg-muted); font:var(--t-small); }
+
+/* Satellite / 3D / Ground: the segmented control sits on the card, the map follows without a rule */
+.review-tabs { margin:var(--s-3); padding:0; gap:0; border:0; border-radius:var(--r-2); background:var(--rg-well); }
+.review-tabs button { min-width:0; }
+/* Chrome that floats over the map */
+.view-tool, .scene-notice button { border:0; border-radius:var(--r-full); background:var(--rg-float); color:var(--rg-on-ink); box-shadow:var(--elev-float); font:var(--t-body-strong); line-height:1.2; }
+.view-tool { padding:0 var(--s-4); }
+.view-tool[aria-pressed=true] { border:0; background:var(--rg-raised); color:var(--rg-ink); }
+.view-tool:focus-visible { box-shadow:0 0 0 2px var(--rg-focus-gap),var(--elev-float); }
+.scene-notice { top:12px; bottom:auto; padding:var(--s-2) var(--s-3); border-radius:var(--r-2); background:var(--rg-float); color:var(--rg-on-ink); box-shadow:var(--elev-float); font:var(--t-label); }
+.scene-notice:has(button) { padding:var(--s-1) var(--s-1) var(--s-1) var(--s-3); }
+.scene-notice button { min-height:48px; margin-left:var(--s-2); padding:0 var(--s-3); border-radius:var(--r-1); background:var(--rg-tint-light); box-shadow:none; font:var(--t-label); }
+.view-target { color:var(--rg-on-ink); }
+.view-target::before { border:0; background:var(--rg-float); box-shadow:var(--elev-float); }
+/* Measurement strip: a well under the map, numbers at 700 */
+.map-measure { border-top:0; background:var(--rg-well); color:var(--rg-ink); }
+.map-legs small { color:var(--rg-ink-2); font:var(--t-label); }
+.map-legs strong { font:var(--t-num-s); letter-spacing:var(--ls-num); }
+.measure-origin { color:var(--rg-ink-2); font:var(--t-small); }
+.clear-target { color:var(--rg-ink); font:var(--t-body-strong); }
+/* Caption and credits: 13 and 12 px, and credit links that a finger can find */
+.scene-foot { color:var(--rg-muted); font:var(--t-small); }
+.survey-credit { font:400 14px/1.4 var(--font-ui); }
+.survey-credit a { display:inline-block; margin:-20px 0 -8px -8px; padding:20px 0 8px 8px; }
+.guide-actions .btn { min-height:var(--control-h); border:0; }
+
+/* ---- Dialogs (sign-in, flyover, tee board): a sheet with a 24 px top, a grip, and a quiet entrance.
+   Opacity and translate only; the backdrop fades and is never blurred. ---- */
+dialog#sheet { border:0; border-radius:var(--r-4); background:var(--rg-paper); box-shadow:var(--elev-2);
+  opacity:0; translate:0 16px;
+  transition:opacity var(--rg-dur-fast) var(--rg-ease-in),translate var(--rg-dur-fast) var(--rg-ease-in),overlay var(--rg-dur-fast) allow-discrete,display var(--rg-dur-fast) allow-discrete; }
+dialog#sheet[open] { opacity:1; translate:0 0; transition-duration:var(--rg-dur-sheet); transition-timing-function:var(--rg-ease-sheet); }
+@starting-style { dialog#sheet[open] { opacity:0; translate:0 16px; } }
+dialog#sheet::backdrop { background:#0d181500; transition:background-color var(--rg-dur-base) linear,overlay var(--rg-dur-base) allow-discrete,display var(--rg-dur-base) allow-discrete; }
+dialog#sheet[open]::backdrop { background:#0d181599; }
+@starting-style { dialog#sheet[open]::backdrop { background:#0d181500; } }
+dialog#sheet:not([open]) { pointer-events:none; }
+@media (prefers-reduced-motion:reduce) { dialog#sheet::backdrop { transition-duration:.01ms; } }
+.round-icon, .close { width:48px; height:48px; background:var(--rg-well); color:var(--rg-ink); }
+.sheet-content { padding:var(--s-5); }
+.sheet-content h2 { margin:var(--s-4) 0 var(--s-1); font:var(--t-display-m); letter-spacing:var(--ls-display); }
+.sheet-content p { margin:0 0 var(--s-5); color:var(--rg-ink-2); font:var(--t-body); }
+.sheet-content .btn { min-height:var(--control-h); border:0; }
+/* Sign in: the name box is a keyed control with a real edge */
+.sign-in .name-field { font:var(--t-label); }
+.sign-in .name-field input { min-height:var(--control-h); margin:var(--s-2) 0 0; padding:0 var(--s-4); border:1px solid var(--rg-edge); border-radius:var(--r-2); background:var(--rg-raised); color:var(--rg-ink); font:var(--t-title); font-weight:600; }
+.sign-in .name-field input[aria-invalid=true] { border-color:var(--rg-danger); box-shadow:0 0 0 1px var(--rg-danger); }
+.sign-in p.field-error { margin:var(--s-2) 0 0; color:var(--rg-danger); font:var(--t-label); }
+.sign-in p.note { margin:var(--s-2) 0 var(--s-5); color:var(--rg-ink-2); font:var(--t-small); }
+.saved-players { margin-top:var(--s-4); padding-top:var(--s-3); border-top:1px solid var(--rg-line); }
+.sign-in .saved-players-label { margin:0 0 var(--s-2); color:var(--rg-ink-2); font:600 15px/1.3 var(--font-ui); }
+.saved-players-list { display:flex; flex-wrap:wrap; gap:8px; }
+.saved-player-pill { min-height:48px; padding:0 14px; border:1px solid var(--rg-line-strong); border-radius:999px; background:var(--rg-raised); color:var(--rg-ink); font:600 14px/1 var(--font-ui); cursor:pointer; }
+.saved-player-pill:hover, .saved-player-pill:active { background:var(--rg-well); border-color:var(--rg-ink); }
+/* Flyover and tee-board dialogs share the shell */
+.flight-header { padding:var(--s-2) var(--s-3) var(--s-3) var(--s-4); }
+.flight-header h2 { font:var(--t-display-s); }
+.flight-foot { padding:var(--s-3) var(--s-4); }
+.flight-foot small { color:var(--rg-ink-2); font:400 14px/1.4 var(--font-ui); }
+.flight-foot .btn { flex:none; min-height:var(--control-h); padding:0 var(--s-4); border:0; white-space:nowrap; }
+.flight-status { padding:0 var(--s-4); color:var(--rg-ink-2); font:var(--t-small); }
+
+/* ---- Phones: one gutter, the bottom sheet, the narrow fallbacks ---- */
+@media (max-width:740px) {
+  .head-inner { padding-inline:var(--gutter); }
+  main { padding:var(--s-3) var(--gutter) var(--s-6); }
+  main:has(> .welcome) { padding:var(--s-3) var(--gutter) max(var(--s-3),env(safe-area-inset-bottom,0px)); }
+  main:has(.hole-review) { padding:var(--s-2) var(--gutter) var(--s-5); }
+  .hero { padding:8px var(--s-4) 10px; }
+  .course-length { padding:10px var(--s-4) 10px; }
+  .tees { margin:4px 0 8px; }
+  .tee { padding:4px 0; }
+  .course-length .actions > .btn.gold { margin-bottom:8px; }
+  .welcome-trust { margin:8px 0 0; }
+  .guide-directory .guide-head { margin:var(--s-1) 0 var(--s-4); }
+  .directory-cards { gap:var(--s-3); }
+  .hole-review { gap:var(--s-3); }
+  .review-heading { padding:0; }
+  .guide-score { gap:var(--s-2); padding:var(--s-2) var(--s-3) var(--s-3); }
+  .score-tee { padding:var(--s-1) 2px; }
+  .scene-foot { padding:var(--s-2) var(--s-3) var(--s-3); }
+  .map-measure { padding:var(--s-2) var(--s-3); }
+}
+@media (max-width:540px) {
+  dialog#sheet { border-radius:var(--r-4) var(--r-4) 0 0; box-shadow:var(--elev-sheet); }
+  dialog#sheet::before { content:""; display:block; width:36px; height:4px; margin:var(--s-2) auto 0; border-radius:var(--r-full); background:var(--rg-line-strong); }
+  .sheet-content { padding:var(--s-3) var(--s-5) var(--s-5); }
+}
+@media (max-width:399px) {
+  .course-length .score-title h2 { font:var(--t-display-s); }
+  .review-heading h1 { font:var(--t-display-m); }
+  .directory-caption small { letter-spacing:.04em; }
+  .course-length .actions > .btn:not(.gold) { padding-inline:var(--s-3); }
+}
+@media (max-width:359px) {
+  .guide-directory .guide-head h1 { font:var(--t-display-m); }
+  .directory-caption small { letter-spacing:0; }
+  /* keeps the flyover button beside the longest hole name, so the page does not jump from hole to hole */
+  .fly-entry { gap:var(--s-1); padding:0 var(--s-3); font:var(--t-title); }
+  /* Design QA fix: "Your rounds, stats and bag" takes two even lines here, instead of leaving "bag" on its own */
+  .course-length .actions > .btn:not(.gold) { text-wrap:balance; }
+}
+
+/* ---- Release 39.1: who leads ---------------------------------------------------------------------------------
+   The gold place goes to the action that leads: Explore for a visitor, "Resume on the 3rd" for a golfer with a
+   round in play. The one gold ring pass belongs to whichever button is gold, not to Explore by name. */
+.course-length .actions > .btn.gold[data-round] { position:relative; }
+.course-length .actions > .btn.gold[data-round]::after { content:""; position:absolute; inset:0; border:0; border-radius:inherit; pointer-events:none; box-shadow:0 0 0 4px #e4c78066; opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .course-length .actions > .btn.gold[data-round]::after { animation:rgw-ring 1200ms var(--rg-ease-in-out) 520ms 1 both; }
+}
+/* Explore, stepped down to a row while a round is in play: the plain row chevron, no ring. */
+.course-length .actions > .btn[data-guide]:not(.gold)::after { position:static; inset:auto; border:0; border-radius:0; box-shadow:none; opacity:1; animation:none; pointer-events:auto; }
+
+/* ---- Release 39.1: the hole page gives the map its room back -------------------------------------------------
+   Release 39 started the map 24 px lower than 38.10 on a phone. The same cards, with tighter gaps between them
+   and round the view switch, put the map back where it started, or a few pixels higher. */
+@media (max-width:740px) {
+  .hole-review { gap:var(--s-2); }
+  .guide-score { gap:6px; padding:6px 8px; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+  .guide-score-head { display:contents; }
+  .guide-score-head h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .guide-score .score-tees { grid-column:1; grid-row:1; padding:3px; }
+  .guide-score .units { grid-column:2; grid-row:1; }
+  .guide-score .units button { min-width:34px; min-height:40px; padding:0 4px; font-size:14px; }
+  .guide-score .tee-note { grid-column:1 / -1; margin:0; }
+  .score-tee { min-height:42px; padding:3px 2px; }
+  .score-tee strong { font-size:.92rem; }
+  .review-tabs { margin:6px var(--s-2); }
+}
+
+/* Visitor, returning player and live round share the clubhouse grid. */
+#glance .wl-front .wl-grid {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px;
+}
+#glance .wl-front .wl-card .actions::before,
+#glance .wl-grid .wl-tile::after { content:none; }
+#glance .wl-front .wl-card .actions .btn.gold { margin-bottom:0; }
+#glance .wl-front .wl-card .wl-grid { margin-top:-4px; }
+#glance .wl-grid .wl-tile {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:5px; min-width:0; min-height:78px; padding:9px 5px;
+  color:var(--ink); background:transparent; border:1px solid var(--edge);
+  border-radius:14px; font:600 1rem/1.2 var(--font-ui); text-align:center;
+}
+#glance .wl-tile .ic {
+  width:32px; height:32px; stroke:currentColor; stroke-width:1.75;
+  stroke-linecap:round; stroke-linejoin:round; fill:none;
+  color:var(--blue); --icon-accent:var(--petrol);
+}
+#glance:is([data-look="night"],[data-look="dusk"]) .wl-tile .ic-rounds { color:#42c8ff; --icon-accent:#49e4c0; }
+#glance:is([data-look="night"],[data-look="dusk"]) .wl-tile .ic-stats { color:#45df9b; --icon-accent:#ffdc58; }
+#glance:is([data-look="night"],[data-look="dusk"]) .wl-tile .ic-bag { color:#ffd34a; --icon-accent:#ffb842; }
+#glance:is([data-look="night"],[data-look="dusk"]) .wl-tile .ic-guide { color:#3bd1ff; --icon-accent:#5af39d; }
+#glance:is([data-look="night"],[data-look="dusk"]) .wl-tile .ic-gain { color:#33d9f4; --icon-accent:#ffdc58; }
+#glance:is([data-look="night"],[data-look="dusk"]) .wl-tile .ic-improve { color:#53e1ac; --icon-accent:#ffdc58; }
+#glance .wl-grid .wl-tile:active { background:var(--raised); border-color:var(--ink); }
+@media (hover:hover) {
+  #glance .wl-grid .wl-tile:hover { background:var(--raised); }
+}
+#glance .wl-demo > summary, #glance .wl-privacy {
+  cursor:pointer; padding:13px 0; min-height:48px; color:var(--ink2);
+  font:600 1rem/1.4 var(--font-ui); text-align:center;
+}
+#glance .wl-demo { border-block:1px solid var(--line); }
+#glance .wl-demo > section { margin:0 0 14px; }
+#glance .wl-front :is(.wl-grid button, .wl-demo summary, .wl-privacy):focus-visible {
+  outline:3px solid var(--blue); outline-offset:2px;
+}
+@media(min-width:1050px) {
+  #glance .wl-front .wl-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+
+/* Text zoom can leave much less room than the viewport suggests.
+   Adapt to the width of the actual panel and reserve space for the units. */
+#glance .welcome.wl-front { container: welcome / inline-size; }
+#glance .wl-front .hero { container: cover / inline-size; }
+#glance .wl-front .hero .club-title h1 { font-size:min(17cqi, 7rem); }
+@container welcome (max-width:665px) {
+  #glance .welcome.wl-front > .hero,
+  #glance .welcome.wl-front > .wl-card { grid-column:1 / -1; }
+  #glance .welcome.wl-front > .hero {
+    min-height:clamp(232px,32svh,330px); padding:12px 17px 17px;
+  }
+  #glance .wl-front .hero .club-title { margin:9px auto 16px; }
+  #glance .wl-front .hero .club-title h1 { font-size:min(17cqi, 4.2rem); }
+}
+@container cover (max-width:275px) {
+  #glance .wl-front .hero .wl-foot { flex-wrap:wrap; gap:8px; }
+  #glance .wl-front .hero .wl-book h2 { font-size:1.75rem; }
+}
+#glance .wl-front .wl-local {
+  margin:0; text-align:center; text-wrap:balance; color:var(--ink2); font:var(--t-label);
+}
+#glance .wl-front .wl-card .wl-link { margin:0 0 -12px; }
+@media (max-width:390px) {
+  #glance .guide-directory .guide-tee-bar button {
+    flex-direction:column; gap:3px; padding:6px 2px;
+  }
+}
