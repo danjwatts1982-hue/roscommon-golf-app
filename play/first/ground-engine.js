@@ -1,3 +1,6 @@
+// LOADED BY: the Shot Tracker's Ground view (play/first/hole-ui.js, on demand).
+// NOT the welcome page: that uses ground-models/ground-engine.js, which differs.
+// 3D is locked (D-010): change neither copy without Daniel's yes.
 // Roscommon Blender exporter. Includes the original course camera’s mesh ray tests.
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const standingEyeHeight=1.65;

@@ -1,3 +1,6 @@
+// LOADED BY: the welcome page's Ground view (guest-ground.js, guest-sponsor.js).
+// NOT the Shot Tracker: that uses play/first/ground-engine.js, which differs.
+// 3D is locked (D-010): change neither copy without Daniel's yes.
 // Shared geometry format, 1.65 m eye, daylight shader and software renderer
 // from the Roscommon Blender exporter. This visitor module only exposes a fixed
 // eye camera facing the green and reads the original per-hole mesh unchanged.

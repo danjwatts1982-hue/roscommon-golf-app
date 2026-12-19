@@ -1,3 +1,6 @@
+// LOADED BY: the welcome page's hole previews (guest-terrain.js; read by survey/geometry.js, guest-plan.js).
+// NOT the Shot Tracker: that uses play/guide/terrain/hole-ranges.js, which differs
+// (sets window.CourseRanges here, window.RoscommonSurvey.CourseRanges there). See ops/reports/W0-04-duplicates.md.
 // Fixed horizontal distances to the green centre on mapped fairways. Coordinates use the
 // hole survey's local frame [metres along the hole, metres right, height].
 (() => {

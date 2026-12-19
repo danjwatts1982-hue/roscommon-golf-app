@@ -1,3 +1,6 @@
+// LOADED BY: the Shot Tracker's 3D view in a round (play/app.js -> play/guide/hole-one.js).
+// NOT the welcome flyover: that uses model/blender-orbit.js, which differs.
+// 3D is locked (D-010): change neither copy without Daniel's yes.
 /* WebGL orbit of the geometry exported from the current hole’s Blender scene.
    Coordinates in metres: x right of play, y towards the green, z above 39 m. */
 (() => {
