@@ -1,14 +1,14 @@
-import {mapCredits} from './map-credits.js?v=ux-r451213';
-import {teeTotal} from './play/tee-cards.js?v=ux-r451213';
-import {holes, guideScorecard} from './course-guide.js?v=ux-r451213';
-import {mountHoleGuide} from './guest-viewer.js?v=ux-r451213';
-import {createSponsorBoard} from './sponsor-board.js?v=ux-r451213';
-import {roundProgress} from './play/rounds-book.js?v=ux-r451213';
-import {icon as tileIcon} from './play/ui.js?v=ux-r451213';
-import {ordinal} from './play/course.js?v=ux-r451213';
-import {activePlayer, BAG_KEY, BOOK_KEY, listSavedPlayers, MEMBER_KEY, playerStorage, PREFS_KEY, PROFILE_KEY, readPlayerProfile, signInPlayer, withProfileChange} from './play/player-store.js?v=ux-r451213';
-import {deviceStorage} from './play/device-storage.js?v=ux-r451213';
-import {readTextSize, setTextSize, zoomSupported} from './play/looks.js?v=ux-r451213';
+import {mapCredits} from './map-credits.js?v=ux-r451240';
+import {teeTotal} from './play/tee-cards.js?v=ux-r451240';
+import {holes, guideScorecard} from './course-guide.js?v=ux-r451240';
+import {mountHoleGuide} from './guest-viewer.js?v=ux-r451240';
+import {createSponsorBoard} from './sponsor-board.js?v=ux-r451240';
+import {roundProgress} from './play/rounds-book.js?v=ux-r451240';
+import {icon as tileIcon} from './play/ui.js?v=ux-r451240';
+import {ordinal} from './play/course.js?v=ux-r451240';
+import {activePlayer, BAG_KEY, BOOK_KEY, listSavedPlayers, MEMBER_KEY, playerStorage, PREFS_KEY, PROFILE_KEY, readPlayerProfile, signInPlayer, withProfileChange} from './play/player-store.js?v=ux-r451240';
+import {deviceStorage} from './play/device-storage.js?v=ux-r451240';
+import {readTextSize, setTextSize, zoomSupported} from './play/looks.js?v=ux-r451240';
 const device = deviceStorage();
 let profile = activePlayer(device);
 const playerData = () => playerStorage(device, profile.id);
@@ -31,8 +31,8 @@ function enterTracker(start = false) {
   dest.hash = active ? 'play' : start ? 'round-setup' : 'home';
   location.assign(dest);
 }
-import './first-hole-motion.js?v=ux-r451213';
-import {fetchCourseWeather, isCurrent, refreshInterval} from './course-weather.js?v=ux-r451213';
+import './first-hole-motion.js?v=ux-r451240';
+import {fetchCourseWeather, isCurrent, refreshInterval} from './course-weather.js?v=ux-r451240';
 
 const content = document.querySelector('#content');
 const dialog = document.querySelector('#sheet');
@@ -79,8 +79,23 @@ function signIn(name) {
   storeSetting('unit',unit);
 }
 // Start goes straight to setup for a returning golfer; a round in play resumes on its hole.
-function openPlayer(start = false) {
-  if (!profile.id) { showGate(start ? 'round' : 'account'); return; }
+// Brand-new visitors (no saved profiles yet) go straight into the single-screen Ready to play setup (J1-2).
+async function openPlayer(start = false) {
+  if (!profile.id) {
+    if (start && !listSavedPlayers(device).length) {
+      try {
+        await withProfileChange(() => signIn('Golfer'));
+        try { sessionStorage.setItem(FIRST_RUN_KEY, JSON.stringify({v:1, player:profile.id, step:'ready', askName:true})); } catch {}
+        const dest = new URL('play/round.html', location.href);
+        if (roundEntryHole !== 1) dest.searchParams.set('start', String(roundEntryHole));
+        dest.hash = 'setup/ready';
+        location.assign(dest);
+        return;
+      } catch { /* fall back to sign-in sheet if storage fails */ }
+    }
+    showGate(start ? 'round' : 'account');
+    return;
+  }
   storeSetting('unit',unit);
   if (start || hasActiveRound()) enterTracker(start);
   else location.assign('play/round.html#home');
@@ -210,7 +225,7 @@ const TEXT_SIZES = [['standard', 'Standard text'], ['large', 'Large text'], ['la
 // 42.0.7 (item 8, review p3): a page never lays out narrower than 320 px (looks.js textZoom), so on a narrow phone Largest
 // looks like Large (under 400 px wide) or like Standard (at 320 px). The choice says so where it is made: one plain line,
 // shown by the stylesheet only on screens narrower than 400 px (so it follows the phone when it turns).
-const NARROW_TEXT_NOTE = 'For larger text, use your phone’s settings.';
+const NARROW_TEXT_NOTE = 'On small screens, distances and key buttons grow more than the rest of the text.';
 function textSizeControl(where) {
   if (!zoomSupported()) return '';
   const now = readTextSize();
@@ -263,7 +278,7 @@ function showWelcome() {
   const activeRound = activeWelcomeRound(), playingHole = activeRound?.state?.hole;
   const startAction = activeRound
     ? '<button class="btn gold" data-round="1">'+icon('flag')+(Number.isInteger(playingHole) && playingHole >= 1 && playingHole <= 18 ? 'Resume on the '+ordinal(playingHole) : 'Resume round')+'</button>'
-    : '<button class="btn gold" data-round="1">'+icon('flag')+'Start round</button>';
+    : '<button class="btn gold" data-round="1">'+icon('flag')+(profile.id ? 'Start round' : 'Start a round')+'</button>';
   const modeName = activeRound?.state?.mode === 'distances' ? 'Competition' : 'Casual';
   const scoreMode = activeRound?.state?.tracking ? 'Shot tracking' : 'Score only';
   const status = activeRound
@@ -272,8 +287,8 @@ function showWelcome() {
   const teePars = guideScorecard('white','men',null).pars;
   const teeList = Array.from({length:18},(_,i) =>
     '<option value="hole'+(i+1)+'">'+ordinal(i+1)+' tee · Par '+teePars[i]+'</option>').join('');
-  const trial = '<details class="wl-demo"><summary>Try a demo round</summary><section class="wl-try" aria-labelledby="wl-try-title">'+
-    '<div class="wl-try-head"><h2 id="wl-try-title">Demo · 18 holes</h2><span>45.12.13</span></div>'+
+  const trial = '<details class="wl-demo" id="wlDemo"><summary>Try a demo round</summary><section class="wl-try" aria-labelledby="wl-try-title">'+
+    '<div class="wl-try-head"><h2 id="wl-try-title">Demo · 18 holes</h2><span>45.12.40</span></div>'+
     '<p>Play as Jamie from the white tees with GPS off. Your own round stays separate.</p>'+
     '<label class="wl-try-start">Start from<select name="tryStart">'+
       '<optgroup label="White tees">'+teeList+'</optgroup>'+
@@ -296,16 +311,26 @@ function showWelcome() {
       '<li>Check the 4th lay-up, the 6th green arcs and the 9th water. Always use the actual boundary markings on the course.</li>'+
       '<li>Compare the final card with your own score. Note any differences with the hole, mode and GPS status.</li></ol>'+
     '</details></section></details>';
-  content.innerHTML = '<div class="welcome wl-front"><section class="hero" aria-label="The yardage book: the First"><div class="art" style="background-image:url(covers/hole-01.webp)"></div>'+
+  // J1-1 Clean Guest Front Door: unsigned visitors see two crisp doors (Start a round + Explore all 18 holes)
+  // rather than the signed-in 6-tile Clubhouse dashboard. Signed-in visits (e.g. ?stay=welcome) link straight to Home.
+  const secondaryDoor = profile.id
+    ? '<button type="button" class="wl-door" data-tracker><span class="wl-door-ic" aria-hidden="true">'+tileIcon('rounds')+'</span><span class="wl-door-copy"><b>Open Clubhouse Home</b><small>Rounds, stats, bag &amp; drills</small></span><span class="wl-door-chev" aria-hidden="true">›</span></button>'+
+      '<button type="button" class="wl-door" data-guide aria-label="Explore all 18 holes"><span class="wl-door-ic" aria-hidden="true">'+icon('map')+'</span><span class="wl-door-copy"><b>Explore all 18 holes</b><small>Flyovers, distances &amp; greens</small></span><span class="wl-door-chev" aria-hidden="true">›</span></button>'
+    : '<button type="button" class="wl-door" data-guide aria-label="Explore all 18 holes, no sign-in required"><span class="wl-door-ic" aria-hidden="true">'+icon('map')+'</span><span class="wl-door-copy"><b>Explore all 18 holes</b><small>Flyovers &amp; greens · No sign-in</small></span><span class="wl-door-chev" aria-hidden="true">›</span></button>';
+  const promises = '<p class="wl-promises" aria-label="Highlights">18 Holes · Live GPS · Works offline</p>';
+  const footerLinks = profile.id
+    ? '<div class="wl-foot-links"><button type="button" class="wl-foot-link" data-open-demo>Demo</button><span aria-hidden="true">·</span><a class="wl-foot-link" href="play/privacy.html">Privacy</a></div>'
+    : '<div class="wl-foot-links"><button type="button" class="wl-foot-link" data-open-demo>Demo</button><span aria-hidden="true">·</span><button type="button" class="wl-foot-link" data-restore>Restore</button></div>';
+  content.innerHTML = '<div class="welcome wl-front wl-guest-door"><section class="hero" aria-label="Roscommon Golf Club"><div class="art" style="background-image:url(covers/hole-01.webp)"></div>'+
     '<first-hole-motion aria-hidden="true"></first-hole-motion><div class="air"></div><div class="shade"></div>'+
     '<div class="weather" aria-label="Course weather"></div><div class="club-title"><h1>Roscommon</h1><div>GOLF CLUB</div><p class="wl-est">Est. 1904</p></div>'+
-    '<div class="wl-foot"><div class="hole-title wl-book"><div><span class="wl-caps">The yardage book</span><h2>'+holes[0].name+'</h2><p data-first-length>'+firstLength()+'</p></div></div>'+
-    distanceUnits+'</div></section>'+
-    '<section class="card course-length wl-card" aria-label="Play">'+status+'<div class="actions">'+startAction+'</div>'+welcomeGrid()+
-    trial+textSizeControl('front')+
-    (profile.id ? '' : '<p class="wl-local">Rounds are saved on this device. Open the course online before heading out.</p>'+
-    '<button type="button" class="wl-link" data-restore>Restore a backup</button>')+
-    '<a class="wl-privacy" href="play/privacy.html">Privacy and data</a>'+mapCredits+'</section></div>';
+    '<div class="wl-foot"><div class="hole-title wl-book"><div><h2>Parkland · 18 holes</h2><p>Co. Roscommon</p></div></div></div></section>'+
+    '<section class="card course-length wl-card wl-door-card" aria-label="Welcome">'+status+
+    '<div class="wl-door-actions">'+startAction+secondaryDoor+'</div>'+
+    promises+
+    '<div class="wl-foot-bar">'+textSizeControl('front')+footerLinks+'</div>'+
+    trial+
+    '<div class="wl-meta-row"><a class="wl-privacy" href="play/privacy.html">Privacy and data</a>'+mapCredits+'</div></section></div>';
   updateUnits();
   refreshWeather();
 }
@@ -365,7 +390,7 @@ function showRestore() {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      const {readPlayerBackup} = await import('./play/player-backup.js?v=ux-r451213');
+      const {readPlayerBackup} = await import('./play/player-backup.js?v=ux-r451240');
       const backup = readPlayerBackup(await file.text());
       if (!backup.personal) throw new Error('This is an older copy that can hold several golfers. Sign in first, then use Copy or restore rounds in your profile.');
       restoreDraft = {backup, summary:backupSummary(backup)};
@@ -382,7 +407,7 @@ async function restoreFromCopy() {
   const button = content.querySelector('[data-restore-go]');
   if (button) button.disabled = true;
   try {
-    const {restorePlayerBackup} = await import('./play/player-backup.js?v=ux-r451213');
+    const {restorePlayerBackup} = await import('./play/player-backup.js?v=ux-r451240');
     await withProfileChange(() => signIn(d.backup.player.name));
     await restorePlayerBackup(d.backup, {device, storage:playerData(), owner:profile.id});
     // Home's one-shot "Restored: ..." line (J12-10); app.js reads and removes this key.
@@ -445,8 +470,8 @@ function renderPage() {
   holeViewer?.destroy();
   holeViewer=null;
   if(dialog.open) dialog.close();
-  account.querySelector('span').textContent = profile.id ? firstName(profile.name) : 'Golfer profile';
-  account.setAttribute('aria-label', profile.id ? firstName(profile.name) + ', account options' : 'Golfer profile');
+  account.querySelector('span').textContent = profile.id ? firstName(profile.name) : 'Sign in';
+  account.setAttribute('aria-label', profile.id ? firstName(profile.name) + ', account options' : 'Sign in');
   account.querySelector('.account-chevron').toggleAttribute('hidden', !profile.id);
   setAccountMenu(false);
   const holePage = /^hole-([1-9]|1[0-8])(?:\/(satellite|plan|3d|ground|sponsor)|\/tee\/(red|green|white|blue))?$/.exec(currentHash());
@@ -543,10 +568,10 @@ async function enterAs(name) {
   dialog.close();
   if (sections.some(([key]) => key === gateIntent)) { playerSection(gateIntent); return; }
   if (!known.has(profile.id) && !hasActiveRound()) {
-    try { sessionStorage.setItem(FIRST_RUN_KEY, JSON.stringify({v:1, player:profile.id, step:'comfort'})); } catch {}
+    try { sessionStorage.setItem(FIRST_RUN_KEY, JSON.stringify({v:1, player:profile.id, step:'ready', askName:profile.name === 'Golfer'})); } catch {}
     const dest = new URL('play/round.html', location.href);
     if (gateIntent === 'round' && roundEntryHole !== 1) dest.searchParams.set('start', String(roundEntryHole));
-    dest.hash = 'setup/comfort';
+    dest.hash = 'setup/ready';
     location.assign(dest);
     return;
   }
@@ -589,7 +614,7 @@ async function openFlight(number) {
     status.textContent = message;
   }
   try {
-    const {mountFlyover} = await import('./flyover.js?v=ux-r451213');
+    const {mountFlyover} = await import('./flyover.js?v=ux-r451240');
     if (!current()) return;
     flight = mountFlyover(stage, {
       holeNumber:number,
@@ -648,6 +673,10 @@ content.addEventListener('click', event => {
   else if (button.hasAttribute('data-restore-back')) { restoreDraft = null; navigate('welcome'); }
   else if (button.hasAttribute('data-restore-not')) { restoreDraft = null; showRestore(); content.querySelector('[data-restore-file]')?.focus({preventScroll:true}); }
   else if (button.hasAttribute('data-restore-go')) restoreFromCopy();
+  else if (button.hasAttribute('data-open-demo')) {
+    const demo = content.querySelector('#wlDemo');
+    if (demo) { demo.open = !demo.open; if (demo.open) demo.scrollIntoView({behavior:'smooth', block:'nearest'}); }
+  }
   else if (button.hasAttribute('data-round')) startRound(Number(button.dataset.round));
   else if (button.hasAttribute('data-guide')) {
     const currentHole = /^hole-(\d+)/.exec(currentHash());
@@ -754,4 +783,11 @@ window.addEventListener('storage', event => {
 document.querySelector('#brand').addEventListener('click',()=>navigate('welcome'));
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 window.addEventListener('hashchange',renderPage);
-renderPage();
+// Returning signed-in golfers landing on the bare root URL go straight into Clubhouse Home (or their active round),
+// while explicit #welcome, #guide, #hole-N, or ?walk=1 / ?stay=welcome visits stay on the public Welcome experience.
+const searchParams = new URLSearchParams(location.search);
+if (profile.id && !location.hash && searchParams.get('walk') !== '1' && searchParams.get('stay') !== 'welcome') {
+  location.replace(new URL(hasActiveRound() ? 'play/round.html#play' : 'play/round.html#home', location.href).href);
+} else {
+  renderPage();
+}

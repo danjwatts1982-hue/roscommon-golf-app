@@ -1,8 +1,8 @@
-// Roscommon Hole UI · Unified Single-Document Shadow DOM Module (Release 45.12.13)
+// Roscommon Hole UI · Unified Single-Document Shadow DOM Module (Release 45.12.40)
 // Replaces iframe + 30 sequential scripts with one ES module; static course & green grids parsed once.
 const HOLE_BASE = import.meta.url;
 const firstUrl = u => new URL(u, HOLE_BASE).href;
-const HOLE_CSS_URL = firstUrl('./hole-ui.css?v=ux-r451213');
+const HOLE_CSS_URL = firstUrl('./hole-ui.css?v=ux-r451240');
 const HOLE_HTML = "\u003cdiv class=\"shell\"\u003e\n\u003cdiv class=\"mast\"\u003e\n \u003cbutton class=\"brand\" data-do=\"clubhouse\"\u003e\u003csvg viewBox=\"0 0 42 46\" width=\"38\" height=\"42\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\u003cpath d=\"M3 9Q13 7 21 3q8 4 18 6v13q0 12-18 21Q3 34 3 22z\"/\u003e\u003cpath d=\"M7 25q9-5 18 0t10 0M9 29q9-5 17 0l6 1M14 33q5-3 13 0M19 26V9l11 5-11 4\" /\u003e\u003cpath d=\"M19 9v9l11-4z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/svg\u003eRoscommon Golf Club\u003c/button\u003e\n \u003cdiv class=\"mastActs\"\u003e\u003cbutton id=\"storyButton\" data-do=\"holeTools\"\u003eHole tools\u003c/button\u003e\u003cbutton id=\"sizing\" aria-label=\"Toggle phone view\"\u003e\u003c/button\u003e\u003cbutton data-do=\"clubhouse\" class=\"user\"\u003e\u003cspan\u003eJ\u003c/span\u003e\u003cstrong\u003eJamie\u003csmall\u003e10 demo rounds\u003c/small\u003e\u003c/strong\u003e\u003c/button\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cmain id=\"box\"\u003e\n\u003cheader\u003e\n\u003cdiv class=\"row\"\u003e\n \u003cbutton id=\"hole\" aria-label=\"Go to a hole\"\u003e\u003c/button\u003e\n \u003ch1 class=\"holeFacts\"\u003e\u003cspan\u003ePar \u003cb id=\"holePar\"\u003e4\u003c/b\u003e\u003c/span\u003e\u003cspan class=\"strokeIndex\"\u003eSI \u003cb id=\"holeIndex\"\u003e10\u003c/b\u003e\u003c/span\u003e\u003c/h1\u003e\n \u003cspan class=\"teeName\"\u003eWhite tees\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"yds\" aria-label=\"White tee yardages\"\u003e\n\u003cdiv\u003e\u003cstrong id=\"front\"\u003e315\u003c/strong\u003e\u003csmall\u003eFront\u003c/small\u003e\u003c/div\u003e\n\u003cdiv class=\"middle\"\u003e\u003cstrong id=\"mid\"\u003e327\u003c/strong\u003e\u003csmall id=\"unit\"\u003eCentre · yd\u003c/small\u003e\u003c/div\u003e\n\u003cdiv\u003e\u003cstrong id=\"backY\"\u003e341\u003c/strong\u003e\u003csmall\u003eBack\u003c/small\u003e\u003c/div\u003e\n\u003cdiv class=\"plays\"\u003e\u003cstrong id=\"plays\"\u003e326\u003c/strong\u003e\u003csmall id=\"playsLabel\"\u003ePlays\u003c/small\u003e\u003c/div\u003e\n\u003c/div\u003e\u003c/header\u003e\n\u003csection id=\"editTop\" hidden\u003e\u003c/section\u003e\n\u003csection id=\"stage\" aria-label=\"Hole map\"\u003e\n\u003ccanvas id=\"terrain\"\u003e\u003c/canvas\u003e\u003ccanvas id=\"over\" tabindex=\"0\" aria-label=\"Tap the course to measure a point. Press Enter to place a marker and use the arrow keys to move it.\"\u003e\u003c/canvas\u003e\n\u003cdiv id=\"mapChips\" aria-label=\"Hole status\"\u003e\u003cbutton class=\"float\" id=\"back\"\u003e\u003c/button\u003e\u003cbutton id=\"aimNow\" class=\"float\" data-do=\"aimNow\" hidden\u003e\u003c/button\u003e\u003cbutton id=\"measureBadge\" class=\"float\" data-do=\"clearRuler\" hidden\u003e\u003c/button\u003e\u003cbutton id=\"weather\" class=\"float\"\u003e\u003c/button\u003e\u003cdiv id=\"gpsStatus\" role=\"status\" hidden\u003e\u003cbutton id=\"gpsNotice\" aria-label=\"GPS lost · Example warning\"\u003e\u003cspan\u003eGPS lost\u003c/span\u003e\u003c/button\u003e\u003c/div\u003e\u003cbutton id=\"playMode\" class=\"demo float\" data-do=\"playMenu\"\u003eDemo\u003c/button\u003e\u003c/div\u003e\n\u003cbutton class=\"float\" id=\"zoomShot\" data-do=\"zoomShot\" hidden\u003e\u003c/button\u003e\n\u003cbutton class=\"float\" id=\"expand\" aria-label=\"Focus map\"\u003e\u003c/button\u003e\n\u003cdiv id=\"rail\"\u003e\u003cbutton id=\"landing\"\u003e\u003c/button\u003e\u003cbutton id=\"green\"\u003e\u003c/button\u003e\u003cbutton id=\"mode\" aria-expanded=\"false\" aria-controls=\"viewMenu\"\u003e\u003c/button\u003e\u003c/div\u003e\n\u003cdiv id=\"viewMenu\" role=\"group\" aria-label=\"Map views\"\u003e\u003c/div\u003e\n\u003cdiv id=\"eyeControls\" hidden\u003e\u003cbutton id=\"lift\" data-do=\"lift\"\u003e\u003c/button\u003e\u003cbutton id=\"centreEye\" data-do=\"centreEye\" aria-label=\"Re-centre camera\" hidden\u003e\u003c/button\u003e\u003c/div\u003e\n\u003cdiv id=\"missPicker\" hidden\u003e\u003c/div\u003e\n\u003cdiv id=\"windCue\" hidden\u003e\u003c/div\u003e\n\u003cbutton id=\"placeTee\" data-do=\"tee\" hidden\u003e\u003cspan id=\"teeCaption\"\u003e\u003c/span\u003e\u003c/button\u003e\u003cbutton id=\"mapNotice\" data-do=\"retryMap\" hidden\u003e\u003c/button\u003e\n\u003cbutton id=\"tryRuler\" class=\"float\" data-do=\"sampleTarget\" hidden\u003e\u003c/button\u003e\n\u003cbutton id=\"credits\"\u003e© OSM · GSI / OPW\u003c/button\u003e\n\u003cdiv id=\"mapinfo\" class=\"float\" hidden\u003e\u003c/div\u003e\u003c/section\u003e\n\u003cdiv id=\"feedback\" role=\"status\" hidden\u003e\u003c/div\u003e\n\u003csection id=\"editBottom\" hidden\u003e\u003c/section\u003e\n\u003csection id=\"tray\"\u003e\n\u003cp id=\"landHint44\" role=\"status\" hidden\u003e\u003c/p\u003e\n\u003cdiv id=\"roundTools\" hidden\u003e\u003c/div\u003e\n \u003csection id=\"rulerPanel\" aria-label=\"Target distances\" hidden\u003e\u003c/section\u003e\n \u003cdiv id=\"rulerActions\" hidden\u003e\u003c/div\u003e\n \u003cdiv id=\"trayHead\"\u003e\u003c/div\u003e\n \u003cdiv id=\"toggleRow\"\u003e\u003c/div\u003e\n\u003cdiv id=\"options\"\u003e\u003cp class=\"estimateCaption\"\u003eEstimated score for this hole\u003c/p\u003e\u003cbutton class=\"choice\" data-club=\"4i\"\u003e\u003ci class=\"risk green\"\u003e\u003c/i\u003e4-iron\u003c/button\u003e\u003cbutton class=\"choice\" data-club=\"Driver\"\u003e\u003ci class=\"risk amber\"\u003e\u003c/i\u003eDriver\u003c/button\u003e\u003cbutton class=\"choice\" data-club=\"2i\"\u003e\u003ci class=\"risk red\"\u003e\u003c/i\u003e2-iron\u003c/button\u003e\u003cbutton id=\"close\" aria-label=\"Collapse caddie\"\u003e\u003c/button\u003e\u003c/div\u003e\n\u003cdiv id=\"note\" aria-live=\"polite\"\u003e\u003cbutton id=\"rating\" data-do=\"allClubs\" title=\"Compare all clubs\" aria-label=\"All clubs\"\u003e\u003c/button\u003e\u003cspan id=\"space\"\u003e\u003c/span\u003e\u003cspan id=\"leave\"\u003e\u003c/span\u003e\u003cbutton id=\"why\" class=\"link\"\u003eCompare\u003c/button\u003e\u003c/div\u003e\n\u003cdiv id=\"forecast\" hidden\u003e\u003c/div\u003e\n\u003cdiv id=\"compact\" hidden\u003e\u003c/div\u003e\n\u003cdiv id=\"tabs\" hidden\u003e\u003c/div\u003e\n\u003cdiv id=\"aux\" hidden\u003e\u003c/div\u003e\u003csection id=\"trackingInfo\" class=\"guide432\" hidden\u003e\u003c/section\u003e\u003cdiv id=\"sideBody\"\u003e\u003c/div\u003e\u003c/section\u003e\n\u003cfooter\u003e\u003cbutton id=\"home\"\u003e\u003c/button\u003e\u003cbutton id=\"shots\"\u003e\u003c/button\u003e\u003cbutton id=\"openCaddie\" hidden\u003e\u003c/button\u003e\u003cbutton id=\"track\"\u003e\u003c/button\u003e\u003cbutton id=\"card\"\u003e\u003c/button\u003e\u003cbutton id=\"exit\" hidden\u003e\u003c/button\u003e\u003c/footer\u003e\n\u003c/main\u003e\u003c/div\u003e\n\u003cdialog id=\"sheet\" aria-labelledby=\"heading\"\u003e\u003cdiv class=\"top\"\u003e\u003ch2 id=\"heading\"\u003e\u003c/h2\u003e\u003cbutton id=\"done\"\u003eDone\u003c/button\u003e\u003c/div\u003e\u003carticle id=\"content\"\u003e\u003c/article\u003e\u003c/dialog\u003e";
 
 // --- Static course & green survey data (parsed ONCE per session) ---
@@ -39,9 +39,14 @@ function loadHoleCss() {
 
 export function preloadHoleUi() { return loadHoleCss().catch(() => null); }
 
-export function preloadHoleArt(hn) {
-  const art = hn === 1 ? ['course.webp','outside.webp'] : hn === 2 ? ['second.webp','second-outside.webp'] : ['hole-' + hn + '.webp','hole-' + hn + '-outside.webp'];
-  for (const href of art) { const im = new Image(); im.src = firstUrl(href); }
+// The service worker already stores the compressed course artwork. Decode
+// only the hole in use, and never allocate a WebGL context during disposal.
+function resetSurface(canvas) {
+  if (canvas) { canvas.width=0; canvas.height=0; }
+}
+function releaseImage(image) {
+  image.onload=image.onerror=null;
+  image.removeAttribute('src');
 }
 
 export function mountHoleView(hostEl, hostAdapter, holeId) {
@@ -57,15 +62,45 @@ export function mountHoleView(hostEl, hostAdapter, holeId) {
   const attrObs = new MutationObserver(syncRootAttrs);
   attrObs.observe(realDoc.documentElement, { attributes: true, attributeFilter: ['data-look', 'data-text'] });
   const timers = new Set(), intervals = new Set(), rafs = new Set(), observers = new Set();
-  const unmountFn = () => {
+  let releaseGraphics = null;
+  const pendingImages = new Set();
+  function holeImage() {
+    const image = new Image();
+    pendingImages.add(image);
+    return image;
+  }
+  function forgetImage(image) {
+    pendingImages.delete(image);
+    releaseImage(image);
+  }
+  // Keep the last painted frame visible during handover. Drop the resources
+  // needed to generate it before decoding the next course texture.
+  const retire = () => {
+    if (ac.signal.aborted) return;
     ac.abort(); attrObs.disconnect();
     for (const id of timers) realWin.clearTimeout(id); timers.clear();
     for (const id of intervals) realWin.clearInterval(id); intervals.clear();
     for (const id of rafs) realWin.cancelAnimationFrame(id); rafs.clear();
     for (const o of observers) o.disconnect(); observers.clear();
-    for (const cv of sr.querySelectorAll('canvas')) { try { const gl = cv.getContext('webgl2') || cv.getContext('webgl'); gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch {} }
+    for (const image of pendingImages) releaseImage(image);
+    pendingImages.clear();
+    releaseGraphics?.();
+    releaseGraphics=null;
+    for (const key of ['refresh','saveRecovered','retryPlans','correctGreen','canPlaceHere','placeHere','restoredNotice']) delete hostAdapter[key];
+  };
+  const unmountFn = () => {
+    retire();
+    for (const cv of sr.querySelectorAll('canvas')) resetSurface(cv);
+    // Inspectors and host focus restoration can retain a detached control.
+    for (const el of sr.querySelectorAll('*')) {
+      for (const name of ['onclick','oninput','onchange','onkeydown','onpointerdown','onpointerup','onpointermove','onpointercancel','onlostpointercapture','onblur','onclose','onload','onerror']) {
+        if (el[name]) el[name]=null;
+      }
+    }
     try { sr.adoptedStyleSheets = []; } catch {}
-    sr.innerHTML = '';
+    // A focused or inspected control should not hold the whole detached tree.
+    for (const el of sr.querySelectorAll('*')) if (el.firstChild) el.replaceChildren();
+    sr.replaceChildren();
   };
   const boot = () => {
     if (ac.signal.aborted || !hostAdapter?.active?.()) return;
@@ -93,6 +128,8 @@ export function mountHoleView(hostEl, hostAdapter, holeId) {
       return { get matches() { return mq.matches; }, addEventListener(t, fn, o) { mq.addEventListener?.(t, fn, { ...(typeof o === 'boolean' ? { capture: o } : o), signal: ac.signal }); } };
     };
     const withSignal = o => ({ ...(typeof o === 'boolean' ? { capture: o } : (o || {})), signal: ac.signal });
+    // Give direct controls the same lifetime as the rest of the hole.
+    const listen = (element, type, fn, options) => element.addEventListener(type, fn, withSignal(options));
     const doc = {
       getElementById: id => sr.getElementById(id),
       querySelector: s => sr.querySelector(s),
@@ -130,7 +167,7 @@ const course434=JSON.parse(JSON.stringify(bridge434.course));
 if(course434?.number!==bridge434.holeId)throw Error('Course geometry unavailable');
 const surfaces434={
  1:{centre:149,span:33,atlas:'course.webp',outside:'outside.webp',model:'./first.bin',teeProps:true},
- 2:{centre:176,span:40,atlas:'second.webp',outside:'second-outside.webp',detail:'../../survey/hole-2-shared-pond.js?v=ux-r451213'}
+ 2:{centre:176,span:40,atlas:'second.webp',outside:'second-outside.webp',detail:'../../survey/hole-2-shared-pond.js?v=ux-r451240'}
 };
 // The map and the ground camera use the same metre grid. The longer
 // par fives need room behind the tee as well as beyond the green.
@@ -139,8 +176,8 @@ function courseSurface44(h){
  const span=Math.ceil(Math.max(32,...h.rings.green.flat().map(([x,y])=>Math.max(Math.abs(x-h.green.x)*h.widthM*2.35,Math.abs(y-h.green.y)*h.heightM*2.35))));
  const size=Math.max(280,Math.ceil((2*centre+100)/20)*20);
  const variant=({8:'-shed',9:'',11:'-green',12:'-roadside',18:''})[n]??'-mapped';
- const model=(n===3?'../../model/':'../../ground-models/')+'hole'+n+variant+'-orbit.bin.gz'+(n===9?'?v=ux-r451213':'');
- return {centre,span,size,atlas:name+'.webp',outside:name+'-outside.webp',model,detail:'../../survey/hole-'+n+'.js?v=ux-r451213'}
+ const model=(n===3?'../../model/':'../../ground-models/')+'hole'+n+variant+'-orbit.bin.gz'+(n===9?'?v=ux-r451240':'');
+ return {centre,span,size,atlas:name+'.webp',outside:name+'-outside.webp',model,detail:'../../survey/hole-'+n+'.js?v=ux-r451240'}
 }
 const view434=surfaces434[course434.number]||courseSurface44(course434);if(view434.atlas)view434.atlas=firstUrl(view434.atlas);if(view434.outside)view434.outside=firstUrl(view434.outside);if(view434.model)view434.model=firstUrl(view434.model);if(view434.detail)view434.detail=firstUrl(view434.detail);
 const atlasMetres44=view434.size||430;
@@ -527,10 +564,38 @@ function makeMesh(){
  }
  mesh={count,X,Y,Z,H,px,py,den};
 }
+// Keep compressed offline assets in the service worker. For the live map
+// only the sampled pixels survive conversion, never a second decoded bitmap.
+async function readCourseTexture(url,span){
+ const signal=ac.signal;
+ if(typeof globalThis.createImageBitmap==='function'){
+  let bitmap;
+  try{
+   const res=await fetch(url,{signal});
+   if(!res.ok)throw Error('Missing course texture');
+   bitmap=await globalThis.createImageBitmap(await res.blob());
+   if(signal.aborted)return null;
+   return loadTexture(bitmap,span);
+  }catch(error){
+   if(signal.aborted)return null;
+   // Some WebKit releases support WebP in <img> only.
+  }finally{bitmap?.close()}
+ }
+ const im=holeImage();
+ try{
+  im.src=url;await im.decode();
+  if(signal.aborted)return null;
+  return loadTexture(im,span);
+ }finally{if(pendingImages.has(im))forgetImage(im)}
+}
 function loadTexture(im,span){
- let n=im.naturalWidth;
- const c=createCanvas(n,n),g=c.getContext('2d',{alpha:false});g.drawImage(im,0,0);
- return {n,scale:n/span,rgb:g.getImageData(0,0,n,n).data}
+ let n=im.naturalWidth||im.width;
+ const c=createCanvas(n,n);
+ try{
+  const g=c.getContext('2d',{alpha:false,willReadFrequently:true});
+  g.drawImage(im,0,0);
+  return {n,scale:n/span,rgb:g.getImageData(0,0,n,n).data}
+ }finally{resetSurface(c);if(pendingImages.has(im))forgetImage(im)}
 }
 function canvasContext(id,w,h,dpr){
  let el=$(id),a=round(w*dpr),b=round(h*dpr);
@@ -539,7 +604,8 @@ function canvasContext(id,w,h,dpr){
  c.clearRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';return c
 }
 // Only the colour and tree layers change. Both cameras use the same metre grid.
-let studioLayer9=null;
+let studioLayer9=null, framePixels=null, frameDepth=null;
+function dropFrame(){framePixels=frameDepth=null}
 function paintMesh(scale){
  const W=round(cam.w*scale),height=round(cam.h*scale),dx=W/cam.w,dy=height/cam.h;
  const cc=canvasContext('terrain',cam.w,cam.h,scale);
@@ -550,7 +616,12 @@ function paintMesh(scale){
  const Z=book&&!comp?bookHeights():mesh.Z;
  const slopeMap=book&&!comp&&greenBook.layer==='slope';
  const {count,X,Y,H,px,py,den}=mesh,{A,B,S,C,cx,cy,mult,k,L,mode}=cam;
- const out=cc.createImageData(W,height),rgb=out.data;
+ // One colour/depth pair per view. Clear both when reusing the buffers.
+ if(framePixels?.width!==W || framePixels.height!==height){
+  framePixels=cc.createImageData(W,height);
+  frameDepth=new Float32Array(W*height);
+ }else{framePixels.data.fill(0);frameDepth.fill(0)}
+ const out=framePixels,rgb=out.data;
 
 
  for(let v=0;v<X.length;v++){
@@ -558,7 +629,7 @@ function paintMesh(scale){
    const r=k*L/max(1,L+d*C-e*S);den[v]=r;
    px[v]=(cx+u*r)*dx;py[v]=(cy-(S*d+C*e)*r)*dy;
  }
- let DEP=new Float32Array(W*height);
+ const DEP=frameDepth;
  function tri(a,b,c){
   const x0=px[a],x1=px[b],x2=px[c],y0=py[a],y1=py[b],y2=py[c];
   let xlo=max(0,Math.ceil(min(x0,x1,x2)-.5)),xhi=min(W-1,floor(max(x0,x1,x2)-.5));
@@ -695,7 +766,7 @@ function terrainLayers(){
   const n=660,wide=view434.span;let p=createCanvas(n,n),cx=p.getContext('2d');cx.setTransform(n/wide,0,0,-n/wide,n/2,n/2+centre434*n/wide);
   stamp(cx,area(ring,false),'white');
   const img=cx.getImageData(0,0,n,n),pixels=img.data;
-  field={n,wide,pixels};
+  resetSurface(p);field={n,wide,pixels};
   zlo=Infinity;zhi=-Infinity;
   for(let i=0;i<n;i++)for(let j=0;j<n;j++){
    let idx=(i*n+j)*4;
@@ -923,7 +994,7 @@ function hazardLabels44(c){
  if(cam.h>=(quiet?245:264)){
   for(const [kind,name] of [['water','Water'],['sand','Bunker']]){
    const hit=hazardCache44[kind];if(!hit)continue;
-   const at=mark(hit.p), text=name+' '+releaseDistance(origin,hit.p);
+   const at=mark(hit.p), text='To '+name.toLowerCase()+' '+releaseDistance(origin,hit.p);
    if(kind==='water')label(c,at,'L',max(78,at[1]-13),text,kind);
    else label(c,at,'R',at[1]+(cam.h<410?24:29),text,kind);
    drawn.push({kind,text})
@@ -1121,7 +1192,7 @@ function animation(){
  if(state.area==='green'&&state.beads&&!document.hidden&&!$('sheet').open)tick=requestAnimationFrame(animate)
 }
 function render(coarse=false){
- if(!ready)return;
+ if(!ready||realDoc.hidden||ac.signal.aborted)return;
  syncFitControl45();
  const r=$('stage').getBoundingClientRect();
  // Hidden frames can receive a final resize while changing holes.
@@ -1144,7 +1215,7 @@ function render(coarse=false){
 }
 let quick=false;
 function schedule(fast=false){
- quick=fast;if(req)return;
+ quick=fast;if(req||realDoc.hidden||ac.signal.aborted)return;
  req=requestAnimationFrame(()=>{req=0;render(quick)})
 }
 
@@ -1738,7 +1809,7 @@ function penaltyName433(s){
  return s.reason==='Lost / OB'?'Lost / OB':s.reason==='Water'?'Water':'Penalty'
 }
 function interval433(i,count){return count===1?String(i):i+'–'+(i+count-1)}
-function ledger433(editable=false){
+function ledger433(editable=false,inlineFix=false){
  const log=state.log;
  if(!log.length)return '';
  const {total,swings,putts,formula}=tally433(log);
@@ -1754,7 +1825,8 @@ function ledger433(editable=false){
   const info=number(s.num)+'<span class="strokeText433"><b>'+label+'</b>'+
     (desc?'<small>'+esc43(desc)+'</small>':'')+'</span><span class="length433">'+measure+'</span>';
   const type='stroke433'+(name?' relief433':'')+(pending?' waiting433':'');
-  rows+='<li>'+(editable?action('live-'+i,info+icon('edit',15),type):'<div class="'+type+'">'+info+'</div>')+'</li>';
+  const fix=inlineFix?action('fix44-'+i,'Fix','shot-fix','aria-label="Fix shot '+s.num+'"'):'';
+  rows+=(inlineFix?'<li class="shot-actions">':'<li>')+(editable?action('live-'+i,info+icon('edit',15),type):'<div class="'+type+'">'+info+'</div>')+fix+'</li>';
   if(s.penalty>0){
    const cause=penaltyName433(s);
    rows+='<li class="stroke433 charge433">'+number(interval433(s.num+1,s.penalty))+
@@ -1829,17 +1901,18 @@ function showPractice(){
  if(open432()){showOpen432();return}
  const h=practice.hole(),log=toLog(h);
  if(state.placing){showSheet(trialMode?'On-course shot':'Practice shot','<p>Finish marking the current shot or cancel it before editing your log.</p><div class="action">'+action('cancel','Cancel this shot')+'</div>');return}
- let text='<p class="tiny">Hole '+Golf.holeInfo.number+' · '+(host.test?'Test round':'On course')+' · Tap a shot to edit it.</p>';
+ const inlineFix=!roundInfo.canPlay&&!host.look&&roundInfo.track&&!edit&&log.length>0&&
+   log.length===state.log.length&&log.every((shot,i)=>shot.id===state.log[i].id);
+ let text='<p class="tiny">Hole '+Golf.holeInfo.number+' · '+(inlineFix?'Tap a shot to edit its position.':(host.test?'Test round':'On course')+' · Tap a shot to edit it.')+'</p>';
  if(lastFix43())text+='<div class="action">'+action('rule-options','Drop / OB · Shot '+host.stroke)+'</div>';
  if(host.revisableBall()?.choices.length)text+='<div class="action">'+action('rule-switch','Change ball decision')+'</div>';
  if(log.length&&!quiet)text+='<div class="action">'+action('review','Plan vs actual','primary')+'</div>';
- text+=ledger433(true);
- // 44.1 (lead): 42.0.10's Shots fixes (app.js host.fix): one "Fix shot N" per shot, and "Add a shot I forgot".
- text+=fixButtons44();
+ text+=ledger433(true,inlineFix);
+ text+=fixButtons44(inlineFix);
  if(!log.length)text+='<p>No shots marked yet. Use Track shot 1 to begin.</p>';
  if(h.gross!=null)text+=checkTotal(-1);
  if(lastChange?.i===-1)text+='<div class="action">'+action('undochange','Undo last change')+'</div>';
- text+='<div class="action">'+(quiet?'':action('past','History'))+action('liveCard','Scorecard','primary')+'</div>';
+ text+='<div class="action">'+(quiet?'':action('past','History'))+action('liveCard','Scorecard',inlineFix?'secondary-card':'primary')+'</div>';
  showSheet(host.test?'Shots · Hole '+Golf.holeInfo.number:'On-course shots',text)
 }
 function shots(){
@@ -3032,6 +3105,17 @@ function notice(text='',retry=false){
  el.disabled=!retry;el.innerHTML=text+(retry?icon('reset',16)+'Retry':'')
 }
 const viewSub45={plan:'The hole from above, drawn.',satellite:'The hole from above, photographed.',relief:'Fly the hole.',ground:'The view from your ball.'};
+let creditsFade45=0,lastCredits45='';
+function setCredits45(text){
+ const el=$('credits');if(!el)return;
+ const changed=lastCredits45!==text;
+ if(el.textContent!==text)el.textContent=text;
+ if(!changed)return;
+ lastCredits45=text;
+ el.classList.remove('is-faded');
+ clearTimeout(creditsFade45);
+ creditsFade45=setTimeout(()=>{el.classList.add('is-faded')},3500);
+}
 function syncViews(){
  const active=shownMode(),ground=groundActive(),stage=$('stage'),near=state.area==='near';
  const compView=!roundInfo.canPlay&&!host.look?.canPlay;
@@ -3040,18 +3124,38 @@ function syncViews(){
  const greenView=(!compView||bookEligible())&&state.area!=='history'&&!state.placing;
  const head='<div class="vmHead45"><b>Views</b><button type="button" class="vmDone45" data-do="closeViews">Done</button></div>';
  const labels=allowed.map(m=>act('camera-'+m,icon(m,22)+'<span class="vmTxt45"><b>'+mapNames[m]+'</b><small>'+(viewSub45[m]||'')+'</small></span><span class="vmChk45" aria-hidden="true">'+icon('check',16)+'</span>',m===active)).join('')+
-  (greenView?act('greenView44',icon('pin',22)+'<span class="vmTxt45"><b>Green close-up</b><small>Slopes and the pin.</small></span><span class="vmChk45" aria-hidden="true">'+icon('check',16)+'</span>',state.area==='green'):'');
- const compLock=compView?'<div class="vmLock45" role="note">'+icon('lock',20)+'<span><b>3D, Ground and Green close-up</b><small>Not available in a competition round.</small></span></div>':'';
+  (greenView?act('greenView44',icon('pin',22)+'<span class="vmTxt45"><b>Green close-up</b><small>'+(compView?'Flat distances and pin setting.':'Slopes and the pin.')+'</small></span><span class="vmChk45" aria-hidden="true">'+icon('check',16)+'</span>',state.area==='green'):'');
+ const compLock=compView?'<div class="vmLock45" role="note">'+icon('lock',20)+'<span><b>3D, Ground and green slopes</b><small>Not available in a competition round.</small></span></div>':'';
+ const unitRow=!edit&&host.setUnit?
+  '<div class="vmUnit45" role="group" aria-label="Distance units">'+
+   icon('ruler',22)+
+   '<span class="vmTxt45"><b>Distances</b><small>'+(roundInfo.unit==='m'?'Showing metres':'Showing yards')+'</small></span>'+
+   '<span class="vmUnitSeg45">'+
+    '<button type="button" data-do="unit-m" aria-pressed="'+(roundInfo.unit==='m')+'">Metres</button>'+
+    '<button type="button" data-do="unit-yd" aria-pressed="'+(roundInfo.unit!=='m')+'">Yards</button>'+
+   '</span>'+
+  '</div>':'';
+ const caddieRow=!edit&&!compView&&roundInfo.allowAdvice?
+  '<div class="vmUnit45" role="group" aria-label="Caddie suggestions">'+
+   icon('caddie',22)+
+   '<span class="vmTxt45"><b>Caddie</b><small>'+(quiet?'Club and aim suggestions off':'Club and aim suggestions on')+'</small></span>'+
+   '<span class="vmUnitSeg45">'+
+    '<button type="button" data-do="caddie-on" aria-pressed="'+(!quiet)+'">On</button>'+
+    '<button type="button" data-do="caddie-off" aria-pressed="'+(!!quiet)+'">Off</button>'+
+   '</span>'+
+  '</div>':'';
  const tools91=!host.look&&host.mapTask91&&!state.placing&&!edit&&state.area!=='history'?
-  action('extras91',icon('layers',22)+'<span class="vmTxt45"><b>'+(host.mapExtras91?'Map tools':'Large distances')+'</b><small>'+(host.mapExtras91?'Numbers, flyover and shot tracer':'Front, centre and back')+'</small></span>'+icon('next',16)):'';
- inner('viewMenu',head+labels+tools91+compLock);show('viewMenu',!edit);
+  action('extras91',icon('layers',22)+'<span class="vmTxt45"><b>'+(host.mapExtras91?'Map tools':'Large distances')+'</b><small>'+(host.mapExtras91?(compView?'Distances and map settings':'Numbers, flyover and shot tracer'):'Front, centre and back')+'</small></span>'+icon('next',16)):'';
+ const creditText=satelliteActive()&&satState==='ready'?'Imagery © Esri · OSM · GSI / OPW':ground?'Course model · GSI / OPW · OSM':'© OSM · GSI / OPW';
+ const creditFoot='<div class="vmCreditWrap45"><button type="button" class="vmCredit45" data-do="aboutCredits">'+esc43(creditText)+'</button></div>';
+ inner('viewMenu',head+labels+unitRow+caddieRow+tools91+compLock+creditFoot);show('viewMenu',!edit);
  if(typeof studio9!=='undefined')studio9?.sync(allowed.includes('relief'));
  stage.classList.toggle('onGround',ground);
  stage.classList.toggle('satView',satelliteActive());
  inner('mode',icon('layers',21)+'Views');
  $('mode').setAttribute('aria-label','Views · '+mapNames[active]+' selected');
  $('mode').title='Switch view · '+mapNames[active];
- $('credits').textContent=satelliteActive()?'© OSM · GSI / OPW':ground?'Course model · GSI / OPW · OSM':'© OSM · GSI / OPW';
+ setCredits45(satelliteActive()&&satState==='ready'?'Imagery © Esri · Sources':ground?'Course model · GSI / OPW · OSM':'© OSM · GSI / OPW');
  nav('landing',ground&&near?'back':'target',ground&&near?'Tee':'Landing');
  show('eyeControls',ground);show('missPicker',false);notice();
  stage.classList.toggle('previewing',ground&&near);
@@ -3158,7 +3262,7 @@ function satFrameFor(view,level){
 }
 function satStatus(){
  if(!satelliteActive())return;
- $('credits').textContent=satState==='ready'?'Imagery © Esri · Sources':'© OSM · GSI / OPW';
+ setCredits45(satState==='ready'?'Imagery © Esri · Sources':'© OSM · GSI / OPW');
  if(satState==='error')notice('Satellite unavailable · Plan shown',true);
  else if(satState==='ready')notice();
  else notice('Loading satellite…')
@@ -3171,10 +3275,12 @@ function getTile(tile){
  const {key}=tile;
  if(imagery.has(key))return imagery.get(key);
  const entry={};imagery.set(key,entry);
- const img=new Image();
+ const img=holeImage();
  img.referrerPolicy='no-referrer';
  const finish=ok=>{
-  clearTimeout(timer);img.onerror=img.onload=null;
+  clearTimeout(timer);img.onerror=img.onload=null;pendingImages.delete(img);
+  if(ac.signal.aborted||!ok)releaseImage(img);
+  if(ac.signal.aborted)return;
   if(ok)entry.photo=img;else entry.error=true;
   if(satelliteActive()&&!satFrame)satFrame=requestAnimationFrame(()=>{satFrame=0;if(satelliteActive())paintSatellite(lastDpr,false,true)})
  };
@@ -3225,7 +3331,7 @@ function paintSatellite(dpr,coarse=false,incremental=false){
  const visible=new Set(frame.tiles.map(t=>t.key));
  for(const [key,value] of imagery){
   if(imagery.size<122)break;
-  if(value.photo&&!visible.has(key))imagery.delete(key)
+  if(value.photo&&!visible.has(key)){releaseImage(value.photo);imagery.delete(key)}
  }
 }
 
@@ -3251,8 +3357,11 @@ async function loadGround(retry=false){
  if(groundFailed&&!retry){groundNotice();return}
  loadingGround=true;groundFailed=false;groundNotice();
  try{
-  const engine=await import(firstUrl('./ground-engine.js?v=ux-r451213'));
-  const buffer=await engine.model(view434.model||course434.groundMesh,new AbortController().signal),layout=engine.layout(buffer);
+  const engine=await import(firstUrl('./ground-engine.js?v=ux-r451240'));
+  if(ac.signal.aborted)return;
+  const buffer=await engine.model(view434.model||course434.groundMesh,ac.signal);
+  if(ac.signal.aborted)return;
+  const layout=engine.layout(buffer);
   const model={...layout,buffer,contourEnd:layout.indices};
   if(!engine.suppressBakedFlag(model,course434.number))throw Error('Unexpected Ground flag mesh');
   if(view434.teeProps)alignBlocks(engine,model);
@@ -3260,7 +3369,7 @@ async function loadGround(retry=false){
   const scene={engine,model:{...model},heights:new Map()};
   createRenderer(scene);
   groundScene=scene;
- }catch(error){groundFailed=true;console.warn('Ground view unavailable',error)}
+ }catch(error){if(ac.signal.aborted)return;groundFailed=true;console.warn('Ground view unavailable',error)}
  loadingGround=false;
  if(groundRequested()){
   if(groundFailed)groundNotice();
@@ -3275,6 +3384,15 @@ function createRenderer(scene,cpu=false){
   const surface=createCanvas(1,1);
   const gl=surface.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:false});
   if(gl){
+   scene.dispose=()=>{
+    surface.removeEventListener('webglcontextlost',lost);
+    try{gl.getExtension('WEBGL_lose_context')?.loseContext()}catch{}
+    resetSurface(surface)
+   };
+   function lost(){
+    if(ac.signal.aborted||groundScene!==scene)return;
+    resetSurface(surface);createRenderer(scene,true);if(groundActive())schedule()
+   }
    const mesh=engine.upload(gl,model,true);
    mesh.applyLight(light);
    gl.uniform2fv(mesh.un.atlasCentre,mapOrigin434);
@@ -3285,7 +3403,7 @@ function createRenderer(scene,cpu=false){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
    gl.generateMipmap(gl.TEXTURE_2D);gl.uniform1i(mesh.un.turfMap,0);mesh.setTurfGrain(true);
    gl.clearColor(0,0,0,0);
-   surface.addEventListener('webglcontextlost',()=>{createRenderer(scene,true);if(groundActive())schedule()});
+   listen(surface,'webglcontextlost',lost,{once:true});
    scene.raster=(w,h,view)=>{
     if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h}
     gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -3296,8 +3414,9 @@ function createRenderer(scene,cpu=false){
    };
    return
   }
- }catch(e){/* Webviews without GPU support use the same triangles below. */}
+ }catch(e){scene.dispose?.();scene.dispose=null;/* Fall back to the same triangles. */}
  const surface=createCanvas(1,1),plot=engine.software(surface,model,true);
+ scene.dispose=()=>resetSurface(surface);
  plot.applyLight(light);plot.finishTurf=textureTurf;
  scene.raster=(w,h,{lens,eye,right,up,forward})=>{
   if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h}
@@ -3577,22 +3696,25 @@ function applyWeather(w,open=true){
 async function liveWind(auto=false){
  if(fetchingWind||state.placing||edit)return;
  const token=++meteoVersion,stop=new AbortController(),timer=setTimeout(()=>stop.abort(),8000);
+ const stopWind=()=>stop.abort();
+ ac.signal.addEventListener('abort',stopWind,{once:true});
  fetchingWind=true;refreshDue=Date.now()+900000;
  weatherStatus='';if(!auto)weather();
  const s=Golf.survey.source;
  try{
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+s.lat.toFixed(4)+'&longitude='+s.lon.toFixed(4)+'&current=wind_speed_10m,wind_direction_10m,temperature_2m&wind_speed_unit=mph&temperature_unit=celsius&timeformat=unixtime';
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+s.lat.toFixed(4)+'&longitude='+s.lon.toFixed(4)+'&current=wind_speed_10m,wind_direction_10m,temperature_2m,relative_humidity_2m,surface_pressure&wind_speed_unit=mph&temperature_unit=celsius&timeformat=unixtime';
   const r=await fetch(url,{signal:stop.signal,cache:'no-store',referrerPolicy:'no-referrer'});
   if(!r.ok)throw Error('Forecast unavailable');
   const data=(await r.json()).current,wx=deriveMet(data);
-  if(token!==meteoVersion||state.placing||edit)return;
-  wx.asOf=data.time*1000||Date.now();fetchingWind=false;
+  if(ac.signal.aborted||token!==meteoVersion||state.placing||edit)return;
+  wx.asOf=data.time*1000||Date.now();wx.humidity=data.relative_humidity_2m;wx.pressure=data.surface_pressure;fetchingWind=false;
   applyWeather(wx,false)
  }catch(e){
   if(token===meteoVersion)weatherStatus='Forecast unavailable. Previous conditions kept. Try again or set the wind below.'
  }finally{
+  ac.signal.removeEventListener('abort',stopWind);
   clearTimeout(timer);
-  if(token===meteoVersion){
+  if(!ac.signal.aborted&&token===meteoVersion){
    fetchingWind=false;
    if($('sheet').open&&$('weatherPanel'))weather();
    else if(weatherStatus)flash('Wind update unavailable · Previous conditions kept')
@@ -3840,8 +3962,8 @@ function beginRelease(){
   const mid=$('mid').parentElement;
   mid.setAttribute('role','button');mid.tabIndex=0;
   mid.setAttribute('aria-description','Adjust pin position');
-  mid.addEventListener('click',()=>openBookPin());
-  mid.addEventListener('keydown',e=>{
+  listen(mid,'click',()=>openBookPin());
+  listen(mid,'keydown',e=>{
    if(e.key!=='Enter'&&e.key!==' ')return;
    e.preventDefault();if(!e.repeat)openBookPin()
   })
@@ -3992,12 +4114,13 @@ function locationUI(){
  const label=gps.ok?'GPS ±'+gps.accuracy+'m':gps.last?'Last fix':gps.expired?'GPS waiting':gps.off?'GPS off':gps.watch?'GPS weak':bad?'GPS off':host.clubhouseTrial?'Jamie':host.test?'Demo':placed?'Tee set':assumed?'Est. tee':'GPS off';
  inner('playMode',esc43(label));
  $('playMode').className='demo float signal43 '+(gps.ok||placed?'ok':bad?'warn':'');
- $('playMode').setAttribute('aria-label',label+' · GPS and hole tools');
+ $('playMode').setAttribute('aria-label',label+(host.clubhouseTrial?' · GPS and test menu':' · GPS'));
  updateHoleTee();
 
- const teeLabel=fallback?'Set '+roundInfo.tee+' tee':(placed?'Tee set':assumed?'Est. '+roundInfo.tee+' tee':roundInfo.teeLabel+' tee');
- if($('teeCaption').textContent!==teeLabel)$('teeCaption').textContent=teeLabel;
- $('placeTee').setAttribute('aria-label','Set tee position · '+teeLabel)
+ const teeLabel=placed?'Tee set':'Set tee';
+ inner('teeCaption',icon('tee',15)+'<span>'+esc43(teeLabel)+'</span>');
+ $('placeTee').classList.toggle('is-set',!!placed);
+ $('placeTee').setAttribute('aria-label','Set tee position · '+roundInfo.teeLabel+' tee')
 }
 function holeTools(){
  const x=roundInfo,sig=x.gps,card=x.card,color=x.teeLabel;
@@ -4010,8 +4133,7 @@ function holeTools(){
  const mode=x.canPlay?'Casual':'Competition';
  const trial=host.clubhouseTrial?link('trial-menu','Exit test','Return to the clubhouse','home'):
   !host.test&&!x.track?link('trial-mode','Try shot tracking','Separate '+mode+' test as Jamie','flag'):'';
- const distances=link('gps','GPS & distances',gps+' · '+(x.unit==='m'?'Metres':'Yards')+' · '+position,'gps')+
-  (x.canTee?link('tee',x.placed?'Adjust tee':'Set today’s tee',origin,'tee'):'')+
+ const distances=link('gps','GPS',gps+' · '+position,'gps')+
   (x.canPlay?link('pin','Today’s pin',x.pin?'Flag position saved':'Centre of the green','flag'):'');
  const strategy=(x.allowAdvice?link('switchAdvice',quiet?'Turn Caddie on':'Turn Caddie off',quiet?'Show club and aim suggestions':'Keep tracking and distances','caddie'):'')+
   (!quiet&&!nextBall43&&!open432()?link('leave100','Leave '+inUnit44(100),'Measure a lay-up to the flag','ruler'):'')+
@@ -4019,10 +4141,10 @@ function holeTools(){
  showSheet('Round tools','<div class="tools91">'+
   '<div class="toolMeta91"><strong>Hole '+Golf.holeInfo.number+' · Par '+card.par+' · SI '+card.index+'</strong><span>'+esc43(color)+' tees · '+mode+'</span></div>'+
   (!x.canTee&&(x.fallback||x.assumed)?'<p class="toolNotice91">'+icon('tee',19)+esc43(origin)+'</p>':'')+
-  group('Distances and markers',distances)+
+  group('GPS',distances)+
   (x.sample&&!quiet?'<p class="toolNotice91">'+icon('bag',19)+'Sample distances. Set yours in My bag.</p>':'')+
   group('Strategy and stats',strategy)+
-  group('Round navigation',link('holes','Go to a hole','Open the 18-hole card','card')+trial)+
+  group('Test',trial)+
   '<div class="action toolFoot91">'+action('home43','Home')+action('editScore44','Score hole','primary')+'</div></div>')
 }
 function roundAction(id){
@@ -4043,7 +4165,12 @@ function roundAction(id){
   host.open(id==='trial-mode'?'try-tracking':'test-menu');
   return true
  }
- if(id==='playMenu'||id==='holeTools'||id==='clubhouse'){if(!edit)holeTools();else guard(()=>{exitEdit();holeTools()});return true}
+ if(id==='playMenu'){
+  const openGps=()=>host.clubhouseTrial?holeTools():host.open('gps');
+  if(!edit)openGps();else guard(()=>{exitEdit();openGps()});
+  return true;
+ }
+ if(id==='holeTools'||id==='clubhouse'){if(!edit)holeTools();else guard(()=>{exitEdit();holeTools()});return true}
  if(id==='cancel'){
   if($('sheet').open)$('sheet').close();
   state.placing=pendingPlan=null;markedFinish=false;persistTest();zone('whole');return true
@@ -4147,17 +4274,31 @@ function drawQuiet(c){
   if(state.area==='whole')wMark(c,mark(D.tee));
   if(!roundInfo.track&&(roundInfo.gps.ok||roundInfo.gps.last))dot(c,...mark(ball()),7,roundInfo.gps.ok?'#1470b6':'#865b14',cream,2.5);
  }
- if(probe){
-   const p=mark(probe.pt),from=mark(ball()),pin=mark(D.pin);
-   groundLine(c,ball(),probe.pt,'past');groundLine(c,probe.pt,D.pin,'leave');
-   if(!groundActive()){
-     const out=mix2(from,p,.53),left=mix2(p,pin,.47);
-     label(c,left,'R',left[1],unitD(probe.pt,D.pin)+(roundInfo.pin?' to pin':' left'),'left93');
-     const compactLeg=cam.w<360||out[0]<145;
-     label(c,out,'L',out[1],unitD(ball(),probe.pt)+(compactLeg?'':' to target'),'out93','',compactLeg?'To target':'')
-   }
-   bull(c,p,.85)
+ if(probe)drawMeasuredTarget(c,ball())
+}
+// Preview measures from its own tee, independent of the live round's ball.
+function drawMeasuredTarget(c,origin){
+ const p=mark(probe.pt),from=mark(origin),pin=mark(D.pin);
+ groundLine(c,origin,probe.pt,'past');groundLine(c,probe.pt,D.pin,'leave');
+ if(!groundActive()){
+   const out=mix2(from,p,.53),left=mix2(p,pin,.47);
+   label(c,left,'R',left[1],unitD(probe.pt,D.pin)+(roundInfo.pin?' to pin':' left'),'left93');
+   const compactLeg=cam.w<360||out[0]<145;
+   label(c,out,'L',out[1],unitD(origin,probe.pt)+(compactLeg?'':' to target'),'out93','',compactLeg?'To target':'')
  }
+ bull(c,p,.85)
+}
+function showTargetClear(origin){
+ if(!$('resetMeasure93')){
+   const button=document.createElement('button');
+   button.id='resetMeasure93';button.type='button';button.className='float';
+   button.dataset.do=host.look?'lookClear':'compMeasure';
+   button.innerHTML=icon('target',19)+icon('x',18);
+   button.title='Clear target';
+   $('mapChips').append(button)
+ }
+ $('resetMeasure93').setAttribute('aria-label','Clear target. '+unitD(origin,probe.pt)+' to target, '+remaining44(probe.pt));
+ show('resetMeasure93',true);
 }
 function sessionUI(){
  if($('resetMeasure93'))show('resetMeasure93',false);
@@ -4239,7 +4380,7 @@ function sessionUI(){
    if(green&&roundInfo.gps.next)greenTools43();
    return
  }
- if((whole&&!n&&live&&!chosenLine&&roundInfo.canTee&&!state.focus&&!groundActive()&&state.zoom<=1.05||whole&&!n&&live&&!chosenLine&&roundInfo.canTee&&!state.focus&&!groundActive()&&!state.zoom)){
+ if(whole&&!n&&!edit&&!hist&&!state.placing&&!chosenLine&&roundInfo.canTee&&!state.focus&&!groundActive()&&(!state.zoom||state.zoom<=1.05)){
    show('placeTee',true);show('tryRuler',false)
  }
  if(!quiet&&whole&&!n&&live&&!chosenLine&&roundInfo.sample&&!state.focus&&!groundActive()){
@@ -4256,16 +4397,7 @@ function sessionUI(){
      if(groundActive()){
        extra('<b>'+unitD(ball(),probe.pt)+' to target · '+remaining44(probe.pt)+'</b>'+cross+action('compMeasure','Clear','link'))
      }else{
-       if(!$('resetMeasure93')){
-         const button=document.createElement('button');
-         button.id='resetMeasure93';button.type='button';button.className='float';
-         button.dataset.do='compMeasure';
-         button.innerHTML=icon('target',19)+icon('x',18);
-         button.title='Clear target';
-         $('mapChips').append(button)
-       }
-       $('resetMeasure93').setAttribute('aria-label','Clear target. '+unitD(ball(),probe.pt)+' to target, '+remaining44(probe.pt));
-       show('resetMeasure93',true);
+       showTargetClear(ball());
        if(cross){
          extra(cross);
          if(state.focus)show('tray',true)
@@ -4731,7 +4863,6 @@ function finishLanding432(pt,accepted=false){
  if(!accepted&&lastFix43()&&(hazard==='water'||hazard==='out')){
   paint();penaltyChoices43(pt,hazard);return
  }
- const length=unitD(ball(),pt);
  if(!host.land(live.id,Golf.point(pt))){
   syncHost();paint();flash('Outside the playable map. Zoom out or use Drop / OB.');return
  }
@@ -4739,7 +4870,6 @@ function finishLanding432(pt,accepted=false){
  resetMap432();
  const green=onCup();
  zone(green?'green':'whole',!green);
- flash(length+' · '+(green?'On the green':cap(Golf.lie(pt))),roundInfo.canPlay);
  // This is the same putts sheet and card used on the other seventeen holes.
  if(green)host.putts(Golf.point(ball()))
 }
@@ -4839,9 +4969,9 @@ function showOpen432(){
 }
 // 44.1 (lead): 42.0.10's Shots fixes, in both of the frame's Shots sheets (app.js host.fix): "Fix shot N" for each shot and
 // "Add a shot I forgot".
-function fixButtons44(){
+function fixButtons44(inlineFix=false){
  if(!roundInfo.track||edit)return '';
- const rows=practice.hole().shots,fixes=rows.map((s,j)=>action('fix44-'+j,'Fix shot '+host.strokeAt(rows,j),'fix44')).join('');
+ const rows=practice.hole().shots,fixes=inlineFix?'':rows.map((s,j)=>action('fix44-'+j,'Fix shot '+host.strokeAt(rows,j),'fix44')).join('');
  const details=rows.length||practice.hole().deletedShot?action('shotDetails46','Edit shot details','fix44'):'';
  return fixes||details||host.canForget?'<div class="action fix44s">'+fixes+details+(host.canForget?action('forgot44','Add a shot I forgot','fix44'):'')+'</div>':''
 }
@@ -5228,14 +5358,17 @@ function lookTray43(){
  syncFitControl45();
  show('back',green);show('green',true);pressed('green',green);
  for(const k of ['home','shots','card'])show(k,!state.focus);
- show('exit',state.focus);show('tray',!state.focus||wide);show('roundTools',true);
+ show('exit',state.focus);
+ show('tray',wide||(!state.focus&&!probe));show('roundTools',!probe);
+ if(probe)showTargetClear(D.tee);
+ else if($('resetMeasure93'))show('resetMeasure93',false);
  const putts=Number.isInteger(state.putts)?' · '+state.putts+(state.putts===1?' putt':' putts'):'';
  const total=tally433().total;
  const result=x.picked?'Picked up':x.done?'Saved · '+state.score+putts:has?'In progress · '+total+' '+stroke(total):x.reference?'Est. from white tee':'Preview · '+esc43(x.teeLabel)+' tees';
  const change=x.done?action('lookScore','Edit score','fix43'):action('lookPlay',has?'Resume '+x.ordinal:'Play this hole','fix43');
  // 44.1 (owner item 2): 42.0.10's look band, plain words first: "Looking at the 5th · You are playing the 3rd".
  const band='<span class="look44" role="status"><b>Looking at the '+esc43(x.ordinal)+' · You are playing the '+esc43(x.returnLabel)+'</b><small>'+result+'</small></span>';
- inner('roundTools',probe?'<b>'+unitD(D.tee,probe.pt)+' out · '+unitD(probe.pt,D.pin)+' left</b>'+action('lookClear','Clear','fix43'):band+change);
+ inner('roundTools',probe?'':band+change);
  show('trackingInfo',wide&&!state.focus);
  if(wide)inner('trackingInfo','<h2>'+(has?'Shots on ':'')+'Hole '+holeNumber+'</h2>'+(has?lookLedger43():'')+
    '<p class="tiny">You’re playing the '+x.returnLabel+'. Distances here are from the '+x.ordinal+' tee.</p>');
@@ -5252,9 +5385,7 @@ function lookAction43(id){
 function drawLook43(c){
  if(state.area==='whole')wMark(c,mark(D.tee));
  if(state.area!=='green'||probe)flag(c,mark(D.pin));
- if(probe){
-   groundLine(c,D.tee,probe.pt,'aim');groundLine(c,probe.pt,D.pin,'leave');bull(c,mark(probe.pt),.85)
- }
+ if(probe)drawMeasuredTarget(c,D.tee)
 }
 
 /* === green-book.js === */
@@ -5263,7 +5394,7 @@ function drawLook43(c){
 // connection to the golfer's shot, Caddie aim or pin in the round store.
 const greenBook={
  active:false,relief:3,layer:'height',flow:false,view:'relief',
- selected:'A',spot:null,inspect:null,editing:false,middle:false,arcs:false,
+ selected:'A',spot:null,inspect:null,editing:false,middle:false,arcs:false,pinPreset:null,invalidPin:false,
  touches:new Map(),gesture:null,collapsed:false,base:null,art:null,heights:null
 };
 // Only the read-only Course guide owns two hypothetical landings.
@@ -5312,19 +5443,21 @@ function bookArt(){
  if(b.art)return b.art;
  if(holeNumber===9&&!b.loading){
   b.loading=true;
-  const im=new Image();
-  im.onload=()=>{b.art=loadTexture(im,80);if(b.active)schedule()};
+  const im=holeImage();
+  im.onload=()=>{if(ac.signal.aborted)return;b.art=loadTexture(im,80);if(b.active)schedule()};
   im.src=firstUrl('green-9.webp');
  }
  // A high-resolution surround, registered to this hole's own outlines.
  // Retain original pond banks, paths, trees and mowing lines outside the collar.
  const n=1280,r=n/80,canvas=createCanvas(n,n),g=canvas.getContext('2d',{alpha:false});
- const source=createCanvas(atlas.n,atlas.n);
- source.getContext('2d').putImageData(new ImageData(atlas.rgb,atlas.n,atlas.n),0,0);
  const ref=atlas.n/2,sz=80*atlas.scale;
+ // Copy the green neighbourhood only, with padding for interpolation.
+ const left=floor(ref-sz/2)-4,top=floor(ref-centre434*atlas.scale-sz/2)-4;
+ const side=Math.ceil(sz)+9,source=createCanvas(side,side);
+ source.getContext('2d').putImageData(new ImageData(atlas.rgb,atlas.n,atlas.n),-left,-top,left,top,side,side);
  g.imageSmoothingQuality='high';
- g.drawImage(source,ref-sz/2,ref-centre434*atlas.scale-sz/2,sz,sz,0,0,n,n);
- source.width=1;
+ g.drawImage(source,ref-sz/2-left,ref-centre434*atlas.scale-sz/2-top,sz,sz,0,0,n,n);
+ resetSurface(source);
  g.setTransform(r,0,0,-r,n/2,n/2+r*centre434);
  g.lineJoin='round';
  const rim=area(bookOutline(ring),false);
@@ -5356,6 +5489,7 @@ function bookArt(){
  }
  g.resetTransform();
  const data=g.getImageData(0,0,n,n).data,rnd=resetRand(1300+holeNumber);
+ resetSurface(canvas);
  for(let j=0;j<data.length;j+=4){
   const amount=8*(rnd()-.5);
   for(let k=0;k<3;k++)data[j+k]+=amount
@@ -5437,6 +5571,7 @@ function bookTransition(){
 }
 const bookNames=['','First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth','Eleventh','Twelfth','Thirteenth','Fourteenth','Fifteenth','Sixteenth','Seventeenth','Eighteenth'];
 function createGreenBook(){
+ const lockIcon='<svg class="bkLockIco" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
  const btn=(id,label,attributes='')=>'<button type="button" id="bk'+id+'" data-book="'+id+'" '+attributes+'>'+label+'</button>';
  const svg=d=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
  const group=(title,body)=>'<div class="bkGroup" role="group" aria-label="'+title+'">'+body+'</div>';
@@ -5445,11 +5580,11 @@ function createGreenBook(){
  $('box').insertAdjacentHTML('afterbegin','<section id="bookHead" aria-label="Green view">'+
   btn('Back',svg('M15 5l-7 7 7 7'),'aria-label="Back to full hole" title="Full hole"')+
   '<div class="bkName"><h1>Hole '+holeNumber+'</h1><small><span class="bkPar89">Par '+holePar+'</span><span class="bkSep89"> · </span><span id="bkDistance"></span></small></div>'+
-  '<span id="bkCompBadge" class="bkCompBadge" hidden>Comp · Flat</span>'+
+  '<span id="bkCompBadge" class="bkCompBadge" hidden role="img" aria-label="Competition · Flat distances only">Comp '+lockIcon+'</span>'+
   group('Green perspective',btn('plan','2D')+btn('relief','3D'))+
   btn('Info',icon('info',22),'aria-label="Green guide and more options"')+'</section>');
  $('stage').insertAdjacentHTML('beforeend','<div id="bookMap">'+
-  '<div class="bkTop">'+group('Green surface',btn('turf','Turf')+btn('height','Height')+btn('slope','Slope')+btn('CompLock','<svg class="bkLockIco" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Slope','hidden class="bkCompLock" aria-label="Slope is off in Competition rounds"'))+btn('Flow','Beads')+'</div>'+
+  '<div class="bkTop">'+group('Green surface',btn('turf','Turf')+btn('height','Height')+btn('slope','Slope')+btn('CompLock',''+lockIcon+'Slope','hidden class="bkCompLock" aria-label="Slope is off in Competition rounds"'))+btn('Flow','Beads')+'</div>'+
   '<div class="bkBottom"><div id="bkLegend"></div>'+btn('Zoom',icon('expand',19),'aria-label="Zoom into green"')+btn('Gain','Relief 3×')+'</div></div>');
  $('tray').insertAdjacentHTML('afterbegin','<section id="bookPanel" aria-label="Green controls">'+
   '<div id="bkWaiting"><b id="bkWaitLabel"></b>'+btn('Explore','Study green')+'</div>'+
@@ -5459,17 +5594,17 @@ function createGreenBook(){
   '<div id="bkStudy"><div class="bkCards">'+card('A')+card('B')+'</div>'+
   '<div class="bkRead"><b id="bkMeasure"></b><span id="bkHint">Slide to explore</span></div>'+
   '<div id="bkChartBox"><canvas id="bkChart" role="slider" aria-label="Height along the selected line" aria-valuemin="0" aria-valuemax="100" tabindex="0"></canvas></div></div>'+
-  '<div id="bkBallLine" hidden></div><div id="bkArcsInfo">'+btn('Carry','Carry arcs')+btn('NoArcs','Turn off')+'</div>'+
-  btn('LogPutts','<span>On Green · Log Putts</span>'+icon('chevron',16),'hidden class="bkLogPutts"')+
+  '<div id="bkBallLine" hidden></div>'+
+  btn('LogPutts','<span>On green? Log putts</span>'+icon('chevron',16),'hidden class="bkLogPutts"')+
   '<div id="bkPinMode"><strong>Drag the flag or tap the green</strong><span id="bkPinStatus" role="status"></span>'+
   '<div class="bkPinThirds">'+btn('ThirdFront','Front third')+btn('Middle','Middle')+btn('ThirdBack','Back third')+'</div>'+
-  '<div class="bkPinActs">'+btn('Cancel','Cancel')+btn('Save','Set pin')+'</div></div>'+
+  '<div class="bkPinActs">'+btn('Cancel','Cancel')+btn('Save','Save pin')+'</div></div>'+
   '<div id="bkDetails"><span>Estimated · 2 m LiDAR</span>'+btn('Reset',icon('reset',16)+'Reset')+'</div>'+
   '<div id="bkDesk"><p id="bkTips"></p>'+btn('More','More green options'+icon('chevron',16))+'</div></section>');
  const pad=$('over');
- for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])pad.addEventListener(type,bookPointer,true);
- pad.addEventListener('keydown',bookKeys,true);
- $('bkChart').addEventListener('keydown',e=>{
+ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])listen(pad,type,bookPointer,true);
+ listen(pad,'keydown',bookKeys,true);
+ listen($('bkChart'),'keydown',e=>{
   if(!['ArrowLeft','ArrowRight','Home','End','Escape'].includes(e.key))return;
   e.preventDefault();e.stopPropagation();
   const b=greenBook;
@@ -5527,7 +5662,8 @@ function syncGreenBook(){
  show('bkArcs',!host.look&&!onCup()&&!b.waiting);
  show('bkDetails',(studying89||isWide())&&!comp);
  show('bkYards13',!studying89&&!b.editing&&!b.waiting);
- show('bkLogPutts',!host.look&&!studying89&&!b.editing&&!b.waiting&&!b.landing&&!roundInfo.score&&!roundInfo.picked);
+ // On the putting surface the fixed footer already offers Add putts.
+ show('bkLogPutts',!onCup()&&!host.look&&!studying89&&!b.editing&&!b.waiting&&!b.landing&&!roundInfo.score&&!roundInfo.picked);
  pressed('bkMeasure89',measuring89());
  $('bkMeasure89').textContent=measuring89()?'Clear':'Measure';
  if(!studying89)b.collapsed=true;
@@ -5555,21 +5691,20 @@ function syncGreenBook(){
   $('bkBallLine').textContent='Your ball · '+putDist+' to '+(roundInfo.pin?'pin':'middle')+(comp?'':' · '+(abs(rise)<.1?'level':rise>0?'uphill':'downhill'))
  }
  $('bookPanel').querySelector('.bkBar').hidden=b.editing;
- show('bkPinMode',b.editing);show('bkArcsInfo',b.arcs&&!b.editing);show('bkStudy',compare);
+ show('bkPinMode',b.editing);show('bkStudy',compare);
  show('bkGain',!comp&&b.view==='relief');
  pressed('bkFlow',!comp&&b.flow);pressed('bkArcs',b.arcs);pressed('bkGain',!comp&&b.relief===3);
  $('bkCompare').setAttribute('aria-expanded',String(compare));
- $('bkArcs').setAttribute('aria-label',hasArcs?'Show carry or distance arcs':'When are arcs available?');
+ $('bkArcs').setAttribute('aria-label',hasArcs?(quiet?'Distance arcs':ruler43.sample?'Sample bag carry arcs':'Bag carry arcs'):'When are arcs available?');
  $('bkGain').textContent='Relief '+b.relief+'×';
  const zoomed=state.zoom>1.05;
  $('bkZoom').setAttribute('aria-label',zoomed?'Show surrounds':'Zoom into green');
  inner('bkZoom',icon(zoomed?'shrink':'expand',20));
  inner('bkFlow','<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="'+(b.flow?'M7 3v14M13 3v14':'M5 3l11 7-11 7Z')+'"/></svg>Beads');
  $('bkFlow').setAttribute('aria-label',b.flow?'Pause beads and show arrows':'Play downhill beads');
- show('bkLegend',!comp);
- inner('bkLegend',b.layer==='height'?'Low <i></i> High':b.layer==='slope'?'Flat <i class="steep"></i> Steep':b.view==='plan'||b.landing?'Flat rings':'Drag to rotate');
+ show('bkLegend',!comp&&(b.layer!=='turf'||(b.view!=='plan'&&!b.landing)));
+ inner('bkLegend',b.layer==='height'?'Low <i></i> High':b.layer==='slope'?'Flat <i class="steep"></i> Steep':'Drag to rotate');
  $('over').setAttribute('aria-label',b.landing?'Tap or drag to record the landing. Use arrow keys and Enter to land.':b.editing?'Move pin, then confirm':b.arcs?'Green distance arcs':comp?'Flat green map. Drag the flag or tap Measure.':'Green map. Drag A, B or the flag. Move a selected landing with the arrow keys.');
- inner('bkCarry',(quiet?'Distance arcs':ruler43?.sample?'Sample bag carries':'Bag carries')+icon('info',17));
  $('bkTips').textContent=b.editing?'Tap Front, Middle or Back, or drag the flag.':b.arcs?'Measured flat distance arcs from your ball.':comp?'Flat distances only · Rule 4.3 competition mode.':'Drag A or B to compare approaches. Drag the flag to preview a pin position.'+(b.view==='relief'?' Drag the turf to rotate.':'');
  if(studying89){
   $('bkTips').textContent=compare?'Drag A or B to compare approaches.':'Preview only. Choose Compare landings to try two approaches.';
@@ -5581,6 +5716,12 @@ function syncGreenBook(){
  }
  bookNumbers()
 }
+// Share the full-hole approach line for close Casual shots. Never change
+// the course points themselves, which also define the pin thirds.
+function bookEdges(p){
+ const edges=!studying89&&!host.look&&!compBook()&&host.approachEdges?.(Golf.point(p));
+ return edges?[Golf.xy(edges.front),Golf.xy(edges.back)]:[D.front,D.back]
+}
 function bookNumbers(){
  const b=greenBook,{P}=b.spot,{p,label}=bookOrigin(),comp=compBook();
  const where=b.editing&&!b.middle||roundInfo.pin&&!b.middle?'Pin':'Middle';
@@ -5588,9 +5729,8 @@ function bookNumbers(){
  $('bkDistance').textContent=where+' '+distance;
  const ydStrip=$('bkYards13');
  if(ydStrip&&!ydStrip.hidden){
-  const u=roundInfo.unit||'yd';
-  const numOnly=(a,c)=>round(dist(a,c)/(u==='m'?1:.9144));
-  const f=numOnly(p,D.front),m=numOnly(p,P),bk=numOnly(p,D.back);
+  const u=roundInfo.unit||'yd',[front,back]=bookEdges(p);
+  const f=releaseDistance(p,front),m=releaseDistance(p,P),bk=releaseDistance(p,back);
   ydStrip.innerHTML='<span class="bkYdCol"><small>Front</small><b>'+f+'</b></span>'+
    '<span class="bkYdCol bkYdPin"><small>'+where+' · '+u+'</small><b>'+m+'</b></span>'+
    '<span class="bkYdCol"><small>Back</small><b>'+bk+'</b></span>';
@@ -5599,7 +5739,12 @@ function bookNumbers(){
   const toPin=roundInfo.unit==='m'?round(dist(b.target,P))+' m':round(dist(b.target,P)/.3048)+' ft';
   $('bkBallLine').textContent=unitD(p,b.target)+' from '+label+' · '+toPin+' to '+where.toLowerCase();
  }
- $('bkPinStatus').textContent=where+' · '+distance+' from '+label;
+ for(const preset of ['ThirdFront','Middle','ThirdBack'])pressed('bk'+preset,b.editing&&b.pinPreset===preset);
+ const warn=b.editing&&b.invalidPin;
+ const status=warn?'Tap inside the green · '+where+' still '+distance:where+' · '+distance+' from '+label;
+ const line=$('bkPinStatus');
+ line.classList.toggle('bkInvalid',warn);
+ if(line.textContent!==status)line.textContent=status;
  for(const k of ['A','B']){
   const q=b.spot[k],diff=comp?0:greenSurface(...P)-greenSurface(...q);
   $('bkTitle'+k).textContent=round(dist(q,P)/.3048)+' ft'+(comp?'':' '+(abs(diff)<.1?'level':diff>0?'uphill':'downhill'));
@@ -5610,15 +5755,17 @@ function bookNumbers(){
 function bookHelp(){
  if(compBook()){
   showSheet('Competition green rules',
-   '<p>Slope shading, height heatmaps, downhill beads and 3D elevation relief are turned off during Competition rounds to comply with R&amp;A / USGA Rule 4.3.</p>'+
-   '<p>Flat horizontal distances, Front / Pin / Back yardages, flat pin rings, measured distance arcs and pin setting remain available.</p>'+
+   '<p>Competition mode hides slope shading, height, downhill beads and 3D relief.</p>'+
+   '<p>You can set the pin and measure flat distances to the front, pin and back. Distance rings and arcs are available.</p>'+
    '<p>© OpenStreetMap contributors</p><div class="bkMore">'+(host.look?'':'<button data-book="More">Classic pin sheet</button>')+'</div>');
   return
  }
  showSheet('Reading the green','<p>Blue marks lower ground and red marks higher ground. In Slope, darker green means steeper ground. Arrows point downhill. Play Beads to see the direction of fall.</p>'+
  (studying89?'<p>Drag A or B, or select a card and tap the green. The profile follows a straight line to the flag. Neither marker changes your round.</p>':'<p>Before putting, choose Measure and tap a landing spot to check its distance. This does not move your ball. Drag the turf in 3D to rotate the green.</p>')+
  '<p>Contours and rises are estimates from the 2 m GSI / OPW LiDAR grid. Check the break on the green. Relief changes only the display.</p>'+
- '<p>© OpenStreetMap contributors · GSI / OPW</p><div class="bkMore"><button data-book="Reset">Reset view</button>'+(host.look?'':'<button data-book="More">More green options</button>')+'</div>')
+ '<p>© OpenStreetMap contributors · GSI / OPW</p><div class="bkMore">'+
+ (greenBook.arcs&&!quiet?'<button data-book="Carry">'+(ruler43?.sample?'Sample bag carries':'Bag carries')+'</button>':'')+
+ '<button data-book="Reset">Reset view</button>'+(host.look?'':'<button data-book="More">More green options</button>')+'</div>')
 }
 function openBookPin(){
  if(!bookEligible()||host.look){host.open('pin');return}
@@ -5651,20 +5798,19 @@ function bookAction(id){
   case 'Arcs':
    if(!ruler43?.lines.length){showSheet('Green arcs','<p>'+esc43(greenArcReason43||'Place the ball or wait for GPS.')+'</p><p>'+(comp?'Flat 10-'+(roundInfo.unit||'yd')+' distance arcs appear when your ball is placed or GPS is active off the green.':'Carry arcs appear when your ball is within 230 yd (about 210 m) of the pin, before it reaches the green.')+'</p>');return}
    b.arcs=!b.arcs;b.collapsed=false;
-   if(b.arcs&&!ruler43.on){host.setArcs(true);greenTools43()}
+   if(b.arcs!==ruler43.on){host.setArcs(b.arcs);greenTools43()}
    break;
   case 'Carry':
    if(quiet)showSheet('Distance arcs','<p>Each line is a measured horizontal distance from the ball.</p>');
    else explainArcs43();
    return;
-  case 'NoArcs':b.arcs=false;b.collapsed=false;host.setArcs(false);greenTools43();break;
-  case 'Pin':b.editing=true;b.middle=false;b.spot.P=[...D.pin];break;
-  case 'Middle':b.middle=true;b.spot.P=[0,centre434];break;
+  case 'Pin':b.editing=true;b.middle=false;b.invalidPin=false;b.pinPreset=roundInfo.pin?null:'Middle';b.spot.P=[...D.pin];break;
+  case 'Middle':b.pinPreset=id;b.invalidPin=false;b.middle=true;b.spot.P=[0,centre434];break;
   case 'ThirdFront':case 'ThirdBack':{
    const edge=id==='ThirdFront'?D.front:D.back,mid=[0,centre434];
    let pt=mix2(edge,mid,.42);
    if(!inside(...pt))pt=mix2(edge,mid,.62);
-   if(inside(...pt)){b.middle=false;b.spot.P=pt}
+   if(inside(...pt)){b.pinPreset=id;b.invalidPin=false;b.middle=false;b.spot.P=pt}
    break
   }
   case 'Cancel':b.editing=b.middle=false;b.spot.P=[...D.pin];break;
@@ -5734,7 +5880,8 @@ const feet=m=>Math.round(m/.3048);
 function ends(c){
  c.save();c.textAlign='center';c.textBaseline='middle';c.font='740 11px Body';
  c.shadowColor='#081f11';c.shadowBlur=3.5;c.shadowOffsetY=1;c.fillStyle='#fffef5';
- for(const [edge,name] of [[D.front,'FRONT'],[D.back,'BACK']]){
+ const [front,back]=bookEdges(bookOrigin().p);
+ for(const [edge,name] of [[front,'FRONT'],[back,'BACK']]){
   let u=cam.proj(...edge),v=cam.proj(0,centre434),d=dist(u,v);
   let x=u[0]+(u[0]-v[0])/d*20,y=u[1]+(u[1]-v[1])/d*21;
   if(x>cam.w-24||x<24||y<78||y>cam.h-74)continue;
@@ -5860,9 +6007,12 @@ function placeBookMarker(id,pt){
   if(measuring89()&&pt.every(Number.isFinite)&&inside(...pt)){b.target=pt;bookNumbers();paint()}
   return
  }
- if(!pt.every(Number.isFinite)||!inside(...pt))return;
+ if(!pt.every(Number.isFinite)||!inside(...pt)){
+  if(id==='P'&&b.editing){b.invalidPin=true;bookNumbers()}
+  return
+ }
  if(id==='P'){
-  b.middle=false;
+  b.invalidPin=false;b.pinPreset=null;b.middle=false;
   if(!b.editing){
    // Keep the flag under the finger while switching to the confirmation bar.
    if(b.gesture)$('bookPanel').style.minHeight=$('bookPanel').offsetHeight+'px';
@@ -5964,6 +6114,7 @@ function createStudio9(){
  // Keep the experiment's preference scoped to this tab, separate from a real round.
  const pref='roscommon.graphics9.4421.'+(host.startStudio?'try.'+host.roundId:host.test?'sample':'player');
  let want=true,showing=false,loading=false,failed=false,artwork=null;
+ ac.signal.addEventListener('abort',()=>{artwork=null;showing=false},{once:true});
  try {want=sessionStorage.getItem(pref)!=='classic'}catch{}
  const update=()=>{
    studioLayer9=showing&&want?artwork:null;
@@ -5984,8 +6135,8 @@ function createStudio9(){
    loading=true;update();
    const images=[];
    const fetchImage=async name=>{
-     const image=new Image();images.push(image);
-     image.src=firstUrl('studio9/'+name+'.webp?v=ux-r451213');
+     const image=holeImage();images.push(image);
+     image.src=firstUrl('studio9/'+name+'.webp?v=ux-r451240');
      await image.decode();
      return image;
    };
@@ -6002,7 +6153,7 @@ function createStudio9(){
      // to Plan, Ground, and the instant A/B switch.
      artwork={turf:loadTexture(turf,atlasMetres44),edge:loadTexture(land,1080),canopy};
    }catch(error){
-     for(const im of images)im.removeAttribute('src');
+     for(const im of images)forgetImage(im);
      if(showing&&want&&host.active()){
        failed=true;want=false;
 
@@ -6010,7 +6161,7 @@ function createStudio9(){
    }finally{
      clearTimeout(timer);
      const restored=retrying&&!!artwork&&showing&&host.active();
-     retrying=false;loading=false;update();
+     retrying=false;loading=false;if(!ac.signal.aborted)update();
      if(showing&&host.active()&&ready){
        position();schedule();
        if(restored){flash('Studio 3D is ready.');$('mode').focus({preventScroll:true})}
@@ -6206,6 +6357,17 @@ function home(){host.open("home")}
 function about(){note('Hole '+Golf.holeInfo.number+' · Roscommon','<p>Course outlines adapted from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Terrain derived from GSI / OPW LiDAR. Contains Irish Public Sector Data, Geological Survey Ireland, under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p><p>Imagery © Esri, Vantor, Earthstar Geographics &amp; the GIS community.</p><p>Ground, dispersion and green relief are estimates. Check distances against course markers.</p>')}
 function actOn(id){
  if(id==='closeViews'){openViews(false);$('mode')?.focus({preventScroll:true});return}
+ if(id==='unit-m'||id==='unit-yd'){
+  const next=id==='unit-m'?'m':'yd';
+  if(roundInfo.unit!==next){roundInfo.unit=next;host.setUnit?.(next);refresh();}
+  return;
+ }
+ if(id==='caddie-on'||id==='caddie-off'){
+  const wantOn=id==='caddie-on';
+  if(wantOn===!!quiet){host.setAdvice?.();}
+  return;
+ }
+ if(id==='aboutCredits'){openViews(false);about();return}
  if(host.look){lookAction43(id);return}
  if(roundAction(id))return;
  if(id==='clearGpsExample'){$('sheet').close();clearGpsExample();$('playMode').focus({preventScroll:true});return}
@@ -6301,7 +6463,7 @@ function setPoint(e){
 }
 const pad=$('over');
 // Map actions run on pointerup. Suppress the subsequent simulated click on a newly opened sheet.
-pad.addEventListener("touchend",e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+listen(pad,"touchend",e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 function adjust(dx,dy){
  state.tilt=cl(dy,-.12,.34);const lim=min(.36,.43*cam.w/cam.h*sin(.657+state.tilt)/.64);
  state.swing=cam.near?cl(dx,-.72,.5):cl(dx,-.25-lim,-.25+lim)
@@ -6336,7 +6498,7 @@ pad.onpointerup=e=>{
  if(edit||state.placing){setPoint(e);if(trialMode&&state.placing)persistTest()}else if(!moved)tapMap(e);else if(state.mode==='relief'||state.zoom>1)schedule();
 };
 pad.onpointercancel=pad.onlostpointercapture=e=>releaseFinger(e,true);
-pad.addEventListener('wheel',e=>{
+listen(pad,'wheel',e=>{
  if(!ready||edit||state.placing||state.area==='history')return;
  if(wet44()){e.preventDefault();return}
  e.preventDefault();
@@ -6363,16 +6525,42 @@ function positionReceipt(){
 new ResizeObserver(()=>{schedule();positionReceipt()}).observe($('stage'));
 document.addEventListener('pointerdown',()=>host.dismissReceipt?.(),true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')host.dismissReceipt?.()},true);
-document.addEventListener('visibilitychange',animation);
+document.addEventListener('visibilitychange',()=>{
+ animation();
+ // Retain the active view and edits, release rebuildable raster buffers.
+ if(document.hidden){
+  if(req)cancelAnimationFrame(req);
+  req=0;dropFrame();
+  // Rebuild these derived green buffers from the live survey on demand.
+  greenBook.heights=null;
+  if(holeNumber!==9)greenBook.art=null;
+ }
+ else if(ready){setupSize();schedule()}
+});
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',e=>{if(e.matches){state.beads=false;refresh()}});
+releaseGraphics=()=>{
+ ready=false;
+ for(const tile of imagery.values())if(tile.photo)releaseImage(tile.photo);
+ imagery.clear();
+ for(const sprite of sprites.values())resetSurface(sprite);
+ sprites.clear();shapes.clear();resetSurface(skySheet);skySheet=null;
+ groundScene?.dispose?.();
+ groundScene=null;studioLayer9=null;
+ dropFrame();
+ greenBook.art=greenBook.heights=greenBook.base=null;
+ greenBook.touches.clear();fingers.clear();
+ tracks=[];field=mesh=atlas=edge=cam=drag=approachCache=hazardCache44=null;
+};
 async function start(){
  if(host.look)beginLook43();else beginRelease();
  if(studying89){state.area='green';greenBook.collapsed=false}
  statusTray();
- setInterval(refreshWind,60000);
- document.addEventListener('visibilitychange',refreshWind);
+ if(!host.backgroundWeather){
+  setInterval(refreshWind,60000);
+  document.addEventListener('visibilitychange',refreshWind);
+ }
  const [imgs,detail]=await Promise.all([
-  Promise.all(textures.map(async url=>{let im=new Image();im.src=url;await im.decode();return im})),
+  Promise.all(textures.map((url,i)=>readCourseTexture(url,i?1080:atlasMetres44))),
   view434.detail?import(view434.detail).then(m=>m.default).catch(()=>null):null
  ]);
  if(ac.signal.aborted||!host.active())return;
@@ -6382,7 +6570,7 @@ async function start(){
  if(!studying89)document.title='Hole '+holeNumber+' · Roscommon';
 
  await document.fonts.ready;if(ac.signal.aborted)return;
- atlas=loadTexture(imgs[0],atlasMetres44);edge=loadTexture(imgs[1],1080);
+ [atlas,edge]=imgs;
  // Build the close-up contours independently of whole-hole elevation and club calculations.
  // Resolve the vertical datum only once the hole's survey has arrived.
  // A direct link can open the green before the elevation module has loaded.
@@ -6454,7 +6642,8 @@ function restore44(){
  const tiles=(quiet&&probe)||scoreFocus?'':r.essentials?.()||'';
  if(tiles){
   $('box').classList.add('essentials44');
-  for(const k of ['options','note','forecast','compact','tabs','toggleRow','trayHead','sideBody','rulerPanel','rulerActions','aux','trackingInfo','track','shots','placeTee','tryRuler','aimNow'])show(k,false);
+  for(const k of ['options','note','forecast','compact','tabs','toggleRow','trayHead','sideBody','rulerPanel','rulerActions','aux','trackingInfo','track','shots','tryRuler','aimNow'])show(k,false);
+  if(placing44)show('placeTee',false);
   // Location blocked or stopped: he can still place his ball by hand (42.0.10's Use GPS > Place ball). While he places it the
   // score tiles give way, so "Tap where your ball is" and Cancel are in view (42.0.7 item 7).
   const off=!!r.scoreOnlyOff;
@@ -6496,7 +6685,8 @@ function restore44(){
  if(!off||!roundInfo.track||state.log.length||finish43()||probe||pending43()||state.placing||state.focus||greenBook.active)return;
  $('box').classList.add('locOff44');
  const tee=esc43(String(roundInfo.teeLabel||'white').toLowerCase())+' tee';
- for(const k of ['options','note','forecast','compact','tabs','toggleRow','trayHead','sideBody','aux','trackingInfo','aimNow','tryRuler','placeTee'])show(k,false);
+ for(const k of ['options','note','forecast','compact','tabs','toggleRow','trayHead','sideBody','aux','trackingInfo','aimNow','tryRuler'])show(k,false);
+ if(placing44)show('placeTee',false);
  show('words44',false);
  if($('plan44'))show('plan44',false);
  if(placing44){
@@ -6528,7 +6718,7 @@ function restoreAction44(id){
  return true
 }
 // The score tiles are the hole screen's own markup (data-act): each tap goes back to it, then the frame shows the new state.
-$('roundTools').addEventListener('click',e=>{
+listen($('roundTools'),'click',e=>{
  const b=e.target.closest('[data-act^="qs"]'),r=restored44();
  if(!b||!r||!host.active())return;
  // Save can synchronously mount the next hole. Never refresh or steal focus from its new view.
@@ -6649,5 +6839,5 @@ function placeHeight44(){
     })(doc, win, { roscommonFirst: hostAdapter }, { hash: '#h' + holeId });
   };
   if (cachedCssText) boot(); else loadHoleCss().then(boot).catch(e => { if(ac.signal.aborted)return; console.error(e); hostAdapter?.legacy?.(); });
-  return { unmount: unmountFn, shadowRoot: sr };
+  return { retire, unmount: unmountFn, shadowRoot: sr };
 }

@@ -113,8 +113,8 @@ export async function loadGreenSlope(holeNumber, holeData) {
   const promise = (async () => {
     try {
       const url = holeNumber === 1
-        ? '../survey/hole-1.js?v=ux-r451213'
-        : `../survey/hole-${holeNumber}.js?v=ux-r451213`;
+        ? '../survey/hole-1.js?v=ux-r451240'
+        : `../survey/hole-${holeNumber}.js?v=ux-r451240`;
       const mod = await import(url);
       const survey = mod.default;
       const dem = normalizeDem(survey);

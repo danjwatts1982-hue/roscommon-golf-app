@@ -1,10 +1,10 @@
 // DECADE Golf-inspired Tee-Shot Safe Corridor & Shotgun Cone overlay.
 // Computes the real trouble-to-trouble playable corridor at each tee club's landing
 // distance from surveyed rings, OB boundaries, and OPW LiDAR tree crowns.
-import {HOLES, distanceYards, onGreen, lieAt, greenEdgesOnLine} from './map.js?v=ux-r451213';
-import {teePlan, boundaries, classify, offset, bearingOf, missSet, YD, Z80} from './teeplan.js?v=ux-r451213';
-import {expected} from './facts.js?v=ux-r451213';
-import {reviewedCrowns, approachBlocked} from './tree-clearance.js?v=ux-r451213';
+import {HOLES, distanceYards, onGreen, lieAt, greenEdgesOnLine} from './map.js?v=ux-r451240';
+import {teePlan, boundaries, classify, offset, bearingOf, missSet, YD, Z80} from './teeplan.js?v=ux-r451240';
+import {expected} from './facts.js?v=ux-r451240';
+import {reviewedCrowns, approachBlocked} from './tree-clearance.js?v=ux-r451240';
 
 const DANGER_LABELS = {
   out: 'OB',

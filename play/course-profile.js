@@ -1,6 +1,6 @@
-import {roundFacts} from './facts.js?v=ux-r451213';
-import {sampleBagCarries} from './bag.js?v=ux-r451213';
-import {clubPatterns, MIN_SPREAD_SHOTS, SPREAD_PRIOR_WEIGHT} from './iron-pattern-data.js?v=ux-r451213';
+import {roundFacts} from './facts.js?v=ux-r451240';
+import {sampleBagCarries} from './bag.js?v=ux-r451240';
+import {clubPatterns, MIN_SPREAD_SHOTS, SPREAD_PRIOR_WEIGHT} from './iron-pattern-data.js?v=ux-r451240';
 
 const Z80 = 1.2816;
 
@@ -12,10 +12,13 @@ function confirmedShotSignature(entry) {
     const row = holes[num];
     const shots = row?.shots;
     if (!Array.isArray(shots) || !shots.length) continue;
+    // The card can change with no position change. Invalidate cached totals and spread too.
+    sig += [num,row.gross,row.putts,row.pickedUp,row.provisional?.status].join(':') + '|';
     const ps = row?.puttStart;
     if (ps) sig += num + '@p:' + ps.x + ',' + ps.y + '|';
     for (let i = 0; i < shots.length; i++) {
       const s = shots[i], next = shots[i + 1];
+      sig += [s?.inserted,s?.approx,s?.reviewDistance,s?.separateFrom,s?.drop].map(x=>x?'1':'0').join('') + '|';
       if (s?.clubSource !== 'confirmed' || !s.club || s.reviewDistance) continue;
       sig += num + ':' + s.id + ':' + s.club + ':' + (s.lie || '') + ':' + (Number(s.penalty) || 0) + ':' +
         (s.drop ? 1 : 0) + ':' + (next?.drop ? 1 : 0) + ':' + (s.approx ? 1 : 0) + ':' +

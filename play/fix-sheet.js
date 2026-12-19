@@ -1,6 +1,6 @@
 // Release 2 item 10: "Fix shot 2" (J4-2) and "Add a shot you forgot" (J4-4). They only say what the golfer chose; the
 // app makes the change through round.js, so every fix keeps today's one-step Undo.
-import {esc, icon, openSheet} from './ui.js?v=ux-r451213';
+import {esc, icon, openSheet} from './ui.js?v=ux-r451240';
 
 // Clubs spelled out, as on the storyboard: "7 iron", "Pitching wedge", "3 wood". Names the bag does not know stay as typed.
 const LONG = {PW: 'Pitching wedge', GW: 'Gap wedge', SW: 'Sand wedge', LW: 'Lob wedge', AW: 'Approach wedge'};
@@ -69,7 +69,7 @@ export function openFixShot({shot = {}, number = 1, isLast = true, competition =
 //   on('add', {gap, gapIndex, club}) when Add shot is tapped (club may be null); on('close') when dismissed.
 // Optional: club (a name chosen at the start), note (the words under the clubs).
 export function openForgotShot({gaps = [], clubs = [], competition = false, families = [], on, gap = 0, suggested = null, club = null,
-  note = 'Marked as estimated and left out of your club distances until you move it.'} = {}) {
+  note = 'Estimated shots stay out of club distances.'} = {}) {
   const places = gaps.length ? gaps : [{after: 1, before: 2}];
   const placeText = g => g.label || (Number.isInteger(g.before) ? 'Goes between shots ' + g.after + ' and ' + g.before : 'Goes after shot ' + g.after);
   const familyList = (families || []).map(f => typeof f === 'string' ? {name: f, clubs: []} : f).filter(f => f && f.name);

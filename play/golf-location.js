@@ -1,4 +1,4 @@
-import course from './maps/hole-2-shared-course.js?v=ux-r451213';
+import course from './maps/hole-2-shared-course.js?v=ux-r451240';
 
 const METRES_PER_DEGREE = 111195;
 export const MAX_AGE_MS = 15000;

@@ -1,10 +1,10 @@
-import {renderMap, distanceYards, recordedPuttStart} from './map.js?v=ux-r451213';
-import {HOLE_NUMBERS, ordinal} from './course.js?v=ux-r451213';
-import {playOrder} from './rounds-book.js?v=ux-r451213';
-import {roundCardHole} from './round-card.js?v=ux-r451213';
-import {holeAudit, scoreAfterPuttEdit} from './round.js?v=ux-r451213';
-import {holeFacts} from './facts.js?v=ux-r451213';
-import {firstPuttOf, firstPuttWords, DROP_MISSING_SHORT} from './story-facts.js?v=ux-r451213';
+import {renderMap, distanceYards, recordedPuttStart} from './map.js?v=ux-r451240';
+import {HOLE_NUMBERS, ordinal} from './course.js?v=ux-r451240';
+import {playOrder} from './rounds-book.js?v=ux-r451240';
+import {roundCardHole} from './round-card.js?v=ux-r451240';
+import {holeAudit, scoreAfterPuttEdit} from './round.js?v=ux-r451240';
+import {holeFacts} from './facts.js?v=ux-r451240';
+import {firstPuttOf, firstPuttWords, DROP_MISSING_SHORT} from './story-facts.js?v=ux-r451240';
 
 // In-round quick logging, editable hole cards and confirmed gross scores.
 const defaultClubs = ["Driver", "3W", "5W", "4H", "4i", "5i", "6i", "7i", "8i", "9i", "PW", "GW", "SW", "LW", "Putter"];
@@ -175,13 +175,13 @@ export function createSheets({
     const i=h().shots.findIndex(row=>row.id===anchor);
     return i<0 ? -1 : i+1;
   }
-  function draftNewShot({pos,lie,afterId,onReturn,fromLanding,drop}){
+  function draftNewShot({pos,lie,afterId,onReturn,fromLanding,drop,silent}){
     if(!round.state.tracking)return;
     hideNotice();reviewingShots=true;page="edit";after="shotLog";editedId=null;deleteAsk=false;
     const anchorIndex=afterId==null?-1:h().shots.findIndex(row=>row.id===afterId);
     const prevShot=anchorIndex>=0?h().shots[anchorIndex]:null;
     const defaultDrop=typeof drop==="boolean"?drop:!!(prevShot && Number(prevShot.penalty)>0);
-    currentDraft={inserting:true,afterId,pos,lie,club:null,clubSource:"unknown",penalty:0,drop:defaultDrop,onReturn,fromLanding};
+    currentDraft={inserting:true,afterId,pos,lie,club:null,clubSource:"unknown",penalty:0,drop:defaultDrop,onReturn,fromLanding,silent:!!silent};
     const index=draftIndex();
     if(index<0)return shotLog();
     const next=h().shots[index];
@@ -566,10 +566,10 @@ export function createSheets({
       else if(a==="move"){const id=editedId;commitEdit();close();return moveShot(id);}
       else if(a==="move-finish"){const id=editedId;commitEdit();close();return moveFinish(id);}
       else if(a==="save-edit"){
-        const no=strokeAt(draftIndex()),action=currentDraft.inserting?"added":"updated";
+        const no=strokeAt(draftIndex()),action=currentDraft.inserting?"added":"updated",silent=!!currentDraft.silent;
         const changed=commitEdit();say("Shot "+action);
         leaveEdit();
-        if(changed && !flow)undoable("Shot "+no+" "+action);
+        if(changed && !flow && !silent)undoable("Shot "+no+" "+action);
         return;
       }
       else return;

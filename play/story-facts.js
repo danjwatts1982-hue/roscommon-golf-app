@@ -4,12 +4,12 @@
 // Truth (plan rule 1.4): the phone only knows the rounds kept on it. Every record names that scope: the qualifier
 // ("Of the 21 rounds on this phone") goes under any headline that claims one, and the short line for the Rounds
 // list carries "on this phone" itself. "This year" is the calendar year of the round, among rounds on this phone.
-import {story, pointsStory, roundFacts, holeFacts} from './facts.js?v=ux-r451213';
-import {recordRounds, firstsIn, roundFactsOf} from './honours.js?v=ux-r451213';
-import {HOLES} from './map.js?v=ux-r451213';
-import {puttStartForDistance, shotFinish, firstPuttMetres, roundCardHole} from './round.js?v=ux-r451213';
-import {ordinal, holeWord} from './course.js?v=ux-r451213';
-import {clubText} from './fix-sheet.js?v=ux-r451213';
+import {story, pointsStory, roundFacts, holeFacts} from './facts.js?v=ux-r451240';
+import {recordRounds, firstsIn, roundFactsOf} from './honours.js?v=ux-r451240';
+import {HOLES} from './map.js?v=ux-r451240';
+import {puttStartForDistance, shotFinish, firstPuttMetres, roundCardHole} from './round.js?v=ux-r451240';
+import {ordinal, holeWord} from './course.js?v=ux-r451240';
+import {clubText} from './fix-sheet.js?v=ux-r451240';
 
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const word = n => WORDS[n] ?? String(n);
@@ -184,16 +184,25 @@ export const PIN_ESTIMATE_GLYPH = '<svg class="ic pin-est-glyph" viewBox="0 0 24
 // metres to the half metre, as the green editor's stepper counts) and its source in words; estimates say so.
 //   firstPuttWords({feet: 12, source: 'measured'}, 'yd') -> {length: '12 ft', label: 'measured', text: 'First putt 12 ft · measured'}
 // null for no first putt. The length is rounded for display only; the putting value uses holeFacts' own feet.
-const FIRST_PUTT_LABELS = {measured: 'measured', pin: 'to the pin you placed', paces: 'from paces (estimate)', middle: 'to the middle of the green (estimate)'};
+const FIRST_PUTT_LABELS = {preset: 'estimated', measured: 'measured', pin: 'to the pin you placed', paces: 'from paces (estimate)', middle: 'to the middle of the green (estimate)'};
 export function firstPuttLength(feet, unit = 'yd') {
   if (!Number.isFinite(feet)) return '';
   if (unit === 'm') return Math.max(.5, firstPuttMetres(feet)) + ' m';
   return Math.max(1, Math.round(feet)) + ' ft';
 }
+// Quick picks use different ft/m thresholds. Keep the plus sign on unit changes.
+export const isPuttBound = (feet,index=0) => !![[29.5, 30], [9.8, 10], [6.6, 6]][index]?.includes(feet);
+export function presetPuttLength(feet, unit = 'yd', index = 0) {
+  if (!Number.isFinite(feet)) return '';
+  if (index && feet === 1.5) return 'Tap-in';
+  const lowerBound = isPuttBound(feet,index);
+  const length = firstPuttLength(feet, unit);
+  return lowerBound ? length.replace(' ', '+ ') : '≈' + length;
+}
 export function firstPuttWords(firstPutt, unit = 'yd') {
   if (!firstPutt || !Number.isFinite(firstPutt.feet) || !FIRST_PUTT_LABELS[firstPutt.source]) return null;
-  const length = firstPuttLength(firstPutt.feet, unit), label = FIRST_PUTT_LABELS[firstPutt.source];
-  return {length, label, source: firstPutt.source, estimate: firstPutt.source === 'paces' || firstPutt.source === 'middle', text: 'First putt ' + length + ' · ' + label};
+  const length = firstPutt.source === 'preset' ? presetPuttLength(firstPutt.feet, unit) : firstPuttLength(firstPutt.feet, unit), label = FIRST_PUTT_LABELS[firstPutt.source];
+  return {length, label, source: firstPutt.source, estimate: firstPutt.source === 'preset' || firstPutt.source === 'paces' || firstPutt.source === 'middle', text: 'First putt ' + length + ' · ' + label};
 }
 // The first putt holeFacts gives a hole's record (or an editor's unsaved draft of it: {putts, greenPin, puttStart, paces,
 // firstPuttFt, shots}) by its own rule, also before the putt count is in (counted as one putt, for the length only).

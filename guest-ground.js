@@ -1,9 +1,9 @@
 import {
   clamp, model, layout, openGroundAt, teePerspective, standingLens, software, upload
-} from './ground-models/ground-engine.js?v=ux-r451213';
-import {scenes, meshSource} from './ground-models/scenes.js?v=ux-r451213';
-import {guestTee, loadGuestHole} from './guest-terrain.js?v=ux-r451213';
-import {isWaterViewpoint} from './guest-measure.js?v=ux-r451213';
+} from './ground-models/ground-engine.js?v=ux-r451240';
+import {scenes, meshSource} from './ground-models/scenes.js?v=ux-r451240';
+import {guestTee, loadGuestHole} from './guest-terrain.js?v=ux-r451240';
+import {isWaterViewpoint} from './guest-measure.js?v=ux-r451240';
 
 // Keep only the most recently displayed hole's decoded model. Its camera,
 // canvas and GPU resources still belong to each individual Ground view.

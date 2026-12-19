@@ -36,13 +36,13 @@
   #glance .sheet-layer.pt-sheet .ge-footer .btn-main { min-height:52px; }
 }
 
-/* === Release 45.12.13 — Progressive Per-Putt Distance Chips & Comp Pin Header === */
+/* === Release 45.12.40 — Auto-Suggested Per-Putt Distance Chips & Comp Pin Header === */
 .ge-pt-strip:not([hidden]) {
   display:flex;
   flex-direction:column;
-  gap:8px;
-  margin-top:10px;
-  padding:10px 11px;
+  gap:12px;
+  margin-top:12px;
+  padding:12px 12px 13px;
   border-radius:14px;
   background:var(--raised);
   border:1px solid var(--line);
@@ -50,12 +50,27 @@
 .ge-pt-row:not([hidden]) {
   display:flex;
   flex-direction:column;
-  gap:5px;
+  gap:7px;
+}
+.ge-pt-head {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
 }
 .ge-pt-lbl {
-  font:650 13px/1.1 var(--font-ui);
-  color:var(--muted);
+  font:650 13.5px/1.25 var(--font-ui);
+  color:var(--ink2);
   letter-spacing:.01em;
+}
+.ge-pt-hint {
+  font:600 13px/1.25 var(--font-ui);
+  color:var(--gold);
+  font-variant-numeric:tabular-nums;
+}
+:root:is([data-look="daylight"],[data-look="sun"]) .ge-pt-hint {
+  color:var(--ink);
 }
 .ge-pt-chips {
   display:flex;
@@ -64,14 +79,14 @@
 }
 .ge-pt-chip {
   flex:1 1 auto;
-  min-height:38px;
+  min-height:40px;
   min-width:54px;
-  padding:6px 9px;
+  padding:7px 9px;
   border-radius:10px;
   border:1px solid var(--edge);
   background:var(--surface);
   color:var(--ink);
-  font:650 14px/1.1 var(--font-ui);
+  font:650 14px/1.15 var(--font-ui);
   font-variant-numeric:tabular-nums;
   cursor:pointer;
   transition:background .12s ease, border-color .12s ease, color .12s ease;
@@ -81,6 +96,19 @@
   color:#f8f5e8;
   border-color:#e4c465;
   box-shadow:inset 0 0 0 1px rgba(228, 196, 101, 0.35);
+}
+.ge-pt-chip.is-suggested {
+  background:var(--surface);
+  color:#f0d98c;
+  border:1.5px solid #e4c465;
+  box-shadow:0 0 0 1px rgba(228, 196, 101, 0.16);
+}
+:root[data-look="daylight"] .ge-pt-chip.is-suggested,
+:root[data-look="sun"] .ge-pt-chip.is-suggested {
+  background:var(--surface);
+  color:var(--ink);
+  border:2px solid #b5891e;
+  box-shadow:none;
 }
 :root[data-look="daylight"] .ge-pt-chip[aria-pressed="true"],
 :root[data-look="sun"] .ge-pt-chip[aria-pressed="true"] {
@@ -112,5 +140,73 @@
   border:1px solid rgba(255, 255, 255, 0.14);
   font-size:11px;
   padding:2px 8px;
+}
+
+/* === Release 45.12.40 — Direct Add Missed Shot Action on Putting Sheet === */
+.ge-missed-btn {
+  width:100%;
+  min-height:54px;
+  margin-top:10px;
+  padding:10px 14px;
+  border-radius:14px;
+  border:1.5px solid #e4c780;
+  background:color-mix(in srgb, #134c3a 28%, var(--surface));
+  color:var(--ink);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  text-align:left;
+  cursor:pointer;
+  transition:background .12s ease, border-color .12s ease;
+}
+.ge-missed-btn:active {
+  background:color-mix(in srgb, #134c3a 48%, var(--surface));
+}
+.ge-missed-copy {
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+}
+.ge-missed-copy b {
+  font:650 15px/1.2 var(--font-ui);
+  color:var(--ink);
+}
+.ge-missed-copy small {
+  font:500 13px/1.25 var(--font-ui);
+  color:var(--ink2);
+}
+.ge-missed-chev {
+  flex:none;
+  font:650 20px/1 var(--font-ui);
+  color:#e4c780;
+}
+:root:is([data-look="daylight"],[data-look="sun"]) .ge-missed-btn {
+  background:var(--raised);
+  border:2px solid #b5891e;
+}
+:root:is([data-look="daylight"],[data-look="sun"]) .ge-missed-chev {
+  color:var(--ink);
+}
+
+/* === Release 45.12.40 — Keep Score Check Visible Above the Fold === */
+#glance .sheet-layer.pt-sheet .ge-score-review:not([hidden]):has([data-score-check]:not([hidden])),
+#glance .sheet-layer.pt-sheet .pg-review:not([hidden]) {
+  margin-top:10px;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1.5px solid #e4c780;
+  background:color-mix(in srgb, #134c3a 18%, var(--raised));
+}
+#glance .sheet-layer.pt-sheet .ge-score-review .ge-note:not([hidden]) {
+  margin:0 0 8px;
+}
+#glance .sheet-layer.pt-sheet .ge-score-review .ge-links {
+  margin-top:0;
+}
+:root:is([data-look="daylight"],[data-look="sun"]) #glance .sheet-layer.pt-sheet :is(.ge-score-review:has([data-score-check]:not([hidden])),.pg-review):not([hidden]) {
+  border-color:#b5891e;
+  background:var(--raised);
 }
 

@@ -1,15 +1,15 @@
-import {isWaterViewpoint, measureLegs} from './guest-measure.js?v=ux-r451213';
-import {placeTargetAction} from './target-action.js?v=ux-r451213';
-import {guideScorecard} from './course-guide.js?v=ux-r451213';
+import {isWaterViewpoint, measureLegs} from './guest-measure.js?v=ux-r451240';
+import {placeTargetAction} from './target-action.js?v=ux-r451240';
+import {guideScorecard} from './course-guide.js?v=ux-r451240';
 
 const modes = ['satellite', '3d', 'ground'];
 const labels = {satellite:'Plan', '3d':'3D', ground:'Ground'};
 const teeNames = {red:'Red', green:'Green', white:'White', blue:'Blue'};
 
 const loaders = {
-  satellite: async () => (await import('./guest-plan.js?v=ux-r451213')).mountGuestPlan,
-  '3d': async () => (await import('./guest-terrain.js?v=ux-r451213')).mountGuestTerrain,
-  ground: async () => (await import('./guest-sponsor.js?v=ux-r451213')).mountGroundWithSponsor
+  satellite: async () => (await import('./guest-plan.js?v=ux-r451240')).mountGuestPlan,
+  '3d': async () => (await import('./guest-terrain.js?v=ux-r451240')).mountGuestTerrain,
+  ground: async () => (await import('./guest-sponsor.js?v=ux-r451240')).mountGroundWithSponsor
 };
 
 function tool(action, label) {
@@ -296,7 +296,7 @@ export function mountHoleGuide(root, {hole, initialMode='satellite', tee, unit, 
       renderer=next;
       focusCanvas();
       if(mode==='3d' && relief!==1) renderer?.setRelief(relief);
-      const {loadGuestHole,guestTee}=await import('./guest-terrain.js?v=ux-r451213');
+      const {loadGuestHole,guestTee}=await import('./guest-terrain.js?v=ux-r451240');
       if(!current()) return;
       const data=await loadGuestHole(number);
       if(!current()) return;
@@ -335,7 +335,7 @@ export function mountHoleGuide(root, {hole, initialMode='satellite', tee, unit, 
         case 'study': {
           if (competition || button.getAttribute('aria-busy')==='true') return;
           button.setAttribute('aria-busy','true');
-          import('./play/green-study.js?v=ux-r451213').then(({openGreenStudy})=>{
+          import('./play/green-study.js?v=ux-r451240').then(({openGreenStudy})=>{
             if (!button.isConnected || events.signal.aborted) return;
             if (isCompetitionActive?.()) { status('Green study is off during competitions.'); return; }
             return openGreenStudy({hole:number,tee,unit,trigger:button});

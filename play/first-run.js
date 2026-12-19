@@ -13,13 +13,15 @@
 // 42.0.1 (review 03, fix 5): Ready to play offers Casual round | Competition, as Home's start card does, and "Tee off on the
 // 1st" starts the round in the mode chosen. The choice is drawn only when the app can honour it (ctx.setRoundType).
 // ctx.askLocation / ctx.location are not used: no round exists yet, so the browser is asked directly here.
-import {comfortChoicesHtml, COMFORT_LEVELS} from './comfort.js?v=ux-r451213';
-import {esc, icon, ordinal, sheetOpen} from './ui.js?v=ux-r451213';
-import {defaultTeeForCard, holeInfo, scoringCard, teeChoices, teeName, teeOffCardNote, TEE_COLORS} from './tee-cards.js?v=ux-r451213';
-import {holeWord} from './course.js?v=ux-r451213';
+import {comfortChoicesHtml, COMFORT_LEVELS} from './comfort.js?v=ux-r451240';
+import {esc, icon, ordinal, sheetOpen} from './ui.js?v=ux-r451240';
+import {defaultTeeForCard, holeInfo, scoringCard, teeChoices, teeName, teeOffCardNote, TEE_COLORS} from './tee-cards.js?v=ux-r451240';
+import {holeWord, teeReference} from './course.js?v=ux-r451240';
+import {formatIndex, validIndex} from './whs.js?v=ux-r451240';
+import {handicapText} from './round-card.js?v=ux-r451240';
 
-export const FIRST_RUN_STEPS = ['comfort', 'location', 'ready'];
-// One-shot, per tab (sessionStorage), device level: {v:1, player, step, level, tee} or {v:1, player, step:'restored', ...}.
+export const FIRST_RUN_STEPS = ['ready'];
+// One-shot, per tab (sessionStorage), device level: {v:1, player, step, level, tee, askName, gps}
 // welcome.js writes the same key by name (it does not import this module, to stay out of the landing page's graph).
 export const FIRST_RUN_KEY = 'roscommon.first-run.v1';
 
@@ -76,8 +78,8 @@ const ctxCard = ctx => (ctx.card ?? ctx.profile?.preferredCard) === 'women' ? 'w
 const ctxTee = ctx => ctx.tee ?? ctx.setup?.tee;
 const ctxStart = ctx => ctx.startHole ?? ctx.setup?.startHole;
 const ctxCarries = ctx => typeof ctx.hasCarries === 'function' ? !!ctx.hasCarries() : !!ctx.hasCarries;
-// 42.0.1: the round's mode. Casual unless the golfer chose Competition here, or on Home before (the saved round-type choice).
-const ROUND_TYPES = [['casual', 'Casual round'], ['competition', 'Competition']];
+// Unified round types (Fix 1 & Fix 2): Casual | Competition (handicap counting).
+const ROUND_TYPES = [['casual', 'Casual'], ['competition', 'Competition']];
 const offersType = ctx => typeof ctx.setRoundType === 'function';
 const readyType = (ctx, flag) => ['casual', 'competition'].includes(flag.type) ? flag.type
   : (ctx.setup?.typeChosen ?? ctx.setup?.type) === 'competition' ? 'competition' : 'casual';
@@ -180,58 +182,122 @@ function batteryRow(b) {
     : row('battery', '', 'Battery ' + b.level + '%', 'Charge it if you can', alert);
 }
 
-// The same control and words as Home's start card (home.js typeSeg): the chosen part is ink, Competition wears the lock,
-// and when it is chosen the blue line says what it turns off.
-const lockedNote = type => type === 'competition'
-  ? '<p class="ph-rule ph-locked hm-locked fr-locked">' + icon('lock') + '<span>No caddie or club advice in a competition.</span></p>' : '';
-function modeChoice(type) {
-  return '<div class="fr-group fr-mode">' +
-    '<span class="fr-label" id="frModeLabel">Round type</span>' +
-    '<div class="ph-types seg hm-types fr-types" role="group" aria-labelledby="frModeLabel">' +
-      ROUND_TYPES.map(([id, words]) => '<button type="button" class="ph-type" data-fr="type" data-id="' + id + '" aria-pressed="' + (id === type) + '">' +
-        (id === 'competition' ? icon('lock') : '') + '<strong>' + words + '</strong></button>').join('') +
-    '</div>' + lockedNote(type) + '</div>';
+function offlinePill({state, maps} = {}) {
+  switch (state) {
+    case 'ready': return '<span class="fr-pill is-ready" data-slot="offline-pill"><i class="fr-dot" aria-hidden="true"></i>18 holes offline ready</span>';
+    case 'partial': return '<button type="button" class="fr-pill" data-slot="offline-pill" data-fr="offline-retry">' + (maps || 0) + '/18 maps · Retry</button>';
+    case 'waiting': return '<span class="fr-pill" data-slot="offline-pill">Update ready</span>';
+    case 'retrying': return '<span class="fr-pill" data-slot="offline-pill">Checking offline…</span>';
+    case 'unavailable':
+    case 'unverified':
+    case 'full': return '<button type="button" class="fr-pill" data-slot="offline-pill" data-fr="offline-retry">Offline check</button>';
+    default: return '<span class="fr-pill" data-slot="offline-pill">18 holes offline</span>';
+  }
 }
 
+const modeHelper = type => type === 'competition'
+  ? '<p class="rs2-comp-note fr-locked">' + icon('lock') + '<span>Handicap counting · Tracking only, no Caddie or plays-like.</span></p>'
+  : '<p class="fr-mode-helper">Practice round · Caddie, plays-like &amp; full tracking.</p>';
+function modeChoice(type) {
+  return '<div class="fr-group fr-mode">' +
+    '<div class="rs2-seg fr-types" role="group" aria-label="Round type">' +
+      ROUND_TYPES.map(([id, words]) => '<button type="button" class="ph-type" data-fr="type" data-id="' + id + '" aria-pressed="' + (id === type) + '">' +
+        (id === 'competition' ? icon('lock') : '') + '<span>' + words + '</span></button>').join('') +
+    '</div>' + modeHelper(type) + '</div>';
+}
+function readyHandicapRow(ctx, tee) {
+  const s = ctx.setup || {};
+  let value = 'Optional · Add';
+  if (validIndex(s.handicapIndex)) {
+    value = formatIndex(s.handicapIndex) + (s.handicap != null ? ' · Playing ' + handicapText(s.handicap) : '');
+  } else if (s.handicap != null) {
+    value = 'Playing ' + handicapText(s.handicap);
+  }
+  return '<button type="button" class="fr-u-row" data-row="handicap" data-fr="handicap">' +
+    '<span class="fr-u-lbl">Handicap Index</span>' +
+    '<span class="fr-u-val">' + esc(value) + '<span class="rs2-chev" aria-hidden="true">' + icon('chevron') + '</span></span></button>';
+}
 function readyStep(ctx, flag) {
-  const tee = TEE_COLORS.includes(flag.tee) ? flag.tee : TEE_COLORS.includes(ctxTee(ctx)) ? ctxTee(ctx) : 'white';
-  const card = flag.card || ctxCard(ctx);
+  const tee = TEE_COLORS.includes(ctxTee(ctx)) ? ctxTee(ctx) : TEE_COLORS.includes(flag.tee) ? flag.tee : 'white';
+  const card = ctxCard(ctx) || flag.card;
   const start = Number.isInteger(ctxStart(ctx)) && ctxStart(ctx) >= 1 && ctxStart(ctx) <= 18 ? ctxStart(ctx) : 1;
+  const startInfo = holeInfo(start, tee, card);
   const carries = ctxCarries(ctx);
-  const info = holeInfo(start, tee, scoringCard(card));
-  const len = ctx.unit === 'yd' ? info.yards && info.yards + ' yd' : info.metres && info.metres + ' m';
-  const level = COMFORT_LEVELS.includes(flag.level) ? flag.level : 'score';
-  const distances = level === 'score' ? ''
-    : '<p class="fr-hint">' + (carries ? 'Your distances are set. The app learns your clubs as you play.' : 'We start with typical distances and learn your clubs as you play.') + '</p>' +
-      '<button type="button" class="link fr-link" data-fr="carries">' + (carries ? 'Change my distances' : 'Set my distances now') + '</button>';
-  return top('ready', 4) +
+  const type = readyType(ctx, flag), comp = type === 'competition';
+  const rawLevel = COMFORT_LEVELS.includes(flag.level) ? flag.level : (ctx.comfort || 'caddie');
+  const style = rawLevel === 'score' ? 'score' : (!comp && rawLevel === 'caddie' ? 'caddie' : 'shots');
+  const unit = ctx.unit === 'yd' ? 'yd' : 'm';
+  const canGps = !!globalThis.navigator?.geolocation && globalThis.isSecureContext !== false;
+  const gpsOn = canGps && flag.gps !== false;
+  const estimate = teeReference(start, tee);
+  const showName = flag.askName !== false && (flag.askName === true || !ctx.profile?.name || ctx.profile.name === 'Golfer');
+  const draftName = typeof flag.draftName === 'string' ? flag.draftName : (ctx.profile?.name && ctx.profile.name !== 'Golfer' ? ctx.profile.name : '');
+  const nameCard = showName
+    ? '<div class="fr-name-card">' +
+        '<label class="fr-name-lbl" for="frNameInput">Who’s playing?</label>' +
+        '<input id="frNameInput" class="fr-name-input" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" placeholder="e.g. Dan" value="' + esc(draftName) + '">' +
+        '<button type="button" class="fr-skip-btn" data-fr="skip-name">Skip</button>' +
+      '</div><p class="fr-name-err" role="alert" hidden></p>'
+    : '';
+  const styleChoices = '<div class="fr-group fr-style-group">' +
+    '<span class="fr-label" id="frStyleLabel">How do you like your golf?</span>' +
+    '<div class="rs2-seg ' + (comp ? 'rs2-seg-2' : 'rs2-seg-3') + '" role="group" aria-labelledby="frStyleLabel">' +
+      '<button type="button" data-fr="play-style" data-id="score" aria-pressed="' + String(style === 'score') + '">Score only</button>' +
+      '<button type="button" data-fr="play-style" data-id="shots" aria-pressed="' + String(style === 'shots') + '">Track shots</button>' +
+      (comp ? '' : '<button type="button" data-fr="play-style" data-id="caddie" aria-pressed="' + String(style === 'caddie') + '">Caddie as well</button>') +
+    '</div></div>';
+  const distances = !comp && style === 'caddie' && !carries
+    ? '<button type="button" class="rs2-carries-link fr-link" data-fr="carries">Starts with sample carries · <b>Set my distances now ›</b></button>' : '';
+  return '<div class="fr-top fr-top-unified">' +
+      '<button type="button" class="btn btn-quiet btn-sm fr-back" data-fr="back">' + icon('left') + 'Back</button>' +
+      offlinePill() +
+    '</div>' +
     '<h1 class="fr-title" tabindex="-1">Ready to play</h1>' +
-    (offersType(ctx) ? modeChoice(readyType(ctx, flag)) : '') +
-    '<div class="fr-card fr-ready">' +
-      '<div class="fr-pic"><img alt="" width="720" height="740" src="covers/hole-' + String(start).padStart(2, '0') + '.webp">' +
-        '<div class="fr-pic-words"><span class="fr-caps">On the ' + ordinal(start) + ' tee</span><b>The ' + esc(holeWord(start).replace(/^./, c => c.toUpperCase())) + '</b>' +
-        '<span>' + ['Par ' + info.par, len && 'Scorecard ' + len].filter(Boolean).join(' · ') + '</span></div></div>' +
-      '<div class="fr-rows">' +
-        locationRow(ctx.unit, flag.gps === false) + offlineRow() + '<div class="fr-row-slot" data-slot="battery"></div>' +
-        row('tees', disc(tee), teeName(tee) + ' tees · ' + cardName(card), 'Add a Handicap Index any time', tick) +
-      '</div></div>' +
+    '<p class="fr-sub">Set up once — saved for next time.</p>' +
+    nameCard +
+    (offersType(ctx) ? modeChoice(type) : '') +
+    styleChoices +
+    '<section class="fr-card fr-ready fr-ready-unified" aria-label="Course and GPS">' +
+      '<button type="button" class="fr-u-row" data-row="tees" data-fr="open-tees">' +
+        '<span class="fr-u-lbl">Tees &amp; card</span>' +
+        '<span class="fr-u-val"><i class="fr-tee-dot fr-tee-dot-' + esc(tee) + '" aria-hidden="true"></i>' + esc(teeName(tee) + ' · ' + (card === 'women' ? 'Women’s' : 'Men’s')) + '<span class="fr-u-gold">Change ›</span></span></button>' +
+      readyHandicapRow(ctx, tee) +
+      '<button type="button" class="fr-u-row" data-row="start-hole" data-fr="start-hole">' +
+        '<span class="fr-u-lbl">Starting hole</span>' +
+        '<span class="fr-u-val">' + esc(ordinal(start) + (startInfo?.par ? ' · Par ' + startInfo.par : '')) + '<span class="rs2-chev" aria-hidden="true">' + icon('chevron') + '</span></span></button>' +
+      '<div class="fr-u-row fr-u-static">' +
+        '<span class="fr-u-lbl">Distances</span>' +
+        '<div class="rs2-unit-seg" role="group" aria-label="Distance units">' +
+          '<button type="button" data-fr="unit" data-id="m" aria-pressed="' + String(unit === 'm') + '">Metres</button>' +
+          '<button type="button" data-fr="unit" data-id="yd" aria-pressed="' + String(unit === 'yd') + '">Yards</button>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="fr-u-row fr-u-gps" role="switch" aria-checked="' + String(gpsOn) + '" data-fr="toggle-gps"' + (canGps ? '' : ' disabled') + '>' +
+        '<span class="fr-u-lbl">Live GPS</span>' +
+        '<span class="fr-u-val">' +
+          '<i class="fr-gps-dot' + (gpsOn ? ' is-on' : '') + '" aria-hidden="true"></i>' +
+          '<span>' + (canGps ? (gpsOn ? 'On' : 'Off') : 'Unavailable') + '</span>' +
+          '<span class="rs2-sw" aria-hidden="true"><i></i></span>' +
+        '</span></button>' +
+    '</section>' +
+    (estimate?.tag === 'estimated'
+      ? '<p class="rs2-amber-note">' + esc(teeName(tee)) + ' tee positions are estimated · adjust on tee if moved.</p>' : '') +
     distances +
     '<button type="button" class="btn btn-gold fr-go" data-fr="teeoff">' + icon('flag') + 'Tee off on the ' + ordinal(start) + '</button>';
 }
 
 // ---- the page ----
 let drawn = 0;
-export function renderFirstRun(root, step, ctx = {}) {
+export function renderFirstRun(root, _step, ctx = {}) {
   if (!root) return;
   const ticket = ++drawn;
-  const name = FIRST_RUN_STEPS.includes(step) ? step : 'comfort';
+  const name = 'ready';
   const flag = readFirstRun() || {};
   if (flag.step !== name) writeFirstRun({step:name});
-  const go = s => { if (typeof ctx.go === 'function') ctx.go(s); else location.hash = 'setup/' + s; };
   locListeners = new Set();
   root.dataset.page = 'setup';
-  root.innerHTML = '<section class="fr-page" data-step="' + name + '" aria-label="Step ' + (FIRST_RUN_STEPS.indexOf(name) + 2) + ' of 4">' +
-    (name === 'comfort' ? comfortStep(ctx, flag) : name === 'location' ? locationStep(locationNow()) : readyStep(ctx, flag)) + '</section>';
+  root.innerHTML = '<section class="fr-page fr-page-unified" data-step="ready" aria-label="Ready to play">' +
+    readyStep(ctx, flag) + '</section>';
   const page = root.firstElementChild;
   const current = () => ticket === drawn && page.isConnected;
   const swap = (key, html) => {
@@ -241,21 +307,11 @@ export function renderFirstRun(root, step, ctx = {}) {
     const t = document.createElement('template'); t.innerHTML = html; old.replaceWith(t.content);
   };
 
-  // 42.0.7 (item 6): the location step follows what the browser says about this site (asked before and refused, no
-  // location at all), so its words and its gold button are true before anything is tapped.
-  if (name === 'location' && !['granted', 'denied', 'unavailable'].includes(loc.state)) locationPermission().then(state => {
-    if (!current() || !['unknown', 'prompt'].includes(locationNow()) || !['granted', 'denied'].includes(state)) return;
-    loc.state = state;
-    const t = document.createElement('template'); t.innerHTML = locationStep(state);
-    const hadFocus = page.contains(document.activeElement);
-    page.replaceChildren(t.content);
-    if (hadFocus) page.querySelector('.fr-title')?.focus?.({preventScroll:true});
-  });
   let offlineCheck = 0;
   async function checkOffline(retry = false, started = Date.now()) {
     if (!current()) return;
     const token = ++offlineCheck;
-    if (retry) swap('offline', offlineRow({state:'retrying'}));
+    if (retry) swap('offline-pill', offlinePill({state:'retrying'}));
     let status;
     try { status = await window.roscommonOffline?.(retry); }
     catch { status = {state:'unverified'}; }
@@ -267,98 +323,80 @@ export function renderFirstRun(root, step, ctx = {}) {
       }, 1500);
       else status = {state:'unverified'};
     }
-    swap('offline', offlineRow(status));
+    swap('offline-pill', offlinePill(status));
   }
-  if (name === 'ready') {
-    const skipped = flag.gps === false;
-    locListeners.add(() => { if (current()) swap('location', locationRow(ctx.unit, skipped)); });
-    if (loc.state === 'unknown') locationPermission().then(state => {
-      if (!current()) return;
-      // "Keep score without GPS": nothing is asked here, even where the site may already see the phone's location.
-      if (state === 'granted' && !skipped) askLocation();
-      else { loc.state = state === 'denied' ? 'denied' : state === 'granted' ? 'unknown' : 'prompt'; swap('location', locationRow(ctx.unit, skipped)); }
+  checkOffline();
+
+  const nameInput = page.querySelector('#frNameInput');
+  const nameErr = page.querySelector('.fr-name-err');
+  const showNameErr = msg => {
+    if (!nameErr) return;
+    nameErr.textContent = msg || '';
+    nameErr.hidden = !msg;
+  };
+  async function commitDraftName() {
+    if (!nameInput) return true;
+    const cleaned = nameInput.value.trim().replace(/\s+/g, ' ').slice(0, 24);
+    writeFirstRun({draftName: cleaned});
+    if (!cleaned || cleaned === ctx.profile?.name) { showNameErr(''); return true; }
+    if (typeof ctx.setName !== 'function') return true;
+    const res = await ctx.setName(cleaned);
+    if (res && res.ok === false) {
+      showNameErr(res.error || 'Could not save that name.');
+      return false;
+    }
+    showNameErr('');
+    return true;
+  }
+  if (nameInput) {
+    nameInput.addEventListener('input', () => {
+      writeFirstRun({draftName: nameInput.value});
+      showNameErr('');
     });
-    checkOffline();
-    batteryLevel().then(b => { if (current()) swap('battery', batteryRow(b)); });
+    nameInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); nameInput.blur(); }
+    });
+    nameInput.addEventListener('blur', () => { commitDraftName(); });
   }
 
-  page.onclick = event => {
-    const b = event.target.closest('[data-fr], [data-comfort]');
+  page.onclick = async event => {
+    const b = event.target.closest('[data-fr]');
     if (!b || !page.contains(b)) return;
-    if (b.dataset.comfort) {
-      const level = b.dataset.comfort;
-      writeFirstRun({level});
-      ctx.setComfort?.(level);
-      for (const c of page.querySelectorAll('[data-comfort]')) {
-        const on = c.dataset.comfort === level;
-        c.setAttribute('aria-checked', String(on));
-        c.querySelector('.cf-mark').innerHTML = on ? icon('check') : '';
-      }
-      return;
-    }
     const act = b.dataset.fr, id = b.dataset.id;
     if (act === 'offline-retry') { checkOffline(true); return; }
-    if (act === 'card') {
-      writeFirstRun({card:id});
-      for (const c of page.querySelectorAll('[data-fr="card"]')) c.setAttribute('aria-pressed', String(c === b));
-      // 42.0.7 (item 12): the tees follow the card (a tee already tapped stays, with its line if it is not on this card).
-      const slot = page.querySelector('.fr-tee-slot');
-      if (slot) slot.innerHTML = teeRow(teeShown(ctx, readFirstRun() || {}, id), id);
-    } else if (act === 'tee') {
-      writeFirstRun({tee:id});
-      ctx.setTee?.(id);
-      const slot = page.querySelector('.fr-tee-slot'), now = readFirstRun() || {};
-      if (slot) slot.innerHTML = teeRow(id, now.card || ctxCard(ctx));
-      page.querySelector('[data-fr="tee"][data-id="' + id + '"]')?.focus({preventScroll:true});
-    } else if (act === 'type' && offersType(ctx) && ROUND_TYPES.some(([k]) => k === id)) {
-      // 42.0.1: Casual round | Competition. Saved as Home saves it, so Home shows the same choice if the golfer goes there.
+    if (act === 'skip-name') {
+      writeFirstRun({askName:false, draftName:''});
+      renderFirstRun(root, name, ctx);
+      return;
+    }
+    if (act === 'type' && offersType(ctx) && ROUND_TYPES.some(([k]) => k === id)) {
       writeFirstRun({type:id});
       ctx.setRoundType(id);
-      for (const t of page.querySelectorAll('[data-fr="type"]')) t.setAttribute('aria-pressed', String(t === b));
-      page.querySelector('.fr-locked')?.remove();
-      if (id === 'competition') page.querySelector('.fr-types')?.insertAdjacentHTML('afterend', lockedNote(id));
-    } else if (act === 'back') {
-      if (name === 'comfort') { if (typeof ctx.exit === 'function') ctx.exit(); else location.assign('../#welcome'); }
-      else go(FIRST_RUN_STEPS[FIRST_RUN_STEPS.indexOf(name) - 1]);
-    } else if (act === 'next' && name === 'comfort') {
-      // Continue commits what is on screen: the level (the simplest unless the golfer chose), the card shown and (42.0.7)
-      // the tee shown, so the ready step and the round read the same tees.
+      renderFirstRun(root, name, {...ctx, setup:{...(ctx.setup || {}), type:id, typeChosen:id}});
+    } else if (act === 'play-style' && ['score', 'shots', 'track', 'caddie'].includes(id)) {
+      const level = id === 'track' ? 'shots' : id;
+      writeFirstRun({level});
+      ctx.setPlayStyle?.(level);
+      renderFirstRun(root, name, {...ctx, comfort:level});
+    } else if (act === 'unit' && (id === 'm' || id === 'yd')) {
+      ctx.setUnit?.(id);
+      renderFirstRun(root, name, {...ctx, unit:id});
+    } else if (act === 'toggle-gps') {
       const now = readFirstRun() || {};
-      const level = COMFORT_LEVELS.includes(now.level) ? now.level : 'score';
-      const card = now.card || ctxCard(ctx);
-      const tee = teeShown(ctx, now, card);
-      writeFirstRun({level, card, tee});
-      ctx.setComfort?.(level);
-      if (tee !== now.tee) ctx.setTee?.(tee);
-      const stored = ctx.card ?? ctx.profile?.preferredCard;
-      // The card is saved before the next step draws, so the ready screen and the round read the same card.
-      b.disabled = true;
-      Promise.resolve().then(() => card !== stored ? ctx.setCard?.(card) : true).catch(() => false).then(saved => {
-        if (!current()) return;
-        b.disabled = false;
-        if (saved !== false) { go('location'); return; }
-        // Never start with a different scorecard to the one shown.
-        let error = page.querySelector('.fr-save-error');
-        if (!error) {
-          error = document.createElement('p');
-          error.className = 'fr-save-error fr-hint';
-          error.setAttribute('role', 'alert');
-          b.before(error);
-        }
-        error.textContent = 'Could not save your scorecard. Check storage on this phone and try again.';
-        b.focus();
-      });
-    } else if (act === 'use-location' && name === 'location') {
-      // The browser shows the phone's own question (when it still may); the ready step shows what came of it.
-      writeFirstRun({gps:true});
-      askLocation();
-      go('ready');
-    } else if (act === 'no-gps' && name === 'location') {
-      writeFirstRun({gps:false});
-      go('ready');
+      const nextGps = now.gps === false;
+      writeFirstRun({gps: nextGps});
+      renderFirstRun(root, name, ctx);
+    } else if (act === 'handicap') {
+      ctx.openHandicap?.();
+    } else if (act === 'open-tees') {
+      ctx.openTees?.();
+    } else if (act === 'start-hole') {
+      ctx.openStartHole?.();
+    } else if (act === 'back') {
+      if (typeof ctx.exit === 'function') ctx.exit();
+      else location.assign('../#welcome');
     } else if (act === 'carries') {
       ctx.openCarries?.();
-      // When the carries sheet closes, draw the step again so it says whether the distances are set.
       if (!sheetOpen()) return;
       const watch = new MutationObserver(() => {
         if (!current()) { watch.disconnect(); return; }
@@ -367,15 +405,17 @@ export function renderFirstRun(root, step, ctx = {}) {
         renderFirstRun(root, name, ctx);
       });
       watch.observe(document.body, {childList:true});
-    }
-    else if (act === 'teeoff') {
+    } else if (act === 'teeoff') {
+      const ok = await commitDraftName();
+      if (!ok) { nameInput?.focus(); return; }
       if (!ctxCarries(ctx)) ctx.useTypicalBag?.();
-      // 42.0.1: the mode on screen is the mode the round starts in (saved first, and handed to teeOff as well).
       const now = readFirstRun() || {};
-      const type = offersType(ctx) && name === 'ready' ? readyType(ctx, now) : null;
+      const type = offersType(ctx) ? readyType(ctx, now) : null;
+      const rawLevel = COMFORT_LEVELS.includes(now.level) ? now.level : (ctx.comfort || 'caddie');
+      const style = rawLevel === 'score' ? 'score' : (type !== 'competition' && rawLevel === 'caddie' ? 'caddie' : 'shots');
+      ctx.setPlayStyle?.(style);
       if (type) ctx.setRoundType(type);
       clearFirstRun();
-      // 42.0.7 (item 6): gps:false when the golfer chose "Keep score without GPS" (app.js keeps GPS off for that round).
       const arg = {...(type ? {type} : {}), ...(now.gps === false ? {gps:false} : {})};
       if (Object.keys(arg).length) ctx.teeOff?.(arg); else ctx.teeOff?.();
     }

@@ -7,8 +7,8 @@
 // ctx.set(key, value) stores the choice (app.js: textSize and look as device keys through looks.js, the rest as prefs, off as
 // an absent key). Nothing is stored here. Each switch says On or Off in words; a row the phone cannot do is text,
 // "Not on this phone", not a switch.
-import {esc, icon} from './ui.js?v=ux-r451213';
-import {COMFORT_LEVELS, comfortName} from './comfort.js?v=ux-r451213';
+import {esc, icon} from './ui.js?v=ux-r451240';
+import {COMFORT_LEVELS, comfortName} from './comfort.js?v=ux-r451240';
 
 const SVG = body => '<svg class="ic miy-ic" viewBox="0 0 24 24" aria-hidden="true">' + body + '</svg>';
 const ICONS = {
@@ -17,7 +17,8 @@ const ICONS = {
   speaker: SVG('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
   buzz: SVG('<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M4.5 8.5v7M19.5 8.5v7M2 10.5v3M22 10.5v3"/>'),
   hand: SVG('<path d="M8.5 12.5V6a1.5 1.5 0 0 1 3 0v5.5M11.5 11V4.5a1.5 1.5 0 0 1 3 0V11M14.5 11V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 6.5-6 6.5-2.6 0-4-1.2-5.4-3.3L3.8 13.6a1.5 1.5 0 0 1 2.5-1.6l2.2 2.5"/>'),
-  drop: SVG('<path d="M12 3.5c3.6 4.4 6 7.8 6 10.7a6 6 0 0 1-12 0c0-2.9 2.4-6.3 6-10.7z"/>')
+  drop: SVG('<path d="M12 3.5c3.6 4.4 6 7.8 6 10.7a6 6 0 0 1-12 0c0-2.9 2.4-6.3 6-10.7z"/>'),
+  awake: SVG('<rect x="6.5" y="3" width="11" height="18" rx="2.2"/><path d="M10.5 18h3"/><circle cx="12" cy="10" r="2.1"/><path d="M12 6.2v1M12 12.8v1M8.2 10h1M14.8 10h1"/>')
 };
 const SIZES = [['standard', 'Standard'], ['large', 'Large'], ['largest', 'Largest']];
 const LOOKS = [['dusk', 'Night'], ['daylight', 'Daylight'], ['sun', 'Sun']];
@@ -26,7 +27,8 @@ function state(ctx) {
   return {
     textSize: SIZES.some(([k]) => k === ctx.textSize) ? ctx.textSize : 'standard',
     look: LOOKS.some(([k]) => k === ctx.look) ? ctx.look : 'dusk',
-    sayIt: ctx.sayIt === true, buzz: ctx.buzz === true, hand: ctx.hand === 'left' ? 'left' : 'right', wetScreen: ctx.wetScreen === true
+    sayIt: ctx.sayIt === true, buzz: ctx.buzz === true, hand: ctx.hand === 'left' ? 'left' : 'right', wetScreen: ctx.wetScreen === true,
+    keepAwake: ctx.keepAwake === true
   };
 }
 const levelWords = ctx => COMFORT_LEVELS.includes(ctx.comfortLevel) ? comfortName(ctx.comfortLevel)
@@ -41,31 +43,31 @@ function switchRow(key, ic, title, lines, on, can = true) {
   const words = '<span class="miy-sw-words"><b>' + title + '</b>' + lines.map(l => '<span>' + l + '</span>').join('') + '</span>';
   if (!can) return '<div class="miy-sw miy-sw-off" data-miy-row="' + key + '">' + ic + words + '<span class="miy-not">Not on this phone</span></div>';
   return '<button type="button" class="miy-sw" role="switch" aria-checked="' + on + '" data-miy="' + key + '">' + ic + words +
-    '<span class="miy-toggle" aria-hidden="true"><i></i><span>' + (on ? 'On' : 'Off') + '</span></span></button>';
+    '<span class="miy-sw-ctrl" aria-hidden="true"><span class="miy-track"><i></i></span><span class="miy-state">' + (on ? 'On' : 'Off') + '</span></span></button>';
 }
 
 export function renderMakeItYours(root, ctx = {}) {
   if (!root) return;
-  const s = state(ctx), can = {speak: !!ctx.can?.speak, buzz: !!ctx.can?.buzz, zoom: ctx.can?.zoom !== false};
+  const s = state(ctx), can = {speak: !!ctx.can?.speak, buzz: !!ctx.can?.buzz, zoom: ctx.can?.zoom !== false, wakeLock: !!ctx.can?.wakeLock};
   root.dataset.page = 'settings';
-  // 42.0.7 (item 8): a page never lays out narrower than 320 px, so on a narrow phone Largest looks like Large (or Standard at
-  // 320 px). The line below the choice says so; the stylesheet shows it only on screens narrower than 400 px.
   const textBlock = can.zoom
-    ? choice('textSize', SIZES, s.textSize) + '<p class="miy-note miy-narrow">On this narrow screen, use your phone’s text size for larger text.</p>'
+    ? choice('textSize', SIZES, s.textSize)
     : '<p class="miy-note">Use your phone’s own text size setting. This browser cannot make the app’s text bigger.</p>';
   root.innerHTML = '<div class="page miy-page">' +
     '<div class="miy-top"><button type="button" class="btn btn-quiet btn-sm miy-back" data-miy-back>' + icon('left') + 'Back</button><h1 class="miy-title">Make it yours</h1></div>' +
     '<div class="miy-body">' +
-      '<section class="miy-card" aria-label="Text size and look">' +
-        '<div class="miy-head">' + ICONS.text + '<h2 id="miy-textSize">Text size</h2><span class="miy-scope">On this phone</span></div>' + textBlock +
-        '<div class="miy-head miy-rule">' + ICONS.sun + '<h2 id="miy-look">Look</h2><span class="miy-scope">On this phone</span></div>' + choice('look', LOOKS, s.look) +
-        '<div class="miy-look-preview" data-preview-look="' + esc(s.look) + '" aria-hidden="true"><span><small>Hole 1 preview · <span class="miy-look-name">' + esc(s.look === 'sun' ? 'Sun (high contrast)' : s.look === 'daylight' ? 'Daylight' : 'Night') + '</span></small></span><strong>' + (ctx.unit === 'yd' ? '327 yd' : '299 m') + '</strong></div>' +
-        '<p class="miy-note">Night is the default. Daylight for bright rounds, Sun for the strongest contrast.</p>' +
+      '<section class="miy-card miy-card-look" aria-label="Text size and Look">' +
+        '<h2 class="miy-sec-title">Text size and Look</h2>' +
+        '<div class="miy-head">' + ICONS.text + '<h3 id="miy-textSize">Text size</h3><span class="miy-scope">On this phone</span></div>' + textBlock +
+        '<div class="miy-head miy-rule">' + ICONS.sun + '<h3 id="miy-look">Look</h3><span class="miy-scope">On this phone</span></div>' + choice('look', LOOKS, s.look) +
+        '<div class="miy-look-preview" data-preview-look="' + esc(s.look) + '" aria-hidden="true"><span><small>Hole 1 preview · <span class="miy-look-name">' + esc(s.look === 'sun' ? 'Sun' : s.look === 'daylight' ? 'Daylight' : 'Night') + '</span></small></span><strong>' + (ctx.unit === 'yd' ? '327 yd' : '299 m') + '</strong></div>' +
       '</section>' +
       '<section class="miy-card miy-switches" aria-label="While you play">' +
+        '<h2 class="miy-sec-title miy-sec-play">While you play</h2>' +
+        switchRow('keepAwake', ICONS.awake, 'Keep screen awake', ['Stays lit while playing a hole'], s.keepAwake, can.wakeLock) +
         switchRow('buzz', ICONS.buzz, 'Buzz when saved', ['Feel it, no need to look'], s.buzz, can.buzz) +
-        switchRow('hand', ICONS.hand, 'Left-hand layout', ['Moves the buttons', 'to your left thumb'], s.hand === 'left') +
-        switchRow('wetScreen', ICONS.drop, 'Wet screen', ['Buttons only,', 'map won’t move by accident'], s.wetScreen) +
+        switchRow('hand', ICONS.hand, 'Left-hand layout', ['Moves buttons to your left thumb'], s.hand === 'left') +
+        switchRow('wetScreen', ICONS.drop, 'Wet screen', ['Buttons only, map won’t move'], s.wetScreen) +
       '</section>' +
       '<section class="miy-card miy-level"><div class="miy-level-words" id="miy-level"><span>What the app does</span><b>' + esc(levelWords(ctx)) + '</b></div>' +
         '<button type="button" class="btn btn-quiet btn-sm" data-miy-comfort aria-describedby="miy-level">Change</button></section>' +

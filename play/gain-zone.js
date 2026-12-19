@@ -2,16 +2,16 @@
 // overlaid with the golfer's own last 20 tracked tee shots.
 // 42.0.9: the area is called "Where shots gain strokes" on every screen (item 3), and its grid is valued by the tee planner's
 // own finish rule (item 2). Always hidden in Competition mode.
-import {esc, icon, plural, yardsIn} from './ui.js?v=ux-r451213';
-import {HOLES, distanceYards, lieAt, onGreen} from './map.js?v=ux-r451213';
-import {expected, holeFacts, YARDSTICKS} from './facts.js?v=ux-r451213';
-import {shotFinish, puttStartForDistance, roundCardHole} from './round.js?v=ux-r451213';
-import {DAY} from './map-palette.js?v=ux-r451213';
-import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451213';
-import {holeMiniSvg} from './round-story.js?v=ux-r451213';
-import {TEE_COLORS, teeName, holeInfo, teesForCard, defaultTeeForCard} from './tee-cards.js?v=ux-r451213';
-import {finishRule, boundaries} from './teeplan.js?v=ux-r451213';
-import {groundState, groundComplete, whenGroundComplete} from './wind.js?v=ux-r451213';
+import {esc, icon, plural, yardsIn} from './ui.js?v=ux-r451240';
+import {HOLES, distanceYards, lieAt, onGreen} from './map.js?v=ux-r451240';
+import {expected, holeFacts, YARDSTICKS} from './facts.js?v=ux-r451240';
+import {isClubHoleEligible, shotFinish, puttStartForDistance, roundCardHole} from './round.js?v=ux-r451240';
+import {DAY} from './map-palette.js?v=ux-r451240';
+import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451240';
+import {holeMiniSvg} from './round-story.js?v=ux-r451240';
+import {TEE_COLORS, teeName, holeInfo, teesForCard, defaultTeeForCard} from './tee-cards.js?v=ux-r451240';
+import {finishRule, boundaries} from './teeplan.js?v=ux-r451240';
+import {groundState, groundComplete, whenGroundComplete} from './wind.js?v=ux-r451240';
 
 export const MIN_GAIN_ZONE_SHOTS = 10;
 // 42.0.9 (item 3): the area's one name, on the Stats page and the hole screen.
@@ -87,7 +87,7 @@ function teeShotRows(entries, holeNum, limit) {
     const row = e.state?.holes?.[holeNum];
     const shots = Array.isArray(row?.shots) ? row.shots : [];
     const first = shots[0];
-    if (!first || first.lie !== 'tee' || !validPt(first.pos)) continue;
+    if (!first || !isClubHoleEligible(row) || first.inserted || shots[1]?.inserted || first.lie !== 'tee' || !validPt(first.pos)) continue;
     const puttStart = puttStartForDistance(holeNum, row?.puttStart);
     const end = shotFinish(first, shots[1], puttStart);
     if (!validPt(end)) continue;

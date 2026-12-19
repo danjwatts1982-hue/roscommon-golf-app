@@ -1,15 +1,15 @@
-import {mapCredits} from '../map-credits.js?v=ux-r451213';
-// Option B Clubhouse Home (Release 45.12.13): full-bleed Roscommon hero, 6-tile clubhouse grid,
+import {mapCredits} from '../map-credits.js?v=ux-r451240';
+// Option B Clubhouse Home (Release 45.12.40): full-bleed Roscommon hero, 6-tile clubhouse grid,
 // in-progress resume card, "Your game" strip for players with rounds, and single gold Start/Resume CTA.
-import {esc, icon, dayText, ordinal, toPar, plural} from './ui.js?v=ux-r451213';
-import {roundProgress} from './rounds-book.js?v=ux-r451213';
-import {HOLE_NUMBERS, hasPlayViews} from './course.js?v=ux-r451213';
-import {HOLES} from './map.js?v=ux-r451213';
-import {holeInfo, teeName} from './tee-cards.js?v=ux-r451213';
-import {homeAtmosphere} from './home-atmosphere.js?v=ux-r451213';
-import {weatherAppearance} from './weather-icons.js?v=ux-r451213';
+import {esc, icon, dayText, ordinal, toPar, plural} from './ui.js?v=ux-r451240';
+import {roundProgress} from './rounds-book.js?v=ux-r451240';
+import {HOLE_NUMBERS, hasPlayViews} from './course.js?v=ux-r451240';
+import {HOLES} from './map.js?v=ux-r451240';
+import {holeInfo, teeName} from './tee-cards.js?v=ux-r451240';
+import {homeAtmosphere} from './home-atmosphere.js?v=ux-r451240';
+import {weatherAppearance} from './weather-icons.js?v=ux-r451240';
 
-export const VERSION = 'Roscommon Golf Club · Release 45.12.13 · All 18 holes';
+export const VERSION = 'Roscommon Golf Club · Release 45.12.40 · All 18 holes';
 
 // A small drawing of the hole from its own outlines: fairway, green, sand and water, and the line from the tee.
 export function holeThumb(n) {
@@ -44,25 +44,42 @@ function initialsOf(name) {
   return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : (parts[0][0] + parts.at(-1)[0]).toUpperCase();
 }
 
-function resumeStrip(state, type, hole, progress, savedAt, trial) {
+function activeQuickRow(hole, progress, savedAt, trial) {
   const done = (progress.scored || 0) + (progress.pickedUp || 0);
-  const pct = Math.max(0, Math.min(100, Math.round((done / 18) * 100)));
-  const comp = type === 'competition';
   const at = !trial && savedAt ? clock(savedAt) : '';
-  return '<section class="ch-live" aria-label="Round in progress">' +
-    '<div class="ch-live-top">' +
-      '<div class="ch-live-left"><b>Hole ' + hole + '</b>' +
-        '<span class="ch-live-state' + (comp ? ' is-comp' : '') + '">' + (comp ? icon('lock') + 'Competition' : 'In progress') + '</span></div>' +
-      '<span class="ch-live-count">' + done + ' of 18 played</span>' +
-    '</div>' +
-    '<div class="ch-bar" role="progressbar" aria-label="Holes played" aria-valuenow="' + done + '" aria-valuemin="0" aria-valuemax="18"><i style="width:' + pct + '%"></i></div>' +
-    '<div class="ch-live-actions">' +
-      (done===18&&!trial ? '<button type="button" class="ch-live-link" data-home="resume">Back to Hole '+hole+'</button>' :
-       '<button type="button" class="ch-live-link" data-home="card">' + icon('card') + 'See card</button>') +
+  return '<div class="ch-quick-row">' +
+    '<div class="ch-quick-links">' +
+      (done === 18 && !trial
+        ? '<button type="button" class="ch-live-link" data-home="resume">Back to Hole ' + hole + '</button>'
+        : '<button type="button" class="ch-live-link" data-home="card">' + icon('card') + 'See card</button>') +
+      '<span class="ch-quick-sep" aria-hidden="true">·</span>' +
       '<button type="button" class="ch-live-link" data-home="finish">Save or exit</button>' +
-      (at ? '<span class="ch-live-saved">Saved ' + esc(at) + '</span>' : '') +
     '</div>' +
-  '</section>';
+    (at ? '<span class="ch-live-saved">Saved ' + esc(at) + '</span>' : '') +
+  '</div>';
+}
+
+function setupSummaryStrip(setup, tee, comp, styleLabel) {
+  const hcpBit = Number.isFinite(setup.handicap)
+    ? 'Playing ' + (setup.handicap < 0 ? '+' + Math.abs(setup.handicap) : setup.handicap)
+    : '';
+  const line2 = [styleLabel, hcpBit].filter(Boolean);
+  return '<div class="ch-setup-bar">' +
+    '<div class="ch-setup-meta">' +
+      '<div class="ch-setup-line">' +
+        '<i class="ch-tee-dot ch-tee-dot-' + esc(tee) + '" aria-hidden="true"></i>' +
+        '<span>' + esc(teeName(tee) + ' tees') + '</span>' +
+        '<span class="ch-meta-sep" aria-hidden="true">·</span>' +
+        (comp
+          ? '<span class="ch-meta-comp">' + icon('lock') + 'Competition</span>'
+          : '<span>Casual</span>') +
+      '</div>' +
+      (line2.length
+        ? '<div class="ch-setup-sub">' + line2.map(esc).join('<span class="ch-meta-sep" aria-hidden="true">·</span>') + '</div>'
+        : '') +
+    '</div>' +
+    '<button type="button" class="ch-setup-change" data-home="round-setup-page">Change ›</button>' +
+  '</div>';
 }
 
 function sparklineSvg(totals) {
@@ -161,16 +178,43 @@ export function renderHome(root, ctx) {
   if (ctx.restored) restoredNote = ctx.restored;
   if (playing) restoredNote = null;
   const restored = restoredNote;
-  const type = playing ? (state.mode === 'distances' ? 'competition' : active.source === 'practice' ? 'practice' : 'casual') : setup.typeChosen;
+  const type = playing ? (state.mode === 'distances' ? 'competition' : active.source === 'practice' ? 'practice' : 'casual') : (setup.typeChosen || setup.type || 'casual');
   const compPlaying = playing && type === 'competition';
+  const compSetup = !playing && type === 'competition';
   const coverHole = playing && HOLE_NUMBERS.includes(state?.hole) ? state.hole : (HOLE_NUMBERS.includes(setup.startHole) ? setup.startHole : 1);
   const tee = playing ? (state.tee || 'white') : (setup.tee || 'white');
+  const card = playing ? (state.card || setup.card || 'men') : (setup.card || 'men');
   const playerName = ctx.clubhouseTrial ? 'Jamie' : (ctx.profile?.name || '');
+  const firstName = playerName && playerName !== 'Golfer' ? playerName.trim().split(/\s+/)[0] : '';
   const initials = initialsOf(playerName);
-  const subText = playerName || playing ? '18 holes · ' + teeName(tee) + ' tees' : '18 holes · Co. Roscommon';
+  const done = playing ? (progress.scored || 0) + (progress.pickedUp || 0) : 0;
+  const pct = Math.max(0, Math.min(100, Math.round((done / 18) * 100)));
+  const activeHoleInfo = playing ? holeInfo(coverHole, tee, card) : null;
+  const thruPar = playing && done > 0 && !progress.pickedUp && Number.isFinite(progress.toPar)
+    ? ' · ' + (progress.toPar === 0 ? 'E' : (progress.toPar > 0 ? '+' + progress.toPar : progress.toPar)) + ' thru ' + done : '';
+  const styleLabel = setup.tracking === false ? 'Score only' : (!compSetup && ctx.caddieOn ? 'Caddie' : 'Track shots');
+  const heroMiddle = playing
+    ? '<div class="ch-hero-status-row">' +
+        '<span class="ch-play-badge' + (compPlaying ? ' is-comp' : '') + '">' +
+          (compPlaying ? icon('lock') + 'COMPETITION IN PLAY' : '<i class="ch-play-dot" aria-hidden="true"></i>ROUND IN PLAY') +
+        '</span>' +
+        '<span class="hm-weather ch-weather-pill" hidden></span>' +
+      '</div>' +
+      '<div class="ch-title-wrap ch-title-playing">' +
+        '<h1 class="ch-title ch-title-hole">Hole ' + coverHole + (activeHoleInfo?.par ? ' · Par ' + activeHoleInfo.par : '') + '</h1>' +
+        '<p class="ch-sub"><span>' + done + ' of 18 holes played' + esc(thruPar) + (progress.pickedUp ? ' · ' + progress.pickedUp + ' picked up' : '') + '</span></p>' +
+        '<div class="ch-bar ch-hero-bar" role="progressbar" aria-label="Holes played" aria-valuenow="' + done + '" aria-valuemin="0" aria-valuemax="18"><i style="width:' + pct + '%"></i></div>' +
+      '</div>'
+    : '<div class="ch-hero-status-row ch-hero-weather-only">' +
+        '<span class="hm-weather ch-weather-pill" hidden></span>' +
+      '</div>' +
+      '<div class="ch-title-wrap">' +
+        '<h1 class="ch-title">Roscommon<br>Golf Club</h1>' +
+        '<p class="ch-sub"><span>' + esc(firstName ? 'Welcome back, ' + firstName : '18 holes · Co. Roscommon') + '</span></p>' +
+      '</div>';
 
   root.dataset.page = 'home';
-  root.innerHTML = '<div class="player-home rh-scene ch-home' + (compPlaying ? ' ch-comp' : '') + '">' +
+  root.innerHTML = '<div class="player-home rh-scene ch-home' + (compPlaying ? ' ch-comp' : '') + (playing ? ' ch-is-playing' : '') + '">' +
     '<section class="ch-hero">' +
       '<img class="ch-hero-img" alt="" width="720" height="740" src="' + coverOf(coverHole) + '">' +
       '<div class="ch-hero-scrim" aria-hidden="true"></div>' +
@@ -180,24 +224,23 @@ export function renderHome(root, ctx) {
           ? '<button type="button" class="ch-avatar" data-home="settings" aria-label="' + esc(playerName + ' · Profile and settings') + '">' + esc(initials) + '</button>'
           : '<button type="button" class="ch-signin" data-home="settings" aria-label="Profile and settings">Profile</button>') +
       '</header>' +
-      '<div class="ch-title-wrap">' +
-        '<h1 class="ch-title">Roscommon<br>Golf Club</h1>' +
-        '<p class="ch-sub"><span>' + esc(subText) + '</span><span class="hm-weather" hidden></span></p>' +
-      '</div>' +
+      heroMiddle +
     '</section>' +
     '<div class="ch-main">' +
       (ctx.clubhouseTrial ? '<button class="set-row ch-banner" type="button" data-home="exit-test"><span><b>Exit test</b><small>Jamie’s test round stays in this tab.</small></span>' + icon('chevron') + '</button>' : '') +
       restoredBanner(restored) +
       (playing ? '' : thrownRow(ctx.thrownAway)) +
       (ctx.earlierCount ? '<button type="button" class="set-row ch-banner" data-home="earlier"><span><b>Recover earlier rounds</b><small>Choose the rounds you played on this phone.</small></span>' + icon('chevron') + '</button>' : '') +
-      (playing ? resumeStrip(state, type, coverHole, progress, ctx.savedAt, ctx.clubhouseTrial) : '') +
+      (playing ? '' : setupSummaryStrip(setup, tee, compSetup, styleLabel)) +
       '<div class="ch-cta-wrap">' +
         (playing
-          ? (progress.scored+progress.pickedUp===18&&!ctx.clubhouseTrial
+          ? (done === 18 && !ctx.clubhouseTrial
              ? '<button type="button" class="ch-cta" data-home="card">Review scorecard</button>'
-             : '<button type="button" class="ch-cta" data-home="resume">Resume round · Hole ' + coverHole + '</button>')
-          : '<button type="button" class="ch-cta" data-home="round-setup-page">Start round</button>') +
+             : '<button type="button" class="ch-cta" data-home="resume">Resume round · Hole ' + coverHole + ' →</button>')
+          : '<button type="button" class="ch-cta" data-home="start">Start round · Hole ' + coverHole + '</button>') +
       '</div>' +
+      (playing ? activeQuickRow(coverHole, progress, ctx.savedAt, ctx.clubhouseTrial) : '') +
+      (playing ? '' : yourGameStrip(ctx.stats)) +
       '<nav class="ch-grid" aria-label="Clubhouse">' +
         tile('rounds', 'rounds', 'My rounds') +
         tile('stats', 'stats', 'Statistics') +
@@ -206,7 +249,6 @@ export function renderHome(root, ctx) {
         tile('gain-zone', 'gain', 'Gain Zone', !compPlaying) +
         tile('improve', 'improve', 'Improve', !compPlaying) +
       '</nav>' +
-      (playing ? '' : yourGameStrip(ctx.stats)) +
       '<p class="ch-foot">' + (ctx.clubhouseTrial ? 'Test round only. Your own scorecard stays separate.' : ctx.designPreview ? 'This preview keeps shots only until you reload or exit.' : 'Rounds are kept on this phone. Back them up in your profile.') + '</p>' +
       mapCredits +
     '</div>' +

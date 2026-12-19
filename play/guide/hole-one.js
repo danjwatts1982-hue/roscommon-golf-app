@@ -1,21 +1,21 @@
-import {bindMapPinch} from '../map-pinch.js?v=ux-r451213';
+import {bindMapPinch} from '../map-pinch.js?v=ux-r451240';
 // Camera anchors and flag vertices are specific to each surveyed Blender export.
-import './blender-orbit.js?v=ux-r451213';
-import survey4 from '../../survey/hole-4.js?v=ux-r451213';
-import survey5 from '../../survey/hole-5.js?v=ux-r451213';
-import survey6 from '../../survey/hole-6.js?v=ux-r451213';
-import survey7 from '../../survey/hole-7.js?v=ux-r451213';
-import survey8 from '../../survey/hole-8.js?v=ux-r451213';
-import survey10 from '../../survey/hole-10.js?v=ux-r451213';
-import survey11 from '../../survey/hole-11.js?v=ux-r451213';
-import survey12 from '../../survey/hole-12.js?v=ux-r451213';
-import survey13 from '../../survey/hole-13.js?v=ux-r451213';
-import survey14 from '../../survey/hole-14.js?v=ux-r451213';
-import survey15 from '../../survey/hole-15.js?v=ux-r451213';
-import survey16 from '../../survey/hole-16.js?v=ux-r451213';
-import survey17 from '../../survey/hole-17.js?v=ux-r451213';
-import survey18 from '../../survey/hole-18.js?v=ux-r451213';
-import {HOLES,drawAimLine,canDragLanding,drawLandingCue,drawShotTags,drawGreenEntry,hitsReviewFlag,openLandingAt,openLandingId,paintedLandingsAt,previewShotStart,shotLandingPoints,startLandingDrag,suppressLandingClick} from '../map.js?v=ux-r451213';
+import './blender-orbit.js?v=ux-r451240';
+import survey4 from '../../survey/hole-4.js?v=ux-r451240';
+import survey5 from '../../survey/hole-5.js?v=ux-r451240';
+import survey6 from '../../survey/hole-6.js?v=ux-r451240';
+import survey7 from '../../survey/hole-7.js?v=ux-r451240';
+import survey8 from '../../survey/hole-8.js?v=ux-r451240';
+import survey10 from '../../survey/hole-10.js?v=ux-r451240';
+import survey11 from '../../survey/hole-11.js?v=ux-r451240';
+import survey12 from '../../survey/hole-12.js?v=ux-r451240';
+import survey13 from '../../survey/hole-13.js?v=ux-r451240';
+import survey14 from '../../survey/hole-14.js?v=ux-r451240';
+import survey15 from '../../survey/hole-15.js?v=ux-r451240';
+import survey16 from '../../survey/hole-16.js?v=ux-r451240';
+import survey17 from '../../survey/hole-17.js?v=ux-r451240';
+import survey18 from '../../survey/hole-18.js?v=ux-r451240';
+import {HOLES,drawAimLine,canDragLanding,drawLandingCue,drawShotTags,drawGreenEntry,hitsReviewFlag,openLandingAt,openLandingId,paintedLandingsAt,previewShotStart,shotLandingPoints,startLandingDrag,suppressLandingClick} from '../map.js?v=ux-r451240';
 function orbitMesh(file) {
   return {url: new URL('../../ground-models/' + file, import.meta.url)};
 }
@@ -31,8 +31,8 @@ const scenes = {1: {
   tee: [1.6, 20.4, 9.7], centre: [296, 0, 4.7], landing: [199, -0.39, 5.33],
   standOnTee: true,
   mesh: {
-    url: new URL('./hole1-orbit.bin.gz?v=ux-r451213', import.meta.url),
-    parts: [1,2,3,4].map(n => new URL('./hole1-mesh-' + n + '.json?v=ux-r451213', import.meta.url)),
+    url: new URL('./hole1-orbit.bin.gz?v=ux-r451240', import.meta.url),
+    parts: [1,2,3,4].map(n => new URL('./hole1-mesh-' + n + '.json?v=ux-r451240', import.meta.url)),
     packedBytes: 3096116
   },
   pinMesh: {firstVertex:30837, vertices:200, firstTriangle:35578, triangles:126}
@@ -79,8 +79,8 @@ const scenes = {1: {
   tee: [0, 0, 10], centre: [160.3, 0, 4.79], landing: [96.2, 0, 5.29],
   standOnTee: true,
   mesh: {
-    url: new URL('../../ground-models/hole9-orbit.bin.gz?v=ux-r451213', import.meta.url),
-    parts: [1,2,3,4].map(n => new URL('./hole9-mesh-' + n + '.json?v=ux-r451213', import.meta.url)),
+    url: new URL('../../ground-models/hole9-orbit.bin.gz?v=ux-r451240', import.meta.url),
+    parts: [1,2,3,4].map(n => new URL('./hole9-mesh-' + n + '.json?v=ux-r451240', import.meta.url)),
     packedBytes: 1883359
   },
   pinMesh: {firstVertex:6575, vertices:200, firstTriangle:10622, triangles:126}

@@ -15,8 +15,8 @@
 //   qualifier       "Of the 21 rounds on this phone": every record says its scope (plan rule 1.4)
 // shareCard(blob, fileName) -> Promise<'shared' | 'saved' | 'cancelled'>. Call it inside the tap (iOS needs the gesture),
 // so make the blob before the tap.
-import {HOLES} from './map.js?v=ux-r451213';
-import {DAY} from './map-palette.js?v=ux-r451213';
+import {HOLES} from './map.js?v=ux-r451240';
+import {DAY} from './map-palette.js?v=ux-r451240';
 
 export const CARD_W = 1080, CARD_H = 1350;
 const INK = '#0f2d23', PAPER = '#fbf9f1', RAISED = '#fffdf6', MUTED = '#3f5448', LINE = '#d3d8c9';

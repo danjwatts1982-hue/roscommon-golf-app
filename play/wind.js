@@ -1,6 +1,6 @@
 // Course conditions and the "plays like" sum that uses them.
-import {HOLES, elevation, distanceYards} from './map.js?v=ux-r451213';
-import {ensureSurveyGround, surveyGroundHeight, surveyGroundState} from './survey-ground.js?v=ux-r451213';
+import {HOLES, elevation, distanceYards} from './map.js?v=ux-r451240';
+import {ensureSurveyGround, surveyGroundHeight, surveyGroundState} from './survey-ground.js?v=ux-r451240';
 export {ensureSurveyGround};
 
 // 42.0.9 (item 1): the ground heights a plan stands on. 'grid' (the hole carries its own heights) and 'survey' (the hole's
@@ -61,25 +61,49 @@ export function normalizeWeather(value) {
     result.weatherCode = value.weatherCode;
     if (value.isDay === 0 || value.isDay === 1) result.isDay = value.isDay;
   }
+  if (Number.isFinite(value.humidity) && value.humidity >= 0 && value.humidity <= 100) result.humidity = Math.round(value.humidity);
+  if (Number.isFinite(value.pressure) && value.pressure >= 300 && value.pressure <= 1100) result.pressure = Math.round(value.pressure*10)/10;
   if (!Object.keys(result).length) return null;
   result.at = Number.isFinite(value.at) ? value.at : null;
   if (Number.isFinite(value.forecastAt)) result.forecastAt = value.forecastAt;
   return result;
 }
 
-// The forecast for the course, asked for once when a round starts. No answer simply means no wind line.
-export async function fetchWind() {
+// Course coordinates only. "at" is the provider's valid time; forecastAt is receipt time.
+// A single request can fill missed quarters after sleep or a lost signal. Open-Meteo's
+// 15-minute series may be interpolated and has no surface pressure; never invent it.
+export const WEATHER_STEP = 15 * 60000;
+export async function fetchWind({past = 0, signal} = {}) {
   const {lat, lon} = HOLES[1].source;
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 7000);
+  const cancel = () => stop.abort();
+  signal?.addEventListener('abort',cancel,{once:true});
   try {
-    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(4) + '&longitude=' + lon.toFixed(4) + '&current=wind_speed_10m,wind_direction_10m,temperature_2m,weather_code,is_day&wind_speed_unit=mph&temperature_unit=celsius', {signal: stop.signal});
+    if (signal?.aborted) return null;
+    const series = 'wind_speed_10m,wind_direction_10m,temperature_2m,relative_humidity_2m';
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(4) + '&longitude=' + lon.toFixed(4) +
+      '&current=' + series + ',surface_pressure,weather_code,is_day&wind_speed_unit=mph&temperature_unit=celsius&timeformat=unixtime' +
+      (past > 0 ? '&minutely_15=' + series + '&past_minutely_15=' + Math.min(48, Math.ceil(past)) + '&forecast_minutely_15=1' : '');
+    const r = await fetch(url, {signal:stop.signal,cache:'no-store',referrerPolicy:'no-referrer'});
     if (!r.ok) return null;
-    const c = (await r.json())?.current;
-    if (!c) return null;
-    const at = Date.now();
-    return normalizeWeather({mph:c.wind_speed_10m, deg:c.wind_direction_10m, tempC:c.temperature_2m,
-      weatherCode:c.weather_code, isDay:c.is_day, at, forecastAt:at});
-  } catch { return null; } finally { clearTimeout(timer); }
+    const {current:c,minutely_15:history} = await r.json();
+    if (!c || stop.signal.aborted) return null;
+    const forecastAt = Date.now(), at = Number.isFinite(c.time) ? c.time*1000 : forecastAt;
+    if (at > forecastAt + 60000 || forecastAt-at >= 2*WEATHER_STEP) return null;
+    const result = normalizeWeather({mph:c.wind_speed_10m,deg:c.wind_direction_10m,tempC:c.temperature_2m,
+      humidity:c.relative_humidity_2m,pressure:c.surface_pressure,weatherCode:c.weather_code,isDay:c.is_day,at,forecastAt});
+    if (past > 0 && result && Array.isArray(history?.time)) {
+      result.backfill = [];
+      history.time.slice(0,49).forEach((time,i) => {
+        if (!Number.isFinite(time) || time*1000 >= at) return;
+        const row = normalizeWeather({at:time*1000,mph:history.wind_speed_10m?.[i],deg:history.wind_direction_10m?.[i],
+          tempC:history.temperature_2m?.[i],humidity:history.relative_humidity_2m?.[i]});
+        if (row && (Number.isFinite(row.mph)||Number.isFinite(row.tempC)))
+          result.backfill.push({...row,fetchedAt:forecastAt,source:'historical'});
+      });
+    }
+    return result;
+  } catch { return null; } finally { clearTimeout(timer); signal?.removeEventListener('abort',cancel); }
 }
 // Compass bearing, in degrees, of the line from a to b on a hole.
 export function bearingDeg(number, a, b) {

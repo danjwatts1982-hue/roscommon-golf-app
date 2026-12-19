@@ -1,10 +1,10 @@
 // The demo card is local to this screen. Never add it to the player's round book.
-import {roundFacts} from './facts.js?v=ux-r451213';
-import {teeText} from './round-card.js?v=ux-r451213';
-import {esc,dayText,ordinal,plural,scoreName,toPar,icon} from './ui.js?v=ux-r451213';
-import {shotLineFor} from './story-facts.js?v=ux-r451213';
+import {roundFacts} from './facts.js?v=ux-r451240';
+import {teeText} from './round-card.js?v=ux-r451240';
+import {esc,dayText,ordinal,plural,scoreName,toPar,icon} from './ui.js?v=ux-r451240';
+import {shotLineFor} from './story-facts.js?v=ux-r451240';
 
-import {demoCard} from './elite-sample.js?v=ux-r451213';
+import {demoCard} from './elite-sample.js?v=ux-r451240';
 
 const relativeScore = h => h.gross == null || h.par == null ? null : h.gross-h.par;
 const numeric = n => n>0?'+'+n:n<0?'−'+Math.abs(n):'–';
@@ -106,7 +106,13 @@ export function render(root,ctx) {
   const first = !ctx.demo && ctx.entries.length === 1;
   const puttHoles = scored.filter(h => Number.isInteger(h.putts));
   const three = puttHoles.filter(h => h.putts >= 3).length;
-  const baseline = first ? '<section class="e-card"><h3>Your first-round baseline</h3><p>' + (puttHoles.length ? three + ' three-putt-or-worse holes from ' + puttHoles.length + ' with putts recorded.' : 'Record putts next time to see your putting baseline.') + ' Keep tracking to build personal insights.</p><button class="e-secondary" data-baseline>See practice plan</button></section>' : '';
+  const planLink = '<button class="e-secondary" data-baseline>See practice plan</button>';
+  const puttingLine = puttHoles.length
+    ? 'Three putts or more on ' + three + ' of ' + plural(puttHoles.length,'hole') + ' with putts recorded.'
+    : 'Record putts next time to see your putting baseline.';
+  const baseline = first
+    ? '<section class="e-card"><h3>Your first-round baseline</h3><p>' + puttingLine + '</p>' + planLink + '</section>'
+    : !ctx.demo && ctx.entries.at(-1)?.id===ctx.entry.id && f.sg?.holes >= 9 ? planLink : '';
   const totals=counts(f.holes);
   const single=f.scored===1 && !f.pickedUp && !Object.values(f.holes).some(h=>h.number!==n&&h.shots.length);
   root.innerHTML='<style>'+styles+'</style>'+
@@ -134,7 +140,7 @@ export function render(root,ctx) {
   root.onclick=e=>{
     const b=e.target.closest('button');
     if(!b||!root.contains(b))return;
-    if(b.hasAttribute('data-baseline')){ctx.go('improve');return;}
+    if(b.hasAttribute('data-baseline')){ctx.go('path');return;}
     if(b.dataset.ecHole){
       selectHole(Number(b.dataset.ecHole));
       if(ctx.standalone)ctx.rememberHole?.(n);

@@ -1,10 +1,10 @@
 // Calm-day distances: normalises on-course club distances back to calm air,
 // then projects what each club will play into the wind and downwind in today's weather.
 // Advice — stays hidden during Competition rounds.
-import {esc, icon, yardsIn} from './ui.js?v=ux-r451213';
-import {HOLES, distanceYards} from './map.js?v=ux-r451213';
-import {playsLike, REFERENCE_TEMP_C} from './wind.js?v=ux-r451213';
-import {shotFinish, puttStartForDistance} from './round.js?v=ux-r451213';
+import {esc, icon, yardsIn} from './ui.js?v=ux-r451240';
+import {HOLES, distanceYards} from './map.js?v=ux-r451240';
+import {playsLike, REFERENCE_TEMP_C} from './wind.js?v=ux-r451240';
+import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451240';
 
 const CARRY_CHANGE_PER_C = 0.00135;
 
@@ -41,7 +41,6 @@ export function computeCalmDistances(entries, patterns, {fullShot = () => true, 
   let totalShotCount = 0;
 
   for (const e of finished) {
-    const roundWx = e.state?.wind || null;
     for (const key of Object.keys(e.state?.holes || {})) {
       const holeNum = Number(key);
       if (!HOLES[holeNum]) continue;
@@ -55,8 +54,13 @@ export function computeCalmDistances(entries, patterns, {fullShot = () => true, 
         if (!end || !s.pos) return;
         const yds = distanceYards(holeNum, s.pos, end);
         if (!Number.isFinite(yds) || yds < 20 || !fullShot(s.club, yds)) return;
+        const ev = shotEvidence(e.state,holeNum,i);
+        if (!ev.eligible) return;
         totalShotCount++;
-        const wx = s.weather || roundWx;
+        // A round's current forecast says nothing about an earlier shot.
+        // Never mix unknown or reconstructed conditions into adjusted totals.
+        const wx = ev.weather;
+        if (!['good','high'].includes(ev.confidence) || !Number.isFinite(ev.headwind) || !Number.isFinite(wx?.tempC)) return;
         let calmYd = yds;
         if (wx && (Number.isFinite(wx.mph) || Number.isFinite(wx.tempC))) {
           weatherShotCount++;

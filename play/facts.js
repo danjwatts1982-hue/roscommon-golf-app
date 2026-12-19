@@ -1,11 +1,11 @@
 // What a round adds up to: totals, holes that need a look, fairways, greens and strokes gained.
 // Every screen that shows a round reads it from here, so the numbers agree everywhere.
-import {HOLES, distanceYards, lieAt, onGreen, yardsToGreenEdge} from './map.js?v=ux-r451213';
-import {cleanFirstPuttFt, holeAudit, puttStartForDistance, shotFinish} from './round.js?v=ux-r451213';
-import {roundProgress, playOrder, holeDone, holeStatus} from './rounds-book.js?v=ux-r451213';
-import {HOLE_NUMBERS, ordinal, teeReference} from './course.js?v=ux-r451213';
+import {HOLES, distanceYards, lieAt, onGreen, yardsToGreenEdge} from './map.js?v=ux-r451240';
+import {isClubShotEligible, cleanFirstPuttFt, holeAudit, puttStartForDistance, shotFinish} from './round.js?v=ux-r451240';
+import {roundProgress, playOrder, holeDone, holeStatus} from './rounds-book.js?v=ux-r451240';
+import {HOLE_NUMBERS, ordinal, teeReference} from './course.js?v=ux-r451240';
 
-import {canScoreCard, roundCardHole, validPlayingHandicap} from './round-card.js?v=ux-r451213';
+import {canScoreCard, roundCardHole, validPlayingHandicap} from './round-card.js?v=ux-r451240';
 
 // ---- Strokes gained yardsticks. Tour figures follow the published averages; the other two are modelled from them. ----
 const T = {
@@ -74,7 +74,9 @@ export function holeFacts(number, h, ref = 'h18', clubTotal = () => null, cardHo
     const lastEnd = list.at(-1)?.end;
     const puttFrom = h.puttStart ? puttStart : cup && onGreen(number, lastEnd) ? lastEnd : null;
     const measured = cleanFirstPuttFt(h.firstPuttFt), paced = PACE_FEET[h.paces];
+    const preset = cleanFirstPuttFt(h.puttDistancesFt?.[0]);
     if (measured !== null) { firstFeet = measured; firstSource = 'measured'; }
+    else if (preset !== null) { firstFeet = preset; firstSource = 'preset'; }
     else if (cup && puttFrom) { firstFeet = distanceYards(number, puttFrom, cup) * 3; firstSource = 'pin'; }
     else if (paced != null) { firstFeet = paced; firstSource = 'paces'; }
     else if (puttStart) { firstFeet = Math.max(2, distanceYards(number, puttStart, hole.green) * 3); firstSource = 'middle'; }
@@ -97,7 +99,7 @@ export function holeFacts(number, h, ref = 'h18', clubTotal = () => null, cardHo
     const dropped = !!next?.drop || !!s.penalty;
     const dropMissing = !!next && !next.drop && next.lie === 'water';
     if (yards !== null && !dropped && yards > (limit ? limit * 1.2 + 10 : 330) && !out.stretch) out.stretch = {club: s.club, yards: Math.round(yards), index: i};
-    shots.push({id: s.id, index: i, club: s.club, clubSource: s.clubSource, lie, cat, from, yards, sg, endLie, penalty: Number(s.penalty) || 0, dropped, reviewDistance:!!s.reviewDistance, approx: !!s.approx,
+    shots.push({id: s.id, index: i, clubEligible: isClubShotEligible(h,i), club: s.club, clubSource: s.clubSource, lie, cat, from, yards, sg, endLie, penalty: Number(s.penalty) || 0, dropped, reviewDistance:!!s.reviewDistance, approx: !!s.approx,
       short: next || puttStart ? distanceYards(number, s.pos, hole.green) - (yards ?? 0) > 0 && endLie !== 'green' && endLie !== 'hole' : null,
       ...(dropMissing ? {dropMissing: true} : {})});
     if (i === 0 && par >= 4 && s.lie === 'tee') {
@@ -270,7 +272,7 @@ export function statsFor(entries, {range = '5', ref = 'h18', clubTotal = () => n
   // Shots tracked on the course with each club: full swings only, no penalty, club confirmed.
   const tracked = new Map();
   for (const r of pool) for (const f of Object.values(r.holes)) for (const s of f.shots) {
-    if (!s.club || s.clubSource !== 'confirmed' || s.dropped || s.yards === null || s.reviewDistance || s.approx || s.lie === 'green' || !fullShot(s.club, s.yards)) continue;
+    if (!s.clubEligible || f.stretch?.index === s.index || !s.club || s.clubSource !== 'confirmed' || s.dropped || s.yards === null || s.reviewDistance || s.approx || s.lie === 'green' || !fullShot(s.club, s.yards)) continue;
     if (!tracked.has(s.club)) tracked.set(s.club, []);
     tracked.get(s.club).push(s.yards);
   }
