@@ -99,3 +99,7 @@ To change a decision: propose it in the backlog, Daniel decides, and the program
 | D-094 | 19 Dec 2026 | Done is shown in blue in every status report | Locked |
 | D-095 | 5 Dec 2026 | Castleknock 3rd hole (par 3) is a single-hole MVP test; timing not set | Open: which wave |
 | D-096 | 5 Dec 2026 | Captain's Prize leaderboard is an idea only | Open |
+| D-097 | 19 Dec 2026 | Duplicate files (W0-04): nothing is deleted or merged. All eight copies stay. The welcome offline copy is fixed (W0-09), and each duplicated file gets a comment saying which page loads it (W0-10) | Locked |
+| D-098 | 19 Dec 2026 | Five golden rounds: casual with tracking, score-only, competition, resume mid-round, edit after finishing | Locked |
+| D-099 | 19 Dec 2026 | Fairway distance lines (100/150/200 m) on the Shot Tracker hole map: parked as W1-07, to decide later | Open: parked |
+| D-100 | 19 Dec 2026 | Operating model v2: one Art and UX director; casual and competition journey leads; a tester in every pod; `ops/ownership.md`; findings on the dashboard; the timetable in the charter | Locked |
