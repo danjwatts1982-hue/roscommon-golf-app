@@ -1,12 +1,12 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451213';
+import {deviceStorage} from './device-storage.js?v=ux-r451240';
 // The tee plan: for each club, where 10 drives finish, what is left, and which aim scores best.
 // It uses the golfer's own spread from the bag and the mapped shapes of the hole. Casual rounds only.
-import {HOLES, distanceYards, lieAt, inGorse, onGreen} from './map.js?v=ux-r451213';
-import {playLine, metresFromLine} from './golf-location.js?v=ux-r451213';
-import {expected} from './facts.js?v=ux-r451213';
-import {groundState} from './wind.js?v=ux-r451213';
+import {HOLES, distanceYards, lieAt, inGorse, onGreen} from './map.js?v=ux-r451240';
+import {playLine, metresFromLine} from './golf-location.js?v=ux-r451240';
+import {expected} from './facts.js?v=ux-r451240';
+import {groundState} from './wind.js?v=ux-r451240';
 
-import {reviewedCrowns, beneathCrown, flightRise, firstCanopyContact, approachBlocked} from './tree-clearance.js?v=ux-r451213';
+import {reviewedCrowns, beneathCrown, flightRise, firstCanopyContact, approachBlocked} from './tree-clearance.js?v=ux-r451240';
 
 const YD = .9144, Z80 = 1.2816;
 export const plannedTotalYd = c => Number.isFinite(c.playingTotalYd) && c.playingTotalYd > 0

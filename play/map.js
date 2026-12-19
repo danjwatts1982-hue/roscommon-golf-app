@@ -1,14 +1,14 @@
-import {bindMapPinch} from './map-pinch.js?v=ux-r451213';
-import course from './maps/hole-2-shared-course.js?v=ux-r451213';
+import {bindMapPinch} from './map-pinch.js?v=ux-r451240';
+import course from './maps/hole-2-shared-course.js?v=ux-r451240';
 
-import {hasPlayViews, isPar3Trial, isPilotHole, yardageHazards} from './course.js?v=ux-r451213';
-import {waterCarryPoint} from './planner-hazard.js?v=ux-r451213';
-import {CREDITS as SAT_CREDITS, tileSource as satTileSource, fetchBestSatelliteTile, getSatelliteStatus, retryUnavailableGoogle} from './satellite-provider.js?v=ux-r451213';
-import {drawGreenSlope, drawApproachZones2D} from './green-slope.js?v=ux-r451213';
-import {drawShotTracer} from './shot-tracer.js?v=ux-r451213';
-import {drawDecadeTee, drawDecadeApproach} from './decade-tee.js?v=ux-r451213';
-import {drawGainZoneCanvas} from './gain-zone.js?v=ux-r451213';
-import {PHOTO, DAY, DUSK, MAP_FONT, paletteFor, surfaceName, isLightPlan, currentLook} from './map-palette.js?v=ux-r451213';
+import {hasPlayViews, isPar3Trial, isPilotHole, yardageHazards} from './course.js?v=ux-r451240';
+import {waterCarryPoint} from './planner-hazard.js?v=ux-r451240';
+import {CREDITS as SAT_CREDITS, tileSource as satTileSource, fetchBestSatelliteTile, getSatelliteStatus, retryUnavailableGoogle} from './satellite-provider.js?v=ux-r451240';
+import {drawGreenSlope, drawApproachZones2D} from './green-slope.js?v=ux-r451240';
+import {drawShotTracer} from './shot-tracer.js?v=ux-r451240';
+import {drawDecadeTee, drawDecadeApproach} from './decade-tee.js?v=ux-r451240';
+import {drawGainZoneCanvas} from './gain-zone.js?v=ux-r451240';
+import {PHOTO, DAY, DUSK, MAP_FONT, paletteFor, surfaceName, isLightPlan, currentLook} from './map-palette.js?v=ux-r451240';
 
 export const HOLES = course;
 const METRES_PER_YARD = 0.9144;
@@ -203,7 +203,7 @@ let parklandPatternCanvas = null;
 
 // Reuse the modern Plan overview atlases (./first/course.webp, second.webp, hole-3..18.webp)
 // across all 18 holes so Shot review, Saved round review, and Move start/finish match the main Plan view.
-function planAtlasSpec(h) {
+export function planAtlasSpec(h) {
   if (!h || !h.green || !h.widthM || !h.heightM) return null;
   const n = h.number;
   const centre = n === 1 ? 149 : n === 2 ? 176 : Math.round(0.365 * h.heightM);
@@ -245,7 +245,7 @@ function ensureHoleLandmarks(holeNum, onReady) {
   landmarkLoading.add(holeNum);
   const convRing = pts => (pts || []).map(([s, t]) => stToNorm(h, s, t));
   const job = holeNum === 3
-    ? import('../survey/hole-3.js?v=ux-r451213').then(({default: g}) => ({
+    ? import('../survey/hole-3.js?v=ux-r451240').then(({default: g}) => ({
         yard: g?.contextYard?.yard?.outline ? convRing(g.contextYard.yard.outline) : null,
         buildings: (g?.contextYard?.buildings || []).map(b => ({
           ring: convRing(b.footprint),
@@ -255,7 +255,7 @@ function ensureHoleLandmarks(holeNum, onReady) {
         paths: (g?.paths || []).map(convRing)
       }))
     : Promise.all([
-        import('../survey/hole-12.js?v=ux-r451213').then(({default: g}) => g).catch(() => null),
+        import('../survey/hole-12.js?v=ux-r451240').then(({default: g}) => g).catch(() => null),
         loadRoadside12Script()
       ]).then(([g, rs]) => ({
         road: rs?.road?.points ? {points: convRing(rs.road.points), widthM: rs.road.widthMetres || 4.8, name: rs.road.name || 'Golf Links Road'} : null,
@@ -395,14 +395,23 @@ function outdoorContrastPlate(im, hole) {
   return canvas;
 }
 
+// Coalesce simultaneous draws. Only mounted maps own the decoded images.
+// The offline worker still holds the original compressed files for revisits.
 function loadImage(path) {
-  if (!imageCache.has(path)) {
-    const pending = new Promise((resolve,reject)=>{
-      const img=new Image(); img.decoding='async'; img.onload=()=>resolve(img); img.onerror=()=>reject(new Error('Map image unavailable')); img.src=path;
-    });
-    imageCache.set(path,pending);
-  }
-  return imageCache.get(path);
+  const prior=imageCache.get(path);
+  if(prior)return prior;
+  const pending=new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.decoding='async';
+    const finish=ok=>{
+      img.onload=img.onerror=null;
+      imageCache.delete(path);
+      if(ok)resolve(img);else reject(new Error('Map image unavailable'));
+    };
+    img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=path;
+  });
+  imageCache.set(path,pending);
+  return pending;
 }
 
 function satelliteImage(h, n) {
@@ -453,10 +462,15 @@ function satelliteImage(h, n) {
     }
     await Promise.all(Array.from({length:Math.min(6,tasks.length)},tileWorker));
     const provider = satTileSource(googleCount, esriCount);
-    if (useGoogle && provider !== 'google') satelliteCache.delete(cacheKey);
+    if (useGoogle && provider !== 'google' && satelliteCache.get(cacheKey)===promise) satelliteCache.delete(cacheKey);
     return {image:canvas,bounds:[left,top,right,bottom],provider,credit:SAT_CREDITS[provider]};
   })();
-  satelliteCache.set(cacheKey,promise);promise.catch(()=>satelliteCache.delete(cacheKey));return promise;
+  // A stitched satellite canvas can be many megapixels. The live view
+  // holds its own reference, so discard older cache entries without blanking it.
+  satelliteCache.set(cacheKey,promise);
+  while(satelliteCache.size>2)satelliteCache.delete(satelliteCache.keys().next().value);
+  promise.catch(()=>{if(satelliteCache.get(cacheKey)===promise)satelliteCache.delete(cacheKey)});
+  return promise;
 }
 
 function flatImage(ctx,source,bounds,proj) {
@@ -2067,10 +2081,30 @@ function drawFlatDistanceRings(ctx, P, proj, unit = 'yd', showLabels = true) {
   }
   ctx.restore();
 }
-function drawPuttBadge(ctx, x, y, text, {bg = 'rgba(13, 22, 19, 0.9)', border = 'rgba(169, 200, 255, 0.7)', fg = '#f3f0e6'} = {}) {
+// Pick the nearest free centre in CSS pixels. A legal position can be
+// bounded by a marker, a previous label, the preferred point or a map edge.
+function puttBadgePosition(x,y,w,h,layout) {
+  const {width,height,blocked}=layout, dx=w/2+4, dy=h/2+4;
+  if(width<2*dx||height<2*dy)return null;
+  const xs=[x,dx,width-dx],ys=[y,dy,height-dy];
+  for(const b of blocked){xs.push(b.l-dx,b.r+dx);ys.push(b.t-dy,b.b+dy)}
+  let best=null, cost=Infinity;
+  for(const a of xs)for(const b of ys){
+    const cx=clamp(a,dx,width-dx),cy=clamp(b,dy,height-dy);
+    const d=(cx-x)**2+(cy-y)**2;
+    if(d>=cost||blocked.some(r=>cx+dx>r.l+.001&&cx-dx<r.r-.001&&cy+dy>r.t&&cy-dy<r.b))continue;
+    best={x:cx,y:cy};cost=d;
+  }
+  if(best)blocked.push({l:best.x-w/2,r:best.x+w/2,t:best.y-h/2,b:best.y+h/2});
+  return best;
+}
+function drawPuttBadge(ctx, layout, x, y, text, {bg = 'rgba(13, 22, 19, 0.9)', border = 'rgba(169, 200, 255, 0.7)', fg = '#f3f0e6'} = {}) {
   ctx.save();
   ctx.font = '700 12px ' + MAP_FONT;
   const padX = 7, w = ctx.measureText(text).width + padX * 2, h = 21;
+  const centre=puttBadgePosition(x,y,w,h,layout);
+  if(!centre){ctx.restore();return}
+  x=centre.x;y=centre.y;
   const bx = x - w / 2, by = y - h / 2;
   ctx.fillStyle = bg;
   ctx.strokeStyle = border;
@@ -2102,13 +2136,20 @@ function drawPuttingGreen(ctx,state,proj,h) {
   const trail = Array.isArray(editor.puttDistancesFt) ? editor.puttDistancesFt : null;
   const geomFt = valid(ball) ? Math.max(1, Math.round(distanceYards(h.number, ball, valid(flagPoint) ? flagPoint : h.green) * 3)) : null;
   const firstFt = Number.isFinite(editor.firstPuttFt) ? editor.firstPuttFt : Number.isFinite(trail?.[0]) ? trail[0] : geomFt;
-  const leaveFt = putts >= 2 ? (Number.isFinite(trail?.[1]) ? trail[1] : 1.5) : null;
+  const leaveFt = putts >= 2 && Number.isFinite(trail?.[1]) ? trail[1] : null;
+  const firstLabel = editor.firstPuttFt != null ? fmtPuttDist(editor.firstPuttFt, unit)
+    : trail?.[0] != null && editor.presetPuttLength ? editor.presetPuttLength(trail[0], unit)
+    : firstFt ? '≈' + fmtPuttDist(firstFt, unit) : '';
 
+  const layout={width:state.canvas.clientWidth,height:state.canvas.clientHeight,
+    blocked:[{l:cup.x-17,r:cup.x+18,t:cup.y-28,b:cup.y+17}]};
+  const reserve=(p,r)=>layout.blocked.push({l:p.x-r,r:p.x+r,t:p.y-r,b:p.y+r});
+  if(start)reserve(start,17);
   drawFlatDistanceRings(ctx, cup, proj, unit, !start);
 
   if (start) {
     const dx = cup.x - start.x, dy = cup.y - start.y, distPx = Math.hypot(dx, dy);
-    const hasSecond = putts >= 2 && distPx >= 36;
+    const hasSecond = leaveFt != null && distPx >= 36;
     if (hasSecond) {
       const fracFromCup = clamp((leaveFt || 1.5) / Math.max(firstFt || 18, 6), 0.22, 0.54);
       const t = 1 - fracFromCup;
@@ -2136,9 +2177,9 @@ function drawPuttingGreen(ctx,state,proj,h) {
       ctx.font = '700 10px ' + MAP_FONT; ctx.fillStyle = '#0a110f'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('2', midPt.x, midPt.y + 0.5);
       ctx.restore();
-      // Distance pills for Putt 1 & Putt 2
-      if (firstFt) drawPuttBadge(ctx, (start.x + midPt.x) / 2 + nx * (curve + 14), (start.y + midPt.y) / 2 + ny * (curve + 14), fmtPuttDist(firstFt, unit));
-      if (leaveFt) drawPuttBadge(ctx, (midPt.x + cup.x) / 2 - nx * 16, (midPt.y + cup.y) / 2 - ny * 16, fmtPuttDist(leaveFt, unit), {bg: 'rgba(34, 28, 10, 0.92)', border: '#f5c84c', fg: '#fff3c9'});
+      reserve(midPt,10);
+      if (firstFt) drawPuttBadge(ctx,layout, (start.x + midPt.x) / 2 + nx * (curve + 14), (start.y + midPt.y) / 2 + ny * (curve + 14), firstLabel);
+      if (leaveFt) drawPuttBadge(ctx,layout, (midPt.x + cup.x) / 2 - nx * 16, (midPt.y + cup.y) / 2 - ny * 16, editor.presetPuttLength?.(leaveFt, unit, 1) || fmtPuttDist(leaveFt, unit), {bg: 'rgba(34, 28, 10, 0.92)', border: '#f5c84c', fg: '#fff3c9'});
     } else {
       ctx.save();
       ctx.beginPath();
@@ -2148,8 +2189,8 @@ function drawPuttingGreen(ctx,state,proj,h) {
       ctx.strokeStyle = putts === 1 ? '#f5c84c' : '#9fd8ff'; ctx.lineWidth = 2.4; ctx.setLineDash([5, 4]); ctx.stroke();
       ctx.setLineDash([]);
       ctx.restore();
-      if (firstFt && distPx >= 26) {
-        drawPuttBadge(ctx, (start.x + cup.x) / 2, (start.y + cup.y) / 2 - 14, fmtPuttDist(firstFt, unit),
+      if (firstFt && (distPx >= 26 || trail?.[0]!=null || editor.firstPuttFt!=null)) {
+        drawPuttBadge(ctx,layout, (start.x + cup.x) / 2, (start.y + cup.y) / 2 - 14, firstLabel,
           putts === 1 ? {bg: 'rgba(34, 28, 10, 0.92)', border: '#f5c84c', fg: '#fff3c9'} : {});
       }
     }
@@ -2160,7 +2201,7 @@ function drawPuttingGreen(ctx,state,proj,h) {
   circle(ctx,cup,11,'rgba(245, 200, 76, 0.14)','rgba(245, 200, 76, 0.72)',1.5);
   flag(ctx,cup,false,valid(flagPoint)?PAL.flag.clothSet:null);
   if (putts != null && putts >= 1 && start) {
-    drawPuttBadge(ctx, Math.min(state.canvas.clientWidth - 36, cup.x + 36), Math.max(18, cup.y - 6), '✓ Holed', {bg: 'rgba(20, 42, 31, 0.92)', border: '#e4c780', fg: '#fff3c9'});
+    drawPuttBadge(ctx,layout, Math.min(state.canvas.clientWidth - 36, cup.x + 36), Math.max(18, cup.y - 6), '✓ Holed', {bg: 'rgba(20, 42, 31, 0.92)', border: '#e4c780', fg: '#fff3c9'});
   }
   if (start) {
     circle(ctx, start, 9.5, '#ffffff', '#0a110f', 2);
@@ -2333,6 +2374,7 @@ function syncWaterEntries(state, labels, occupied = []) {
 }
 // Every draw picks its palette, and gives it back when it has finished.
 function draw(state) {
+  if(!activeStates.has(state))return;
   try { paint(state); } finally { PAL = PHOTO; }
 }
 function paint(state) {
@@ -2698,7 +2740,7 @@ function paint(state) {
     // Only the hazard nearest the line of play is sure of a label; the other shows if there is room.
     const ball=proj.xy(hazardFrom), offLine=q=>{const dx=finish.x-ball.x,dy=finish.y-ball.y,L=dx*dx+dy*dy||1,t=clamp(((q.x-ball.x)*dx+(q.y-ball.y)*dy)/L,0,1);return Math.hypot(ball.x+dx*t-q.x,ball.y+dy*t-q.y);};
     const found=[], features=yardageHazards(h);
-    for(const [kind,title,side] of [['water','Water',-1],['sand','Bunker',1]]){
+    for(const [kind,title,side] of [['water','To water',-1],['sand','To bunker',1]]){
       if (isPar3Trial(o.hole) && kind === 'water') continue;
       const rings=hasPlayViews(o.hole) ? features[kind] : features[kind].slice(0,1);
       for(const [index,ring] of rings.entries()){
@@ -2904,11 +2946,39 @@ function setCourseCredit(state,mode) {
   setCreditIntro(state, mode === 'map');
 }
 
+// A hidden Play route keeps its host in the DOM. Explicitly retire its
+// renderer and discard any disconnected sheet maps on route changes.
+export function leavePlayMaps(host){
+ for(const state of [...activeStates]){
+  if(state.host===host || !state.host.isConnected || state.canvas.parentNode!==state.host){
+   detachMap(state);
+   if(state.host===host && state.canvas.parentNode===host)host.replaceChildren();
+  }
+ }
+ if(host){
+  satelliteCache.clear();
+  try{window.RoscommonSurvey?.TerrainAerial?.clear?.()}catch{}
+ }
+}
+function detachMap(state) {
+  if(!activeStates.delete(state))return;
+  if(states.get(state.host)===state)states.delete(state.host);
+  state.observer?.disconnect();
+  state.pinchEvents?.abort();
+  state.host.removeEventListener("pointerdown",state.resetLanding,true);
+  for(const id of [state.anim,state.slopeRaf,state.tracerRaf])if(id)cancelAnimationFrame(id);
+  state.loadingTerrain=null;
+  state.terrain?.destroy();
+  state.satTicket=(state.satTicket||0)+1;
+  state.base=state.outside=state.url=state.outsideUrl=state.sat=state.satKey=null;
+  state.proj=state.terrain=null;
+  state.canvas.width=state.canvas.height=0;
+}
 export function clearSatelliteCache(host) {
   satelliteCache.clear();
   try { window.RoscommonSurvey?.TerrainAerial?.clear?.(); } catch {}
   for (const state of [...activeStates]) {
-    if (!state.host?.isConnected) { activeStates.delete(state); continue; }
+    if (!state.host?.isConnected) { detachMap(state); continue; }
     state.sat = null;
     state.failed = false;
     state.satKey = null;
@@ -2938,6 +3008,9 @@ export function clearSatelliteCache(host) {
 
 export function renderMap(host,options={}) {
   if(!host||!HOLES[options.hole])return;
+  // A removed sheet can miss a ResizeObserver notification if it was
+  // already hidden. Reap it on the next render too.
+  for(const prior of activeStates)if(!prior.host.isConnected || prior.canvas.parentNode!==prior.host)detachMap(prior);
   let state=states.get(host);
   if(!state){
     const canvas=document.createElement('canvas');
@@ -2981,7 +3054,9 @@ export function renderMap(host,options={}) {
       if(host.isConnected)draw(state);
     }
     state.view={k:1,x:0,y:0};
+    state.pinchEvents=new AbortController();
     state.resetPinch=bindMapPinch(host,{
+      signal:state.pinchEvents.signal,
       enabled:()=>zoomOn(state),
       start() {
         cancelAnimationFrame(state.anim);
@@ -3002,9 +3077,8 @@ export function renderMap(host,options={}) {
         if(state.view.k<1.1)setView(state,1,0,0);
       }
     });
-    host.addEventListener('pointerdown',e=>{
-      if(e.isPrimary!==false)state.landingClick=null;
-    },true);
+    state.resetLanding=e=>{if(e.isPrimary!==false)state.landingClick=null};
+    host.addEventListener('pointerdown',state.resetLanding,true);
     canvas.addEventListener('pointerdown',e=>{
       const o=state.options;
       state.touchTargetContext=o.targetContext;
@@ -3125,7 +3199,7 @@ export function renderMap(host,options={}) {
       if(typeof o.onShot==='function'){const i=state.markers.findLastIndex(m=>Math.hypot(m.x-x,m.y-y)<13);if(i>=0){o.onShot(i);return;}}
       if ((!e.detail || state.touchTargetContext===o.targetContext) && (!state.proj.hit || state.proj.hit(x,y))) o.onPoint?.(state.proj.point(x,y));
     });
-    state.observer=new ResizeObserver(()=>{if(host.isConnected)draw(state);else state.observer.disconnect();});state.observer.observe(host);
+    state.observer=new ResizeObserver(()=>{if(host.isConnected && canvas.parentNode===host)draw(state);else detachMap(state);});state.observer.observe(host);
   }
   const prevMode=state.options.mode, nextMode=options.mode;
   if(state.teeDrag && (!valid(options.teeMarker?.point) || options.hole!==state.options.hole ||
@@ -3167,7 +3241,7 @@ export function renderMap(host,options={}) {
   if (needsTerrain && !state.loadingTerrain && !state.terrain && !state.terrainError) {
     const ticket={};state.loadingTerrain=ticket;
     const fail=()=>{if(state.loadingTerrain===ticket){state.terrainError=true;queueMicrotask(()=>{if(state.loadingTerrain===ticket){state.terrain?.destroy();state.terrain=null;draw(state);}});}};
-    import('./guide/play-terrain.js?v=ux-r451213').then(({mountPlayTerrain})=>{
+    import('./guide/play-terrain.js?v=ux-r451240').then(({mountPlayTerrain})=>{
       if(state.loadingTerrain!==ticket)return;
       state.terrain=mountPlayTerrain(host,HOLES[options.hole],()=>draw(state),fail);
       draw(state);
@@ -3205,7 +3279,7 @@ export function renderMap(host,options={}) {
     const platePalette=paletteFor(options.mode==='3d'&&!hSpec.elevation?'map':(options.mode||'map'),{look:currentLook()});
     const pictured=ILLUSTRATED_PLATES.has(options.hole) && hSpec.pictures!==false && (platePalette===PHOTO || platePalette===DUSK);
     if (!pictured) ensureHoleLandmarks(options.hole, () => { if (host.isConnected && state.options?.hole === options.hole) draw(state); });
-    const imageURL=pictured?new URL('./maps/'+(options.mode==='3d'&&hSpec.elevation?'ground':'plan')+'-'+options.hole+(hSpec.plateSuffix || '')+'.webp'+(hSpec.plateQuery ?? ([1,9].includes(options.hole)?'?v=ux-r451213':'')),import.meta.url).href:null;
+    const imageURL=pictured?new URL('./maps/'+(options.mode==='3d'&&hSpec.elevation?'ground':'plan')+'-'+options.hole+(hSpec.plateSuffix || '')+'.webp'+(hSpec.plateQuery ?? ([1,9].includes(options.hole)?'?v=ux-r451240':'')),import.meta.url).href:null;
     if(imageURL!==state.url){state.url=imageURL;state.base=null;if(imageURL)loadImage(imageURL).then(im=>{if(state.url===imageURL&&host.isConnected){state.base=options.mode==='3d'?im:outdoorContrastPlate(im,hSpec);draw(state);}}).catch(()=>{});}
   }
   const key=options.mode==='satellite'?options.hole:null;

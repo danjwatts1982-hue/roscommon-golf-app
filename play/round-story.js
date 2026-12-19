@@ -2,17 +2,17 @@
 // (J7-2), the replay of one hole (J11-2) and "Against your usual". Release 3 (package C) rewrote the first and added
 // the story; every number shown is read from roundFacts() and the release 3 helpers (story-facts.js, facts.js
 // againstHandicap, honours.js), never computed again here.
-import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451213';
-import {roundFacts, story, pointsStory, expected, YARDSTICKS, PART_NAMES, PART_WORDS, againstHandicap, storyHandicap} from './facts.js?v=ux-r451213';
-import {HOLES, distanceYards, lieAt} from './map.js?v=ux-r451213';
-import {roundProgress} from './rounds-book.js?v=ux-r451213';
-import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451213';
-import {compass} from './wind.js?v=ux-r451213';
-import {shotFinish, puttStartForDistance} from './round.js?v=ux-r451213';
-import {holeWord} from './course.js?v=ux-r451213';
-import {headlineFor, holeOfDay, shareSpecFor, shotLineFor as storyShotLine, roundChecks, firstPuttWords, DROP_MISSING_WORDS, NOT_VALUED_WORDS, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451213';
-import {honoursFor} from './honours.js?v=ux-r451213';
-import {clubText} from './fix-sheet.js?v=ux-r451213';
+import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451240';
+import {roundFacts, story, pointsStory, expected, YARDSTICKS, PART_NAMES, PART_WORDS, againstHandicap, storyHandicap} from './facts.js?v=ux-r451240';
+import {HOLES, distanceYards, lieAt} from './map.js?v=ux-r451240';
+import {roundProgress} from './rounds-book.js?v=ux-r451240';
+import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451240';
+import {compass} from './wind.js?v=ux-r451240';
+import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451240';
+import {holeWord} from './course.js?v=ux-r451240';
+import {headlineFor, holeOfDay, shareSpecFor, shotLineFor as storyShotLine, roundChecks, firstPuttWords, DROP_MISSING_WORDS, NOT_VALUED_WORDS, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451240';
+import {personalMilestones, honoursFor} from './honours.js?v=ux-r451240';
+import {clubText} from './fix-sheet.js?v=ux-r451240';
 
 const PARTS = ['driving', 'approach', 'short', 'putting'];
 
@@ -371,6 +371,8 @@ function onePracticeItem(f, unit = 'yd', against = 'an 18 handicap') {
 
 // Weather-adjusted score estimate when the round has recorded wind/temp
 function weatherScoreEstimate(entry, f) {
+  // A single final forecast cannot stand in for a changing round.
+  if (entry?.state?.weatherHistory?.length) return null;
   const w = entry?.state?.wind;
   if (!f.complete || !Number.isFinite(f.total) || !w || (!Number.isFinite(w.mph) && !Number.isFinite(w.tempC))) return null;
   const mph = Number.isFinite(w.mph) ? w.mph : 0;
@@ -416,11 +418,12 @@ function deltaHtml(v, {better = 'better', worse = 'worse'} = {}) {
 const deltaWords = (v, better = 'better', worse = 'worse') => !Number.isFinite(v) || Math.abs(v) < 0.05 ? 'level' : one(Math.abs(v)) + ' ' + (v > 0 ? better : worse);
 // A golfer's handicap for the story (D8): the round's playing handicap through storyHandicap() (over 18 or none is 18).
 // The page offers 18, Me and Scratch; "Me" only when the round has a handicap of 18 or less.
+const sampleBadge = ctx => ctx.sample ? '<span class="chip chip-blue">Sample round · Read-only</span>' : '';
 const REF_STATE = new Map();   // round id -> 'me' | 'h18' | 'scratch' (view only, never stored)
 function storyRefs(rf) {
   const me = Number.isInteger(rf.hcp) && rf.hcp <= 18 ? storyHandicap(rf.hcp) : null;
   const list = [{key: 'h18', hcp: 18, label: '18', words: 'an 18 handicap'}];
-  if (me !== null && me !== 18 && me !== 0) list.push({key: 'me', hcp: me, label: me + ' · Me', words: anWord(me) + ' handicap'});
+  if (me !== null && me !== 18 && me !== 0) list.push({key: 'me', hcp: me, label: me + (rf.sample ? ' · Sample' : ' · Me'), words: anWord(me) + ' handicap'});
   else if (me === 18) list[0] = {key: 'me', hcp: 18, label: '18 · Me', words: 'an 18 handicap'};
   list.push(me === 0 ? {key: 'me', hcp: 0, label: 'Scratch · Me', words: 'a scratch golfer'} : {key: 'scratch', hcp: 0, label: 'Scratch', words: 'a scratch golfer'});
   return list;
@@ -638,6 +641,27 @@ function savedHolePreview(ctx, entry, f) {
     (replay ? '<button type="button" class="sty-highlight-replay" data-go="round/' + esc(entry.id) + '/replay/' + pick.hole + '/saved" aria-label="Replay the ' + ordinal(pick.hole) + '"><span>Replay</span></button>' : '') + '</section>';
 }
 
+// Keep the first view short. The golfer can expand the comparison in place.
+function milestonePanel(f, comparison) {
+  const {count, rows} = comparison;
+  const top = rows.find(row => row.status === 'new') ||
+    rows.find(row => row.status === 'tied' && row.value > 0);
+  const title = !count ? 'Your first full 18 on these tees'
+    : !top ? 'How this round compares'
+    : (top.status === 'new' ? 'New best' : 'Best matched') + ' · ' +
+      (top === rows[0] ? top.value + ' strokes' : top.value + ' ' + (top === rows[1] ? 'bogey-free in a row' : top.label.toLowerCase()));
+  const scope = teeText(f.state) + ' · ' + (f.card === 'women' ? 'Women’s' : 'Men’s') + ' card';
+  const note = count ? 'Compared with ' + count + ' earlier full ' + (count === 1 ? 'round' : 'rounds') + ' on this phone.'
+    : 'This sets your baseline on this phone. Your next full round on these tees and card will be compared here.';
+  return '<details class="sty-milestones"><summary>' + esc(title) + '</summary>' +
+    '<p>' + esc(scope) + '</p><p>' + esc(note) + '</p>' +
+    '<table aria-label="Personal milestones"><thead><tr><th>Measure</th><th>This round</th>' +
+    (count ? '<th>Previous best</th>' : '') + '</tr></thead><tbody>' +
+    rows.map(row => '<tr><th scope="row">' + row.label + '</th><td>' + row.value +
+      (row.status === 'new' ? '<small>New best</small>' : row.status === 'tied' && row.value > 0 ? '<small>Matched</small>' : '') +
+      '</td>' + (count ? '<td>' + row.best + '</td>' : '') + '</tr>').join('') + '</tbody></table></details>';
+}
+
 function renderRoundComplete(root, ctx, entry, f) {
   const {id, justSaved, unit = 'yd'} = ctx;
   if (justSaved) STORY_FROM.set(id, 'saved'); else if (!STORY_FROM.has(id)) STORY_FROM.set(id, 'round');
@@ -657,21 +681,38 @@ function renderRoundComplete(root, ctx, entry, f) {
   const tee = f.tee || 'white';
   const kind = kindText(entry);
   const need = entry.finishedAt ? roundChecks(entry, {facts: f}) : [];
-  const achievement = justSaved && entry.finishedAt && !need.length ? savedAchievement(f) : '';
+  const comparison = !ctx.sample && !need.length && entry.finishedAt
+    ? personalMilestones(f, phoneRounds(ctx.book), ctx.clubTotal) : null;
+  const achievement = comparison ? milestonePanel(f, comparison)
+    : justSaved && entry.finishedAt && !need.length ? savedAchievement(f) : '';
   const head = '<section class="card sty-done-card">' +
-    (entry.finishedAt ? '<span class="chip chip-blue sty-saved">' + icon('check') + 'Saved on this phone</span>' : '') +
+    (ctx.sample ? sampleBadge(ctx) : entry.finishedAt ? '<span class="chip chip-blue sty-saved">' + icon('check') + 'Saved on this phone</span>' : '') +
     '<p class="sty-big" aria-label="' + esc((big + ' ' + bigLabel).trim()) + '">' + big + (bigLabel ? '<small>' + esc(bigLabel) + '</small>' : '') + '</p>' +
     '<p class="sty-done-line">' + line + (line ? '<span class="sty-sep" aria-hidden="true"> · </span>' : '') + '<span class="sty-tee"><i class="tee-disc tee-disc-' + esc(tee) + '" aria-hidden="true"></i>' + esc(teeText(entry.state)) + '</span></p>' +
     '<p class="sty-done-meta">' + esc(date + ' · ' + (/^(Casual|Competition)$/.test(kind) ? kind + ' round' : kind)) + (f.hcp !== null && f.rated ? ' · <span style="white-space:nowrap">Playing handicap ' + esc(handicapText(f.hcp)) + '</span>' : '') + '</p>' + achievement + '</section>';
   const tile = (n, of, label) => '<div class="sty-count"><b>' + n + (of ? '<small> of ' + of + '</small>' : '') + '</b><span>' + label + '</span></div>';
-  // Coverage is per metric. A score-only round can have 18 scores but just
-  // a handful of holes with a known green result or putt count.
-  const greensTile = f.greens.of && f.greens.of < 18
-    ? tile(f.greens.hit, null, 'greens · ' + plural(f.greens.of, 'hole'))
-    : f.greens.of ? tile(f.greens.hit, f.greens.of, 'greens') : '';
-  const counts = [f.fairways.of ? tile(f.fairways.hit, f.fairways.of, 'fairways') : '', greensTile,
-    f.putts != null ? tile(f.putts, null, f.puttHoles && f.puttHoles < 18 ? 'putts · ' + plural(f.puttHoles, 'hole') : 'putts') : ''].filter(Boolean);
-  const countsHtml = counts.length ? '<div class="sty-counts sty-counts-' + counts.length + '">' + counts.join('') + '</div>' : '';
+  // If most scored holes have no green or putt record, lead with actual scores.
+  const useScores = f.scored > 0 && !f.fairways.of && Math.max(f.greens.of, f.puttHoles) < f.scored / 2;
+  const counts = [];
+  if (useScores) {
+    const scores = Object.values(f.holes).filter(h => h.gross != null && h.par != null).map(h => h.gross - h.par);
+    for (const [test, label, many = label + 's'] of [
+      [v => v <= -2, 'eagle or better', 'eagles or better'], [v => v === -1, 'birdie'],
+      [v => v === 0, 'par'], [v => v === 1, 'bogey'], [v => v >= 2, 'double or worse', 'doubles or worse']
+    ]) {
+      const n = scores.filter(test).length;
+      if (n) counts.push(tile(n, null, n === 1 ? label : many));
+    }
+  } else {
+    if (f.fairways.of) counts.push(tile(f.fairways.hit, f.fairways.of, 'fairways hit'));
+    if (f.greens.of) counts.push(tile(f.greens.hit, f.greens.of, 'greens in regulation'));
+    if (f.putts != null) counts.push(tile(f.putts, null, (f.putts === 1 ? 'putt' : 'putts') +
+      (f.puttHoles < 18 ? ' on ' + plural(f.puttHoles, 'hole') : '')));
+  }
+  const coverage = useScores && f.puttHoles
+    ? '<p class="sty-done-meta">' + plural(f.putts, 'putt') + ' recorded on ' + f.puttHoles + ' of ' + plural(f.scored, 'hole') + ' scored.</p>' : '';
+  const columns = counts.length === 4 ? 2 : Math.min(3, counts.length);
+  const countsHtml = counts.length ? '<div class="sty-counts sty-counts-' + columns + '">' + counts.join('') + '</div>' + coverage : '';
   const highlight = justSaved && !need.length ? savedHolePreview(ctx, entry, f) : '';
   const checkHtml = need.length ? '<section class="card sty-check"><p class="sty-eyebrow">' + (need.length === 1 ? 'One hole to check' : plural(need.length, 'hole') + ' to check') + '</p>' +
     need.slice(0, 2).map(c => { const w = checkWords(c, unit); return '<div class="sty-check-row"><div><p class="sty-check-text">' + esc(w.text) + '</p>' + (w.sub ? '<p class="sty-check-sub">' + esc(w.sub) + '</p>' : '') + '</div>' +
@@ -681,17 +722,17 @@ function renderRoundComplete(root, ctx, entry, f) {
   const clubsHtml = clubless ? '<section class="card sty-clubs"><p><b>' + (clubless === 1 ? 'One shot has no club' : clubless + ' shots have no club') + '</b><span>Add the clubs you remember. Your score does not change.</span></p>' +
     '<button type="button" class="btn btn-line" data-go="round/' + esc(id) + '/clubs">Add your clubs</button></section>' : '';
   const storyBtn = f.scored || f.pickedUp ? '<button type="button" class="btn btn-gold wide sty-story-btn" data-go="round/' + esc(id) + '/story/1">' + xicon('book') + 'See your round story</button>' : '';
-  const fullCardBtn = !justSaved && entry.finishedAt ? '<button type="button" class="btn btn-line wide" data-fullcard>Full scorecard</button>' : '';
+  const fullCardBtn = !ctx.sample && !justSaved && entry.finishedAt ? '<button type="button" class="btn btn-line wide" data-fullcard>Full scorecard</button>' : '';
   const hbh = !justSaved && f.sg ? '<button type="button" class="btn btn-line wide" data-go="round/' + esc(id) + '/holes">Shots gained and lost, hole by hole</button>' : '';
-  const more = !justSaved && entry.finishedAt ? '<div class="sty-more"><button type="button" class="sty-more-btn" data-more aria-expanded="false" aria-controls="styMore">More<span aria-hidden="true">Show</span></button><div class="sty-more-list" id="styMore" hidden>' +
+  const more = !ctx.sample && !justSaved && entry.finishedAt ? '<div class="sty-more"><button type="button" class="sty-more-btn" data-more aria-expanded="false" aria-controls="styMore">More<span aria-hidden="true">Show</span></button><div class="sty-more-list" id="styMore" hidden>' +
     (f.rated && f.hcp === null ? '<button type="button" class="btn btn-line" data-hcp>Add a handicap for points</button>' : '') +
     '<button type="button" class="btn btn-line" data-round-backup>Backup</button>' +
     (ctx.onDelete ? '<button type="button" class="btn btn-ink" data-round-delete>' + icon('close') + 'Delete saved round</button>' : '') + '</div></div>' : '';
   const bar = justSaved
     ? '<div class="sub-bar sty-bar"><img class="sty-crest" src="icons/crest.webp" alt="" width="40" height="46"><span class="sty-bar-words"><small>Roscommon Golf Club</small><b>' + (f.allAccounted ? 'Round complete' : 'Round saved') + '</b></span></div>'
-    : renderSubBar('rounds', 'Rounds', date, entry.finishedAt ? '<button type="button" class="sub-edit" data-edit>' + icon('edit') + 'Edit</button>' : '');
+    : renderSubBar('rounds', ctx.sample ? 'Sample stats' : 'Rounds', date, entry.finishedAt && !ctx.sample ? '<button type="button" class="sub-edit" data-edit>' + icon('edit') + 'Edit</button>' : '');
   root.innerHTML = '<div class="page round-page sty-page sty-done' + (justSaved ? ' round-just-saved' : '') + '">' + bar +
-    '<div class="page-body sty-body">' + (justSaved ? '' : '<h1 class="sty-page-title">' + esc(entry.finishedAt ? 'Your round' : 'Round in play') + '</h1>') +
+    '<div class="page-body sty-body">' + (justSaved ? '' : '<h1 class="sty-page-title">' + esc(ctx.sample ? 'Sample round' : entry.finishedAt ? 'Your round' : 'Round in play') + '</h1>') +
     head + highlight + countsHtml + checkHtml + clubsHtml +
     '<div class="sty-actions">' + (entry.finishedAt && ctx.competitionLocked===false ? '<button type="button" class="btn btn-line wide" data-go="elite/player/complete/1/7i/' + esc(encodeURIComponent(id)) + '">Round highlights' + (Object.values(f.holes).some(h=>h.shots?.some(s=>s.yards!=null)) ? ' &amp; replay' : '') + '</button>' : '') + storyBtn + fullCardBtn + hbh + (justSaved ? '<button type="button" class="btn btn-line wide" data-go="home">Done</button>' : '') + '</div>' + more +
     '</div></div>';
@@ -838,7 +879,7 @@ async function prepareShare(root, ctx, entry, f, sf) {
   const prevUrl = st.url; st.url = null;
   try {
     if (!spec) throw new Error('no hole of the day');
-    const mod = await import('./share-card.js?v=ux-r451213');
+    const mod = await import('./share-card.js?v=ux-r451240');
     const blob = await mod.makeShareCard(spec);
     if (st.key !== key) { if (prevUrl) URL.revokeObjectURL(prevUrl); return; }
     if (!blob || !blob.size) throw new Error('empty picture');
@@ -885,7 +926,7 @@ function renderStoryCard(root, ctx, entry, f, k) {
     : '<div class="sty-nav sty-nav-last"><button type="button" class="btn btn-gold wide sty-share-btn" data-share' + (shareReady ? '' : ' disabled aria-disabled="true"') + '>' + xicon('share') + 'Share round card</button>' +
       '<div class="sty-nav-pair">' + back + '<button type="button" class="btn btn-line" data-go="' + (from === 'saved' ? 'home' : 'round/' + esc(id)) + '">Done</button></div></div>';
   root.innerHTML = '<div class="page round-page sty-page sty-story" data-card="' + kind + '" data-round="' + esc(id) + '">' + eyebrow +
-    '<div class="page-body sty-body sty-card">' + body + '</div>' + '<div class="sty-foot">' + pager + nav + '</div></div>';
+    '<div class="page-body sty-body sty-card">' + sampleBadge(ctx) + body + '</div>' + '<div class="sty-foot">' + pager + nav + '</div></div>';
   bindCommonClicks(root, ctx, id, b => {
     if (b.dataset.storyRef) { REF_STATE.set(id, b.dataset.storyRef); renderStoryCard(root, ctx, entry, f, at); root.querySelector('[data-story-ref="' + b.dataset.storyRef + '"]')?.focus({preventScroll: true}); return true; }
     if (b.hasAttribute('data-share-name')) {
@@ -900,7 +941,7 @@ function renderStoryCard(root, ctx, entry, f, k) {
       const day = new Date(entry.finishedAt || entry.startedAt);
       const file = 'roscommon-round-' + (Number.isNaN(day.getTime()) ? 'card' : day.toISOString().slice(0, 10)) + '.png';
       // called inside the tap, with the picture already made
-      import('./share-card.js?v=ux-r451213').then(mod => mod.shareCard(s.blob, file)).then(result => {
+      import('./share-card.js?v=ux-r451240').then(mod => mod.shareCard(s.blob, file)).then(result => {
         s.status = result === 'shared' || result === 'saved' ? result : s.status;
         const line = root.querySelector('.sty-share-status');
         if (line) line.textContent = result === 'shared' ? 'Shared.' : result === 'saved' ? 'Saved as a picture on this phone.' : '';
@@ -958,7 +999,7 @@ function renderHoleByHole(root, ctx, entry, f) {
   const eyebrow = dayText(entry.finishedAt || entry.startedAt) + (f.total != null && !f.pickedUp ? ' · ' + f.total : '');
   root.innerHTML = '<div class="page round-page rs-page sty-page sty-hbh">' +
     renderSubBar('round/' + id, 'Round', 'Hole by hole') +
-    '<div class="page-body sty-body">' +
+    '<div class="page-body sty-body">' + sampleBadge(ctx) +
       '<header class="sty-hbh-head"><p class="sty-eyebrow">' + esc(eyebrow) + '</p><h1 class="sty-page-title">Shots gained and lost</h1></header>' +
       '<div class="seg sty-nines-seg" role="group" aria-label="Which nine"><button type="button" data-hbh-nine="front" aria-pressed="' + (nine === 'front') + '">Front nine</button><button type="button" data-hbh-nine="back" aria-pressed="' + (nine === 'back') + '">Back nine</button></div>' +
       '<section class="card sty-hbh-card"><p class="sty-hbh-against">Against ' + esc(ref.words) + '</p>' + refSeg(f, id, 'Against') +
@@ -983,6 +1024,34 @@ function shotLineText(f, n, unit) {
 // ---- Screen 3: Replay one hole (J11-2) ----
 // The shots numbered on the plan and in a short list, each with what it gained or lost in words, against the same
 // handicap as Hole by hole, and one sentence on what cost most.
+// Saved rounds only. Weather is an estimate at course level. No extra storage for vectors.
+function shotConditions(ctx, entry, number) {
+  const h = entry.state?.holes?.[number];
+  if (!entry.finishedAt || entry.source !== 'course' || ctx.sample || ctx.competitionLocked || !h?.shots?.length) return '';
+  const clock = t => new Date(t).toLocaleTimeString('en-IE',{timeZone:'Europe/Dublin',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const fmt = n => Math.abs(n).toFixed(1).replace(/\.0$/,'');
+  const ev = h.shots.map((_,i)=>shotEvidence(entry.state,number,i));
+  const rows = ev.map(({weather:w, time, timing, confidence, headwind, crosswind, eligible},i)=>{
+    const at = time ? (timing==='estimated'?'About ':'') + clock(time) : 'Time unknown';
+    const meta = [], vector = [];
+    if (Number.isFinite(w?.tempC)) meta.push(w.tempC+'°C');
+    if (Number.isFinite(w?.mph)) meta.push(w.mph===0?'Calm':w.mph+' mph'+(Number.isFinite(w.deg)?' from '+compass(w.deg):''));
+    if (Number.isFinite(w?.humidity)) meta.push(w.humidity+'% humidity');
+    if (Number.isFinite(w?.pressure)) meta.push(w.pressure+' hPa');
+    if (headwind) vector.push(fmt(headwind)+' mph '+(headwind>0?'into':'helping'));
+    if (crosswind) vector.push(fmt(crosswind)+' mph from '+(crosswind>0?'right':'left'));
+    const source = w?.source==='manual'?'Manual':w?.source==='historical'?'Backfilled forecast':w?.source==='forecast'?'Forecast':'Earlier record';
+    const reading = w ? source+(Number.isFinite(w.at)?' at '+clock(w.at):' · age unknown') : 'Weather unavailable';
+    const excluded = eligible ? '' : ' · Excluded from weather adjustment';
+    return '<li><b>'+esc((i+1)+' · '+(h.shots[i].club || 'Club unknown')+' · '+at)+'</b>'+
+      (vector.length?'<strong>'+esc(vector.join(' · '))+'</strong>':'')+
+      '<span>'+esc([reading,...meta].join(' · '))+'</span><span>'+esc('Confidence · '+confidence+excluded)+'</span></li>';
+  }).join('');
+  return '<details class="sty-conditions"><summary>Shot conditions · '+ev.filter(v=>v.weather).length+' of '+ev.length+' recorded</summary>'+
+    '<p>Course weather in Irish time. Wind is relative to each recorded shot line. Estimated shot times use neighbouring shots.</p>'+
+    '<ul>'+rows+'</ul><p>Confidence applies to weather adjustment of full-shot totals. These distances can include roll.</p></details>';
+}
+
 function renderHoleShotReplay(root, ctx, entry, f, holeNum) {
   const {id, unit = 'yd', clubTotal} = ctx;
   const u = unitWord(unit);
@@ -1059,15 +1128,18 @@ function renderHoleShotReplay(root, ctx, entry, f, holeNum) {
   const scoreMark = h.gross !== null ? mark(h.gross, h.par) : '<i class="gm gm-par">' + (h.pickedUp ? 'PU' : '–') + '</i>';
   root.innerHTML = '<div class="page round-page rs-page sty-page sty-replay">' +
     renderSubBar('round/' + id + (ctx.fromSummary?'/saved':'/holes'), ctx.fromSummary?'Summary':'Hole by hole', 'The ' + ordinal(holeNum), nav) +
-    '<div class="page-body sty-body">' +
+    '<div class="page-body sty-body">' + sampleBadge(ctx) +
       '<div class="sty-rp-head"><h1 class="sty-page-title">' + esc(holeTitle(holeNum)) + '</h1><span class="sty-rp-meta">' + esc(metaBits) + '</span><span class="sty-mark" aria-label="' + esc(h.gross !== null ? 'Score ' + h.gross + ', ' + scoreName(h.gross, h.par) : h.pickedUp ? 'Picked up' : 'No score') + '">' + scoreMark + '</span></div>' +
       (h.shots.length || h.putts ? '<p class="sty-rp-against">Against ' + esc(ref.words) + '</p>' : '') +
+      (entry.finishedAt && entry.source==='course' && entry.state.tracking && !ctx.competitionLocked && !ctx.sample && ctx.onAnalysis ? '<button type="button" class="btn btn-line wide" id="storyReview20">Shot Review</button>' : '')+
       '<div class="sty-rp-map">' + holeMiniSvg(holeNum, {shots: m.shots, puttStart: m.puttStart, pin: m.pin, pinState: m.pinState, width: 320, height: 250, label: 'Plan of ' + holeTitle(holeNum) + ' with the shots numbered' + (m.pinState === 'estimate' ? '. ' + PIN_ESTIMATE_WORDS : '')}) + '</div>' + pinNoteHtml(m.pinState) +
       (rows.length ? '<ol class="sty-rp-list">' + rows.join('') + '</ol>' : '') +
+      shotConditions(ctx,entry,holeNum) +
       (sentence ? '<p class="sty-rp-sum">' + esc(sentence) + '</p>' : '') +
       // 42.0.7 (item 16): the comparison is in sight and can be changed here too; it carries to every page of the review.
       (h.shots.length || h.putts ? '<p class="sty-label">Compare with</p>' + refSeg(f, id) : '') +
     '</div></div>';
+  root.querySelector('#storyReview20')?.addEventListener('click',()=>ctx.onAnalysis(id,holeNum));
   bindCommonClicks(root, ctx, id, b => {
     if (!b.dataset.storyRef) return false;
     REF_STATE.set(id, b.dataset.storyRef); renderHoleShotReplay(root, ctx, entry, f, holeNum);
@@ -1141,7 +1213,7 @@ function renderAgainstUsual(root, ctx, entry, f, others) {
 
   root.innerHTML = '<div class="page round-page rs-page">' +
     renderSubBar('round/' + id, 'Round', 'Against your usual') +
-    '<div class="page-body rs-body">' +
+    '<div class="page-body rs-body">' + sampleBadge(ctx) +
       '<header class="rs-sub-head"><h1 class="serif">Against your usual</h1>' +
       '<p class="muted small">' + (recentOthers.length
         ? 'Today beside your previous ' + plural(recentOthers.length, 'tracked round') + ', both against ' + esc(ref.words) + '.'
@@ -1173,7 +1245,8 @@ export function renderRoundStory(root, ctx) {
   if (!entry) { go('rounds'); return; }
   // The release 3 pages read the 18-handicap facts (the story's own yardsticks come from againstHandicap()). 42.0.7 (item 16):
   // so does Against your usual, with the story's benchmark; ctx.ref (the Stats page's yardstick) is no longer read here.
-  const f18 = roundFacts(entry, 'h18', clubTotal);
+  const f18 = roundFacts(entry, 'h18', clubTotal, ctx.sample ? entry.playingHandicap : undefined);
+  f18.sample = !!ctx.sample;
   if (subview === 'story') { renderStoryCard(root, ctx, entry, f18, card || 1); return; }
   if (subview === 'holes') { renderHoleByHole(root, ctx, entry, f18); return; }
   if (subview === 'replay') { renderHoleShotReplay(root, ctx, entry, f18, holeNum || 1); return; }

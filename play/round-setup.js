@@ -1,17 +1,31 @@
-// Option B Dedicated Round Setup page (Release 45.12.13): matches Setup-Casual & Setup-Competition.
-import {teeReference} from './course.js?v=ux-r451213';
-import {esc, icon} from './ui.js?v=ux-r451213';
-import {defaultCardForTee, scoringCard, teeName, teeOffCardNote} from './tee-cards.js?v=ux-r451213';
-import {formatIndex, validIndex} from './whs.js?v=ux-r451213';
-import {handicapText} from './round-card.js?v=ux-r451213';
+// Unified Ready to play setup screen (Release 45.12.40 — Fix 1 & Fix 2).
+import {teeReference} from './course.js?v=ux-r451240';
+import {esc, icon, ordinal} from './ui.js?v=ux-r451240';
+import {defaultCardForTee, scoringCard, teeName, teeOffCardNote} from './tee-cards.js?v=ux-r451240';
+import {formatIndex, validIndex} from './whs.js?v=ux-r451240';
+import {handicapText} from './round-card.js?v=ux-r451240';
 
-function handicapSummary(setup) {
-  if (setup.needsHandicapConfirm) return 'Check handicap';
-  if (validIndex(setup.handicapIndex)) {
-    return 'Index ' + formatIndex(setup.handicapIndex) + (setup.handicap != null ? ' · Playing ' + handicapText(setup.handicap) : ' · Check tees');
+function handicapRowParts(setup, tee) {
+  if (setup.needsHandicapConfirm) {
+    return {title:'Handicap Index', detail:'Confirm before starting', action:'Check'};
   }
-  if (setup.handicap != null) return handicapText(setup.handicap);
-  return 'Add handicap';
+  if (validIndex(setup.handicapIndex)) {
+    const play = setup.handicap != null
+      ? 'Playing handicap ' + handicapText(setup.handicap) + ' off ' + teeName(tee)
+      : 'Check tees for playing handicap';
+    return {title:'Handicap Index ' + formatIndex(setup.handicapIndex), detail:play, action:'Edit'};
+  }
+  if (setup.handicap != null) {
+    return {title:'Playing handicap ' + handicapText(setup.handicap), detail:'Off ' + teeName(tee) + ' tees', action:'Edit'};
+  }
+  return {title:'Handicap Index', detail:setup.type === 'competition' ? 'Add for handicap scoring' : 'Optional for points', action:'Add'};
+}
+
+function actionRow(ic, title, detail, actionText, act, highlight = false) {
+  return '<button type="button" class="rs2-row rs2-row-stack' + (highlight ? ' rs2-row-warn' : '') + '" data-rs="' + act + '">' +
+    (ic ? '<span class="rs2-ic" aria-hidden="true">' + icon(ic) + '</span>' : '') +
+    '<span class="rs2-copy"><b>' + esc(title) + '</b>' + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</span>' +
+    '<span class="rs2-action">' + esc(actionText) + '<span class="rs2-chev" aria-hidden="true">' + icon('chevron') + '</span></span></button>';
 }
 
 function rowButton(ic, label, value, act) {
@@ -34,37 +48,48 @@ export function renderRoundSetup(root, ctx) {
   const comp = setup.type === 'competition';
   const tee = setup.tee || 'white';
   const card = scoringCard(setup.card ?? defaultCardForTee(tee));
-  const cardShort = card.id === 'women' ? "Women's" : "Men's";
+  const cardLabel = card.id === 'women' ? 'Women’s card' : 'Men’s card';
   const hole = setup.startHole || 1;
   const tracking = setup.tracking !== false;
-  const hcpText = handicapSummary(setup);
+  const style = !tracking ? 'score' : (!comp && caddieOn ? 'caddie' : 'shots');
+  const hcp = handicapRowParts(setup, tee);
   const teeNote = teeOffCardNote(tee, card.id);
   const estimate = teeReference(hole, tee);
-  // A setting redraws this whole screen. Keep focus on the same control and
-  // preserve the user's scroll position when it moves between saved states.
   const prior = root.dataset.page === 'round-setup' && root.contains(document.activeElement)
     ? document.activeElement?.closest('[data-rs]') : null;
   const scroll = root.scrollTop;
-  const optionsScroll = root.querySelector(".rs2-body")?.scrollTop ?? 0;
+  const optionsScroll = root.querySelector('.rs2-body')?.scrollTop ?? 0;
 
   root.dataset.page = 'round-setup';
   root.innerHTML = '<div class="rs2-page">' +
     '<header class="rs2-bar">' +
       '<button type="button" class="rs2-back" data-rs="back" aria-label="Back to Home">' + icon('left') + '</button>' +
-      '<h1>Round setup</h1>' +
+      '<h1>Ready to play</h1>' +
     '</header>' +
     '<div class="rs2-body">' +
-      '<div class="rs2-seg" role="group" aria-label="Round type">' +
-        '<button type="button" data-rs="type" data-val="casual" aria-pressed="' + String(!comp) + '">Casual</button>' +
-        '<button type="button" data-rs="type" data-val="competition" aria-pressed="' + String(comp) + '">Competition</button>' +
+      '<div class="rs2-type-wrap">' +
+        '<div class="rs2-seg" role="group" aria-label="Round type">' +
+          '<button type="button" data-rs="type" data-val="casual" aria-pressed="' + String(!comp) + '">Casual</button>' +
+          '<button type="button" data-rs="type" data-val="competition" aria-pressed="' + String(comp) + '">' + icon('lock') + '<span>Competition</span></button>' +
+        '</div>' +
+        (comp ? '<p class="rs2-comp-note">' + icon('lock') + '<span>Caddie and plays-like off in Competition.</span></p>' : '') +
+      '</div>' +
+      '<div class="rs2-style-wrap">' +
+        '<span class="rs2-kicker" id="rsStyleLbl">Play style</span>' +
+        '<div class="rs2-seg ' + (comp ? 'rs2-seg-2' : 'rs2-seg-3') + '" role="group" aria-labelledby="rsStyleLbl">' +
+          '<button type="button" data-rs="play-style" data-val="score" aria-pressed="' + String(style === 'score') + '">Score only</button>' +
+          '<button type="button" data-rs="play-style" data-val="shots" aria-pressed="' + String(style === 'shots') + '">Track shots</button>' +
+          (comp ? '' : '<button type="button" data-rs="play-style" data-val="caddie" aria-pressed="' + String(style === 'caddie') + '">Caddie as well</button>') +
+        '</div>' +
+        (!comp && style === 'caddie' && !personalCarries
+          ? '<button type="button" class="rs2-carries-link" data-rs="set-carries">Starts with sample carries · <b>Set my club distances ›</b></button>' : '') +
       '</div>' +
       '<section class="rs2-card" aria-label="Course and handicap">' +
         rowButton('tee', 'Tees', teeName(tee), 'tees') +
-        rowButton('card', 'Scorecard', cardShort, 'scorecard') +
         (teeNote ? '<button type="button" class="rs2-tee-note" data-rs="tees">' + esc(teeNote) + ' <b>Change tees</b></button>' : '') +
-        rowButton('flag', 'Starting hole', String(hole), 'start-hole') +
-        (estimate?.tag === 'estimated' ? '<p class="rs2-estimate">Estimated tee · Confirm today’s marker on the hole map.' + (estimate.note ? ' ' + esc(estimate.note) : '') + '</p>' : '') +
-        rowButton('handicap', 'Handicap', hcpText, 'handicap') +
+        rowButton('card', 'Scorecard', cardLabel, 'scorecard') +
+        actionRow('handicap', hcp.title, hcp.detail, hcp.action, 'handicap', !!setup.needsHandicapConfirm) +
+        rowButton('flag', 'Starting hole', ordinal(hole), 'start-hole') +
         '<div class="rs2-row rs2-row-static">' +
           '<span class="rs2-ic" aria-hidden="true">' + icon('landing') + '</span>' +
           '<span class="rs2-lbl">Distances</span>' +
@@ -73,26 +98,19 @@ export function renderRoundSetup(root, ctx) {
             '<button type="button" data-rs="unit" data-val="yd" aria-pressed="' + String(unit === 'yd') + '">Yards</button>' +
           '</div>' +
         '</div>' +
+        toggleRow('gps', 'Live GPS', gpsOn ? 'Uses your location with permission.' : 'Off · Place your ball on the map.', 'toggle-gps', gpsOn) +
       '</section>' +
-      '<section class="rs2-card" aria-label="On-course features">' +
-        '<div class="rs2-recording"><b>How do you want to play?</b><div class="rs2-seg" role="group" aria-label="Round recording"><button type="button" data-rs="tracking" data-val="score" aria-pressed="' + String(!tracking) + '">Score only</button><button type="button" data-rs="tracking" data-val="shots" aria-pressed="' + String(tracking) + '">Track shots</button></div><small>' + (tracking ? 'Record clubs and landings for personal insights.' : 'Just your score and optional putts. Quick and simple.') + '</small></div>' +
-        (comp
-          ? toggleRow('gps', 'Live GPS', gpsOn ? 'Uses your location with permission.' : 'Off. Place your ball on the map.', 'toggle-gps', gpsOn) +
-            '<div class="rs2-locked-row">' +
-              '<span class="rs2-ic" aria-hidden="true">' + icon('lock') + '</span>' +
-              '<span class="rs2-copy"><b>Caddie and plays-like</b><small>Not available in a competition round.</small></span>' +
-            '</div>'
-          : toggleRow('caddie', 'Caddie', 'Suggests a club and where to aim.', 'toggle-caddie', caddieOn, 'rs2-ic-violet') + (caddieOn && !personalCarries ? '<div class="rs2-estimate"><p>Advice starts with sample distances until you enter your own.</p><button type="button" class="btn btn-line wide" data-rs="set-carries">Set my club distances</button></div>' : '') +
-            toggleRow('gps', 'Live GPS', gpsOn ? 'Uses your location with permission.' : 'Off. Place your ball on the map.', 'toggle-gps', gpsOn)) +
-      '</section>' +
+      (estimate?.tag === 'estimated'
+        ? '<p class="rs2-amber-note">Estimated tee · Check today’s marker on the map.</p>' : '') +
     '</div>' +
     '<div class="rs2-foot">' +
       '<button type="button" class="rs2-start" data-rs="start">' +
-        (setup.needsHandicapConfirm ? '' : icon('flag')) + (setup.needsHandicapConfirm ? 'Check handicap' : 'Start round · Hole ' + esc(hole)) + '</button>' +
+        (setup.needsHandicapConfirm ? '' : icon('flag')) +
+        (setup.needsHandicapConfirm ? 'Check handicap' : 'Tee off on the ' + ordinal(hole)) + '</button>' +
     '</div>' +
   '</div>';
 
-  root.querySelector(".rs2-body").scrollTop = optionsScroll;
+  root.querySelector('.rs2-body').scrollTop = optionsScroll;
   if (prior) {
     root.scrollTop = scroll;
     const match = [...root.querySelectorAll('[data-rs]')].find(button =>

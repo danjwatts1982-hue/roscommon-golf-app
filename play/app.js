@@ -1,73 +1,75 @@
-import {plannerHazard} from './planner-hazard.js?v=ux-r451213';
-import {loadGreenSlope, drawGreenSlice3D, drawElevationSlice, computeApproachZones} from './green-slope.js?v=ux-r451213';
-import {createShotTracer} from './shot-tracer.js?v=ux-r451213';
-import {computeDecadeTee, computeDecadeApproach} from './decade-tee.js?v=ux-r451213';
-import './guide/terrain/hole-ranges.js?v=ux-r451213';
-import {calculateHandicap, formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451213';
-import {openHomeSetup, setupTracking} from './home-setup.js?v=ux-r451213';
-import {TEE_COLORS, teeName, defaultCardForTee, resolveRoundCard, scoringCard, teeChoices, teeOffCardNote} from './tee-cards.js?v=ux-r451213';
-import {handicapText, roundCardHole} from './round-card.js?v=ux-r451213';
-import {openTeeEditor} from './tee-editor.js?v=ux-r451213';
-import {openGreenEditor, openPuttingGreen, pinSheetOrigins} from './green-editor.js?v=ux-r451213';
-import {showShotAids, holeFeatures, featureName, viewName, showMapTools} from './trial-view.js?v=ux-r451213';
-import {HOLES, closestBoundaryPoint, renderMap, redrawMap, clearSatelliteCache, distanceYards, greenDistanceArcs, lieAt, onGreen, greenEdgesOnLine, recordedPuttStart, zoomLevel, terrainRotated, resetTerrainOrbit, setTerrainFlyoverPose, resetZoom, zoomBy, frameView, screenOf, terrainViewFrame} from './map.js?v=ux-r451213';
-import {getSatelliteStatus, getGoogleTilesKey, clearGoogleTilesKey, testGoogleKey} from './satellite-provider.js?v=ux-r451213';
-import {createRoundBook, roundProgress, playOrder, holeDone, holeStatus} from './rounds-book.js?v=ux-r451213';
-import {createBag, sampleBagCarries} from './bag.js?v=ux-r451213';
-import {createGolfLocation, createTeeLocationHandoff, fixAwayFromHole, positionOnHole} from './golf-location.js?v=ux-r451213';
-import {createSheets, undoDeleteLabel} from './sheets.js?v=ux-r451213';
-import {HOLE_NUMBERS, FRONT_NINE, BACK_NINE, isFrontNine, hasPlayViews, isPar3Trial, hasClubPatterns, isPilotHole, yardageHazards, ordinal, activeTee, setActiveTee, teeReference, teeTrusted, teeAssumed, teeTag, teeMark, markTee, removeTeeMark, restoreTeeMark, metresBetween, marksText, unmarkedTees} from './course.js?v=ux-r451213';
-import {$, esc, icon, openSheet, closeSheet, sheetOpen, sheetLayer, ask, toast, scoreName, plural, yardsIn, dayText} from './ui.js?v=ux-r451213';
-import {renderHome, updateHomeWeather, previewHtml, VERSION} from './home.js?v=ux-r451213';
-import {renderRoundSetup} from './round-setup.js?v=ux-r451213';
-import {renderImprove, practiceBenchmark} from './improve.js?v=ux-r451213';
-import {testCase,deviceStorage, phoneTrialHole, memoryStorage, clubhouseTrial, approachTrial, studioTrial} from './device-storage.js?v=ux-r451213';
-import {activePlayer, BACKUP_KEYS, BOOK_KEY, COURSE_KEYS, MEMBER_KEY, playerStorage, PROFILE_KEY, updatePlayer, withProfileChange} from './player-store.js?v=ux-r451213';
-import {earlierRoundRecovery} from './earlier-rounds.js?v=ux-r451213';
-import {backupDrills, backupFileName, readPlayerBackup, restorePlayerBackup} from './player-backup.js?v=ux-r451213';
-import {createPreviewLocation} from './preview-location.js?v=ux-r451213';
-import {renderHoleReplay} from './hole-replay.js?v=ux-r451213';
-import {renderBag, renderClub, bagSeed, primeSeed} from './bagview.js?v=ux-r451213';
-import {renderRounds, renderRound, renderStats, renderGained, renderHow, renderApproach, renderSampleGaps} from './lookback.js?v=ux-r451213';
-import {renderPlayLike} from './play-like.js?v=ux-r451213';
-import {renderRoundStory} from './round-story.js?v=ux-r451213';
-import {renderCalmDistances} from './calm-distances.js?v=ux-r451213';
-import {teeGainZone, MIN_GAIN_ZONE_SHOTS, renderGainZonePage, gainBarHtml, GAIN_AREA_NAME, holeTeeHistory, teeShotAims, teeShotEvidence, ON_AIM_YD} from './gain-zone.js?v=ux-r451213';
-import {createCourseProfile, personalClubReferences} from './course-profile.js?v=ux-r451213';
-import {clubPatterns} from './iron-pattern-data.js?v=ux-r451213';
-import {renderClubPattern} from './iron-pattern-view.js?v=ux-r451213';
-import {roundSheetHtml, recapHtml, recapTitle, cardHtml, cardPageHtml, fullCardHtml, finishHtml, draftFor, bagSheetHtml, statsSheetHtml} from './roundviews.js?v=ux-r451213';
-import {planningBenchmark, roundFacts, holeFacts, statsFor, setHandicapSource, handicapFor, strokesOn as shotsReceived} from './facts.js?v=ux-r451213';
-import {fetchWind, windText, playsLike, bearingDeg, compass, REFERENCE_TEMP_C, groundComplete, groundState, whenGroundComplete, crosswind} from './wind.js?v=ux-r451213';
-import {ensureSurveyGround} from './survey-ground.js?v=ux-r451213';
-import {weatherAppearance} from './weather-icons.js?v=ux-r451213';
-import {teePlanSheetHtml} from './tee-plan-sheet.js?v=ux-r451213';
-import {teePlan, boundaries, moveBoundary, plannedTotalYd, hazardOnRoll, classify as planLie} from './teeplan.js?v=ux-r451213';
-import {groundLegAction, groundPlanRows} from './ground-legs.js?v=ux-r451213';
-import {targetCrosshair, targetStripHtml, compactTargetHtml, caddieAimRow, caddieLineHtml, aimLineButton, fitTargetStrip, banterLine, BANTER_FROM_YARDS, ownTargetHtml, crossNoteHtml} from './target-strip.js?v=ux-r451213';
-import {caddieCardHtml, conditionsLine, clubWords, betweenClubsHtml, crosswindText, planBasisHtml, clubBasisLabel, distanceBasisText, closeCallText, planModelText, holePlanWords} from './caddie-card.js?v=ux-r451213';
-import {holeName, metaLine, centreWords, actionLines, playsWords, gpsWarning, alertIcon, fitText} from './glance-hud.js?v=ux-r451213';
-import {firstScreenEngine, firstScreenLib, caddie, caddieOrigin, groundMeasurementAim, asPlayed, playsFactor, nextLegs, nextClub, scoreAt, greenZones, targetShotPattern, caddieShotPattern} from './caddie.js?v=ux-r451213';
+import {openReview20} from './shot-review.js?v=ux-r451240';
+let pendingReview20=null;
+import {plannerHazard} from './planner-hazard.js?v=ux-r451240';
+import {loadGreenSlope, drawGreenSlice3D, drawElevationSlice, computeApproachZones} from './green-slope.js?v=ux-r451240';
+import {createShotTracer} from './shot-tracer.js?v=ux-r451240';
+import {computeDecadeTee, computeDecadeApproach} from './decade-tee.js?v=ux-r451240';
+import './guide/terrain/hole-ranges.js?v=ux-r451240';
+import {calculateHandicap, formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451240';
+import {openHomeSetup, setupTracking} from './home-setup.js?v=ux-r451240';
+import {TEE_COLORS, teeName, defaultCardForTee, resolveRoundCard, scoringCard, teeChoices, teeOffCardNote} from './tee-cards.js?v=ux-r451240';
+import {handicapText, roundCardHole} from './round-card.js?v=ux-r451240';
+import {openTeeEditor} from './tee-editor.js?v=ux-r451240';
+import {openGreenEditor, openPuttingGreen, pinSheetOrigins} from './green-editor.js?v=ux-r451240';
+import {showShotAids, holeFeatures, featureName, viewName, showMapTools} from './trial-view.js?v=ux-r451240';
+import {HOLES, closestBoundaryPoint, renderMap, redrawMap, leavePlayMaps, clearSatelliteCache, distanceYards, greenDistanceArcs, lieAt, onGreen, greenEdgesOnLine, recordedPuttStart, zoomLevel, terrainRotated, resetTerrainOrbit, setTerrainFlyoverPose, resetZoom, zoomBy, frameView, screenOf, terrainViewFrame} from './map.js?v=ux-r451240';
+import {getSatelliteStatus, getGoogleTilesKey, clearGoogleTilesKey, testGoogleKey} from './satellite-provider.js?v=ux-r451240';
+import {createRoundBook, roundProgress, playOrder, holeDone, holeStatus} from './rounds-book.js?v=ux-r451240';
+import {createBag, sampleBagCarries} from './bag.js?v=ux-r451240';
+import {createGolfLocation, createTeeLocationHandoff, fixAwayFromHole, positionOnHole} from './golf-location.js?v=ux-r451240';
+import {createSheets, undoDeleteLabel} from './sheets.js?v=ux-r451240';
+import {HOLE_NUMBERS, FRONT_NINE, BACK_NINE, isFrontNine, hasPlayViews, isPar3Trial, hasClubPatterns, isPilotHole, yardageHazards, ordinal, activeTee, setActiveTee, teeReference, teeTrusted, teeAssumed, teeTag, teeMark, markTee, removeTeeMark, restoreTeeMark, metresBetween, marksText, unmarkedTees} from './course.js?v=ux-r451240';
+import {$, esc, icon, openSheet, closeSheet, sheetOpen, sheetLayer, ask, toast, dismissToast, scoreName, plural, yardsIn, dayText} from './ui.js?v=ux-r451240';
+import {renderHome, updateHomeWeather, previewHtml, VERSION} from './home.js?v=ux-r451240';
+import {renderRoundSetup} from './round-setup.js?v=ux-r451240';
+import {renderImprove, practiceBenchmark} from './improve.js?v=ux-r451240';
+import {testCase,deviceStorage, phoneTrialHole, memoryStorage, clubhouseTrial, approachTrial, studioTrial} from './device-storage.js?v=ux-r451240';
+import {activePlayer, BACKUP_KEYS, BOOK_KEY, COURSE_KEYS, MEMBER_KEY, playerStorage, PROFILE_KEY, updatePlayer, withProfileChange} from './player-store.js?v=ux-r451240';
+import {earlierRoundRecovery} from './earlier-rounds.js?v=ux-r451240';
+import {backupDrills, backupFileName, readPlayerBackup, restorePlayerBackup} from './player-backup.js?v=ux-r451240';
+import {createPreviewLocation} from './preview-location.js?v=ux-r451240';
+import {renderHoleReplay} from './hole-replay.js?v=ux-r451240';
+import {renderBag, renderClub, bagSeed, primeSeed} from './bagview.js?v=ux-r451240';
+import {renderRounds, renderRound, renderStats, renderGained, renderHow, renderApproach, renderSampleGaps} from './lookback.js?v=ux-r451240';
+import {renderPlayLike} from './play-like.js?v=ux-r451240';
+import {renderRoundStory} from './round-story.js?v=ux-r451240';
+import {renderCalmDistances} from './calm-distances.js?v=ux-r451240';
+import {teeGainZone, MIN_GAIN_ZONE_SHOTS, renderGainZonePage, gainBarHtml, GAIN_AREA_NAME, holeTeeHistory, teeShotAims, teeShotEvidence, ON_AIM_YD} from './gain-zone.js?v=ux-r451240';
+import {createCourseProfile, personalClubReferences} from './course-profile.js?v=ux-r451240';
+import {clubPatterns} from './iron-pattern-data.js?v=ux-r451240';
+import {renderClubPattern} from './iron-pattern-view.js?v=ux-r451240';
+import {roundSheetHtml, recapHtml, recapTitle, cardHtml, cardPageHtml, fullCardHtml, finishHtml, draftFor, bagSheetHtml, statsSheetHtml} from './roundviews.js?v=ux-r451240';
+import {planningBenchmark, roundFacts, holeFacts, statsFor, setHandicapSource, handicapFor, strokesOn as shotsReceived} from './facts.js?v=ux-r451240';
+import {fetchWind, WEATHER_STEP, windText, playsLike, bearingDeg, compass, REFERENCE_TEMP_C, groundComplete, groundState, whenGroundComplete, crosswind} from './wind.js?v=ux-r451240';
+import {ensureSurveyGround} from './survey-ground.js?v=ux-r451240';
+import {weatherAppearance} from './weather-icons.js?v=ux-r451240';
+import {teePlanSheetHtml} from './tee-plan-sheet.js?v=ux-r451240';
+import {teePlan, boundaries, moveBoundary, plannedTotalYd, hazardOnRoll, classify as planLie} from './teeplan.js?v=ux-r451240';
+import {groundLegAction, groundPlanRows} from './ground-legs.js?v=ux-r451240';
+import {targetCrosshair, targetStripHtml, compactTargetHtml, caddieAimRow, caddieLineHtml, aimLineButton, fitTargetStrip, banterLine, BANTER_FROM_YARDS, ownTargetHtml, crossNoteHtml} from './target-strip.js?v=ux-r451240';
+import {caddieCardHtml, conditionsLine, clubWords, betweenClubsHtml, crosswindText, planBasisHtml, clubBasisLabel, distanceBasisText, closeCallText, planModelText, holePlanWords} from './caddie-card.js?v=ux-r451240';
+import {holeName, metaLine, centreWords, actionLines, playsWords, gpsWarning, alertIcon, fitText} from './glance-hud.js?v=ux-r451240';
+import {firstScreenEngine, firstScreenLib, caddie, caddieOrigin, groundMeasurementAim, asPlayed, playsFactor, nextLegs, nextClub, scoreAt, greenZones, targetShotPattern, caddieShotPattern} from './caddie.js?v=ux-r451240';
 // Release 2 "Thumb": new behaviour lives in modules owned by other packages; app.js only calls them (release2-plan 5a).
-import {createStrip, familyWord} from './strip.js?v=ux-r451213';
-import {openViewSheet} from './view-sheet.js?v=ux-r451213';
-import {openFixShot, openForgotShot} from './fix-sheet.js?v=ux-r451213';
-import {comfortLevel, comfortPrefs, comfortSheetHtml, comfortName} from './comfort.js?v=ux-r451213';
-import {renderFirstRun} from './first-run.js?v=ux-r451213';
-import {honoursFor} from './honours.js?v=ux-r451213';
-import {estimateForgottenStart} from './shot-estimate.js?v=ux-r451213';
+import {createStrip, familyWord} from './strip.js?v=ux-r451240';
+import {openViewSheet} from './view-sheet.js?v=ux-r451240';
+import {openFixShot, openForgotShot} from './fix-sheet.js?v=ux-r451240';
+import {comfortLevel, comfortPrefs, comfortSheetHtml, comfortName} from './comfort.js?v=ux-r451240';
+import {renderFirstRun} from './first-run.js?v=ux-r451240';
+import {honoursFor} from './honours.js?v=ux-r451240';
+import {estimateForgottenStart} from './shot-estimate.js?v=ux-r451240';
 // Release 3 "Belong": new behaviour lives in modules owned by packages B, C and D; app.js only calls them (release3-plan 5a).
-import {readTextSize, setTextSize, readLook, setLook, zoomSupported, applyLooks} from './looks.js?v=ux-r451213';
-import {canSpeak, say, canBuzz, buzz} from './phone-feedback.js?v=ux-r451213';
-import {makeShareCard, shareCard} from './share-card.js?v=ux-r451213';
-import {renderClubsLater} from './clubs-later.js?v=ux-r451213';
-import {renderMakeItYours} from './make-it-yours.js?v=ux-r451213';
-import {renderCourse, renderYardagePage} from './course-pages.js?v=ux-r451213';
+import {readTextSize, setTextSize, readLook, setLook, zoomSupported, applyLooks} from './looks.js?v=ux-r451240';
+import {canSpeak, say, canBuzz, buzz} from './phone-feedback.js?v=ux-r451240';
+import {makeShareCard, shareCard} from './share-card.js?v=ux-r451240';
+import {renderClubsLater} from './clubs-later.js?v=ux-r451240';
+import {renderMakeItYours} from './make-it-yours.js?v=ux-r451240';
+import {renderCourse, renderYardagePage} from './course-pages.js?v=ux-r451240';
 // Modules that already exist and gain exports in release 3 are also read through a namespace (the same module instance),
 // so a missing export is undefined, not a load error, while its owner is still writing it. Called with ?.() below.
-import * as honoursR3 from './honours.js?v=ux-r451213';
-import * as viewsR3 from './roundviews.js?v=ux-r451213';
-import * as storyFactsR3 from './story-facts.js?v=ux-r451213';
+import * as honoursR3 from './honours.js?v=ux-r451240';
+import * as viewsR3 from './roundviews.js?v=ux-r451240';
+import * as storyFactsR3 from './story-facts.js?v=ux-r451240';
 
 // Release 2: the strip (play/strip.js) draws the bar. No timers: it stays until the golfer's next action (plan item 2).
 // Created first, so render() can ask what it shows however early it runs. The hooks only run when a strip is shown or hidden.
@@ -270,7 +272,7 @@ const previewLocation = phonePreview ? createPreviewLocation(HOLES[phonePreview]
   return shot?.end || round.teeStart(phonePreview) || HOLES[phonePreview].tee;
 }) : null;
 let exploringPilot = false;
-const book = createRoundBook({storage, sessionStorage:session, yardsBetween: distanceYards, lieAt, onStorageStatus: queueRoundSaveStatus});
+const book = createRoundBook({storage, sessionStorage:session, yardsBetween: distanceYards, lieAt, onStorageStatus: queueRoundSaveStatus, holdSync: () => !!(sheetOpen() || document.querySelector('dialog[open]'))});
 function queueRoundSaveStatus(problem) {
   if (problem === false) lastBookWrite = Date.now();
   // Initialization can write the default round before the book is assigned.
@@ -285,6 +287,21 @@ let savePanelObserver;
 function sizeSavePanel() {
   const panel = $('roundStorageWarning');
   document.body.style.setProperty('--save-panel-height', (panel?.offsetHeight || 0) + 'px');
+}
+async function confirmReloadLatest() {
+  const ok = await ask(
+    'Keep your unsaved scores?',
+    'Reloading will discard your unsaved changes. Download a backup first to keep a separate copy — backups do not automatically combine two scorecards.',
+    [
+      {label:'Keep open', value:false, primary:true},
+      {label:'Reload latest', value:true}
+    ]
+  );
+  if (ok === true) {
+    window.removeEventListener('beforeunload', warnBeforeLeaving);
+    leaveWarningOn = false;
+    location.reload();
+  }
 }
 function refreshRoundSaveStatus() {
   const panel = $('roundStorageWarning');
@@ -326,11 +343,15 @@ function refreshRoundSaveStatus() {
     };
     return;
   }
-  const warning = book.hasUnsavedChanges ? 'Round unsaved' : 'Bag edits unsaved';
-  const heading = panel.dataset.retry ? 'Still unsaved' : warning;
+  const conflict = book.hasUnsavedChanges && book.saveFailureReason === 'conflict';
+  const warning = conflict ? 'Updated in another tab' : book.hasUnsavedChanges ? 'Round unsaved' : 'Bag edits unsaved';
+  const heading = !conflict && panel.dataset.retry ? 'Still unsaved' : warning;
   if (titleEl && titleEl.textContent !== heading) titleEl.textContent = heading;
-  const prompt = panel.dataset.retry
-    ? 'Keep this tab open. Back up or free space.' : 'Keep this tab open.';
+  const prompt = conflict
+    ? 'Keep this tab open. Download a backup to keep a separate copy (backups do not merge two scorecards), then reload.'
+    : panel.dataset.retry
+      ? 'Keep this tab open. Download a backup before leaving, or free space and retry.'
+      : 'Keep this tab open. Download a backup before leaving.';
   if (subEl && subEl.textContent !== prompt) subEl.textContent = prompt;
   if (recovered) {
     for (const id of ['shotLandingStatus','savedScoreStatus']) {
@@ -342,14 +363,19 @@ function refreshRoundSaveStatus() {
     toast('Changes saved to this device');
   }
   if (exportBtn && exportBtn.textContent !== 'Download backup') exportBtn.textContent = 'Download backup';
-  if (retryBtn && retryBtn.textContent !== 'Retry save') retryBtn.textContent = 'Retry save';
+  const secondaryLabel = conflict ? 'Reload latest' : 'Retry save';
+  if (retryBtn && retryBtn.textContent !== secondaryLabel) retryBtn.textContent = secondaryLabel;
   if (unsaved !== leaveWarningOn) {
     leaveWarningOn = unsaved;
     if (unsaved) window.addEventListener('beforeunload', warnBeforeLeaving);
     else window.removeEventListener('beforeunload', warnBeforeLeaving);
   }
   exportBtn.onclick = () => saveBackupFile();
-  retryBtn.onclick = () => {
+  retryBtn.onclick = async () => {
+    if (book.hasUnsavedChanges && book.saveFailureReason === 'conflict') {
+      await confirmReloadLatest();
+      return;
+    }
     const okBook = !book.hasUnsavedChanges || book.retrySave();
     const okBag = !bag.hasUnsavedChanges || bag.retrySave();
     if (!okBook || !okBag) panel.dataset.retry = '1';
@@ -377,6 +403,7 @@ function setMapFocus(selected) {
 }
 // Earlier rounds can still read their dated manual playing handicap.
 const forecastRequests = new Map(), forecastAttempts = new Map();
+let forecastController = null;
 // 42.0.9 (item 1(b)): what the plan still waits for (planInputsReady, below): the TrackMan file, and one render per pending input.
 let bagSeedSettled = false;
 const planWaits = new Set();
@@ -486,7 +513,7 @@ function homePicker(kind, starting = false) {
     saveHomeChoice(patch);
     if (kind === 'tees' && patch.tee && !phonePreview) savePrefs({tee:patch.tee});
     if (kind === 'handicap') rememberCard(patch.card);
-    if (route === 'home' || route === 'round-setup') displayPage();
+    if (route === 'home' || route === 'round-setup' || route === 'setup') displayPage();
     else if (starting) go('home');
     if (starting) $('pageRoot').querySelector('[data-home="start"]')?.focus();
   }});
@@ -809,6 +836,7 @@ const undoable = (message, label = 'Undo') => showBar({title: message, buttons: 
 
 // ---- The top bar says what its numbers are. A distance is live only from a fix taken now. ----
 const GOOD_M = 10, WEAK_AFTER_MS = 60000, FRESH_MS = 5000, SOLID = ['good', 'fair', 'placed', 'practice'];
+let playerSuspended = document.hidden, wakeGeneration = 0, suspendedGPS = null;
 let lastGood = null, resumeAt = 0, geoPermission = 'unknown', gpsStoppedByGolfer = false;
 let gpsRequest = null;
 const teeLocation = createTeeLocationHandoff();
@@ -960,7 +988,7 @@ function previousGreenForFix(fix) {
   return validPos(point) && onGreen(previous, point) ? previous : null;
 }
 function wind() {
-  return round.state.wind || null;
+  return counting() ? null : round.state.wind || null;
 }
 // ---- Today's pin: set by eye on a close view of the green. It holds for that hole the rest of the day, on this phone only. ----
 const dayKey = (date = Date.now()) => { const d = new Date(date); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -1404,6 +1432,7 @@ function renderHud(liveSignal = signal()) {
   if ($('dockPrev')) { $('dockPrev').disabled = o[i - 1] == null; $('dockPrev').setAttribute('aria-label', o[i - 1] == null ? 'Previous hole' : 'Previous hole, the ' + ordinal(o[i - 1])); }
   if ($('dockNext')) { $('dockNext').disabled = o[i + 1] == null; $('dockNext').setAttribute('aria-label', o[i + 1] == null ? 'Next hole' : 'Next hole, the ' + ordinal(o[i + 1])); }
   $('editBanner').hidden = !book.isEditing;
+
   return liveSignal;
 }
 
@@ -1427,7 +1456,7 @@ function planInputsReady(hole = n()) {
   if (!groundComplete(hole)) { ready = false; renderWhenSettled('ground:' + hole, whenGroundComplete(hole)); }
   // The TrackMan file's own read renders the hole screen when it lands (trackManReady, below).
   if (!bagSeedSettled) ready = false;
-  const forecast = book.current ? forecastRequests.get(book.current.id) : null;
+  const forecast = !counting() && !wind() && book.current ? forecastRequests.get(book.current.id) : null;
   if (forecast) { ready = false; renderWhenSettled('forecast', forecast); }
   return ready;
 }
@@ -3267,22 +3296,53 @@ function needsGreenScoreCheck(hole, number) {
 }
 // Preserve unsaved green inputs across a club-only correction. Ignore club
 // metadata but invalidate the draft if any position, score or stroke changes.
-let pendingGreenReturn=null;
-function greenContext43(h){
- return JSON.stringify(h,(k,v)=>['club','clubSource'].includes(k)?undefined:v)
+function greenContext43(h) {
+  // A club correction also drops the old forecast and can supersede an accepted aim.
+  return JSON.stringify({...h, shots:h.shots.map(({club, clubSource, aimSource, forecast, ...shot}) => shot)});
+}
+function directMissedShotFromGreen(hole, h) {
+  if (!canInsertFromShotPanel() || !h || holeDone(h)) return null;
+  const par = cardHole(hole)?.par || 4;
+  if (h.shots.length === 1 && par >= 4) return {afterId:h.shots[0].id, sub:'Place the missing approach'};
+  if (h.shots.length === 0) return {afterId:null, sub:'Place the missing tee shot'};
+  return null;
+}
+function returnToPuttingGreen(back) {
+  if (!back || shotReview || route !== 'play' || back.hole !== n() || back.roundId !== book.current?.id) return false;
+  const h = round.hole();
+  if (holeDone(h)) return false;
+  const d = back.draft || {};
+  const rawBall = back.ball || d.ball || h.puttStart || h.shots.at(-1)?.end || null;
+  const ball = validPos(rawBall) && onGreen(n(), rawBall) ? rawBall : null;
+  if (!back.editor && !ball) return false;
+  const preserved = {
+    ball,
+    pin: d.pin ?? savedPin(),
+    putts: Number.isInteger(d.putts) ? d.putts : null,
+    firstPuttFt: d.firstPuttFt ?? null,
+    puttDistancesFt: Array.isArray(d.puttDistancesFt) ? d.puttDistancesFt.slice() : null,
+    paces: d.paces ?? null,
+    startedPuttingHere: !!d.startedPuttingHere
+  };
+  hideBar();
+  render();
+  if (back.editor) openFirstGreen(back.opener, {...preserved, hole:n(), roundId:back.roundId, original:JSON.stringify(h)});
+  else showPuttingGreen(back.opener, ball, {resumeDraft:preserved});
+  return true;
 }
 function showPuttingGreen(opener, ball, {initialPutts = null, resumeDraft = null} = {}) {
   if (sheetOpen() === 'putting-green') { closeSheet('dismiss'); return; }
   if (!ball || route !== 'play') return;
+  hideBar();
   const hole = n(), roundId = book.current.id, h = round.hole(), original = JSON.stringify(h);
   const last = h.shots.at(-1), strokes = trackedGreenStrokes(h) ?? 0;
   const fromCard = sheetOpen() === 'card' && cardDraft?.hole === hole ? cardDraft : null;
   if (fromCard) cardBeforePin = {roundId, draft:fromCard, record:cardRecord(hole)};
   firstShotPanel = null;
   let scored = false;
-  // Release 2 item 3 (J3-4, J9-5): one question, "How many putts?", with Picked up, Add a penalty, Fix a shot and the save
-  // that moves on ("Save hole · go to the 2nd"; the last hole: "Save hole · end round").
+  // Release 45.12.40: show the score and destination ("Save 4 · Hole 2" / "Save 4 · Finish round") in both Casual and Competition.
   const next = nextInOrder(hole), live = isCourse() && !book.isEditing && !phonePreview;
+  const missed = live ? directMissedShotFromGreen(hole, h) : null;
   const hcp = handicapFor(book.current), received = Number.isInteger(hcp) ? shotsReceived(hcp, cardHole(hole).index) : null;
   openPuttingGreen({
     focusPutting:isPilotHole(hole) && casual() && mapFocusSelected(),
@@ -3291,7 +3351,7 @@ function showPuttingGreen(opener, ball, {initialPutts = null, resumeDraft = null
     firstPuttFt:h.firstPuttFt ?? null, puttDistancesFt:h.puttDistancesFt ?? null, resumeDraft,
     unit, opener, pinForThird:which => thirdPoint(hole, which), requireScoreCheck:needsGreenScoreCheck(h, hole),
     ...(live ? {
-      saveLabel: counting() ? 'Save SCORE · ' + (next ? 'Hole ' + next : 'Finish round') : next ? 'Save hole · go to the ' + ordinal(next) : 'Save hole · end round',
+      saveLabel: 'Save SCORE · ' + (next ? 'Hole ' + next : 'Finish round'),
       received,
       onNotOnGreen() {
         puttsLatch.add(puttsLatchKey());
@@ -3309,9 +3369,18 @@ function showPuttingGreen(opener, ball, {initialPutts = null, resumeDraft = null
       onAddPenalty({putts = null} = {}) { addPenaltyFromGreen(hole, roundId, putts); },
       onFixShot(draft) {
         if (n()!==hole || book.current.id!==roundId) return;
-        pendingGreenReturn={hole,roundId,context:greenContext43(h),draft,ball,opener};
-        openFirstShotPanel()
-      }
+        openFirstShotPanel(null, {greenReturn:{hole, roundId, context:greenContext43(h), draft, ball, opener}});
+      },
+      ...(missed ? {
+        missedShotSub: missed.sub,
+        onAddMissedShot(draft) {
+          if (n()!==hole || book.current.id!==roundId) return;
+          chooseShotPlacement({type:'insert', origin:'fairway', afterId:missed.afterId, roundId, hole,
+            originalHole:JSON.stringify(round.hole()),
+            greenReturn:{hole, roundId, context:greenContext43(h), draft, ball, opener},
+            fromGreen:true});
+        }
+      } : {})
     } : {}),
     onSave(draft) {
       if (n() !== hole || book.current.id !== roundId || JSON.stringify(round.hole()) !== original) return 'This hole has changed. Close the green and reopen it.';
@@ -3460,10 +3529,11 @@ function openFirstGreen(opener = $('hudNums'), initial = {}, returnToStory = fal
   const livePutting = quickPutting && isCourse() && initial.startedPuttingHere;
   let justScored = false, changed = false;
   const wrap = draft => ({...draft, hole, roundId, original});
-  // Release 2 item 3 (C4): the green editor's quick putting panel asks the same as the putts sheet on a hole in play.
+  // Release 45.12.40: unified score-on-save label and contextual direct missed-shot placement.
   const nextHole = nextInOrder(hole), puttingPanel = quickPutting && isCourse() && hole === n() && !startedLocalReview && !phonePreview && !practicePutting;
+  const missedEditor = puttingPanel ? directMissedShotFromGreen(hole, h) : null;
   const putting = puttingPanel ? {
-    saveLabel: counting() ? 'Save SCORE · ' + (nextHole ? 'Hole ' + nextHole : 'Finish round') : nextHole ? 'Save hole · go to the ' + ordinal(nextHole) : 'Save hole · end round',
+    saveLabel: 'Save SCORE · ' + (nextHole ? 'Hole ' + nextHole : 'Finish round'),
     onNotOnGreen() { puttsLatch.add(puttsLatchKey()); render(); },
     onPickedUp({putts = null} = {}) {
       if (n() !== hole || book.current.id !== roundId || JSON.stringify(round.hole()) !== original) return 'This hole has changed. Close the green and reopen it.';
@@ -3472,7 +3542,20 @@ function openFirstGreen(opener = $('hudNums'), initial = {}, returnToStory = fal
       return true;
     },
     onAddPenalty({putts = null} = {}) { addPenaltyFromGreen(hole, roundId, putts); },
-    onFixShot() { if (n() === hole && book.current.id === roundId) openFirstShotPanel(); }
+    onFixShot(draft) {
+      if (n() !== hole || book.current.id !== roundId) return;
+      openFirstShotPanel(null, {greenReturn:{hole, roundId, context:greenContext43(h), draft, opener, editor:true}});
+    },
+    ...(missedEditor ? {
+      missedShotSub: missedEditor.sub,
+      onAddMissedShot(draft) {
+        if (n() !== hole || book.current.id !== roundId) return;
+        chooseShotPlacement({type:'insert', origin:'fairway', afterId:missedEditor.afterId, roundId, hole,
+          originalHole:JSON.stringify(round.hole()),
+          greenReturn:{hole, roundId, context:greenContext43(h), draft, opener, editor:true},
+          fromGreen:true});
+      }
+    } : {})
   } : {};
   openGreenEditor({
     ...putting,
@@ -3823,9 +3906,15 @@ function finishShotPlacement(point) {
   else if (op.origin === 'fairway') {
     if (op.hole !== n() || op.roundId !== book.current.id) return;
     if (point && op.originalHole === JSON.stringify(round.hole())) {
-      sheets.draftNewShot({pos:point, lie:nearestLie(point), afterId:op.afterId, drop:!!op.drop, onReturn:openFirstShotPanel});
+      const afterDraft = id => {
+        if (op.fromGreen && op.greenReturn && returnToPuttingGreen(op.greenReturn)) return;
+        openFirstShotPanel(id || null, {greenReturn: op.greenReturn});
+      };
+      sheets.draftNewShot({pos:point, lie:nearestLie(point), afterId:op.afterId, drop:!!op.drop, silent:!!op.fromGreen, onReturn:afterDraft});
+    } else if (op.fromGreen && op.greenReturn && returnToPuttingGreen(op.greenReturn)) {
+      if (point) toast('The shot list changed. Choose where to add the shot again.');
     } else {
-      openFirstShotPanel();
+      openFirstShotPanel(null, {greenReturn: op.greenReturn});
       if (point) toast('The shot list changed. Choose where to add the shot again.');
     }
   } else if (point) sheets.draftNewShot({pos:point, lie:nearestLie(point), afterId:op.afterId, drop:!!op.drop});
@@ -3839,7 +3928,7 @@ function hasShotStory(hole) {
   return !!hole.shots.length || !!hole.deletedShot || Number.isInteger(hole.putts) || holeDone(hole);
 }
 
-function openFirstShotPanel(id = null, {quickClub = false} = {}) {
+function openFirstShotPanel(id = null, {quickClub = false, greenReturn = firstShotPanel?.greenReturn} = {}) {
   if (route !== 'play' || preview() || pending || !round.state.tracking) return;
   if (sheetOpen()) closeSheet();
   if (firstCamera.startsWith('model-')) firstCamera = returnCamera;
@@ -3849,7 +3938,7 @@ function openFirstShotPanel(id = null, {quickClub = false} = {}) {
   const selected = shots.find(s => s.id === id) || (!hole.deletedShot ? latest : null);
   const direct = !!selected && quickClub;
   firstShotPanel = {roundId:book.current.id, hole:n(), id:selected?.id || null, mode:direct ? 'club' : 'shots',
-    original:JSON.stringify(hole), ...(direct ? {quickClub:true} : {})};
+    original:JSON.stringify(hole), greenReturn, ...(direct ? {quickClub:true} : {})};
   render();
   if (direct) focusShotPanel('set-club', selected.club || null);
   else focusShotPanel(selected ? 'select' : 'close', selected?.id);
@@ -3862,14 +3951,9 @@ function focusShotPanel(action, value) {
 }
 
 function closeFirstShotPanel() {
+  const back = firstShotPanel?.greenReturn;
   firstShotPanel = null;
-  const back=pendingGreenReturn;pendingGreenReturn=null;
-  if (back && !shotReview && route==='play' && back.hole===n() && back.roundId===book.current.id &&
-      back.context===greenContext43(round.hole())) {
-    render();
-    showPuttingGreen(back.opener,back.ball,{resumeDraft:back.draft});
-    return;
-  }
+  if (returnToPuttingGreen(back)) return;
   if (shotReview) endShotReview();
   else if (savedFirstReview) { render(); backToSavedReview(n()); }
   else { render(); ($('shotsBtn').hidden ? $('trackBtn') : $('shotsBtn')).focus({preventScroll:true}); }
@@ -4414,7 +4498,7 @@ function addForgottenShot(gap, club) {
   firstShotPanel = null;
   render();
   const i = round.hole().shots.findIndex(s => s.id === added.id);
-  strip.showOutcome({kind:'forgot', text:'Shot ' + shotStrokeNumber(round.hole().shots, i) + ' added · estimated', sub:'Left out of your club distances until you move it',
+  strip.showOutcome({kind:'forgot', text:'Shot ' + shotStrokeNumber(round.hole().shots, i) + ' added · estimated', sub:'Estimated shots stay out of club distances',
     action:'undo', on:() => undoHole()});
 }
 
@@ -4486,8 +4570,9 @@ function actOnShotPanel(button) {
     }
     const afterId = value || null;
     if (afterId !== null && !shots.some(s => s.id === afterId)) return;
+    const greenReturn = panel.greenReturn;
     firstShotPanel = null;
-    chooseShotPlacement({type:'insert',origin:'fairway',afterId,roundId:panel.roundId,hole:panel.hole,originalHole:panel.original});
+    chooseShotPlacement({type:'insert',origin:'fairway',afterId,roundId:panel.roundId,hole:panel.hole,originalHole:panel.original,greenReturn});
     return;
   }
   if (action === 'add-missed') {
@@ -5665,6 +5750,7 @@ function syncReviewShell91() {
       '<div class="reviewHole91"><strong></strong><small></small></div>'+
       '<button type="button" class="reviewScore91"><span></span>'+icon('edit')+'</button>';
     $('hud').append(head);
+    head.querySelector('.reviewHole91').append($('review20'));
     head.firstElementChild.onclick = () => {
       if (pending) { $(isShotPlacement() ? 'cancelShotPoint' : 'cancelPoint').click(); return; }
       if (firstShotPanel) { shotReviewBack(); return; }
@@ -5686,6 +5772,8 @@ function syncReviewShell91() {
   head.lastElementChild.querySelector('span').textContent = score;
   head.lastElementChild.setAttribute('aria-label','Open scorecard for Hole '+n()+'. '+score);
   head.lastElementChild.hidden = !!(pending || firstShotPanel || shotReview);
+  $('review20').hidden = !saved || !round.state.tracking || book.current?.source!=='course' || !!(pending||firstShotPanel||shotReview) || competitionReviewLock20();
+  head.querySelector('small').hidden=!$('review20').hidden;
 }
 function render() {
   firstScreen();
@@ -6414,7 +6502,14 @@ function render() {
   const choosingViewpoint = pending?.type === 'viewpoint';
   const viewpointFrame = (choosingViewpoint ? pending.fromTerrain : atGround && groundView.fromTerrain)?.frame;
   const planLabel = club => (compactTeePlan ? fmt(club.plan) : club.plan) + ' ' + club.label;
-  renderMap($('courseMap'), {hole: n(), mode: shownView, focusPlan, compactCredits:hasPlayViews(n()) && !modelOpen, choosingViewpoint, onOpenGreen:wetScreen() ? null : greenFlagAction(), onOpenPlan: () => openWhy(), camera:mappedCamera, selectedFeature, relief:terrainHeight(), unit, pin: pinAt(), position: compactTeePlan ? planOrigin.point : mapPosition, bottomInset: compactTeePlan ? 10 : decadeOpen ? mapInset + 10 : Math.max(focusPlan ? 96 : 22, mapInset ? mapInset + (focusPlan ? 28 : 30) : 0), topInset: caddieStrip ? 72 : strip ? 30 : 0,
+  // The full-screen hole renderer owns Play while the legacy page is
+  // invisible. Keep the underlying HUD updated, but only allocate the
+  // second map for a visible task, correction, edit or fallback.
+  const primaryMap = firstScreenState().eligible && !mapTask91 && !firstScreen.mapUnavailable &&
+    !pending && !planOpen && !firstShotPanel;
+  if (primaryMap || route !== 'play') {
+    if ($('courseMap').querySelector('canvas')) leavePlayMaps($('courseMap'));
+  } else renderMap($('courseMap'), {hole: n(), mode: shownView, focusPlan, compactCredits:hasPlayViews(n()) && !modelOpen, choosingViewpoint, onOpenGreen:wetScreen() ? null : greenFlagAction(), onOpenPlan: () => openWhy(), camera:mappedCamera, selectedFeature, relief:terrainHeight(), unit, pin: pinAt(), position: compactTeePlan ? planOrigin.point : mapPosition, bottomInset: compactTeePlan ? 10 : decadeOpen ? mapInset + 10 : Math.max(focusPlan ? 96 : 22, mapInset ? mapInset + (focusPlan ? 28 : 30) : 0), topInset: caddieStrip ? 72 : strip ? 30 : 0,
     teeMarker:canMoveRoundTee() && !pending && !planOpen && !inspecting && !firstShotPanel && !modelOpen && shownView !== '3d'
       ? {point:d.tee, colour:activeTee(), label:roundTeeLabel(), hideCaption: hasPlayViews(n()) && focusPlan && !$('hudLocation').hidden, onOpen:openRoundTeeEditor,
          onMove:(point, opener) => openRoundTeeEditor(opener, point)} : null,
@@ -8067,7 +8162,7 @@ function syncModel(preset, dispose = false) {
       }
     });
   }
-  import('./guide/hole-one.js?v=ux-r451213').then(({mountModel}) => {
+  import('./guide/hole-one.js?v=ux-r451240').then(({mountModel}) => {
     if (ticket !== modelTicket) return;
     if (!modelPreset) { syncModel('', true); return; }
     appliedModelPreset = modelPreset;
@@ -8532,44 +8627,95 @@ $('countChip').onclick = e => openCountsInfo(e.currentTarget);
 function openCountsInfo(trigger) {
   const hole = n(), tee = round.state.tee || 'white';
   const sheet = openSheet({name: 'counts', label: 'Competition mode', html: '<div class="sheet-head"><h2 class="sheet-title">Competition mode</h2><button type="button" class="sheet-x" data-act="close" aria-label="Close">' + icon('close') + '</button></div>' +
-  '<p>Satellite and plan maps show flat measured distances only. Shot tracking stays available for post-round stats, and your pre-round carries are fixed in Bag.</p><p class="muted">Caddie, plays-like, weather, 3D, Ground and green slope are locked off under Rule 4.3a.</p>' +
+  '<p>Satellite and plan maps show flat measured distances only. Shot tracking stays available for post-round stats, and your pre-round carries are fixed in Bag.</p><p class="muted">Flat green distances and pin setting are available. Caddie, plays-like, weather, 3D, Ground and slope views are off in Competition.</p>' +
   '<a class="btn btn-line wide" href="../#hole-' + hole + '/tee/' + encodeURIComponent(tee) + '">Course guide for hole ' + hole + '</a>' +
   '<div class="pair"><button type="button" class="btn btn-line" data-act="bag">Your carries</button><button type="button" class="btn btn-main" data-act="close">OK</button></div>',
   onClick: (act, _b, sheet) => { if (act === 'bag') openBagSheet(); else sheet.close(); },
   onClose: reason => { if (reason !== 'replaced') trigger.focus({preventScroll:true}); }});
   sheet.body.querySelector('[data-act="close"]').focus({preventScroll:true});
 }
+function competitionReviewLock20(){return inPlay() && book.active?.state.mode==='distances'}
+function showReview20(number=n()){
+ openReview20({book,number,unit,clubTotal,locked:competitionReviewLock20,
+ refresh:(message,stale)=>{if(stale)displayPage();else render();refreshRoundSaveStatus();if(message)toast(message)},
+ tools:(action,hole)=>{
+ if(action==='green')openFirstGreen($('review20'),{hole,roundId:book.current.id})
+ else openFirstShotReview(!round.hole(hole).shots.length,'review20',hole,true)
+ }})
+}
+$('review20').onclick=()=>showReview20()
 $('backRounds').onclick = () => go('rounds');
 
-// Keep hand-entered readings for the round, even if a forecast was already in flight.
-function updateRoundForecast() {
-  const id = book.current.id;
+// Keep the recorded observations separate from live playing advice. In Competition
+// the round receives history only. Its wind, plays-like and club UI never see these data.
+function keepConditions(wind, weatherHistory = [], observation = wind) {
+  if (!wind || !observation || book.isEditing || !book.current || book.current.finishedAt) return;
+  if (previewSession) { round.configure({wind}); return; }
+  const manual = !!(observation.byHand || observation.tempByHand);
+  const sample = {...observation,source:manual?'manual':'forecast',fetchedAt:manual?observation.at:(observation.forecastAt||observation.at)};
+  const patch = counting() ? {} : {wind};
+  if (round.state.tracking) patch.weatherHistory = [...weatherHistory,sample];
+  round.configure(patch);
+}
+function cancelForecast() {
+  if (forecastController) forecastController.abort();
+  forecastController = null;
+  for (const id of forecastRequests.keys()) forecastAttempts.delete(id);
+  forecastRequests.clear();
+}
+// These sheets compare a frozen entry to prevent accidental saves/discards
+// after another tab changes that entry. Avoid invalidating their own snapshot.
+const weatherWritePaused = () => ['ask','finish'].includes(sheetOpen());
+function updateRoundForecast(entry,now) {
+  const id = entry.id;
   if (forecastRequests.has(id)) return forecastRequests.get(id);
-  forecastAttempts.set(id, Date.now());
-  const request = fetchWind().then(forecast => {
-    if (!forecast || book.current?.id !== id || book.isEditing || book.current.finishedAt || counting()) return false;
-    const current = round.state.wind;
-    if (current?.byHand) Object.assign(forecast, {mph:current.mph, deg:current.deg, byHand:true});
-    if (current?.tempByHand) Object.assign(forecast, {tempC:current.tempC, tempByHand:true});
-    round.configure({wind:forecast});
-    if (route === 'play') render();
+  cancelForecast();
+  forecastAttempts.clear();
+  forecastAttempts.set(id,now);
+  const controller = forecastController = new AbortController();
+  const started = Date.parse(entry.startedAt);
+  const history = Array.isArray(entry.state.weatherHistory) ? entry.state.weatherHistory : [];
+  const last = history.at(-1)?.at ?? started;
+  const gap = Math.floor(now/WEATHER_STEP)-Math.floor(last/WEATHER_STEP);
+  const past = !previewSession && entry.state.tracking && gap > 0 ? Math.min(48,gap-(history.length?1:0)) : 0;
+  const request = fetchWind({signal:controller.signal,past}).then(result => {
+    if (!result || controller.signal.aborted || weatherWritePaused() || route!=='play' || document.hidden || playerSuspended ||
+        book.current?.id !== id || book.isEditing || book.current.finishedAt) return false;
+    const {backfill=[],...forecast}=result;
+    const history=backfill.filter(row=>row.at>=Math.floor(started/WEATHER_STEP)*WEATHER_STEP &&
+      !round.state.weatherHistory?.some(old=>Math.floor(old.at/WEATHER_STEP)===Math.floor(row.at/WEATHER_STEP)));
+    const current = counting()?null:round.state.wind, observation={...forecast};
+    // Manual readings win, including when a forecast arrives during an edit.
+    if (current?.byHand) Object.assign(forecast,{mph:current.mph,deg:current.deg,byHand:true});
+    if (current?.tempByHand) Object.assign(forecast,{tempC:current.tempC,tempByHand:true});
+    // A player's chosen conditions remain on the display. They are recorded at
+    // entry only. Later provider observations must not re-stamp those manual values.
+    if (current?.byHand || current?.tempByHand) forecast.at=current.at;
+    keepConditions(forecast,history,observation);
+    if (!counting()) render();
     return true;
   }).finally(() => {
+    if (forecastRequests.get(id)!==request) return;
     forecastRequests.delete(id);
-    if (book.current?.id === id && route === 'play') {
+    forecastController=null;
+    if (book.current?.id===id && route==='play' && !book.isEditing && !counting()) {
       renderHud();
       document.dispatchEvent(new CustomEvent('courseconditions'));
     }
   });
-  forecastRequests.set(id, request);
+  forecastRequests.set(id,request);
   return request;
 }
 function refreshRoundWeather() {
-  if (testCase) return;
-  if (route !== 'play' || !book.current || counting() || !(casual() || previewSession) || book.current.finishedAt || document.hidden || navigator.onLine === false) return;
-  const now = Date.now();
-  if (now - (round.state.wind?.forecastAt || 0) < 3600000 || now - (forecastAttempts.get(book.current.id) || 0) < 300000) return;
-  updateRoundForecast();
+  if (testCase || route!=='play' || weatherWritePaused() || document.hidden || playerSuspended || navigator.onLine===false) return;
+  const entry=book.current;
+  if (!entry || entry.finishedAt || book.isEditing || (!previewSession && (!inPlay() || book.active?.id!==entry.id)) ||
+      (counting() && !entry.state.tracking)) return;
+  const now=Date.now(), history=Array.isArray(entry.state.weatherHistory) ? entry.state.weatherHistory : [];
+  const stamp=history?.at(-1)?.at ?? (entry.state.tracking&&!previewSession ? null : entry.state.wind?.forecastAt);
+  if ((Number.isFinite(stamp) && stamp<=now && now-stamp<WEATHER_STEP) ||
+      now-(forecastAttempts.get(entry.id)||0)<60000) return;
+  updateRoundForecast(entry,now);
 }
 // Directions are given as he stands on this hole, facing the green, and kept as a compass bearing so every other hole works too.
 const WIND_SIDES = [['into-left', -45, 'Into, from the left'], ['into', 0, 'Into you'], ['into-right', 45, 'Into, from the right'], ['left', -90, 'From the left'], [null], ['right', 90, 'From the right'], ['help-left', -135, 'Helping, from the left'], ['help', 180, 'Helping'], ['help-right', 135, 'Helping, from the right']];
@@ -8703,7 +8849,7 @@ function openWind() {
         }
         if (changedTemp) { updated.tempC = tempC; updated.tempByHand = tempC != null; }
         updated.at = Date.now();
-        round.configure({wind:updated});
+        keepConditions(updated);
       }
       s.close(); render(); return;
     } else return;
@@ -9376,21 +9522,16 @@ function openGpsQuickSheet(trigger) {
     const sig = signal(), watching = gps.state.watching;
     const seg = (name, options, value) => '<div class="seg" role="group" aria-label="' + name + '">' +
       options.map(([v, t]) => '<button type="button" data-act="' + name + ':' + v + '" aria-pressed="' + (v === value) + '">' + t + '</button>').join('') + '</div>';
-    return '<div class="sheet-head"><h2 class="sheet-title">GPS &amp; distances</h2><button type="button" class="sheet-x" data-act="close" aria-label="Close">' + icon('close') + '</button></div>' +
-      '<p class="field">GPS</p>' + seg('gps', [['on', 'On'], ['off', 'Off']], watching ? 'on' : 'off') +
-      '<p class="field">Distances</p>' + seg('unit', [['yd', 'Yards'], ['m', 'Metres']], unit) +
-      '<div class="stack" style="margin-top:12px">' +
-        (!holeDone(round.hole()) ? '<button type="button" class="btn btn-line wide" data-act="place">Move ball on map</button>' : '') +
-        (sig.kind === 'placed' || !watching ? '<button type="button" class="btn btn-main wide" data-act="gps-now">Use GPS now</button>' : '') +
-      '</div>';
+    return '<div class="sheet-head"><h2 class="sheet-title">GPS</h2><button type="button" class="sheet-x" data-act="close" aria-label="Close">' + icon('close') + '</button></div>' +
+      seg('gps', [['on', 'On'], ['off', 'Off']], watching ? 'on' : 'off') +
+      '<p class="muted" style="margin:10px 2px 0;font-size:14px">' + (watching ? 'Uses your phone location on the course.' : 'GPS is off. Mark positions manually on the map.') + '</p>' +
+      (sig.kind === 'placed' ? '<div class="stack" style="margin-top:12px"><button type="button" class="btn btn-main wide" data-act="gps-now">Use GPS now</button></div>' : '');
   };
-  openSheet({name: 'gps-quick', label: 'GPS and distances', scrim: true, html: draw(), onClick: (act, _b, sheet) => {
+  openSheet({name: 'gps-quick', label: 'GPS', scrim: true, html: draw(), onClick: (act, _b, sheet) => {
     if (act === 'close') { sheet.close(); return; }
-    if (act === 'place') { sheet.close('navigate'); beginPlace(); return; }
     if (act === 'gps-now') { sheet.close('navigate'); enableGPS(); return; }
     const [k, v] = act.split(':');
-    if (k === 'unit') { unit = v; savePrefs(); }
-    else if (k === 'gps') { if (v === 'on') enableGPS(); else { gpsRequest = null; gpsStoppedByGolfer = true; scoreFix44(null,null,null,null,true); gps.stop(); savePrefs({gpsOff: book.current.id}); } }
+    if (k === 'gps') { if (v === 'on') enableGPS(); else { gpsRequest = null; gpsStoppedByGolfer = true; scoreFix44(null,null,null,null,true); gps.stop(); savePrefs({gpsOff: book.current.id}); } }
     render(); sheet.set(draw()); syncSheet();
   }, onClose: reason => {
     if (reason !== 'replaced' && reason !== 'navigate') trigger?.focus({preventScroll:true});
@@ -9490,7 +9631,14 @@ function openSettings({back = 'card'} = {}) {
     }
     else if (k === 'unit') { unit = v; savePrefs(); }
     else if (k === 'hcp' && !book.isEditing) { openHandicap({entry: book.current, after: () => openSettings({back})}); return; }
-    else if (k === 'record') round.configure({tracking: v === 'shots'});
+    else if (k === 'record') {
+      round.configure({tracking: v === 'shots'});
+      if(v === 'shots' && !book.isEditing) {
+        const w = counting() ? null : wind();
+        if (w?.at && !round.state.weatherHistory?.length) keepConditions(w);
+        refreshRoundWeather();
+      }
+    }
     else if (k === 'count' && isCourse() && ['casual','distances'].includes(v) && v !== round.state.mode &&
       (v === 'distances' || (!roundProgress(round.state).hasProgress && !round.state.competitionLocked))) {
       if (v === 'distances') {
@@ -9498,6 +9646,7 @@ function openSettings({back = 'card'} = {}) {
         clearTarget(); wholeHole();
       }
       round.configure({mode:v, frozenBag:v === 'distances' ? frozenRows() : null});
+      refreshRoundWeather();
     }
     else if (k === 'gps') { if (v === 'on') enableGPS(); else { gpsRequest = null; gpsStoppedByGolfer = true; scoreFix44(null,null,null,null,true); gps.stop(); savePrefs({gpsOff: book.current.id}); } }
     else if (k === 'mark') { sheet.close(); markThisTee(); return; }
@@ -9578,14 +9727,15 @@ function showChangedStrip(hole) {
   const h = round.hole(hole), id = book.current.id, stamp = round.changes;
   const text = 'The ' + ordinal(hole) + ' changed';
   const sub = h.pickedUp ? 'picked up' : Number.isInteger(h.gross) ? scoreWords(h.gross, cardHole(hole).par) : 'no score';
+  dismissToast('score-undo');
   strip.showChanged({hole, text, sub, undo:() => {
     if (book.current?.id !== id || round.changes !== stamp) { render(); return; }
     withHole(hole, () => round.undo());
     markChanged(hole, false, id);
     render();
-    toast('The ' + ordinal(hole) + ' is back as it was.');
+    toast('The ' + ordinal(hole) + ' is back as it was.', 'score-undo');
   }});
-  showRunningScore();
+  hideRunningScore();
 }
 function drawCard(focusSelector) {
   const layer = sheetLayer();
@@ -10089,7 +10239,7 @@ function openFinish(returnToCard = null) {
   const entry = book.current, expectedEntry = JSON.stringify(entry);
   const sheet = openSheet({
     name: 'finish', scrim: fromHome, label: 'Finish the round', textScale: true,
-    html: finishHtml(entry, {clubTotal, unit, bringBack:canKeepThrownAway()}),
+    html: finishHtml(entry, {clubTotal, unit, saveConflict:book.hasUnsavedChanges && book.saveFailureReason === 'conflict', bringBack:canKeepThrownAway()}),
     onClose: reason => {
       refreshRoundSaveStatus();
       if (reason === 'dismiss' && returnToCard) returnToCard();
@@ -10100,6 +10250,7 @@ function openFinish(returnToCard = null) {
       else if (act === 'resume-play') { view.close(); if (fromHome) go('play'); }
       else if (act === 'discard') { view.close(); await deleteRound(); }
       else if (act === 'backup') saveBackupFile();
+      else if (act === 'reload-latest') { await confirmReloadLatest(); }
       else if (act.startsWith('fix:')) {
         if (fromHome) go('play');
         openCard(Number(act.slice(4)), null, null, {afterScore:() => openFinish(returnToCard)});
@@ -10110,9 +10261,10 @@ function openFinish(returnToCard = null) {
           // Saving the round succeeds even if the browser declines durable storage.
           navigator.storage?.persist?.().catch(() => {});
         } else if (book.hasUnsavedChanges) {
-          view.set(finishHtml(entry, {clubTotal, unit, saveFailed:true, bringBack:canKeepThrownAway()}));
+          const isConflict = book.saveFailureReason === 'conflict';
+          view.set(finishHtml(entry, {clubTotal, unit, saveFailed:true, saveConflict:isConflict, bringBack:canKeepThrownAway()}));
           refreshRoundSaveStatus();
-          view.body.querySelector('[data-act="save"]').focus({preventScroll:true});
+          view.body.querySelector(isConflict ? '[data-act="backup"]' : '[data-act="save"]')?.focus({preventScroll:true});
         } else {
           view.close();
           if (book.active?.id === entry.id && book.current?.id === entry.id) openFinish(returnToCard);
@@ -10232,6 +10384,32 @@ function firstRunCtx() {
       return {ok:true};
     },
     openCarries: () => openFirstBag(homeSetup(), {start:false}),
+    openHandicap: () => homePicker('handicap'),
+    openTees: () => homePicker('tees'),
+    openStartHole: () => homePicker('start-hole'),
+    setUnit: u => { if (mine() && (u === 'm' || u === 'yd')) { unit = u; savePrefs(); } },
+    setName: async name => {
+      if (!mine()) return {ok:false, error:'Sign in to your profile again.'};
+      try {
+        await withProfileChange(() => updatePlayer(device, playerId, {name}));
+        showProfileLabel(playerProfile().name);
+        return {ok:true};
+      } catch (e) {
+        return {ok:false, error:e?.message || 'Could not save that name.'};
+      }
+    },
+    setPlayStyle: style => {
+      if (!mine() || !['score', 'shots', 'track', 'caddie'].includes(style)) return;
+      const level = style === 'track' ? 'shots' : style;
+      if (homeSetup().type === 'competition') {
+        if (level === 'caddie') return;
+        if (level === 'shots' && prefs.simpleView === true) savePrefs({simpleView:false});
+        saveHomeChoice({tracking: level === 'shots'});
+      } else {
+        savePrefs(comfortPrefs(level, prefs));
+        saveHomeChoice({tracking: level !== 'score'});
+      }
+    },
     // 42.0.1 (review 03, B's request r301-B.md): "Ready to play" offers Casual round | Competition, as Home does. first-run.js
     // reads the standing choice from setup.typeChosen; setRoundType(type) keeps a tap exactly as Home's chips do
     // (saveHomeChoice, so Home shows the same choice after); teeOff({type}) starts that mode through the same startRound().
@@ -10290,12 +10468,13 @@ function openStart() {
   if (inPlay()) { go('play'); return; }
   if (route !== 'home' && route !== 'round-setup') { go('home'); return; }
   const setup = homeSetup();
-  if (!setup.typeChosen) { homePicker('round-setup', true); return; }
-  if (!setup.tee) { homePicker('tees', true); return; }
-  if (setup.needsHandicapConfirm) { homePicker('handicap', true); return; }
+  if (!setup.typeChosen) saveHomeChoice({type: setup.type || 'casual'});
+  const readySetup = homeSetup();
+  if (!readySetup.tee) { homePicker('tees', true); return; }
+  if (readySetup.needsHandicapConfirm) { homePicker('handicap', true); return; }
   // Release 2 item 7: "Your club carries" never blocks Start. With no carries the caddie says it needs them ("Bag"); the first
   // run's "Tee off" uses the typical bag (D13) and "Set my distances now" stays one tap away.
-  startRound(setup);
+  startRound(readySetup);
 }
 function openFirstBag(setup, {start = true, after = null} = {}) {
   const owner = draftOwner(playerProfile());
@@ -10413,7 +10592,23 @@ function openEarlierRounds() {
   }});
 }
 // ---- Settings, from Home: distances, set once, and the backup. ----
+// Inspect once when the profile opens. Origin storage includes all local players.
+// Browser limits vary, so warn on size without claiming an exact remaining quota.
+function localBookSize() {
+  try {
+    const chars = storage.getItem(BOOK_KEY)?.length || 0;
+    let used = 0;
+    for (let i=0; i<device.length; i++) {
+      const key = device.key(i);
+      if (key) used += key.length + (device.getItem(key)?.length || 0);
+    }
+    const size = chars < 1000000 ? Math.ceil(chars/1000)+'k characters' : (chars/1000000).toFixed(2)+'M characters';
+    return '<p class="muted small">Round history · '+size+'</p>' +
+        (used >= 3600000 ? '<p role="status">This browser holds a large local history. Back up your rounds now. A full browser may lose new changes on reload.</p>' : '');
+  } catch { return ''; }
+}
 function openAppSettings() {
+  const sizeNotice = localBookSize();
   const count = book.entries().filter(e => e.finishedAt).length, last = (() => { try { return storage.getItem(BACKED); } catch { return null; } })();
   const scorecardChoices = () => {
     const profile = playerProfile(), selected = ['men', 'women'].includes(profile.preferredCard) ? profile.preferredCard : 'tee';
@@ -10454,7 +10649,7 @@ function openAppSettings() {
     // Lead's decision (release 2): Round settings moved off the card; it is here while a round is in play.
     (inPlay() && !phonePreview ? '<button type="button" class="set-row" data-act="this-round"><span><b>This round</b><small>' + esc(roundSettingsSummary()) + '</small></span>' + icon('chevron') + '</button>' : '') +
     '<button type="button" class="set-row" data-act="hcp"><span><b>Handicap for next round</b><small>' + handicapSummary() + '</small></span>' + icon('chevron') + '</button>' +
-    '<details class="card backup-card backup-disclosure"><summary><span><b>Save a copy of my rounds</b><small>' + plural(count, 'round') + ' on this device' + (last ? ' · last backup request ' + dayText(last) : '') + '</small></span>' + icon('chevron') + '</summary><div class="backup-disclosure-body"><button type="button" class="btn btn-line wide" data-act="send">Send a copy to myself</button><button type="button" class="btn btn-line wide" data-act="file">' + icon('arrowDown') + 'Save a copy on this phone</button><button type="button" class="link" data-act="more">Copy or restore rounds</button></div></details>' +
+    sizeNotice + '<details class="card backup-card backup-disclosure"><summary><span><b>Save a copy of my rounds</b><small>' + plural(count, 'round') + ' on this device' + (last ? ' · last backup request ' + dayText(last) : '') + '</small></span>' + icon('chevron') + '</summary><div class="backup-disclosure-body"><button type="button" class="btn btn-line wide" data-act="send">Send a copy to myself</button><button type="button" class="btn btn-line wide" data-act="file">' + icon('arrowDown') + 'Save a copy on this phone</button><button type="button" class="link" data-act="more">Copy or restore rounds</button></div></details>' +
     '<a class="set-row" href="privacy.html"><span><b>Privacy and storage</b><small>Location, backups and local profiles</small></span>' + icon('chevron') + '</a>' +
     '<a class="set-row" href="../#welcome"><span><b>Course Guide &amp; Welcome</b><small>Visitor landing page and all 18 holes</small></span>' + icon('chevron') + '</a><button type="button" class="set-row set-row-signout" data-act="signout">Sign out</button>' +
     '<p class="version muted small">' + VERSION + '</p>';
@@ -10586,7 +10781,7 @@ function saveBackupFile(text = backupText(), name = backupFileName(playerProfile
 function openBackup() {
   const count = book.entries().filter(e => e.finishedAt).length;
   openSheet({name: 'backup', scrim: true, label: 'Back up', onClose: () => { if (route === 'home') displayPage(); }, html: '<div class="sheet-head"><h2 class="sheet-title">Back up</h2><button type="button" class="sheet-x" data-act="close" aria-label="Close">' + icon('close') + '</button></div><p class="muted">' + plural(count, 'saved round') + ', your bag and your tee marks live on this phone only. Your backup includes any saved drill scores and up to 30 recent practice sessions.</p>' +
-    '<div class="stack"><button type="button" class="btn btn-main" data-act="send">Send a copy to myself</button><button type="button" class="btn btn-line" data-act="file">Save a copy on this phone</button><button type="button" class="btn btn-line" data-act="copy">Copy the backup as text</button><label class="btn btn-line file-pick">Restore from a backup file<input type="file" accept="application/json,.json" hidden></label></div><textarea class="marks-out" readonly hidden aria-label="Backup as text"></textarea><p class="muted small">Named backups restore to the player you choose. Earlier device backups open a list of rounds to recover.</p>',
+    '<div class="stack"><button type="button" class="btn btn-main" data-act="send">Send a copy to myself</button><button type="button" class="btn btn-line" data-act="file">Save a copy on this phone</button><button type="button" class="btn btn-line" data-act="copy">Copy the backup as text</button><label class="btn btn-line file-pick">Restore from a backup file<input type="file" accept="application/json,.json" hidden></label></div><textarea class="marks-out" readonly hidden aria-label="Backup as text"></textarea><p class="muted small">A backup saves a separate copy of your rounds — it does not automatically combine two conflicting scorecards. Named backups restore to the player you choose; earlier device backups open a list of rounds to recover.</p>',
     onClick: async (act, _b, s) => {
       const text = backupText(), done = () => { try { storage.setItem(BACKED, new Date().toISOString()); } catch {} };
       if (act === 'close') { s.close(); return; }
@@ -10649,15 +10844,17 @@ function scoreFix44(id,hole,tee,fix,clear=false) {
   return rememberedFix44;
 }
 async function autoStartGPS() {
-  if (testCase) return;
+  if (testCase || document.hidden || playerSuspended) return;
   if (phonePreview) { if(route === 'play' && !gps.state.watching) gps.start(phonePreview); return; }
   if (!book.current) return;
   // If the golfer turned GPS off, it stays off until he turns it on again.
   // GPS he turned off stays off for that round, through a reload too.
   if (prefs.gpsOff && prefs.gpsOff === book.current.id) gpsStoppedByGolfer = true;
   if (route !== 'play' || !isCourse() || book.isEditing || preview() || gpsStoppedByGolfer) return;
+  const generation = wakeGeneration, roundId = book.current.id;
   let state = 'unknown';
   try { state = (await navigator.permissions.query({name: 'geolocation'})).state; } catch {}
+  if (document.hidden || playerSuspended || generation !== wakeGeneration || book.current?.id !== roundId) return;
   geoPermission = state;
   if (route==='play' && book.current && isCourse() && !book.isEditing && !preview() && !gpsStoppedByGolfer && !gps.state.watching) {
     const active=book.current, prior=scoreFix44(active.id,active.state.hole,active.state.tee,null,state==='denied');
@@ -10777,7 +10974,7 @@ function wakeGPS() {
   else if (route === 'play') autoStartGPS();
 }
 function onGps() {
-  if (previewSession) return;
+  if (playerSuspended || previewSession) return;
   if (route === 'play' && book.current) {
     if (isCourse() && !preview() && !book.isEditing) updateRequestedGps();
     else gpsRequest = null;
@@ -10994,12 +11191,34 @@ function setHolePreview(hole) {
 // ---- Release 3 page contexts (release3-plan 5a). The pages are other packages' modules; these hand them what they show. ----
 // Back from a page opened on top of another: one step back in the history when there is one, else the named page.
 function leavePage(fallback = 'home') { if (navState().above > 0) history.back(); else go(fallback, {replace:true}); }
-// Item 1 (J8-1). Text size and look are the phone's (play/looks.js); the four switches are the golfer's prefs, absent = off.
+// Release 45.12.40 (#4): Screen Wake Lock while actively playing a hole (#play).
+let wakeSentinel = null;
+const canWakeLock = () => !!(globalThis.navigator && 'wakeLock' in navigator && typeof navigator.wakeLock?.request === 'function');
+async function syncWakeLock() {
+  const want = route === 'play' && !document.hidden && prefs.keepAwake === true && canWakeLock();
+  if (want) {
+    if (wakeSentinel) return;
+    try {
+      const s = await navigator.wakeLock.request('screen');
+      if (route !== 'play' || document.hidden || prefs.keepAwake !== true) { s?.release?.().catch(() => {}); return; }
+      wakeSentinel = s;
+      s?.addEventListener?.('release', () => { if (wakeSentinel === s) wakeSentinel = null; });
+    } catch { wakeSentinel = null; }
+  } else if (wakeSentinel) {
+    const s = wakeSentinel;
+    wakeSentinel = null;
+    try { await s.release(); } catch {}
+  }
+}
+document.addEventListener('visibilitychange', () => { syncWakeLock(); });
+
+// Item 1 (J8-1). Text size and look are the phone's (play/looks.js); the switches are the golfer's prefs.
 function settingsCtx() {
   const level = comfortLevel(prefs);
   return {textSize:readTextSize(), look:readLook(), sayIt:prefs.sayIt === true, buzz:prefs.buzz === true,
     hand:prefs.hand === 'left' ? 'left' : 'right', wetScreen:prefs.wetScreen === true,
-    can:{speak:canSpeak(), buzz:canBuzz(), zoom:zoomSupported()},
+    keepAwake:prefs.keepAwake === true,
+    can:{speak:canSpeak(), buzz:canBuzz(), zoom:zoomSupported(), wakeLock:canWakeLock()},
     comfort:comfortName(level), comfortLevel:level,
     // 42.0.6: the golfer's unit, for the look preview's distance ("327 yd" or "299 m").
     unit:unit === 'm' ? 'm' : 'yd',
@@ -11009,12 +11228,13 @@ function settingsCtx() {
     back:() => leavePage('home')};
 }
 // key: 'textSize' ('standard'|'large'|'largest'), 'look' ('daylight'|'sun'|'dusk'), 'hand' ('left'|'right'),
-// 'sayIt' | 'buzz' | 'wetScreen' (true|false). Off is stored as an absent key, so an untouched phone stores nothing new.
+// 'sayIt' | 'buzz' | 'wetScreen' | 'keepAwake' (true = explicitly on; absent/false = off).
 function setSetting(key, value) {
   const on = value === true || value === 'on' || value === 'true';
   if (key === 'textSize') setTextSize(value);
   else if (key === 'look') setLook(value);
   else if (key === 'hand') savePrefs({hand:value === 'left' ? 'left' : undefined});
+  else if (key === 'keepAwake') { savePrefs({keepAwake:on ? true : undefined}); syncWakeLock(); }
   else if (['sayIt', 'buzz', 'wetScreen'].includes(key)) savePrefs({[key]:on ? true : undefined});
   else return false;
   refreshPlayMode();
@@ -11105,7 +11325,7 @@ function renderStatsPage(root, parts, ctx) {
     const holeNum = parts[3] === 'replay' ? Number(parts[4] || 10) : null;
     const card = parts[3] === 'story' ? Math.max(1, Number(parts[4]) || 1) : null;
     const sampleBook = {entries:() => ctx.book.entries(), byId:rid => ctx.book.entries().find(e => e.id === rid)};
-    renderRoundStory(root, {book:sampleBook, id:targetId, ref:ctx.ref, unit, clubTotal:ctx.clubTotal, subview, holeNum, card,
+    renderRoundStory(root, {sample:true, book:sampleBook, id:targetId, ref:ctx.ref, unit, clubTotal:ctx.clubTotal, subview, holeNum, card,
       setPref:ctx.setPref,
       go:(path, options) => {
         if (path === 'rounds') ctx.go('stats', options);
@@ -11143,7 +11363,7 @@ function renderSampleStats(root, parts, query) {
   if (!sampleStatsData) {
     const requested = location.hash;
     root.innerHTML = '<div class="page-body"><p role="status">Loading 20 sample rounds…</p></div>';
-    import('./data/jamie-rounds.js?v=ux-r451213').then(data => {
+    import('./data/jamie-rounds.js?v=ux-r451240').then(data => {
       sampleStatsData = data;
       if (requested === location.hash) displayPage();
     }, () => {
@@ -11170,7 +11390,7 @@ function renderSampleStats(root, parts, query) {
     setPref:(key,value) => go(samplePath(parts.join('/'), key === 'range' ? value : range, key === 'ref' ? value : ref), {replace:true})
   });
 }
-import {renderElite,clearElite,eliteRoute} from './elite.js?v=ux-r451213';
+import {renderElite,clearElite,eliteRoute} from './elite.js?v=ux-r451240';
 function savedDestination(id){
   const e=book.byId(id);
   return e?.finishedAt && e.state.tracking && !viewsR3.roundChecks(e,{clubTotal}).length ? eliteRoute('complete',{id}) : 'round/'+id+'/saved';
@@ -11221,9 +11441,12 @@ function displayPage() {
     savedFirstReview = null;
     editingId = null;
   }
-  if (name !== 'play' && route === 'play') $('focusWeather').open = false;
+  const exitMap = route === 'play' && name !== 'play';
+  if (name !== 'play' && route === 'play') { cancelForecast(); $('focusWeather').open = false; }
   if (name !== 'play' && route === 'play') { editingId = null;firstCamera='overview';syncModel('', true); }
   route = name; routeArg = parts; shownNav = {path: hash || name, state: navState()};
+  syncWakeLock();
+  queueMicrotask(() => leavePlayMaps(exitMap && route !== 'play' ? $('courseMap') : null));
   setHolePreview(previewHole);
   document.body.dataset.route = name;
   // Release 3 (r3-D 1): Make it yours and the course pages draw their own top bar; the Bag's three tabs keep the same top.
@@ -11259,6 +11482,10 @@ function displayPage() {
     }
     render(); syncSheet(); autoStartGPS(); refreshRoundWeather();
     document.title = ('Hole ' + n() + (previewHole ? ' planner' : '')) + ' · Roscommon';
+    if(pendingReview20){
+      const request=pendingReview20;pendingReview20=null;
+      if(book.current?.id===request.id&&book.isEditing)showReview20(request.hole)
+    }
     if (changed && reviewFirst) {
       openCard(reviewHole);
       // 42.0.7 (item 15; D's request A2): the review opens on the control the check needs (the putt count for a putts check).
@@ -11292,7 +11519,7 @@ function displayPage() {
     const st = statsFor(book.entries(), {range, ref, clubTotal, fullShot});
     const practiceRef=practiceBenchmark(draftOwner(playerProfile()),ref);
     const practice=practiceRef===ref?st:statsFor(book.entries(),{range,ref:practiceRef,clubTotal,fullShot});
-    renderHome(root, {book, setup, unit, clubhouseTrial, designPreview:!!phonePreview, activeSummary, profile:playerProfile(), earlierCount:recovery?.available().length || 0,
+    renderHome(root, {book, setup, unit, caddieOn:comfortLevel(prefs) === 'caddie', clubhouseTrial, designPreview:!!phonePreview, activeSummary, profile:playerProfile(), earlierCount:recovery?.available().length || 0,
       // Release 2 item 8 and 10: the honours board, "Saved on this phone at 11:42" (D16), what was last recorded (J12-7),
       // and the one-shot "Restored" line after a new-phone restore.
       honours:honoursFor(book.entries(), {clubTotal, fullShot}), savedAt:playing ? homeSavedAt(a) : null,
@@ -11352,6 +11579,19 @@ function displayPage() {
         else if (act === 'type' && ['casual', 'competition'].includes(val)) { saveHomeChoice({type: val}); displayPage(); }
         else if (['tees', 'scorecard', 'start-hole', 'handicap'].includes(act)) homePicker(act);
         else if (act === 'unit' && (val === 'm' || val === 'yd')) { unit = val; savePrefs(); displayPage(); }
+        else if (act === 'play-style' && ['score','shots','track','caddie'].includes(val)) {
+          const level = val === 'track' ? 'shots' : val;
+          if (setup.type === 'competition') {
+            if (level === 'caddie') return;
+            // Keep the golfer's casual Caddie preference; Competition always locks advice.
+            if (level === 'shots' && prefs.simpleView === true) savePrefs({simpleView:false});
+            saveHomeChoice({tracking: level === 'shots'});
+          } else {
+            savePrefs(comfortPrefs(level, prefs));
+            saveHomeChoice({tracking: level !== 'score'});
+          }
+          displayPage();
+        }
         else if (act === 'tracking' && ['score','shots'].includes(val)) { saveHomeChoice({tracking: val === 'shots'}); displayPage(); }
         else if (act === 'set-carries') { openFirstBag(setup,{start:false,after:displayPage}); }
         else if (act === 'toggle-caddie') {
@@ -11379,7 +11619,7 @@ function displayPage() {
       toast, back: () => leavePage('home')
     });
   }
-  else if (name === 'setup') renderFirstRun(root, parts[1] || 'comfort', firstRunCtx());
+  else if (name === 'setup') renderFirstRun(root, 'ready', firstRunCtx());
   // Release 3 item 1 (J8-1): Make it yours (play/make-it-yours.js, package D).
   else if (name === 'settings') renderMakeItYours(root, settingsCtx());
   // Release 3 item 10 (J11-8, J2-3): the course list and a yardage-book page per hole (play/course-pages.js, package D).
@@ -11460,10 +11700,11 @@ function displayPage() {
       onDelete: deleteSavedRound,
       onReplay: (id, hole) => go('round/' + id + '/replay/' + hole),
       onEdit: id => { editingId = id; go('play'); },
+      onAnalysis:(id,hole)=>{if(!competitionReviewLock20()){pendingReview20={id,hole};editingId=id;go('play',{replace:true})}}, 
       onReviewHole:openSavedHoleReview, onHandicap: id => openHandicap({entry: book.byId(id)}), onFullCard: openFullCard});
   }
   else renderRounds(root, {book, go, clubTotal});
-  document.title = (sampleStats ? 'Sample stats' : ({home: 'Play', 'round-setup': 'Round setup', improve: 'Improve', bag: 'Bag', stats: 'Stats', rounds: 'Rounds', round: 'Round', settings: 'Make it yours', course: 'The course', setup: 'Welcome'})[name] || 'Play') + ' · Roscommon';
+  document.title = (sampleStats ? 'Sample stats' : ({home: 'Play', 'round-setup': 'Ready to play', improve: 'Improve', bag: 'Bag', stats: 'Stats', rounds: 'Rounds', round: 'Round', settings: 'Make it yours', course: 'The course', setup: 'Ready to play'})[name] || 'Play') + ' · Roscommon';
 }
 for (const b of all('#tabBar [data-tab]')) b.onclick = () => go(b.dataset.tab);
 function showProfileLabel(name) {
@@ -11476,25 +11717,57 @@ $('roundRowBtn').onclick = () => go('play');
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]') && pending) { if (backToFirstGreen()) return; if (isShotPlacement()) finishShotPlacement(); else if (pending.type === 'viewpoint') cancelViewpoint(); else { pending = null; render(); } } });
 window.addEventListener('hashchange', () => { if (location.hash.slice(1) !== shownNav?.path) displayPage(); });
 window.addEventListener('storage', e => {
-  if (phonePreview || !restoreCurrentPlayer() || dismissExpiredCard()) return;
-  if ((!e.key || e.key === PROFILE_KEY || e.key.startsWith('roscommon.')) && !sheetOpen() && !document.querySelector('dialog[open]')) displayPage();
+  if (phonePreview || !restoreCurrentPlayer()) return;
+  if (sheetOpen() || document.querySelector('dialog[open]')) return;
+  if (dismissExpiredCard()) return;
+  if (!e.key || e.key === PROFILE_KEY || e.key.startsWith('roscommon.')) displayPage();
 });
 document.addEventListener('click', e => { if (!restoreCurrentPlayer()) { e.preventDefault(); e.stopImmediatePropagation(); } },true);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && restoreCurrentPlayer()) dismissExpiredCard(); });
+// Visibility, freeze and page-cache events can overlap. Pause and resume once.
+function suspendPlayer() {
+  if (playerSuspended) return;
+  playerSuspended = true;
+  cancelForecast();
+  wakeGeneration++;
+  suspendedGPS = gps.state.watching ? book.current?.id : null;
+  if (gps.state.watching) gps.stop();
+}
+function resumePlayer() {
+  if (!playerSuspended || document.hidden || !restoreCurrentPlayer()) return;
+  playerSuspended = false;
+  const previous = suspendedGPS;
+  suspendedGPS = null;
+  // Closing a stale card navigates home. Never restart that round's GPS.
+  const expired = dismissExpiredCard();
+  if (expired) {
+    wakeGeneration++;
+    if (gps.state.watching) gps.stop();
+    refreshHomeWeather();
+    return;
+  }
+  if (previous && previous === book.active?.id && previous === book.current?.id && route === 'play' && !book.isEditing &&
+      !previewSession && !gpsStoppedByGolfer && prefs.gpsOff !== previous && !phonePreview) {
+    resumeAt = Date.now();
+    gps.start(book.current.state.hole);
+  } else if (phonePreview || (book.active && book.current?.id === book.active.id)) wakeGPS();
+  refreshRoundWeather();
+  refreshHomeWeather();
+}
+document.addEventListener('visibilitychange', () => document.hidden ? suspendPlayer() : resumePlayer());
+document.addEventListener('freeze', suspendPlayer);
+document.addEventListener('resume', resumePlayer);
+window.addEventListener('pagehide', suspendPlayer);
+window.addEventListener('pageshow', e => { if (e.persisted) resumePlayer(); });
 window.addEventListener('resize', () => { syncSheet(); if (route === 'play') fitTrackText(); });
 // 42.0.8 (item 6): the club line is measured again once the app's own fonts are in (the first fit may use a narrower fallback).
 document.fonts?.ready?.then(() => { if (route === 'play') fitTrackText(); }).catch(() => {});
-document.addEventListener('visibilitychange', wakeGPS);
-document.addEventListener('visibilitychange', refreshRoundWeather);
-document.addEventListener('visibilitychange', refreshHomeWeather);
+window.addEventListener('offline', cancelForecast);
 window.addEventListener('online', () => {
   if (route === 'home') { homeForecastAttempt = 0; refreshHomeWeather(); return; }
   if (book.current) forecastAttempts.delete(book.current.id);
   refreshRoundWeather();
 });
 setInterval(() => { refreshRoundWeather(); refreshHomeWeather(); }, 60000);
-window.addEventListener('pageshow', e => { if (e.persisted && restoreCurrentPlayer()) { wakeGPS(); refreshHomeWeather(); } });
-window.addEventListener('pagehide', () => gps.stop());
 // When a sheet closes with the bar inside it, the bar moves back to the page so it can still be tapped.
 document.addEventListener('close', e => { const bar = $('undoBar'); if (bar && e.target.contains?.(bar)) { document.body.append(bar); bar.classList.remove('in-sheet'); placeBar(); } }, true);
 // Opened with no page named: a round in play opens on its hole, otherwise Home. Home always sits under it, so Back finds it.
@@ -11616,7 +11889,7 @@ function loadHoleUiModule() {
   if (!holeUiModPromise) {
     // A failed module import may remain in the document's module map.
     // Retry without reloading the document or losing an open round.
-    holeUiModPromise = (failedModule91 ? import('./first/hole-ui.js?v=ux-r451213&retry='+failedModule91) : import('./first/hole-ui.js?v=ux-r451213'))
+    holeUiModPromise = (failedModule91 ? import('./first/hole-ui.js?v=ux-r451240&retry='+failedModule91) : import('./first/hole-ui.js?v=ux-r451240'))
       .then(m => { m.preloadHoleUi?.(); return m; })
       .catch(e => { holeUiModPromise = null; failedModule91++; throw e; });
   }
@@ -11625,7 +11898,7 @@ function loadHoleUiModule() {
 function unmountHoleHost(el) {
   if (!el) return;
   try { el._unmount45?.(); } catch {}
-  el._unmount45 = null;
+  el._unmount45 = el._retire45 = null;
   el.remove();
 }
 if (typeof requestIdleCallback === 'function') {
@@ -11695,6 +11968,7 @@ function firstScreen() {
          if ($('first43Old')) unmountHoleHost($('first43Old'));
          const old = $('first43');
          old.id = 'first43Old';
+         old._retire45?.();
          old.inert = true;
          old.style.pointerEvents = 'none';
          old.style.visibility = 'visible';
@@ -11759,17 +12033,16 @@ function firstScreen() {
      if(strip.kind==='tracked')hideBar();
      if(strip.kind==='restored'&&!strip.current?.another)window.roscommonFirst.restoredNotice?.();
      f.style.visibility='visible';container.inert=true;document.body.setAttribute('data-first43','');clearFirstTransition(false);sizeSavePanel();
-     document.title='Hole '+holeId+(looking?(window.roscommonFirst.look.done?' · Review':' · Preview'):'')+' · Roscommon 45.12.13';
-     if (holeId < 18) loadHoleUiModule().then(m => m.preloadHoleArt?.(holeId + 1)).catch(() => {});
+     document.title='Hole '+holeId+(looking?(window.roscommonFirst.look.done?' · Review':' · Preview'):'')+' · Roscommon 45.12.40';
    }
    function mount(){
      document.body.append(f);
      const adapterRef = window.roscommonFirst;
      loadHoleUiModule().then(mod => {
        if (!active() || window.roscommonFirst !== adapterRef) return;
-       mod.preloadHoleArt?.(holeId);
        const handle = mod.mountHoleView(f, adapterRef, holeId);
        f._unmount45 = handle.unmount;
+       f._retire45 = handle.retire;
      }).catch(e => {
        console.error(e);
        legacy();
@@ -12238,7 +12511,7 @@ function firstScreen() {
      snapshot() {
        if(!active())return null;
        const s=round.state, h=round.hole(), ref=teeReference(holeId,s.tee), start=roundTeeStart();
-       const weather=s.wind, fix=gps.state, coords=fix?.point;
+       const weather=counting()?null:s.wind, fix=gps.state, coords=fix?.point;
        const ok=fix?.watching && fix.status==='ready' && validPos(coords) && !previousGreenForFix(fix) && !farOff(fix) && !awayFromHole(fix) && Number.isFinite(fix.accuracy) && fix.accuracy<=GOOD_M && fix.timestamp>0 && Date.now()-fix.timestamp<30000 && (!resumeAt||fix.timestamp>=resumeAt-FRESH_MS);
        const last=h.shots.at(-1), age=fix?.timestamp?Date.now()-fix.timestamp:Infinity;
        // A score-only player may be well down the fairway. A weak fix must
@@ -12274,6 +12547,12 @@ function firstScreen() {
          return;
        }
        toggleCaddie()
+     },
+     setUnit(next){
+       if(!active()||(next!=='m'&&next!=='yd')||unit===next)return;
+       unit=next;
+       savePrefs();
+       render();
      },
      approachEdges(from){return active()?twelfthEdges(from):null},
      greenRuler(from) {
@@ -12314,9 +12593,12 @@ function firstScreen() {
        if(!active()||!playsEnabled())return null;
        return playsLike(holeId,from,wind(),to)
      },
+     backgroundWeather:true,
      weather(w){
        if(!active()||counting())return;
-       round.configure({wind:{mph:w.mph,deg:w.deg,tempC:w.temp,byHand:w.source!=='live',tempByHand:w.source!=='live',at:w.at||Date.now()}});
+       const live=w.source==='live',at=w.at||Date.now();
+       keepConditions({mph:w.mph,deg:w.deg,tempC:w.temp,byHand:!live,tempByHand:!live,
+         humidity:w.humidity,pressure:w.pressure,at:live?(w.asOf||at):at,forecastAt:live?at:undefined});
        caddieMemo={key:'',a:null};render()
      },
      approach(from){

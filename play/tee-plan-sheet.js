@@ -1,5 +1,5 @@
-import {esc, icon, plural} from './ui.js?v=ux-r451213';
-import {closeCallText, distanceBasisText, planBasisHtml} from './caddie-card.js?v=ux-r451213';
+import {esc, icon, plural} from './ui.js?v=ux-r451240';
+import {closeCallText, distanceBasisText, planBasisHtml} from './caddie-card.js?v=ux-r451240';
 
 // 42.0.9 (item 4, package A): the tee plan says what it rests on, in the same words as Why? (caddie-card.js): the app's Handicap 18
 // model, and a club whose distance rests on few confirmed shots ("3-wood · distance from 16 shots to confirm."). Each club row of

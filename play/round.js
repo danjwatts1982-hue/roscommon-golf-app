@@ -1,11 +1,11 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451213';
+import {deviceStorage} from './device-storage.js?v=ux-r451240';
 // Private prototype rounds are stored independently of the course guide's scorecard.
-import {HOLE_NUMBERS, FIRST_HOLE, isPilotHole} from './course.js?v=ux-r451213';
-import {normalizeWeather} from './wind.js?v=ux-r451213';
-import {onGreen, recordedPuttStart} from './map.js?v=ux-r451213';
-import {restoreCard, snapshotHandicap} from './round-card.js?v=ux-r451213';
-import {TEE_COLORS} from './tee-cards.js?v=ux-r451213';
-export {roundCardHole} from './round-card.js?v=ux-r451213';
+import {HOLE_NUMBERS, FIRST_HOLE, isPilotHole} from './course.js?v=ux-r451240';
+import {normalizeWeather, bearingDeg} from './wind.js?v=ux-r451240';
+import {onGreen, recordedPuttStart} from './map.js?v=ux-r451240';
+import {restoreCard, snapshotHandicap} from './round-card.js?v=ux-r451240';
+import {TEE_COLORS} from './tee-cards.js?v=ux-r451240';
+export {roundCardHole} from './round-card.js?v=ux-r451240';
 const LIES = new Set(['tee', 'fairway', 'rough', 'sand', 'recovery', 'fringe', 'green', 'water', 'unknown']);
 const DEFAULT_STORAGE_KEY = 'roscommon.shot-tracking.prototype.v1';
 const FIRST_PUTT = 'first-putt';
@@ -19,7 +19,7 @@ function hasPlayed(hole) {
 }
 
 function emptyRound() {
-  return { hole: FIRST_HOLE, startHole: FIRST_HOLE, tracking: true, mode: 'casual', wind: null, frozenBag: null, holes: Object.fromEntries(HOLE_NUMBERS.map(n => [n, emptyHole()])) };
+  return { hole: FIRST_HOLE, startHole: FIRST_HOLE, tracking: true, mode: 'casual', wind: null, weatherHistory: [], frozenBag: null, holes: Object.fromEntries(HOLE_NUMBERS.map(n => [n, emptyHole()])) };
 }
 
 function point(value) {
@@ -61,7 +61,7 @@ export function cleanFirstPuttFt(value) {
   const feet = Math.round(value * 10) / 10;
   return feet >= FIRST_PUTT_FT.min && feet <= FIRST_PUTT_FT.max ? feet : null;
 }
-// 45.12.13: optional per-putt distance trail in feet (e.g. [24, 3] or [30, 6, 1.5]).
+// 45.12.40: optional per-putt distance trail in feet (e.g. [24, 3] or [30, 6, 1.5]).
 // Putt 1 stays aligned with firstPuttFt; later putts accept 0.5–99 ft (e.g. 1.5 ft for Tap-in).
 export function cleanPuttDistancesFt(value, maxPutts = 6) {
   if (!Array.isArray(value)) return null;
@@ -119,6 +119,125 @@ function cleanShotWeather(value) {
     out.tempC = Math.round(value.tempC * 10) / 10;
   }
   return Object.keys(out).length ? out : null;
+}
+
+// One timeline per round. Keys are observation times, never the time of editing a shot.
+// A manual reading wins an exact tie. A retrospective fetch cannot overwrite a live one.
+const WEATHER_LIMIT = 128;
+const MINUTE = 60000;
+const positiveTime = t => Number.isSafeInteger(t) && t > 0 && t <= 8640000000000000;
+function mergeWeather(previous, incoming) {
+  const values = new Map(previous.map(w => [w.at,w]));
+  const priority = {historical:1,forecast:2,manual:3};
+  for (const w of incoming) {
+    if (!positiveTime(w?.at)) continue;
+    const reading = cleanShotWeather(w);
+    if (!reading || reading.mph > 300) continue;
+    const source = w.byHand || w.tempByHand || w.source==='manual' ? 'manual' :
+      w.source==='historical' ? 'historical' : 'forecast';
+    const old = values.get(w.at);
+    if (old && priority[old.source] > priority[source]) continue;
+    const item = {at:w.at,source,...reading};
+    if (positiveTime(w.fetchedAt)) item.fetchedAt = w.fetchedAt;
+    if (w.byHand === true) item.byHand = true;
+    if (w.tempByHand === true) item.tempByHand = true;
+    if (Number.isFinite(w.humidity) && w.humidity>=0 && w.humidity<=100) item.humidity = Math.round(w.humidity);
+    if (Number.isFinite(w.pressure) && w.pressure>=300 && w.pressure<=1200) item.pressure = Math.round(10*w.pressure)/10;
+    values.set(item.at,item);
+  }
+  return [...values.values()].sort((a,b)=>a.at-b.at).slice(-WEATHER_LIMIT);
+}
+
+function linkWeather(shot, readings) {
+  const observation = readings.findLast(w => w.at <= shot.time && shot.time-w.at <= 45*MINUTE);
+  if (observation) {
+    shot.wx = observation.at;
+    delete shot.weather;
+  } else delete shot.wx;
+}
+
+// Use two real timestamps, including adjacent holes in playing order. Never let
+// an estimate become another estimate's anchor. A one-sided gap remains unknown.
+function reconcileTimeline(state) {
+  const start = HOLE_NUMBERS.indexOf(state.startHole);
+  const gap = [];
+  let previous = null;
+  for (let k=0;k<HOLE_NUMBERS.length;k++) {
+    const h = state.holes[HOLE_NUMBERS[(start+k)%HOLE_NUMBERS.length]];
+    for (const shot of h.shots) {
+      if (shot.inserted) {
+        delete shot.time;
+        delete shot.weather;
+        delete shot.wx;
+        gap.push(shot);
+        continue;
+      }
+      if (!positiveTime(shot.time)) {
+        previous = null;
+        gap.length = 0;
+        continue;
+      }
+      const elapsed = shot.time - previous;
+      if (gap.length && previous && elapsed > 0 && elapsed <= 45*MINUTE) {
+        gap.forEach((s,j) => {
+          s.time = Math.round(previous + elapsed*(j+1)/(gap.length+1));
+          linkWeather(s,state.weatherHistory);
+        });
+      }
+      gap.length = 0;
+      previous = shot.time;
+      linkWeather(shot,state.weatherHistory);
+    }
+    for (const ball of provisionalShots(h.provisional)) linkWeather(ball,state.weatherHistory);
+  }
+}
+
+export function isClubHoleEligible(hole) {
+  return !!hole && !hole.pickedUp && hole.provisional?.status !== 'pending' &&
+    holeAudit(hole).difference === 0;
+}
+export function isClubShotEligible(hole,index) {
+  const shots = hole?.shots, shot = shots?.[index];
+  if (!shot || !isClubHoleEligible(hole) || shot.penalty || shot.drop ||
+      shots[index+1]?.drop || shot.separateFrom) return false;
+  return ![shots[index-1],shot,shots[index+1]].some(s =>
+    s && (s.inserted || s.approx || s.reviewDistance));
+}
+
+// Signed mph relative to the actual recorded line. Positive = headwind / from right.
+// Always derive after edits. GPS finishes describe total distance, never measured carry.
+export function shotEvidence(state,number,index) {
+  const h = state?.holes?.[number], s = h?.shots?.[index];
+  if (!s) return null;
+  const time = positiveTime(s.time) ? s.time : null;
+  const timing = !time ? 'unknown' : s.inserted ? 'estimated' : 'live';
+  const source = positiveTime(s.wx) && Array.isArray(state.weatherHistory)
+    ? state.weatherHistory.find(w=>w?.at===s.wx) : null;
+  const weather = source && time && source.at<=time && time-source.at<=45*MINUTE
+    ? mergeWeather([],[source])[0] ?? null : cleanShotWeather(s.weather);
+  const age = weather?.at && time ? time - weather.at : null;
+  const next = h.shots[index+1];
+  const end = shotFinish(s,next,puttStartForDistance(+number,h.puttStart));
+  const line = end && s.pos && (end.x!==s.pos.x || end.y!==s.pos.y) && HOLE_NUMBERS.includes(+number);
+  let headwind = null, crosswind = null;
+  if (line && weather?.mph === 0) headwind = crosswind = 0;
+  else if (line && Number.isFinite(weather?.mph) && Number.isFinite(weather.deg)) {
+    const rad = (weather.deg-bearingDeg(+number,s.pos,end))*Math.PI/180;
+    headwind = Math.round(weather.mph*Math.cos(rad)*10)/10;
+    crosswind = Math.round(weather.mph*Math.sin(rad)*10)/10;
+  }
+  const reliableGPS = fix => fix?.src==='gps' && Number.isFinite(fix.accuracyM) && fix.accuracyM>=0 && fix.accuracyM<=10;
+  let confidence;
+  if (!line || !isClubHoleEligible(h) || s.penalty || s.drop || next?.drop || s.reviewDistance ||
+      !s.club || s.clubSource!=='confirmed' || !time) confidence = 'unreliable';
+  else if (s.inserted || s.approx) confidence = 'estimated';
+  else if (!isClubShotEligible(h,index) || !reliableGPS(s.fix) || headwind===null ||
+      !Number.isFinite(weather?.tempC) || age===null || age<0 || age>20*MINUTE ||
+      !['tee','fairway'].includes(s.lie) || !reliableGPS(next?.fix) || !equivalent(end,next.pos)) confidence = 'limited';
+  else if (weather.source==='forecast' &&
+      age<=15*MINUTE && s.fix.accuracyM<=5 && next.fix.accuracyM<=5) confidence = 'high';
+  else confidence = 'good';
+  return {time,timing,weather,headwind,crosswind,confidence,eligible:confidence==='high'||confidence==='good'};
 }
 
 // Score = tracked shots + putts + penalty strokes. Used wherever a hole is listed.
@@ -206,6 +325,7 @@ function cleanShot(stored) {
     ...(stored.waterRelief === true && stored.penalty > 0 ? {waterRelief:true} : {}),
     ...(stored.strokeAndDistance === true && stored.penalty > 0 ? {strokeAndDistance:true} : {}),
     ...(stored.reviewDistance === true ? {reviewDistance:true} : {}),
+    ...(stored.inserted === true ? {inserted:true} : {}),
     ...(stored.approx === true ? {approx: true} : {}),
     ...(['map', 'golfer'].includes(stored.lieSource) ? {lieSource: stored.lieSource} : {}),
     ...(Number.isFinite(stored.time) && stored.time > 0 ? {time: stored.time} : {}),
@@ -349,7 +469,8 @@ function restore(record) {
   state.startHole = HOLE_NUMBERS.includes(saved.startHole) ? saved.startHole : FIRST_HOLE;
   Object.assign(state, restoreCard(saved));
   if (HOLE_NUMBERS.includes(saved.competitionFromHole)) state.competitionFromHole = saved.competitionFromHole;
-  state.wind = normalizeWeather(saved.wind);
+  state.wind = state.mode === 'distances' ? null : normalizeWeather(saved.wind);
+  state.weatherHistory = mergeWeather([],Array.isArray(saved.weatherHistory) ? saved.weatherHistory : []);
   state.frozenBag = cleanFrozen(saved.frozenBag);
   for (const n of HOLE_NUMBERS) {
     const source = saved.holes?.[n];
@@ -394,6 +515,7 @@ function restore(record) {
     }
   }
   if (state.mode === 'distances' && (saved.competitionLocked === true || Object.values(state.holes).some(hasPlayed))) state.competitionLocked = true;
+  reconcileTimeline(state);
   return state;
 }
 
@@ -412,6 +534,7 @@ export function createRound(options = {}) {
   } catch { /* An incomplete previous record starts a fresh demo. */ }
 
   function persist() {
+    reconcileTimeline(state);
     if (!storage) return;
     try {
       storage.setItem(key, JSON.stringify({ v: 1, round: state }));
@@ -491,6 +614,14 @@ export function createRound(options = {}) {
     }
   }
 
+  function recordWeather(readings) {
+    const next = mergeWeather(state.weatherHistory,Array.isArray(readings) ? readings : [readings]);
+    if (equivalent(next,state.weatherHistory)) return false;
+    state.weatherHistory = next;
+    persist();
+    return true;
+  }
+
   function configure(config = {}) {
     const {hole: n, tracking, mode, startHole, wind, frozenBag} = config;
     const updates = {};
@@ -498,6 +629,7 @@ export function createRound(options = {}) {
     if (Object.hasOwn(config, 'playingHandicap') || config.handicapMethod === 'index') {
       Object.assign(updates, snapshotHandicap(config, state));
     }
+    if (Array.isArray(config.weatherHistory)) updates.weatherHistory = mergeWeather(state.weatherHistory,config.weatherHistory);
     if (wind !== undefined) updates.wind = normalizeWeather(wind);
     if (frozenBag !== undefined) updates.frozenBag = cleanFrozen(frozenBag);
     if (reviewHole() == null && HOLE_NUMBERS.includes(Number(n))) updates.hole = Number(n);
@@ -512,6 +644,7 @@ export function createRound(options = {}) {
         }
       } else delete updates.frozenBag;
     }
+    if ((updates.mode ?? state.mode) === 'distances') updates.wind = null;
     if (Object.entries(updates).some(([k, v]) => JSON.stringify(state[k]) !== JSON.stringify(v))) {
       Object.assign(state, updates);
       persist();
@@ -527,7 +660,7 @@ export function createRound(options = {}) {
     try { return work(); } finally { batchBefore = null; }
   }
 
-  function mark({ pos: location, lie, club, forecast, suggestedClub, aim = null, aimSource = null, penalty = 0, drop = false, afterId, allowDuplicate = false, trackFinish = false, preserveLanding = false, reviewDistance = false, time, fix, approx = false, weather = null } = {}) {
+  function mark({ pos: location, lie, club, forecast, suggestedClub, aim = null, aimSource = null, penalty = 0, drop = false, afterId, allowDuplicate = false, trackFinish = false, preserveLanding = false, reviewDistance = false, time, fix, approx = false } = {}) {
     const pos = point(location);
     if (!state.tracking || !pos || !integer(penalty, 0)) return null;
     const shots = hole().shots;
@@ -553,7 +686,7 @@ export function createRound(options = {}) {
     const confirmed = cleanClub(club);
     const suggestion = state.mode === 'casual' ? cleanClub(suggestedClub) : null;
     const stamp = cleanFix(fix);
-    const wx = cleanShotWeather(weather);
+    const inserted = afterId !== undefined || (!trackFinish && (approx || stamp?.src === 'placed'));
     const aimPoint = point(aim);
     let startLie = lie == null ? lieAt(pos, 'unknown') : cleanLie(lie);
     // 42.0.7 (item 1): a replay of a shot that was not played from the teeing area is never saved as a tee shot, whichever
@@ -573,9 +706,8 @@ export function createRound(options = {}) {
       penalty,
       ...(reviewDistance ? {reviewDistance:true} : {}),
       ...(approx ? {approx: true} : {}),
-      ...(Number.isFinite(time) && time > 0 ? {time} : {}),
-      ...(stamp ? {fix: stamp} : {}),
-      ...(wx ? {weather: wx} : {})
+      ...(inserted ? {inserted:true} : Number.isFinite(time) && time > 0 ? {time} : {}),
+      ...(stamp ? {fix: stamp} : {})
     };
     // A finish selected by the player belongs to that spot, never a drop,
     // a separately measured GPS position or a replay.
@@ -895,7 +1027,7 @@ export function createRound(options = {}) {
         const cleaned = cleanPuttDistancesFt(puttDistancesFt, h.putts ?? 6);
         if (cleaned) {
           h.puttDistancesFt = cleaned;
-          if (cleaned[0] != null && firstPuttFt === undefined) { h.firstPuttFt = cleanFirstPuttFt(cleaned[0]); delete h.paces; }
+          if (cleaned[0] != null) delete h.paces; // A trail alone contains estimates, never a measurement.
         } else delete h.puttDistancesFt;
       }
     });
@@ -932,7 +1064,7 @@ export function createRound(options = {}) {
       if (pickedUp) { h.gross = null; h.pickedUp = true; }
       if (putts !== undefined) writePutts(h, putts);
       if (paces === null) delete h.paces;
-      else if (paces !== undefined && count !== 0) { h.paces = paces; delete h.firstPuttFt; }
+      else if (paces !== undefined && count !== 0) { h.paces = paces; delete h.firstPuttFt; if (h.puttDistancesFt) h.puttDistancesFt[0] = null; }
       if (firstPuttFt === null) delete h.firstPuttFt;
       else if (firstPuttFt !== undefined && count !== 0) { h.firstPuttFt = cleanFirstPuttFt(firstPuttFt); delete h.paces; }
       if (puttDistancesFt === null) delete h.puttDistancesFt;
@@ -940,7 +1072,7 @@ export function createRound(options = {}) {
         const cleaned = cleanPuttDistancesFt(puttDistancesFt, count ?? 6);
         if (cleaned) {
           h.puttDistancesFt = cleaned;
-          if (cleaned[0] != null && firstPuttFt === undefined) { h.firstPuttFt = cleanFirstPuttFt(cleaned[0]); delete h.paces; }
+          if (cleaned[0] != null) delete h.paces; // A trail alone contains estimates, never a measurement.
         } else delete h.puttDistancesFt;
       }
       if (pin !== undefined) h.greenPin = flag;
@@ -963,7 +1095,7 @@ export function createRound(options = {}) {
       h.gross = gross;
       delete h.pickedUp;
       if (putts !== undefined) writePutts(h, putts);
-      if (PACES.includes(paces) && h.putts !== 0) { h.paces = paces; delete h.firstPuttFt; } else if (paces === null) delete h.paces;
+      if (PACES.includes(paces) && h.putts !== 0) { h.paces = paces; delete h.firstPuttFt; if (h.puttDistancesFt) h.puttDistancesFt[0] = null; } else if (paces === null) delete h.paces;
     });
   }
 
@@ -1032,12 +1164,12 @@ export function createRound(options = {}) {
   }
 
   // Another ball from the same spot, in case the last shot is lost. Stored beside the hole, never counted.
-  function trackProvisional({pos: location, lie, club, suggestedClub, aim = null, aimSource = null, time, fix, weather = null} = {}) {
+  function trackProvisional({pos: location, lie, club, suggestedClub, aim = null, aimSource = null, time, fix} = {}) {
     const pos = point(location), h = hole(), last = h.shots.at(-1);
     if (!state.tracking || !pos || !last || h.provisional?.status === 'pending' || !openForProvisional(h)) return null;
     const confirmed = cleanClub(club);
     const suggestion = state.mode === 'casual' ? cleanClub(suggestedClub) : null;
-    const stamp = cleanFix(fix), wx = cleanShotWeather(weather), aimPoint = point(aim);
+    const stamp = cleanFix(fix), aimPoint = point(aim);
     // The same shape as a re-tee recorded by mark({drop:true, trackFinish:true}), so a lost first ball reads exactly like one.
     const shot = {
       id: globalThis.crypto?.randomUUID?.() || 's-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
@@ -1051,20 +1183,19 @@ export function createRound(options = {}) {
       clubSource: confirmed ? 'confirmed' : suggestion ? 'suggested' : 'unknown',
       penalty: 0,
       ...(Number.isFinite(time) && time > 0 ? {time} : {}),
-      ...(stamp ? {fix: stamp} : {}),
-      ...(wx ? {weather: wx} : {})
+      ...(stamp ? {fix: stamp} : {})
     };
     return apply(h => { h.provisional = {after: last.id, status: 'pending', shot}; }) ? shot : null;
   }
 
   // Rule 18.3c: continue playing a pending provisional ball from level with or farther from the hole than the original.
   // Keeps all provisional strokes together and uncounted until the golfer resolves whether the original is found or lost.
-  function continueProvisional({pos: location, lie, club, suggestedClub, aim = null, aimSource = null, time, fix, weather = null} = {}) {
+  function continueProvisional({pos: location, lie, club, suggestedClub, aim = null, aimSource = null, time, fix} = {}) {
     const pos = point(location), h = hole(), p = h.provisional;
     if (!state.tracking || !pos || p?.status !== 'pending' || !openForProvisional(h)) return null;
     const confirmed = cleanClub(club);
     const suggestion = state.mode === 'casual' ? cleanClub(suggestedClub) : null;
-    const stamp = cleanFix(fix), wx = cleanShotWeather(weather), aimPoint = point(aim);
+    const stamp = cleanFix(fix), aimPoint = point(aim);
     const nextShot = {
       id: globalThis.crypto?.randomUUID?.() || 's-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
       pos,
@@ -1076,8 +1207,7 @@ export function createRound(options = {}) {
       clubSource: confirmed ? 'confirmed' : suggestion ? 'suggested' : 'unknown',
       penalty: 0,
       ...(Number.isFinite(time) && time > 0 ? {time} : {}),
-      ...(stamp ? {fix: stamp} : {}),
-      ...(wx ? {weather: wx} : {})
+      ...(stamp ? {fix: stamp} : {})
     };
     return apply(h => {
       const prev = h.provisional.extraShots?.at(-1) || h.provisional.shot;
@@ -1268,7 +1398,7 @@ export function createRound(options = {}) {
     get state() { return visibleState(); },
     get storageAvailable() { return storageAvailable; },
     get changes() { return changes; },
-    hole, teeStart, canSetTeeStart, setTeeStart, pickUp, clearScore, configure, mark, edit, remove, restoreDeletedShot, restoreHole, keepAim, undo, batch, join, startPutting, movePuttStart, setPutts, saveScore, saveGreen, saveTrackedGreen, recap, resetHole,
+    hole, teeStart, canSetTeeStart, setTeeStart, pickUp, clearScore, configure, recordWeather, mark, edit, remove, restoreDeletedShot, restoreHole, keepAim, undo, batch, join, startPutting, movePuttStart, setPutts, saveScore, saveGreen, saveTrackedGreen, recap, resetHole,
     trackProvisional, continueProvisional, resolveProvisional, provisional, canChangeProvisional,
     ballDecision, changeBallDecision, replayOf, replayStart, takeBackBall
   };

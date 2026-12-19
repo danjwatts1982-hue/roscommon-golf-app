@@ -1,7 +1,8 @@
 // Path to scratch and weekly practice. A drill is never a scored round.
-import {demoCard} from './elite-sample.js?v=ux-r451213';
-import {statsFor} from './facts.js?v=ux-r451213';
-import {esc, icon, one, plural} from './ui.js?v=ux-r451213';
+import {demoCard} from './elite-sample.js?v=ux-r451240';
+import {clubWords} from './caddie-card.js?v=ux-r451240';
+import {statsFor} from './facts.js?v=ux-r451240';
+import {esc, icon, one, plural} from './ui.js?v=ux-r451240';
 
 const drills = {
   approach: {name:'Approach', title:'7-iron start line', tip:'Hit 10 balls through a target gate. Log where each starts.', question:'Where did it start?', chart:'Where the ball started', labels:['Left','Through the gate','Right']},
@@ -33,13 +34,91 @@ function sampleAdvice(number,club){
     putting:plural(h.putts,'putt')+' from '+firstPutt+'.'
   }};
 }
-function taskFor(part,advice){
-  const drill=drills[part];
+// Use the very same tracked holes that supply this comparison. Never infer
+// swing mechanics, intent or a miss direction from strokes gained.
+// Treat sample thresholds as coaching guardrails, not a significance test.
+// Contributors arrive oldest first. Compare whole rounds, never split a round.
+function clubCandidate(name, rows, roundCount) {
+  const count=rows.length, rounds=new Set(rows.map(s=>s.roundIndex)).size;
+  if(count<10 || rounds<3) return null;
+  const loss=a=>-a.reduce((sum,s)=>sum+s.sg,0);
+  const net=loss(rows), average=net/count;
+  const losingRounds=new Set(rows.filter(s=>s.sg<-.05).map(s=>s.roundIndex));
+  if(average<=.05 || losingRounds.size<2) return null;
+  const split=Math.floor(roundCount/2);
+  const earlier=rows.filter(s=>s.roundIndex<split), recent=rows.filter(s=>s.roundIndex>=split);
+  const enough=a=>a.length>=5 && new Set(a.map(s=>s.roundIndex)).size>=2;
+  const change=enough(earlier)&&enough(recent)?loss(recent)/recent.length-loss(earlier)/earlier.length:null;
+  // Balance net cost per round with per-shot cost. Damp sparse evidence and
+  // bound the trend adjustment so one recent swing cannot dominate the ranking.
+  const weight=count/(count+10), trend=1+Math.max(-.2,Math.min(.2,change||0));
+  const score=Math.sqrt(net/roundCount*average)*weight*trend;
+  return {name,count,rounds,net,average,score,change,rows};
+}
+function playerAdvice(rounds) {
+  const holes=rounds.flatMap((r,roundIndex)=>Object.values(r.holes).filter(h=>h.parts&&!h.pickedUp).map(h=>({...h,roundIndex})));
+  if(!holes.length)return null;
+  const advice={player:true,practice:rounds.every(r=>r.source!=='course'),reason:{},club:'',tee:'',bunker:false,longPutt:false};
+  const examples=rows=>{
+    const ids=[...new Set(rows.map(r=>r.number))].sort((a,b)=>a-b);
+    return ids.length?' '+(ids.length>3?'Examples include holes ':ids.length===1?'Hole ':'Holes ')+ids.slice(0,3).join(', ')+'.':'';
+  };
+  const three=holes.filter(h=>h.putts>=3);
+  const knownLong=three.filter(h=>h.firstPutt?.source!=='middle'&&h.firstPutt?.feet>=29.5);
+  advice.longPutt=new Set(knownLong.map(h=>h.roundIndex)).size>=2;
+  advice.reason.putting=(rounds.length<3?'Early results · ':'')+'You took three or more putts on '+three.length+' of '+plural(holes.length,'tracked hole')+'.'+examples(three)+
+    (knownLong.length?' On '+plural(knownLong.length,'hole')+' the first putt was about 9 m or longer.':'');
+  for(const part of ['driving','approach','short']){
+    const shots=holes.flatMap(h=>h.shots.filter(s=>s.cat===part&&s.clubEligible!==false&&!s.approx&&!s.reviewDistance&&!s.dropMissing&&s.index!==h.stretch?.index&&Number.isFinite(s.sg))
+      .map(s=>({...s,number:h.number,roundIndex:h.roundIndex})));
+    const groups=new Map();
+    for(const shot of shots){
+      if(shot.clubSource!=='confirmed'||!shot.club)continue;
+      const name=clubWords(shot.club);
+      if(!name||name.length>36)continue;
+      if(!groups.has(name))groups.set(name,[]);
+      groups.get(name).push(shot);
+    }
+    const best=[...groups].map(([name,rows])=>clubCandidate(name,rows,rounds.length))
+      .filter(Boolean).sort((a,b)=>b.score-a.score||b.count-a.count||a.name.localeCompare(b.name))[0];
+    const label=({driving:'tee shot',approach:'approach shot',short:'short-game shot'})[part];
+    if(part==='short'){
+      const sand=shots.filter(s=>s.lie==='bunker');
+      advice.bunker=!!clubCandidate('Sand',sand,rounds.length);
+    }
+    if(!best){
+      const enough=[...groups.values()].some(rows=>rows.length>=10&&new Set(rows.map(s=>s.roundIndex)).size>=3);
+      advice.reason[part]=!shots.length?'No reliable '+label+' data yet. Try this baseline drill.':
+        enough?'No clear club priority in this range. Use this drill to check consistency.':
+        plural(shots.length,label)+' reviewed. For a club recommendation, confirm at least 10 shots with one club across 3 rounds.';
+      continue;
+    }
+    if(part==='approach')advice.club=best.name;
+    if(part==='driving')advice.tee=best.name;
+    const trend=best.change==null?'':Math.abs(best.change)<.05?' Recent results are steady.':
+      ' Recent shots cost '+Math.abs(best.change).toFixed(2)+(best.change<0?' fewer':' more')+' strokes each than earlier shots.';
+    advice.reason[part]=(best.count>=25&&best.rounds>=5?'Larger sample':'Emerging pattern')+' · '+best.name+' · '+best.count+' shots across '+best.rounds+' rounds. Net loss vs scratch of '+best.net.toFixed(1)+' strokes ('+best.average.toFixed(2)+' per shot).'+trend+examples(best.rows.filter(s=>s.sg<-.05));
+  }
+  return advice;
+}
+function reasonText(text,unit){
+  if(unit!=='m')return text.replaceAll('about 9 m or longer','about 30 ft or longer');
+  return text.replace(/(\d+) (ft|yd)\b/g,(_,n,u)=>Math.max(1,Math.round(Number(n)*(u==='ft'?.3048:.9144)))+' m');
+}
+function taskFor(part,advice,unit){
+  const metric=unit==='m';
+  if(part==='putting'&&!advice?.longPutt&&metric)return {...drills.putting,title:'Two-metre putts',tip:'Putt 10 times from 2 m on a flat line. Record makes and misses.'};
+  const drill=part==='approach'&&!advice?{...drills.approach,title:'Approach start line'}:drills[part];
+  if(advice?.player){
+    if(part==='approach')return {...drill,title:(advice.club||'Approach')+' start line',tip:'Pick two flags a green-width apart. Start 10 shots between them. Aim for 7 through the gate.'};
+    if(part==='driving')return {...drill,title:advice.tee?advice.tee+' accuracy':drill.title,tip:'Mark a fairway about '+(metric?'30 m':'33 yd')+' wide at your usual landing distance. Try to land 7 of 10 inside it.'};
+    if(part==='putting'&&advice.longPutt)return {...drill,title:'Lag putting',chart:'Where the lag putts finished',tip:'Alternate '+(metric?'6 m and 9 m':'20 ft and 30 ft')+' putts. Try to leave 8 of 10 within '+(metric?'1 m':'3 ft')+' of the cup.',labels:['Short','In the circle','Long']};
+  }
   if(!advice)return drill;
   if(part==='approach')return {...drill,title:advice.club+' start line',tip:'Aim between two flags. Start 10 shots through the gap.'};
   if(part==='driving')return {...drill,title:advice.tee+' accuracy',tip:'Pick two distant targets. Land 10 tee shots between them.'};
   if(part==='short'&&advice.bunker)return {...drill,title:'Bunker distance control',chart:'Where the bunker shots finished',tip:'From sand, finish 10 shots within two club lengths of the hole.'};
-  if(part==='putting'&&advice.longPutt)return {...drill,title:'30-foot lag putts',chart:'Where the lag putts finished',tip:'From 30 feet, finish 10 putts within three feet of the hole.',labels:['Short','In the circle','Long']};
+  if(part==='putting'&&advice.longPutt)return {...drill,title:metric?'9 m lag putts':'30-foot lag putts',chart:'Where the lag putts finished',tip:metric?'From 9 m, finish 10 putts within 1 m of the hole.':'From 30 feet, finish 10 putts within three feet of the hole.',labels:['Short','In the circle','Long']};
   return drill;
 }
 // Keep work on different clubs separate. Retain the previous 7-iron and generic drill keys.
@@ -47,8 +126,8 @@ function logKey(part,advice){
   if(!advice)return part;
   if(part==='short'&&advice.bunker)return 'short@sand';
   if(part==='putting'&&advice.longPutt)return 'putting@lag';
-  if(part==='driving')return part+'@'+advice.tee;
-  if(part==='approach'&&advice.club!=='7-iron')return part+'@'+advice.club;
+  if(part==='driving'&&advice.tee)return part+'@'+advice.tee;
+  if(part==='approach'&&advice.club&&advice.club!=='7-iron')return part+'@'+advice.club;
   return part;
 }
 // Positive values below are losses. Synthetic demo data never enters the round book.
@@ -56,7 +135,7 @@ const example = {'5':[1.7,.6,.8,1.1],'20':[1.5,.9,1,1.4],all:[1.6,1.2,1.1,1.3]};
 function performance(ctx, range) {
   if (ctx.demo) return {sample:true, count:({5:5,20:20,all:30})[range], losses:example[range]};
   const s = statsFor(ctx.entries, {range, ref:'scratch', clubTotal:ctx.clubTotal, handicap:ctx.handicap});
-  return {count:s.sgCount, losses:s.sg && parts.map(p=>-s.sg[p]), practice:s.usingPractice};
+  return {advice:playerAdvice(s.sgContributors),count:s.sgCount, losses:s.sg && parts.map(p=>-s.sg[p]), practice:s.usingPractice};
 }
 
 function weekAt(date) {
@@ -88,7 +167,14 @@ function readBook(storage,demo) {
       week.hole=value.hole;
       week.club=value.club;
     }
-    const keys=demo?Object.keys(value.logs||{}).filter(k=>validPart(k)||k==='short@sand'||k==='putting@lag'||/^(driving|approach)@.{1,36}$/.test(k)):parts;
+    // Keep an assigned drill stable if another round is added mid-week.
+    const a=value.assignment;
+    if(!demo&&a?.player&&typeof a.reason?.[week.focus]==='string'){
+      const name=x=>typeof x==='string'&&x.length<=36?x:'';
+      week.assignment={player:true,practice:a.practice===true,club:name(a.club),tee:name(a.tee),longPutt:a.longPutt===true,bunker:a.bunker===true,
+        reason:{[week.focus]:a.reason[week.focus].slice(0,300)}};
+    }
+    const keys=Object.keys(value.logs||{}).filter(k=>validPart(k)||k==='short@sand'||k==='putting@lag'||/^(driving|approach)@.{1,36}$/.test(k));
     for(const part of keys){
       const log=value.logs?.[part];
       if(!log)continue;
@@ -133,8 +219,8 @@ const tabs=(selection,items)=>'<div class="e-tabs">'+items.map(([id,text])=>'<bu
 function btn(id,title,cls='e-primary ep-bottom',disabled=false){
   return '<button type="button" data-ep="'+id+'" class="'+cls+'"'+(disabled?' disabled':'')+'>'+title+'</button>';
 }
-function gapView(info, range, part, focus, advice){
-  const drill=taskFor(part,advice);
+function gapView(info, range, part, focus, advice,unit){
+  const drill=taskFor(part,advice,unit);
   const values=info.losses;
   const total=values?.reduce((a,b)=>a+b,0);
   const max=values && Math.max(.5,Math.ceil(Math.max(...values.map(Math.abs))*2)/2);
@@ -149,15 +235,63 @@ function gapView(info, range, part, focus, advice){
   }).join('');
   return tabs(range,[['5','Last 5'],['20','Last 20'],['all','All']])+
     '<div class="e-card ep-card">'+metric+'</div>'+
-    '<div class="e-card ep-board"><h3>'+(values?'Your game vs scratch':'Choose your focus')+'</h3>'+breakdown+'<small class="ep-note">Tap a skill to change drills.</small></div>'+
-    '<div class="e-card ep-card" aria-live="polite"><div class="e-kicker e-gold">'+(advice?'Hole '+advice.number+' · '+(advice.focus===part?'Suggested':'Selected'):values && part===rows[0].p && rows[0].v>0?'Suggested drill':'Selected drill')+' · 15 min</div><h3>'+esc(drill.title)+'</h3><p>'+(advice?esc(advice.reason[part])+' ':'')+drill.tip+'</p></div>'+
+    '<div class="e-card ep-board"><h3>'+(values?'Your game vs scratch':'Choose your focus')+'</h3>'+breakdown+'<small class="ep-note">Tap a skill to change drills.</small>'+(info.advice?'<details class="ep-note"><summary style="padding:14px 0;cursor:pointer">How we choose a drill</summary>We start with the biggest loss per 18 holes against scratch. We compare confirmed clubs within each skill, balancing net loss, cost per shot and recent form. A club needs 10 shots across 3 rounds, losses in at least 2 rounds and an average loss above 0.05 per shot. Trends compare the two halves of this range when both have 5 shots across 2 rounds.</details>':'')+'</div>'+
+    '<div class="e-card ep-card" aria-live="polite"><div class="e-kicker e-gold">'+(advice&&!advice.player?'Hole '+advice.number+' · '+(advice.focus===part?'Suggested':'Selected'):values && info.count<3?'Baseline drill':values && part===rows[0].p && rows[0].v>.05?'Suggested drill':'Selected drill')+' · 15 min</div><h3>'+esc(drill.title)+'</h3><p>'+(advice?esc(reasonText(advice.reason[part],unit))+'</p><p>':'')+drill.tip+'</p></div>'+
     btn('add',focus===part?'View weekly plan':focus?'Switch weekly focus':'Add to weekly plan');
 }
-function report(part,log,week,today,demo,idx,advice){
+// Use local Monday boundaries, including weeks when daylight saving changes.
+// Only completed course records belong here. The demo has its own sample week.
+function weeklyCourse(ctx,today,part){
+  if(ctx.demo || ctx.screen!=='week')return '';
+  const monday=new Date(today);
+  monday.setHours(0,0,0,0);
+  monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+  const prior=new Date(monday);
+  prior.setDate(prior.getDate()-7);
+  const entries=ctx.entries.filter(e=>{
+    const time=Date.parse(e.finishedAt);
+    return e.source==='course' && time>=prior && time<=today;
+  });
+  const stats=statsFor(entries,{range:'all',ref:'scratch',clubTotal:ctx.clubTotal,handicap:ctx.handicap});
+  const rounds=stats.pool.filter(r=>Date.parse(r.date)>=monday);
+  const card=(title,body)=>'<section class="e-card ep-card" aria-label="On the course this week"><div class="e-kicker e-gold">On the course this week</div><h3>'+title+'</h3>'+body+'</section>';
+  const note=text=>'<p class="ep-note">'+text+'</p>';
+  if(!rounds.length)return card('Your next round',note('Track 9 holes from tee to cup in one round, including putts, to see your first estimate this week.'));
+  const scored=rounds.reduce((sum,r)=>sum+r.scored,0);
+  const tracked=rounds.reduce((sum,r)=>sum+(r.sg?.holes||0),0);
+  const headline=plural(rounds.length,'round')+' · '+plural(scored,'hole')+' scored';
+  const qualified=rounds.filter(r=>r.sg?.holes>=9);
+  if(!qualified.length){
+    const high=Math.max(...rounds.map(r=>r.sg?.holes||0));
+    const message=tracked?'Best coverage this week · '+high+' of 9 holes tracked in one round.':'Scores saved. No fully tracked holes yet.';
+    return card(headline,note(message+' Track 9 holes in one round, including putts, for a skill estimate.'));
+  }
+  const estimate=list=>list.reduce((sum,r)=>sum+r.sg[part]*18/r.sg.holes,0)/list.length;
+  const title=drills[part].name+' vs scratch';
+  const value=estimate(qualified);
+  const holes=qualified.reduce((n,r)=>n+r.sg.holes,0);
+  const basis='Estimated per 18 from '+plural(holes,'tracked hole')+' in '+plural(qualified.length,'round')+'.';
+  const result=Math.abs(value)<.05?'Level':one(Math.abs(value))+' strokes '+(value>0?'gained':'lost');
+  let detail=note(basis);
+  // A change across mixed tees, partial cards or isolated rounds is too easy to overread.
+  const first=qualified[0];
+  const comparable=r=>r.complete && r.sg?.holes===18 && r.tee===first.tee && r.card===first.card;
+  const previous=stats.pool.filter(r=>Date.parse(r.date)<monday && comparable(r));
+  if(qualified.length>=2 && qualified.every(comparable) && previous.length>=2){
+    const before=estimate(previous);
+    const delta=Number(one(value))-Number(one(before));
+    const comparison=Math.abs(delta)<.05?'Level with last week':one(Math.abs(delta))+' '+(delta>0?'better':'worse')+' per 18 than last week';
+    detail+=note(comparison+' · '+plural(previous.length,'previous round')+' from the same tees. A snapshot only.');
+  }else if(qualified.length===1){
+    detail+=note('One round sets a baseline. Repeat the drill and track the same skill next time.');
+  }
+  return card(headline,'<p><b>'+title+'</b> · '+result+'</p>'+detail);
+}
+function report(part,log,week,today,demo,idx,advice,course,unit){
   const drill=taskFor(part,advice), n=log.sessions.length, current=log.sessions[idx];
   const reportDate=demo?'Sample week':weekday(today)+' update';
   const title='<div class="ep-label"><b>'+week.label+'</b><small class="ep-note">'+reportDate+'</small></div>';
-  const progress='<div class="e-card ep-card"><div class="ep-progress"><div><small class="e-muted">'+(demo?'This drill · this week':'Practice this week')+'</small><div class="ep-min"><b>'+(demo?n+' of 2 sets':n*15+' of 30 min')+'</b></div><div class="e-gold">'+(n===2?'Weekly goal met':demo?'10 shots per set':plural(2-n,'session')+' left')+'</div></div>'+ring(n)+'</div><div class="ep-session"><b>'+esc(drill.title)+'</b>'+(advice?'<p class="ep-note">Hole '+advice.number+' · '+esc(advice.reason[part])+'</p>':'')+
+  const progress='<div class="e-card ep-card"><div class="ep-progress"><div><small class="e-muted">This drill · this week</small><div class="ep-min"><b>'+n+' of 2 sets</b></div><div class="e-gold">'+(n===2?'Weekly goal met':'10 shots per set')+'</div></div>'+ring(n)+'</div><div class="ep-session"><b>'+esc(drill.title)+'</b>'+(advice?'<p class="ep-note">'+(advice.player?(advice.practice?'Practice rounds · ':'Course rounds · '):'Hole '+advice.number+' · ')+esc(reasonText(advice.reason[part],unit))+'</p>':'')+
     log.sessions.map((session,i)=>'<button data-ep="review" data-value="'+i+'" aria-pressed="'+(idx===i)+'"><span class="ep-label"><span>'+weekday(session.date)+' · '+hits(session.balls)+'/10</span><span class="'+(idx===i?'e-blue':'e-muted')+'">'+(n===1?'Complete ✓':idx===i?'Selected':'View')+'</span></span></button>').join('')+'</div></div>';
   const results=current?'<div class="e-card ep-board"><h3>'+drill.chart+'</h3><small class="e-muted">'+weekday(current.date)+' · 10 shots</small>'+drill.labels.map((label,i)=>'<div>'+bar(label,hits(current.balls,i),10*hits(current.balls,i),i===1?'var(--petrol)':'var(--rust)')+'</div>').join('')+'</div>':'';
   const cue=()=>{
@@ -165,15 +299,15 @@ function report(part,log,week,today,demo,idx,advice){
     const left=hits(balls,0),right=hits(balls,2);
     if(!left&&!right)return 'All 10 on target. Repeat with the same setup.';
     if(left===right)return 'Misses were balanced. Repeat with the same target.';
-    return 'Most misses were '+drill.labels[left>right?0:2].toLowerCase()+'. '+(part==='putting'&&advice.longPutt?'Check your pace.':part==='short'?'Check your carry distance.':'Check your alignment before each shot.');
+    return 'Most misses were '+drill.labels[left>right?0:2].toLowerCase()+'. '+(part==='putting'&&advice?.longPutt?'Check your pace.':part==='short'?'Check your carry distance.':'Check your alignment before each shot.');
   };
-  const action=n===2?'<div class="e-card ep-card"><h3>Two sessions complete</h3><p>You hit your target '+hits(log.sessions[0].balls)+' times in the first test and '+hits(log.sessions[1].balls)+' times in the second. '+(demo?cue():'Check the pattern on the course next.')+'</p></div>'+btn('plan','Review practice priorities'):
-    '<div class="e-card ep-card"><div class="e-kicker e-gold">Next session · 15 min</div><h3>'+(n?'Repeat the 10-ball test':'First 10-ball test')+'</h3><p>'+(n?demo?cue():'Use the same target. Compare with your first '+hits(current.balls)+' of 10.':drill.tip)+'</p></div>'+
+  const action=n===2?'<div class="e-card ep-card"><h3>Two sessions complete</h3><p>You hit your target '+hits(log.sessions[0].balls)+' times in the first test and '+hits(log.sessions[1].balls)+' times in the second. '+cue()+'</p></div>'+btn('plan','Review practice priorities'):
+    '<div class="e-card ep-card"><div class="e-kicker e-gold">Next session · 15 min</div><h3>'+(n?'Repeat the 10-ball test':'First 10-ball test')+'</h3><p>'+(n?cue()+' Compare with your first '+hits(current.balls)+' of 10.':drill.tip)+'</p></div>'+
     btn('start',log.draft.length?'Resume session · '+log.draft.length+'/10':'Start session');
-  return title+progress+results+action;
+  return title+progress+results+course+action;
 }
-function session(part,balls,advice){
-  const drill=taskFor(part,advice), done=balls.length===10;
+function session(part,balls,advice,unit){
+  const drill=taskFor(part,advice,unit), done=balls.length===10;
   const marks=drill.labels[0]==='Short'?['S','✓','L']:['L','✓','R'];
   const markers=Array.from({length:10},(_,i)=>'<span class="'+(balls[i]==null?'':balls[i]===1?'ep-hit':'ep-miss')+'">'+(balls[i]==null?i+1:marks[balls[i]])+'</span>').join('');
   return '<div class="e-card ep-card"><div class="e-kicker e-gold">Practice · 10 shots</div><h3>'+esc(drill.title)+'</h3><p>'+drill.tip+'</p></div>'+
@@ -183,6 +317,7 @@ function session(part,balls,advice){
 }
 
 export function render(root,ctx) {
+  const unit=ctx.unit;
   const today=ctx.demo?new Date(2026,5,18,12):new Date();
   const week=weekAt(today);
   let book,error='';
@@ -194,15 +329,17 @@ export function render(root,ctx) {
     return parts[i]||'approach';
   }
   const old=ctx.demo&&saved?sampleAdvice(saved.hole||4,saved.club):null;
-  const advice=ctx.demo?(ctx.screen==='week'&&old||sampleAdvice(ctx.hole,ctx.club)):null;
-  let part=ctx.screen==='path'&&advice?advice.focus:saved?.focus||advice?.focus||priority();
+  let advice=ctx.demo?(ctx.screen==='week'&&old||sampleAdvice(ctx.hole,ctx.club)):
+    ctx.screen==='week'&&saved?saved.assignment||null:info.advice;
+  let part=ctx.screen==='path'&&advice?(advice.player?priority():advice.focus):saved?.focus||advice?.focus||priority();
   const plan=saved||{focus:part,logs:{}};
   const getLog=()=>plan.logs[logKey(part,advice)]??={draft:[],sessions:ctx.demo&&logKey(part,advice)==='approach'?[{date:new Date(2026,5,16,12).toISOString(),balls:[1,1,0,1,2,1,2,1,1,2]}]:[]};
   let active=false, idx=Math.max(0,getLog().sessions.length-1);
   function commit(){
     if(error)return false;
     try{
-      if(advice){plan.hole=advice.number;plan.club=advice.club}
+      if(ctx.demo&&advice){plan.hole=advice.number;plan.club=advice.club}
+      if(!ctx.demo)plan.assignment=advice;
       book.weeks[week.key]=plan;
       const keys=Object.keys(book.weeks);
       if(keys.length>52) delete book.weeks[keys[0]];
@@ -212,18 +349,19 @@ export function render(root,ctx) {
       return true;
     } catch {error='Could not save practice. Check available storage and reload.';return false}
   }
+  const course=weeklyCourse(ctx,today,part);
   function draw(){
     const log=getLog();
-    root.innerHTML=css+(ctx.screen==='path'?gapView(info,range,part,old&&old.number!==advice.number?'other':saved?.focus,advice):active?session(part,log.draft,advice):report(part,log,week,today,ctx.demo,idx,advice))+(error?'<p role="alert">'+esc(error)+'</p>':'');
+    root.innerHTML=css+(ctx.screen==='path'?gapView(info,range,part,(old&&old.number!==advice.number)||(!ctx.demo&&saved&&logKey(part,saved.assignment)!==logKey(part,advice))?'other':saved?.focus,advice,unit):active?session(part,log.draft,advice,unit):report(part,log,week,today,ctx.demo,idx,advice,course,unit))+(error?'<p role="alert">'+esc(error)+'</p>':'');
   }
   root.onclick=e=>{
     const button=e.target.closest('button[data-ep]');
     if(!button||button.disabled||!root.contains(button))return;
     const {ep,value}=button.dataset, log=getLog();
-    if(ep==='range'){range=value;info=performance(ctx,range);if(!advice)part=priority()}
+    if(ep==='range'){range=value;info=performance(ctx,range);if(!ctx.demo){advice=info.advice;part=priority()}}
     else if(ep==='choose'&&validPart(value))part=value;
     else if(ep==='review')idx=Number(value);
-    else if(ep==='plan')return ctx.go('path',advice?{hole:advice.number,club:advice.club}:{});
+    else if(ep==='plan')return ctx.go('path',ctx.demo&&advice?{hole:advice.number,club:advice.club}:{});
     else if(ep==='add'){
       plan.focus=part;
       if(commit())return ctx.go('week');

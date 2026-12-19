@@ -3,7 +3,7 @@
   if (!('serviceWorker' in navigator) || !window.isSecureContext ||
       new URLSearchParams(location.search).get('walk') === '1') return;
   const root = new URL('./', document.currentScript.src);
-  const build = 'ux-r451213';
+  const build = 'ux-r451240';
   const sw = navigator.serviceWorker;
   const scripts = ['sw.js','play/sw.js'];
   let full = false;
@@ -20,6 +20,77 @@
     }
   };
   let registrations = Promise.all(scripts.map(register));
+  let updateDismissed = false, reloading = false, pendingRegs = null;
+  function canShowUpdateBanner() {
+    const inPlayApp = /\/play\/(?:index\.html|round\.html)?$/i.test(location.pathname);
+    if (!inPlayApp) return true;
+    const h = (location.hash || '').replace(/^#/, '');
+    if (h && h !== 'home') return false;
+    if (document.querySelector('.ch-is-playing')) return false;
+    const rr = document.getElementById('roundRow');
+    if (rr && !rr.hidden) return false;
+    return true;
+  }
+  function syncUpdateBanner(regs) {
+    if (regs) pendingRegs = regs;
+    const existing = document.getElementById('rgUpdateBanner');
+    if (!canShowUpdateBanner()) { existing?.remove(); return; }
+    if (pendingRegs?.some(reg => reg?.waiting)) showUpdateBanner(pendingRegs);
+  }
+  function showUpdateBanner(regs, force = false) {
+    if (updateDismissed || !document.body || document.getElementById('rgUpdateBanner')) return;
+    if (!force && !canShowUpdateBanner()) { pendingRegs = regs; return; }
+    const bar = document.createElement('div');
+    bar.id = 'rgUpdateBanner';
+    bar.setAttribute('role', 'status');
+    bar.setAttribute('aria-live', 'polite');
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:440px;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 14px;border-radius:14px;background:#102921;color:#f4f2ea;border:1px solid #e4c780;box-shadow:0 10px 28px rgba(0,0,0,.45);font:600 15px/1.25 "Hanken Grotesk",system-ui,sans-serif;';
+    bar.innerHTML = '<span>New version ready</span>' +
+      '<span style="display:flex;align-items:center;gap:6px;flex:none;">' +
+      '<button type="button" data-upd="later" style="min-height:40px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#d6dfd9;font:600 14px/1 inherit;cursor:pointer;">Later</button>' +
+      '<button type="button" data-upd="refresh" style="min-height:40px;padding:0 14px;border-radius:10px;border:0;background:#e4c780;color:#0f241c;font:700 14px/1 inherit;cursor:pointer;">Refresh</button></span>';
+    bar.addEventListener('click', e => {
+      const btn = e.target.closest('[data-upd]');
+      if (!btn) return;
+      if (btn.dataset.upd === 'later') { updateDismissed = true; bar.remove(); return; }
+      btn.disabled = true; btn.textContent = 'Updating…';
+      let sent = false;
+      for (const reg of regs || []) {
+        if (reg?.waiting) { try { reg.waiting.postMessage({type:'roscommon:skip-waiting'}); sent = true; } catch {} }
+      }
+      if (!sent) location.reload();
+      else setTimeout(() => { if (!reloading) location.reload(); }, 1800);
+    });
+    document.body.appendChild(bar);
+  }
+  function watchUpdates(regs) {
+    const notify = () => {
+      pendingRegs = regs;
+      if (regs.some(reg => reg?.waiting)) {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => syncUpdateBanner(regs), {once:true});
+        else syncUpdateBanner(regs);
+      }
+    };
+    notify();
+    window.addEventListener('hashchange', () => setTimeout(() => syncUpdateBanner(), 120));
+    for (const reg of regs) {
+      if (!reg) continue;
+      reg.addEventListener('updatefound', () => {
+        const next = reg.installing;
+        if (!next) return;
+        next.addEventListener('statechange', () => {
+          if (next.state === 'installed' && sw.controller) notify();
+        });
+      });
+    }
+  }
+  sw.addEventListener('controllerchange', () => {
+    if (reloading || !document.getElementById('rgUpdateBanner')) return;
+    reloading = true;
+    location.reload();
+  });
+  registrations.then(watchUpdates);
+  window.roscommonShowUpdatePrompt = () => registrations.then(regs => { updateDismissed = false; showUpdateBanner(regs, true); });
   // Ask the active worker, never an installing cache that happens to exist.
   function ask(reg, retry) {
     if (!reg?.active || reg.active.state !== 'activated') return Promise.resolve(null);

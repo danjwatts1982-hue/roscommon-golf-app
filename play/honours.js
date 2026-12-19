@@ -1,7 +1,7 @@
 // Release 2, package B: the numbers on Home's honours board (item 8). Derived only; stores nothing.
 // One source with the Stats page: best and average come from statsFor() over the last 5 rounds, so the
 // board and Stats can never disagree. The longest drive reads the same shot facts the bag uses.
-import {statsFor, roundFacts, handicapFor} from './facts.js?v=ux-r451213';
+import {statsFor, roundFacts, handicapFor} from './facts.js?v=ux-r451240';
 
 const METRES_PER_YARD = 0.9144;
 
@@ -40,7 +40,7 @@ function longestDrive(pool) {
 // The hole's drive when it counts for the longest drive (the filters above), else null.
 function driveOf(f) {
   const s = f?.shots?.[0];
-  if (!s || s.cat !== 'driving' || s.lie !== 'tee' || s.clubSource !== 'confirmed' || !s.club || s.yards === null ||
+  if (!s || s.clubEligible === false || s.cat !== 'driving' || s.lie !== 'tee' || s.clubSource !== 'confirmed' || !s.club || s.yards === null ||
       s.penalty || s.dropped || s.approx || s.reviewDistance || f.stretch?.index === 0) return null;
   return s;
 }
@@ -155,3 +155,37 @@ export function isLongestDrive(holeFacts, entries = [], {clubTotal = () => null,
   return {yards: s.yards, metres: s.yards * METRES_PER_YARD, hole: holeFacts.number, club: s.club, before};
 }
 
+
+// Compare like-for-like completed rounds, as of the selected card. Reconstruct
+// in playing order so the 18th and 1st are consecutive on a shotgun start.
+export function personalMilestones(f, entries, clubTotal) {
+  function values(r) {
+    if (!r.complete || r.scored !== 18 || r.pickedUp || r.order.length !== 18) return null;
+    let run = 0, longest = 0, good = 0, under = 0;
+    for (const n of r.order) {
+      const h = r.holes[n];
+      if (!Number.isInteger(h?.gross) || !Number.isInteger(h.par) || h.pickedUp) return null;
+      if (h.gross <= h.par) {
+        good++;
+        if (h.gross < h.par) under++;
+        longest = Math.max(longest, ++run);
+      } else run = 0;
+    }
+    return [r.total, longest, good, under];
+  }
+  if (!f?.entry?.finishedAt || f.source !== 'course' || f.sample) return null;
+  const now = values(f);
+  if (!now) return null;
+  const previous = earlierFacts(f.entry, entries, clubTotal)
+    .filter(r => r.source === 'course' && r.tee === f.tee && r.card === f.card &&
+      f.order.every(n => r.holes[n].par === f.holes[n].par))
+    .map(values).filter(Boolean);
+  const rows = ['Score', 'Bogey-free streak', 'Par or better', 'Birdie or better'].map((label, i) => {
+    const value = now[i], before = previous.map(a => a[i]);
+    const best = !before.length ? null : i === 0 ? Math.min(...before) : Math.max(...before);
+    const status = best == null ? 'baseline' : value === best ? 'tied'
+      : (i === 0 ? value < best : value > best) ? 'new' : 'behind';
+    return {label, value, best, status};
+  });
+  return {count:previous.length, rows};
+}

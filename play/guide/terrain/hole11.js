@@ -1,3 +1,3 @@
-import survey from '../../../survey/hole-11.js?v=ux-r451213';
+import survey from '../../../survey/hole-11.js?v=ux-r451240';
 
 window.ROS_HOLE11 = survey;

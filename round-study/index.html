@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rory’s 20 rounds · Roscommon</title><link rel="icon" href="../play/icons/crest.webp"><link rel="stylesheet" href="../tokens.css?v=ux-r451213">
+<title>Rory’s 20 rounds · Roscommon</title><link rel="icon" href="../play/icons/crest.webp"><link rel="stylesheet" href="../tokens.css?v=ux-r451240">
 <style>
 @font-face{font-family:DM Sans;src:url(../fonts/dm-sans-latin-400-normal.woff2)}@font-face{font-family:DM Sans;src:url(../fonts/dm-sans-latin-700-normal.woff2);font-weight:700}@font-face{font-family:Instrument Serif;src:url(../fonts/instrument-serif-latin-400-normal.woff2)}
 *{box-sizing:border-box}body{margin:0;background:var(--rg-page);color:var(--rg-ink);font:1rem/1.5 "DM Sans",system-ui,sans-serif}
@@ -19,10 +19,10 @@ button,.secondary{width:100%;display:block;text-align:center;border-radius:10px;
 <button type="button" id="open">Open Rory Demo’s stats</button><a class="secondary" href="./graphs.html">Score trends and strokes gained</a><a class="secondary" href="./hole-explorer.html">Explore scores and tee shots by hole</a><p role="status" id="error"></p>
 </article></main>
 <script type="module">
-import {activePlayer} from '../play/player-store.js?v=ux-r451213';
-import {deviceStorage} from '../play/device-storage.js?v=ux-r451213';
-import {readPlayerBackup} from '../play/player-backup.js?v=ux-r451213';
-import {openStudyProfile} from './profile.js?v=ux-r451213';
+import {activePlayer} from '../play/player-store.js?v=ux-r451240';
+import {deviceStorage} from '../play/device-storage.js?v=ux-r451240';
+import {readPlayerBackup} from '../play/player-backup.js?v=ux-r451240';
+import {openStudyProfile} from './profile.js?v=ux-r451240';
 const device=deviceStorage(), current=activePlayer(device);
 if(current.id && current.name!=='Rory Demo') document.querySelector('#account').textContent='You’re signed in as '+current.name+'. Opening the stats switches this browser to Rory Demo. To return to your rounds, sign in with your usual player name.';
 const button=document.querySelector('#open'), status=document.querySelector('#error');

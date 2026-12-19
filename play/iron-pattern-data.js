@@ -1,5 +1,5 @@
-import {HOLES} from './map.js?v=ux-r451213';
-import {shotFinish} from './round.js?v=ux-r451213';
+import {HOLES} from './map.js?v=ux-r451240';
+import {isClubShotEligible, shotFinish} from './round.js?v=ux-r451240';
 
 // A launch-monitor total gets the weight of 15 eligible course shots. This is
 // a planning choice, not a measured precision for either source.
@@ -84,7 +84,7 @@ export function clubPatterns(rounds, references = [], fullShot) {
         if (!model || model.group === 'Putters') continue;
         model.seen++;
         const total = yardage(shot.yards);
-        if (total === null || shot.reviewDistance || shot.clubSource !== 'confirmed' || shot.dropped || shot.approx || shot.lie === 'green') continue;
+        if (!isClubShotEligible(records,shot.index) || hole.stretch?.index === shot.index || total === null || shot.reviewDistance || shot.clubSource !== 'confirmed' || shot.dropped || shot.approx || shot.lie === 'green') continue;
         const raw = records.shots[shot.index], next = records.shots[shot.index + 1];
         const end = shotFinish(raw, next, records.puttStart);
         if (!coordinate(raw.pos) || !coordinate(end)) continue;

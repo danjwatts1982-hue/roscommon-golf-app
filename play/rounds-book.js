@@ -1,13 +1,13 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451213';
-import {alignGreenLanding, createRound, holeAudit, recoverDeletedLanding} from './round.js?v=ux-r451213';
+import {deviceStorage} from './device-storage.js?v=ux-r451240';
+import {alignGreenLanding, createRound, holeAudit, recoverDeletedLanding} from './round.js?v=ux-r451240';
 
 const BOOK_KEY = 'roscommon.shot-tracking.rounds.v2';
 const LEGACY_KEY = 'roscommon.shot-tracking.prototype.v1';
 const SELECTION_KEY = 'roscommon.shot-tracking.review.v2';
 // Release 3 (D14): the last round thrown away, kept in one slot until the next round starts. Not in backups.
 export const THROWN_AWAY_KEY = 'roscommon.shot-tracking.thrown-away.v1';
-import {HOLE_NUMBERS as HOLES} from './course.js?v=ux-r451213';
-import {restoreCard, roundCardHole, snapshotCard, snapshotHandicap} from './round-card.js?v=ux-r451213';
+import {HOLE_NUMBERS as HOLES} from './course.js?v=ux-r451240';
+import {restoreCard, roundCardHole, snapshotCard, snapshotHandicap} from './round-card.js?v=ux-r451240';
 
 
 export function holeStatus(h) {
@@ -58,13 +58,17 @@ export function createRoundBook(options = {}) {
   const storage = Object.hasOwn(options,'storage') ? options.storage : deviceStorage('localStorage');
   const session = Object.hasOwn(options,'sessionStorage') ? options.sessionStorage : deviceStorage('sessionStorage');
   const key = options.key || BOOK_KEY;
+  const lockKey = key + '.write-lock';
+  const holdSync = typeof options.holdSync === 'function' ? options.holdSync : () => false;
   const selectedKey = options.key ? key + '.selection' : SELECTION_KEY;
   const binKey = options.key ? key + '.thrown-away' : THROWN_AWAY_KEY;
   const now = options.now || (()=>new Date().toISOString());
   const makeId = options.id || (()=>globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+  const writerId = makeId();
+  let writeSeq = 0, writeLocked = false;
   let snapshot, serialized, selected, controller, controllerBase, storageAvailable = !!storage;
   let holePreview = null, review = null;
-  let dirty = false, storedRaw = null, corruptRaw = null, corruptBackupSaved = false, repaired = false, repairedOriginal = null;
+  let dirty = false, storedRaw = null, corruptRaw = null, corruptBackupSaved = false, repaired = false, repairedOriginal = null, saveFailureReason = null;
   const CORRUPT_BACKUP_KEY = key + '.corrupt-backup';
   const report = () => options.onStorageStatus?.(dirty || !!corruptRaw);
   const unsaved = () => { dirty = true; storageAvailable = false; report(); };
@@ -80,7 +84,7 @@ export function createRoundBook(options = {}) {
     report();
   }
   function read() {
-    if (!storage || dirty) return;
+    if (!storage || dirty || (snapshot && holdSync())) return;
     try {
       const raw = storage.getItem(key);
       storedRaw = raw;
@@ -149,21 +153,75 @@ export function createRoundBook(options = {}) {
   }
   function write(next = snapshot) {
     const value = JSON.stringify(next);
-    if (!storage) {unsaved();return false;}
-    if (corruptRaw !== null) {unsaved();return false;}
+    if (!storage) {saveFailureReason = 'storage'; unsaved(); return false;}
+    if (corruptRaw !== null) {saveFailureReason = 'storage'; unsaved(); return false;}
+    if (writeLocked) {saveFailureReason = 'conflict'; unsaved(); return false;}
+    writeLocked = true;
+    const token = JSON.stringify({owner:writerId, seq:++writeSeq, at:Date.now()});
+    let ownsLock = false;
     try {
-      // Finishing and retrying both need the most recently read version.
-      if ((dirty || next !== snapshot) && storage.getItem(key) !== storedRaw) {unsaved();return false;}
-      storage.setItem(key,value);
+      const onDisk = storage.getItem(key);
+      if (onDisk === value) {
+        snapshot = next;
+        storedRaw = serialized = value;
+        storageAvailable = true;
+        dirty = false;
+        saveFailureReason = null;
+        repaired = false;
+        repairedOriginal = null;
+        report();
+        return true;
+      }
+      // Never overwrite a newer version written by another tab or process.
+      if (onDisk !== storedRaw) {
+        saveFailureReason = 'conflict';
+        unsaved();
+        return false;
+      }
+      // Serialize concurrent scorebook writes across tabs with a short-lived lock token.
+      let existingLock = null;
+      try { existingLock = JSON.parse(storage.getItem(lockKey) || 'null'); } catch { existingLock = null; }
+      if (existingLock && existingLock.owner !== writerId && Number.isFinite(existingLock.at) && (Date.now() - existingLock.at) < 2000) {
+        saveFailureReason = 'conflict';
+        unsaved();
+        return false;
+      }
+      try {
+        storage.setItem(lockKey, token);
+        ownsLock = storage.getItem(lockKey) === token;
+      } catch {
+        // Storage full or unavailable while claiming lock.
+        saveFailureReason = 'storage';
+        unsaved();
+        return false;
+      }
+      if (!ownsLock || storage.getItem(key) !== storedRaw) {
+        saveFailureReason = 'conflict';
+        unsaved();
+        return false;
+      }
+      storage.setItem(key, value);
+      if (storage.getItem(key) !== value) {
+        saveFailureReason = 'conflict';
+        unsaved();
+        return false;
+      }
       snapshot = next;
       storedRaw = serialized = value;
       storageAvailable = true;
       dirty = false;
+      saveFailureReason = null;
       repaired = false;
       repairedOriginal = null;
       report();
       return true;
-    } catch {unsaved();return false;}
+    } catch {saveFailureReason = 'storage'; unsaved(); return false;}
+    finally {
+      if (ownsLock) {
+        try { if (storage.getItem(lockKey) === token) storage.removeItem(lockKey); } catch {}
+      }
+      writeLocked = false;
+    }
   }
   function remember(id) {
     try {
@@ -202,20 +260,41 @@ export function createRoundBook(options = {}) {
   function getCurrent() {
     return holePreview?.entry || byId(selected)||byId(snapshot.activeId)||snapshot.rounds.at(-1)||null;
   }
-  function selectedRound() {
+  function selectedRound({mutate = false} = {}) {
     if (holePreview) return holePreview.round;
-    read();
+    if (!mutate) read();
     const entry=getCurrent();
     if (!entry) throw new Error('Select a round to continue.');
     const base=JSON.stringify(entry.state);
-    if (controller && controller.id===entry.id && controllerBase===base) return controller.instance;
+    if (controller && controller.id===entry.id && (mutate || controllerBase===base)) return controller.instance;
     const adapter={
       getItem:()=>JSON.stringify({v:1,round:entry.state}),
       setItem:(_key,value)=>{
         const update=JSON.parse(value).round;
+        if (storage && !dirty) {
+          let onDisk;
+          try { onDisk = storage.getItem(key); } catch { onDisk = storedRaw; }
+          if (onDisk !== storedRaw) {
+            const current=byId(entry.id);
+            if (current) {
+              current.state=update;
+              controllerBase=JSON.stringify(update);
+            }
+            saveFailureReason='conflict';
+            unsaved();
+            return;
+          }
+        }
         read();
         const current=byId(entry.id);
         if (!current) return;
+        if (!dirty && JSON.stringify(current.state) !== controllerBase) {
+          current.state=update;
+          controllerBase=JSON.stringify(update);
+          saveFailureReason='conflict';
+          unsaved();
+          return;
+        }
         current.state=update;
         controllerBase=JSON.stringify(update);
         write();
@@ -237,7 +316,7 @@ export function createRoundBook(options = {}) {
           (!current.startedExplicitly && !roundProgress(current.state).hasProgress)) return false;
       return selectedRound().canSetTeeStart(hole);
     },
-    setTeeStart(location){return round.canSetTeeStart() && selectedRound().setTeeStart(location);},
+    setTeeStart(location){return round.canSetTeeStart() && selectedRound({mutate:true}).setTeeStart(location);},
     beginHoleReview(hole){
       read();
       const entry=getCurrent();
@@ -247,8 +326,9 @@ export function createRoundBook(options = {}) {
     },
     endHoleReview(){review=null;}
   };
-  for (const method of ['hole','teeStart','pickUp','clearScore','configure','mark','edit','remove','restoreDeletedShot','restoreHole','keepAim','undo','batch','join','startPutting','movePuttStart','setPutts','saveGreen','saveTrackedGreen','saveScore','recap','resetHole','trackProvisional','continueProvisional','resolveProvisional','provisional','canChangeProvisional','ballDecision','changeBallDecision','replayOf','replayStart','takeBackBall']) {
-    round[method]=(...args)=>selectedRound()[method](...args);
+  const READ_METHODS = new Set(['hole','teeStart','recap','provisional','canChangeProvisional','replayOf','replayStart']);
+  for (const method of ['hole','teeStart','pickUp','clearScore','configure','recordWeather','mark','edit','remove','restoreDeletedShot','restoreHole','keepAim','undo','batch','join','startPutting','movePuttStart','setPutts','saveGreen','saveTrackedGreen','saveScore','recap','resetHole','trackProvisional','continueProvisional','resolveProvisional','provisional','canChangeProvisional','ballDecision','changeBallDecision','replayOf','replayStart','takeBackBall']) {
+    round[method]=(...args)=>selectedRound({mutate:!READ_METHODS.has(method)})[method](...args);
   }
   function pick(r) {
     if (!r) return null;
@@ -399,9 +479,17 @@ export function createRoundBook(options = {}) {
     rounds.push(entry);
     rounds.sort((a,b) => String(a.startedAt || '').localeCompare(String(b.startedAt || '')));
     const next = {...snapshot, rounds, activeId:entry.finishedAt ? snapshot.activeId : entry.id};
-    storage.setItem(key,JSON.stringify(next));
+    const nextRaw = JSON.stringify(next);
+    storage.setItem(key, nextRaw);
+    controller = null;
+    controllerBase = null;
+    dirty = false;
+    saveFailureReason = null;
+    storedRaw = null;
+    serialized = null;
     read();
     if (!entry.finishedAt) pick(byId(entry.id));
+    report();
   }
   function byIdPublic(id){read();return byId(id);}
   // ---- Release 3 (package B) ----
@@ -484,6 +572,7 @@ export function createRoundBook(options = {}) {
     get isEditing(){read();return !!getCurrent()?.finishedAt;},
     get storageAvailable(){return storageAvailable;},
     get hasUnsavedChanges(){return dirty;},
+    get saveFailureReason(){return saveFailureReason;},
     get corruptData(){return corruptRaw;},
     get corruptBackupSaved(){return corruptBackupSaved;},
     get repairedOriginal(){return repairedOriginal;},
@@ -524,6 +613,7 @@ export function createRoundBook(options = {}) {
         storedRaw = serialized = value;
         storageAvailable = true;
         dirty = false;
+        saveFailureReason = null;
       } catch {
         unsaved();
         return {ok: false, reason: 'storage'};

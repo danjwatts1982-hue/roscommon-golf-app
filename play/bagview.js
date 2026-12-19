@@ -1,9 +1,9 @@
 // The Bag pages: the list of clubs, the gapping chart, one club's pattern, and the plain yardage card.
-import {esc, icon, openSheet, closeSheet, yardsIn, plural} from './ui.js?v=ux-r451213';
-import {loadSeedFile, BAG_GROUPS, carryGaps} from './bag.js?v=ux-r451213';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451213';
-import {clubText} from './fix-sheet.js?v=ux-r451213';
-import {shotFinish, puttStartForDistance} from './round.js?v=ux-r451213';
+import {esc, icon, openSheet, closeSheet, yardsIn, plural} from './ui.js?v=ux-r451240';
+import {loadSeedFile, BAG_GROUPS, carryGaps} from './bag.js?v=ux-r451240';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451240';
+import {clubText} from './fix-sheet.js?v=ux-r451240';
+import {isClubShotEligible, shotFinish, puttStartForDistance} from './round.js?v=ux-r451240';
 
 const SOURCE = {trackman: 'TrackMan', typed: 'My carry'};
 const GROUP_RANK = Object.fromEntries(BAG_GROUPS.map((g, i) => [g, i]));
@@ -111,6 +111,7 @@ const clubless = e => Object.values(e?.state?.holes || {}).reduce((t, h) => t + 
 // Why a shot is left out of the club's distances, in plain words (one shot, several shots). The rule is clubPatterns()'s
 // (iron-pattern-data.js); this only names the first reason that applies, in the order a golfer would think of it.
 const LEFT_OUT = {
+  review:['check the shot record','check the shot records'],
   penalty: ['penalty shot', 'penalty shots'],
   drop: ['you took a drop after it', 'you took a drop after each'],
   estimated: ['estimated shot', 'estimated shots'],
@@ -131,6 +132,7 @@ function addedShotStatus(entry, hole, shotId, patterns) {
   if (Number(s.penalty) > 0) return 'penalty';
   if (next?.drop) return 'drop';
   const end = shotFinish(s, next, puttStartForDistance(Number(hole), h?.puttStart));
+  if (!isClubShotEligible(h,i)) return 'review';
   if (s.approx || s.reviewDistance || (next?.approx && samePt(end, next.pos))) return 'estimated';
   if (!end) return h?.pickedUp && !next ? 'pickedUp' : 'noFinish';
   if (s.lie === 'green') return 'green';

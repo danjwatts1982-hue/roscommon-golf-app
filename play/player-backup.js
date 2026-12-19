@@ -1,6 +1,6 @@
-import {ELITE_PRACTICE_KEY,activePlayer, BACKUP_KEYS, BAG_KEY, BOOK_KEY, COURSE_KEYS, PREFS_KEY, updatePlayer, withProfileChange} from './player-store.js?v=ux-r451213';
-import {earlierRoundOwnerKey} from './earlier-rounds.js?v=ux-r451213';
-import {createRoundBook, roundProgress} from './rounds-book.js?v=ux-r451213';
+import {ELITE_PRACTICE_KEY,activePlayer, BACKUP_KEYS, BAG_KEY, BOOK_KEY, COURSE_KEYS, PREFS_KEY, updatePlayer, withProfileChange} from './player-store.js?v=ux-r451240';
+import {earlierRoundOwnerKey} from './earlier-rounds.js?v=ux-r451240';
+import {createRoundBook, roundProgress} from './rounds-book.js?v=ux-r451240';
 
 const PROTOTYPE = 'roscommon.shot-tracking.prototype.v1';
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -21,6 +21,10 @@ function parseBook(value) {
   const ids = new Set();
   for (const r of b.rounds) {
     if (typeof r?.id !== 'string' || !r.id || ids.has(r.id) || !validHoles(r.state?.holes)) throw invalid();
+    const history = r.state.weatherHistory;
+    if (history !== undefined && (!Array.isArray(history) || history.length > 128 ||
+        history.some(w=>!record(w) || !Number.isSafeInteger(w.at) || w.at <= 0 ||
+          (!Number.isFinite(w.tempC) && !Number.isFinite(w.mph))))) throw invalid();
     ids.add(r.id);
   }
   if (b.activeId != null && !b.rounds.some(r => r.id === b.activeId && !r.finishedAt)) throw invalid();

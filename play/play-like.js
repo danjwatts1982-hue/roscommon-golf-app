@@ -1,11 +1,11 @@
 // "You play like…" — translates each part of your game into an equivalent handicap
 // using the app's existing scratch-to-18 strokes-gained yardsticks.
-import {esc, icon, one, plural, yardsIn} from './ui.js?v=ux-r451213';
-import {roundFacts, handicapFor, againstHandicap, AROUND_GREEN_YARDS} from './facts.js?v=ux-r451213';
+import {esc, icon, one, plural, yardsIn} from './ui.js?v=ux-r451240';
+import {roundFacts, handicapFor, againstHandicap, AROUND_GREEN_YARDS} from './facts.js?v=ux-r451240';
 
 const SCALE_MIN = 0;
 const SCALE_MAX = 30;
-const CLAMP_HI = 25;
+
 
 // 42.0.8 (item 2): Short game is facts.js's Around the green (within 30 yards of the green's edge), so an approach can now
 // start inside 50 yards of the middle: the wedge band takes every approach under 105 yards, so none is left out. With the
@@ -28,13 +28,15 @@ function bandDefs(unit) {
   ];
 }
 
-function formatHcpLabel(raw) {
-  if (raw === null) return {text: '—', stretched: false};
-  const rounded = Math.round(raw);
-  if (rounded < 0) return {text: 'Better than scratch', short: 'better than scratch', stretched: true};
-  if (rounded === 0) return {text: 'like scratch', short: 'scratch', stretched: false};
-  if (rounded > CLAMP_HI) return {text: 'about ' + CLAMP_HI + '+', short: 'about ' + CLAMP_HI + '+', stretched: true};
-  return {text: (rounded > 18 ? 'about ' : 'like a ') + rounded, short: (rounded > 18 ? 'about ' : '') + rounded, stretched: rounded > 18};
+// Two benchmarks support interpolation only. Do not extrapolate a numeric
+// handicap for a player who beat both benchmarks or fell short of both.
+export function skillEstimate(scratch, h18) {
+  const gap = h18 - scratch;
+  if (!Number.isFinite(gap) || gap <= 0.12) return null;
+  if (scratch > 0) return {position:0, label:'Better than scratch', outside:true};
+  if (h18 < 0) return {position:18, label:'Above 18', outside:true};
+  const position = Math.max(0, -18 * scratch / gap);
+  return {position, label:Math.round(position) === 0 ? 'Scratch' : String(Math.round(position)), outside:false};
 }
 
 function pctOnScale(hcp) {
@@ -56,13 +58,14 @@ export function computePlayLike(entries, {range = '20', clubTotal = () => null, 
   const ownHcp = hcps.length ? Math.round(hcps.reduce((a, b) => a + b, 0) / hcps.length) : 18;
   const totalTrackedHoles = scratchRounds.reduce((t, r) => t + r.sg.holes, 0);
 
-  let gpsPutts = 0, explicitPutts = 0;
+  let middlePutts = 0;
   const defs = bandDefs(unit);
-  const acc = defs.map(d => ({...d, count: 0, sgScratch: 0, sg18: 0}));
+  const acc = defs.map(d => ({...d, roundsUsed:0, count: 0, sgScratch: 0, sg18: 0}));
 
   for (let ri = 0; ri < scratchRounds.length; ri++) {
     const rS = scratchRounds[ri], r18 = h18Rounds[ri];
     if (!r18) continue;
+    const before = acc.map(b => b.count);
     for (const key of Object.keys(rS.holes)) {
       const hS = rS.holes[key], h18 = r18.holes[key];
       if (!hS?.parts || !h18?.parts) continue;
@@ -71,9 +74,7 @@ export function computePlayLike(entries, {range = '20', clubTotal = () => null, 
       putBand.count++;
       putBand.sgScratch += hS.parts.putting;
       putBand.sg18 += h18.parts.putting;
-      const rawHole = rS.state?.holes?.[key];
-      if (rawHole?.puttStart || rawHole?.paces || rawHole?.firstPuttFt) explicitPutts++;   // 42.0.8: a measured first putt counts
-      else gpsPutts++;
+      if (hS.firstPutt?.source === 'middle') middlePutts++;
 
       // Off-the-green shots
       for (let si = 0; si < hS.shots.length; si++) {
@@ -90,29 +91,19 @@ export function computePlayLike(entries, {range = '20', clubTotal = () => null, 
         }
       }
     }
+    acc.forEach((b,i) => { if (b.count > before[i]) b.roundsUsed++; });
   }
 
   const rows = acc.map(b => {
     const ready = b.count >= b.min && totalTrackedHoles >= 9;
-    const slope = b.sg18 - b.sgScratch;
-    const rawHcp = ready && slope > 0.12 ? 18 * (-b.sgScratch / slope) : null;
+    const estimate = ready ? skillEstimate(b.sgScratch, b.sg18) : null;
     // Shots gained/lost per 18 holes against golfer's own handicap. Release 3: the formula lives in facts.js
     // (againstHandicap, two-number form) so the round story shares it; the same operations in the same order.
     const sgOwnTotal = ready ? againstHandicap(b.sgScratch, b.sg18, ownHcp) : null;
     const sgOwnPerRound = sgOwnTotal !== null && totalTrackedHoles > 0 ? sgOwnTotal * (18 / totalTrackedHoles) : null;
-    const fmt = formatHcpLabel(rawHcp);
-    let tone = 'neutral';
-    if (rawHcp !== null) {
-      if (rawHcp <= ownHcp - 1.5) tone = 'better';
-      else if (rawHcp >= ownHcp + 1.5) tone = 'worse';
-    }
+    const tone = sgOwnPerRound > 0.15 ? 'better' : sgOwnPerRound < -0.15 ? 'worse' : 'neutral';
     return {
-      ...b,
-      ready,
-      rawHcp,
-      display: fmt.text,
-      shortDisplay: fmt.short || fmt.text,
-      stretched: fmt.stretched,
+      ...b, ready, estimate,
       sgOwnPerRound,
       tone
     };
@@ -130,7 +121,7 @@ export function computePlayLike(entries, {range = '20', clubTotal = () => null, 
     rows,
     leak: leak && leak.sgOwnPerRound < -0.15 ? leak : null,
     best: best && best.sgOwnPerRound > 0.15 ? best : null,
-    puttingGpsHeavy: gpsPutts > explicitPutts
+    middlePutts
   };
 }
 
@@ -143,22 +134,21 @@ export function skillChart(data, detail = false) {
   const label = (data.hasOwnHcp ? 'Avg. handicap ' : 'Benchmark ') + own;
   const rows = data.rows.map(r => {
     const name = skillNames[r.id] || r.label;
-    if (!r.ready || r.rawHcp === null) {
+    if (!r.estimate) {
       const need = Math.max(1,r.min-r.count);
       return '<div class="skill-pending"><b>'+esc(name)+'</b><span>'+ (r.ready?'No estimate yet':plural(need,r.isPutting?'more hole':'more shot')+' needed') +'</span></div>';
     }
-    const value = Math.round(r.rawHcp);
-    const pos = pctOnScale(value);
-    const score = value > CLAMP_HI ? '25+' : skillNumber(value);
-    const desc = value < 0 ? 'Plus handicap' : value === 0 ? 'Scratch' : '';
-    const caption = detail ? (r.part==='approach'?r.label+' · ':'')+plural(r.count,r.isPutting?'hole':'shot') : '';
+    const pos = pctOnScale(r.estimate.position);
+    const caption = [detail && r.part==='approach' && r.label, plural(r.count,r.isPutting?'hole':'shot'),
+      plural(r.roundsUsed,'round'), r.roundsUsed < 3 && 'Early estimate'].filter(Boolean).join(' · ');
     return '<button type="button" class="skill-line skill-'+r.tone+'" data-go="'+skillPath(r)+'">'+
-      '<span class="skill-title"><b>'+esc(name)+'</b><span>'+ (desc?'<small>'+desc+'</small> ':'')+score+'</span>'+icon('chevron')+'</span>'+
+      '<span class="skill-title"><b>'+esc(name)+'</b><span>'+ (r.estimate.outside?'<small>'+esc(r.estimate.label)+'</small>':esc(r.estimate.label))+'</span>'+icon('chevron')+'</span>'+
       (caption?'<small>'+esc(caption)+'</small>':'')+
       '<span class="skill-rail" aria-hidden="true"><i style="left:'+Math.min(pos,ref)+'%;width:'+Math.abs(pos-ref)+'%"></i><b style="left:'+pos+'%"></b></span></button>';
   }).join('');
   return '<div class="skill-chart" style="--reference:'+ref+'%"><div class="skill-key"><span>Lower is better</span><strong>'+esc(label)+'</strong></div>'+
-    '<div class="skill-axis" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span></div>'+rows+'</div>';
+    '<div class="skill-axis" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span></div>'+rows+
+    (data.middlePutts ? '<p class="skill-note">For '+plural(data.middlePutts,'hole')+', we used the green centre as the pin. Set the pin or enter your first putt length for a closer estimate of approach and putting performance.</p>' : '')+'</div>';
 }
 
 export function skillInsights(data) {
@@ -191,8 +181,7 @@ export function renderPlayLike(root, ctx) {
     ? '<section class="card pl-empty"><h2>Not enough tracked rounds yet</h2><p class="muted">Play a round with at least 9 holes tracked from tee to cup (with putts) to see which handicap each part of your game plays like.</p></section>'
     : '<section class="card skill-detail">' +
       skillChart(data,true) +
-      '<p class="muted small pl-foot-note">Estimates use scratch and handicap 18 benchmarks across ' + plural(data.rounds, 'round') + ' (' + plural(data.holes, 'hole') + '). Plus handicaps sit at the 0 end. A 25+ result is an estimate above 25.' +
-      (data.puttingGpsHeavy ? ' Putting reads best when you measure your first putt, place it on the green view or count paces.' : '') + '</p>' +
+      '<p class="muted small pl-foot-note">Estimates use scratch and handicap 18 benchmarks across ' + plural(data.rounds, 'round') + ' (' + plural(data.holes, 'hole') + '). We show a number only between those benchmarks. Results outside them sit at 0 or 18. Skills with fewer than three contributing rounds are early estimates. These are comparisons for each skill, not an official handicap.' + '</p>' +
       '</section>' +
       skillInsights(data) +
       '<button type="button" class="btn btn-main wide pl-cta" data-go="' + ctaTarget + '">' + esc(ctaLabel) + '</button>';

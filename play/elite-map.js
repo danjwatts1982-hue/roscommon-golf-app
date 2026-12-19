@@ -1,10 +1,10 @@
 // Post-round only. Replay uses recorded endpoints, never simulated ball flight.
-import {esc, scoreName, yardsIn, plural, icon} from './ui.js?v=ux-r451213';
-import {HOLES, lieAt} from './map.js?v=ux-r451213';
-import {holeFacts} from './facts.js?v=ux-r451213';
-import {roundCardHole, shotFinish, puttStartForDistance} from './round.js?v=ux-r451213';
-import {survey,demoCard} from './elite-sample.js?v=ux-r451213';
-import {teeName} from './tee-cards.js?v=ux-r451213';
+import {esc, scoreName, yardsIn, plural, icon} from './ui.js?v=ux-r451240';
+import {HOLES, lieAt} from './map.js?v=ux-r451240';
+import {holeFacts} from './facts.js?v=ux-r451240';
+import {isClubShotEligible, roundCardHole, shotFinish, puttStartForDistance} from './round.js?v=ux-r451240';
+import {survey,demoCard} from './elite-sample.js?v=ux-r451240';
+import {teeName} from './tee-cards.js?v=ux-r451240';
 
 const gold='#f5cb70', ink='#0b1c17', light='#fffdf2';
 const palette=['#8ad5e9','#ffb68a','#e3b4ff','#ffe38a'];
@@ -49,7 +49,7 @@ function cloud(ctx,n,map,tee,par){
   const rows=[];
   for(const entry of recent){
     const h=entry.state.holes?.[n], shot=h?.shots?.[0];
-    if(shot?.lie!=='tee'||!shot.club||shot.clubSource!=='confirmed'||shot.drop)continue;
+    if(!isClubShotEligible(h,0)||shot?.lie!=='tee'||!shot.club||shot.clubSource!=='confirmed'||shot.drop)continue;
     const end=shotFinish(shot,h.shots[1],puttStartForDistance(n,h.puttStart));
     if(!valid(end))continue;
     const result=lieAt(n,end);

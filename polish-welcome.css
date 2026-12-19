@@ -396,3 +396,221 @@ dialog#sheet:not([open]) { pointer-events:none; }
     flex-direction:column; gap:3px; padding:6px 2px;
   }
 }
+
+/* Make key text respond even when the narrow-screen layout caps page zoom. */
+@media(max-width:399px) {
+  #glance[data-text=large] { --key-size:1.125; }
+  #glance[data-text=largest] { --key-size:1.25; }
+  #glance[data-text] .wl-grid .wl-tile span { font-size:calc(1rem * var(--key-size) / var(--text-zoom,1)); }
+  #glance[data-text] .wl-front .wl-card .actions .btn.gold { font-size:calc(18px * var(--key-size) / var(--text-zoom,1)); }
+}
+
+/* === Release 45.12.40 (J1-1) — Clean Guest Front Door === */
+#glance .wl-guest-door > .hero {
+  min-height:clamp(250px, 37svh, 350px);
+}
+#glance .wl-guest-door .wl-book h2 {
+  font:600 clamp(22px, 6vw, 28px)/1.12 var(--font-ui);
+  letter-spacing:-.02em;
+  margin:0;
+}
+#glance .wl-guest-door .wl-book p {
+  margin:4px 0 0;
+  color:rgba(243,246,244,.82);
+  font:400 15px/1.3 var(--font-ui);
+}
+#glance .wl-door-card {
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding:14px 14px 16px;
+}
+#glance .wl-door-actions {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+#glance .wl-door-actions > .btn.gold {
+  min-height:var(--cta-h, 56px);
+  border:0;
+  border-radius:var(--r-2, 16px);
+  background:var(--rg-gold);
+  color:var(--rg-gold-ink);
+  box-shadow:var(--gold-shadow);
+  font:600 17px/1.15 var(--font-ui);
+}
+#glance .wl-door-actions > .btn.gold:active {
+  background:var(--rg-gold-edge);
+  box-shadow:var(--gold-pressed);
+}
+#glance .wl-door {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  width:100%;
+  min-height:66px;
+  padding:12px 16px;
+  border-radius:var(--r-2, 16px);
+  border:1px solid var(--edge);
+  background:var(--raised);
+  color:var(--ink);
+  text-align:left;
+  cursor:pointer;
+  transition:background-color var(--rg-dur-fast) var(--rg-ease-out), border-color var(--rg-dur-fast) var(--rg-ease-out);
+}
+#glance .wl-door:active {
+  background:var(--rg-well);
+  border-color:var(--rg-line-strong);
+}
+#glance .wl-door-ic {
+  display:grid;
+  place-items:center;
+  width:28px;
+  height:28px;
+  flex:none;
+  color:var(--ink2);
+}
+#glance .wl-door-ic svg {
+  width:24px;
+  height:24px;
+  stroke:currentColor;
+  stroke-width:1.75;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#glance .wl-door-copy {
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+  flex:1;
+}
+#glance .wl-door-copy b {
+  font:600 16px/1.2 var(--font-ui);
+  color:var(--ink);
+}
+#glance .wl-door-copy small {
+  font:400 14px/1.25 var(--font-ui);
+  color:var(--ink2);
+}
+#glance .wl-door-chev {
+  font:400 24px/1 var(--font-ui);
+  color:var(--ink2);
+  flex:none;
+}
+#glance .wl-promises {
+  margin:2px 0 0;
+  text-align:center;
+  color:var(--ink2);
+  font:500 14px/1.35 var(--font-ui);
+  letter-spacing:.01em;
+}
+#glance .wl-foot-bar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 10px;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+}
+#glance .wl-foot-bar .wl-text {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin:0;
+  padding:0;
+  border:0;
+  flex-wrap:nowrap;
+}
+#glance .wl-foot-bar .wl-text-label {
+  font:500 14px/1.2 var(--font-ui);
+  color:var(--ink2);
+  white-space:nowrap;
+}
+#glance .wl-foot-bar .wl-sizes {
+  display:inline-flex;
+  gap:4px;
+  background:transparent;
+  border:0;
+  padding:0;
+}
+#glance .wl-foot-bar .wl-size {
+  min-width:34px;
+  min-height:36px;
+  padding:0 8px;
+  border-radius:10px;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--ink2);
+  font-weight:600;
+}
+#glance .wl-foot-bar .wl-size + .wl-size {
+  border-left:1px solid transparent;
+}
+#glance:not([data-look="daylight"]):not([data-look="sun"]) .wl-foot-bar .wl-size[aria-pressed="true"] {
+  background:#134c3a;
+  color:#f8f5e8;
+  border-color:#e4c780;
+}
+#glance:is([data-look="daylight"],[data-look="sun"]) .wl-foot-bar .wl-size[aria-pressed="true"] {
+  background:var(--rg-ink);
+  color:var(--rg-on-ink);
+}
+#glance .wl-foot-bar .wl-text-narrow {
+  display:none;
+}
+#glance .wl-foot-links {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:var(--ink2);
+  font:500 14px/1.2 var(--font-ui);
+  margin-left:auto;
+}
+#glance .wl-foot-link {
+  display:inline-flex;
+  align-items:center;
+  min-height:40px;
+  padding:0 4px;
+  border:0;
+  background:transparent;
+  color:var(--ink2);
+  font:500 14px/1.2 var(--font-ui);
+  text-decoration:none;
+  cursor:pointer;
+}
+#glance .wl-foot-link:hover, #glance .wl-foot-link:active {
+  color:var(--ink);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+#glance .wl-guest-door .wl-demo {
+  border-block:0;
+  margin:0;
+}
+#glance .wl-guest-door .wl-demo:not([open]) > summary {
+  display:none;
+}
+#glance .wl-guest-door .wl-demo[open] {
+  border-top:1px solid var(--line);
+  padding-top:4px;
+}
+#glance .wl-meta-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  padding-top:2px;
+}
+#glance .wl-meta-row .wl-privacy {
+  padding:4px 0;
+  min-height:36px;
+  font:500 13px/1.2 var(--font-ui);
+  text-align:left;
+}
+#glance .wl-meta-row .map-credits {
+  margin:0;
+}

@@ -1,11 +1,11 @@
-import {icon,esc} from './ui.js?v=ux-r451213';
+import {icon,esc} from './ui.js?v=ux-r451240';
 const pages = {
- complete:['Round complete','rounds',()=>import('./elite-complete.js?v=ux-r451213')],
- replay:['Round replay','shots',()=>import('./elite-map.js?v=ux-r451213')],
- gain:['Gain Zone','gps',()=>import('./elite-map.js?v=ux-r451213')],
- club:['Club profile','bag',()=>import('./elite-club.js?v=ux-r451213')],
- path:['Path to scratch','flagstick',()=>import('./elite-practice.js?v=ux-r451213')],
- week:['Weekly report','stats',()=>import('./elite-practice.js?v=ux-r451213')]
+ complete:['Round complete','rounds',()=>import('./elite-complete.js?v=ux-r451240')],
+ replay:['Round replay','shots',()=>import('./elite-map.js?v=ux-r451240')],
+ gain:['Gain Zone','gps',()=>import('./elite-map.js?v=ux-r451240')],
+ club:['Club profile','bag',()=>import('./elite-club.js?v=ux-r451240')],
+ path:['Path to scratch','flagstick',()=>import('./elite-practice.js?v=ux-r451240')],
+ week:['Weekly report','stats',()=>import('./elite-practice.js?v=ux-r451240')]
 };
 export const steps=Object.keys(pages);
 const encode=encodeURIComponent;

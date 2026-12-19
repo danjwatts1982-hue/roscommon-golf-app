@@ -1,4 +1,4 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451213';
+import {deviceStorage} from './device-storage.js?v=ux-r451240';
 const STORAGE_KEY = 'roscommon.player.bag.v1';
 export function carryGaps(rows) {
   const clubs = rows.filter(c => Number.isFinite(c.carryYd) && c.enabled !== false && c.group !== 'Putters')
@@ -226,7 +226,7 @@ export function createBag({storage=storageDefault(),key=STORAGE_KEY}={}){
 let seedFile;
 export function loadSeedFile(){
   if(seedFile===undefined){
-    seedFile=fetch(new URL('./data/bag-seed.json?v=ux-r451213',import.meta.url)).then(r=>r.ok?r.json():null).then(d=>Array.isArray(d?.clubs)&&d.clubs.some(c=>Number.isFinite(c?.carryYd))?d:null).catch(()=>null);
+    seedFile=fetch(new URL('./data/bag-seed.json?v=ux-r451240',import.meta.url)).then(r=>r.ok?r.json():null).then(d=>Array.isArray(d?.clubs)&&d.clubs.some(c=>Number.isFinite(c?.carryYd))?d:null).catch(()=>null);
   }
   return seedFile;
 }

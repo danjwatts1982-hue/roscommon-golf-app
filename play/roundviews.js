@@ -1,13 +1,13 @@
 // The round in play, seen whole: the round sheet, the card on one page, and the finish check.
-import {esc, icon, dayText, toPar, plural, ordinal, scoreName, signed, yardsIn} from './ui.js?v=ux-r451213';
-import {roundFacts, statsFor, pointsFor} from './facts.js?v=ux-r451213';
-import {holeCountText, holeStatus} from './rounds-book.js?v=ux-r451213';
-import {scoringCard} from './tee-cards.js?v=ux-r451213';
-import {roundCardHole, roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451213';
-import {carryGaps} from './bag.js?v=ux-r451213';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451213';
-import {scoreAfterPuttEdit} from './round.js?v=ux-r451213';
-import {roundChecks} from './story-facts.js?v=ux-r451213';
+import {esc, icon, dayText, toPar, plural, ordinal, scoreName, signed, yardsIn} from './ui.js?v=ux-r451240';
+import {roundFacts, statsFor, pointsFor} from './facts.js?v=ux-r451240';
+import {holeCountText, holeStatus} from './rounds-book.js?v=ux-r451240';
+import {scoringCard} from './tee-cards.js?v=ux-r451240';
+import {roundCardHole, roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451240';
+import {carryGaps} from './bag.js?v=ux-r451240';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451240';
+import {scoreAfterPuttEdit} from './round.js?v=ux-r451240';
+import {roundChecks} from './story-facts.js?v=ux-r451240';
 export {roundChecks};
 
 const FRONT9 = [1, 2, 3, 4, 5, 6, 7, 8, 9], BACK9 = [10, 11, 12, 13, 14, 15, 16, 17, 18], HOLES18 = [...FRONT9, ...BACK9];
@@ -78,7 +78,7 @@ function reviewWords(c, h, unit) {
   if (!c) return '';
   const at = 'The ' + ordinal(c.hole) + ': ';
   if (c.kind === 'noputts') return at + 'we have ' + plural(c.shots, 'shot') + ' and no putt count. Add the putts you took; your ' + c.gross + ' stays.';
-  if (c.kind === 'mismatch') return at + 'the card says ' + c.gross + ', the shots and putts add to ' + c.tracked + '. Your ' + c.gross + ' stays unless you change it.';
+  if (c.kind === 'mismatch') return at + (c.gross > c.tracked ? (c.gross - c.tracked) + (c.gross - c.tracked === 1 ? ' stroke unaccounted for. ' : ' strokes unaccounted for. ') : '') + 'The card says ' + c.gross + ', the shots and putts add to ' + c.tracked + '. Club distances are excluded until these match. Your score stays unless you change it.';
   if (c.kind === 'noscore') return at + 'play recorded, no score. Tap the score you took.';
   return at + checkText(c, unit) + '. Check where it finished in Edit shots.';
 }
@@ -387,40 +387,39 @@ function scoringDistHtml(f) {
   const labels = defs.map(([k, oneL, manyL]) => '<span><i class="sc-dist-dot is-' + k + '"></i>' + counts[k] + ' ' + (counts[k] === 1 ? oneL : manyL) + '</span>').join('');
   return '<div class="sc-dist"><div class="sc-dist-bar" aria-hidden="true">' + segs + '</div><div class="sc-dist-labels">' + labels + '</div></div>';
 }
-function broadcastHeroHtml(f, {showDist = false, showNet = false, allowHcp = false} = {}) {
+function broadcastHeroHtml(f, {showDist = false, showNet = false, allowHcp = false, playing = null} = {}) {
   const played = f.scored + f.pickedUp;
   const grossVal = f.scored && !f.pickedUp ? f.total : f.scored ? f.total : '–';
-  const grossSub = !played ? 'NO SCORES YET'
-    : f.pickedUp ? f.scored + ' SCORED · ' + f.pickedUp + ' PU'
-    : f.complete ? 'GROSS · 18 HOLES'
-    : f.out.scored === 9 && f.in.scored === 0 ? 'OUT · THRU 9'
-    : f.in.scored === 9 && f.out.scored === 0 ? 'IN · THRU 9'
-    : 'THRU ' + f.scored;
+  const grossSub = !played ? 'No scores yet'
+    : f.pickedUp ? f.scored + ' scored · ' + plural(f.pickedUp, 'pick-up')
+    : f.complete ? 'Gross · 18 holes'
+    : 'Gross · ' + plural(f.scored, 'hole');
   let parPill = '';
   if (!played) {
-    parPill = '<span class="sc-par-pill is-neutral">TEE OFF</span>';
+    parPill = '<span class="sc-par-pill is-neutral">' + (Number.isInteger(playing) ? 'On the ' + ordinal(playing) : 'Ready to tee off') + '</span>';
   } else if (f.pickedUp) {
-    parPill = '<span class="sc-par-pill is-neutral">' + plural(f.pickedUp, 'PICK-UP').toUpperCase() + '</span>';
+    parPill = '<span class="sc-par-pill is-neutral">' + plural(f.pickedUp, 'pick-up') + '</span>';
   } else if (f.toPar < 0) {
-    parPill = '<span class="sc-par-pill is-under">' + esc(toPar(f.toPar)) + ' TO PAR</span>';
+    parPill = '<span class="sc-par-pill is-under">' + esc(toPar(f.toPar)) + ' to par</span>';
   } else if (f.toPar === 0) {
-    parPill = '<span class="sc-par-pill is-even">EVEN PAR</span>';
+    parPill = '<span class="sc-par-pill is-even">Even par</span>';
   } else {
-    parPill = '<span class="sc-par-pill is-over">' + esc(toPar(f.toPar)) + ' TO PAR</span>';
+    parPill = '<span class="sc-par-pill is-over">' + esc(toPar(f.toPar)) + ' to par</span>';
   }
   let right = '';
   if (f.rated && f.hcp !== null && f.points !== null) {
     const subBits = [];
     if (showNet && f.net !== null) subBits.push(f.net + ' net');
     if (f.putts != null && f.puttHoles > 0) subBits.push(plural(f.putts, 'putt'));
-    else if (!showNet) subBits.push('HCP ' + handicapText(f.hcp));
-    right = '<div class="sc-hero-right"><b class="sc-hero-pts">' + f.points + '<small>PTS</small></b><span>' + esc(subBits.join(' · ')) + '</span></div>';
+    else if (!showNet) subBits.push('Playing ' + handicapText(f.hcp));
+    right = '<div class="sc-hero-right"><b class="sc-hero-pts">' + f.points + '<small>pts</small></b><span>' + esc(subBits.join(' · ')) + '</span></div>';
   } else if (allowHcp && f.rated && f.hcp === null) {
-    right = '<button type="button" class="sc-hero-hcp" data-act="hcp"><b>+ Add HCP</b><span>for points ›</span></button>';
+    right = '<button type="button" class="sc-hero-hcp" data-act="hcp"><b>Add handicap</b><span>For points ›</span></button>';
   } else if (f.putts != null && f.puttHoles > 0) {
-    right = '<div class="sc-hero-right"><b class="sc-hero-pts">' + f.putts + '<small>PUTTS</small></b><span>' + (f.puttHoles < 18 ? f.puttHoles + ' holes' : '18 holes') + '</span></div>';
+    right = '<div class="sc-hero-right"><b class="sc-hero-pts">' + f.putts + '</b><span>' + (f.puttHoles < 18 ? 'putts · ' + f.puttHoles + ' holes' : 'putts') + '</span></div>';
   } else {
-    right = '<div class="sc-hero-right"><b class="sc-hero-pts">' + (f.complete ? '18' : played) + '<small>THRU</small></b><span>' + (f.rated ? 'Gross' : 'Casual') + '</span></div>';
+    const count = f.complete ? 18 : played;
+    right = '<div class="sc-hero-right"><b class="sc-hero-pts">' + count + '</b><span>' + (count === 1 ? 'hole played' : 'holes played') + '</span></div>';
   }
   return '<section class="sc-hero" aria-label="Round scoreboard"><div class="sc-hero-row">' +
     '<div class="sc-hero-left"><b class="sc-hero-gross">' + grossVal + '</b><span>' + esc(grossSub) + '</span></div>' +
@@ -499,7 +498,7 @@ function tourGridHtml(f, holes, totalLabel, nineTotals, {rated = false, showPutt
     ptsRow + puttRow + '</tbody></table></div>';
 }
 
-// Release 2 item 9 (J3-6, J9-4, J5-4, J12-3) + 45.12.13 PGA Tour Heritage Scorecard & Tour Grid toggle.
+// Release 2 item 9 (J3-6, J9-4, J5-4, J12-3) + 45.12.40 PGA Tour Heritage Scorecard & Tour Grid toggle.
 export function cardPageHtml(entry, {nine = null, now = null, changed = new Set(), unit = 'yd', clubTotal, picking = false, look = false, editing = false} = {}) {
   const f = roundFacts(entry, 'h18', clubTotal), state = entry.state;
   const playing = HOLES18.includes(now) ? now : state.hole;
@@ -537,9 +536,10 @@ export function cardPageHtml(entry, {nine = null, now = null, changed = new Set(
       (isNow ? ' · now' : h.gross !== null ? ' · ' + h.gross + ' ' + scoreName(h.gross, h.par) : h.pickedUp ? ' · picked up' : ' · no score') +
       (showPutts && h.putts !== null ? ' · ' + plural(h.putts, 'putt') : '') + (rated && h.points !== null ? ' · ' + plural(h.points, 'point') : '') + (isChanged ? ' · changed' : '');
     const accent = kind === 'eagle' ? ' is-eagle' : kind === 'birdie' ? ' is-birdie' : '';
-    const cls = 'cp-row ' + colClass + accent + (isNow ? ' is-now' : '') + (isChanged ? ' is-changed' : '') + (picking ? ' is-picking' : '');
+    const editable = f.counting && !look && !editing && h.done;
+    const cls = 'cp-row ' + colClass + accent + (editable ? ' cp-editable' : '') + (isNow ? ' is-now' : '') + (isChanged ? ' is-changed' : '') + (picking ? ' is-picking' : '');
     return look ? '<div class="' + cls + '" role="row" aria-label="' + esc(said) + '">' + cells + note + '</div>' :
-      '<button type="button" class="' + cls + '" data-act="pick:' + n + '" aria-label="' + esc(said + (picking ? ' · fix the ' + ordinal(n) : '')) + '">' + cells + note + '</button>';
+      '<button type="button" class="' + cls + '" data-act="pick:' + n + '" aria-label="' + esc(said + (picking || editable ? ' · fix the ' + ordinal(n) : '')) + '">' + cells + note + '</button>';
   };
   const parSum = holes.reduce((s, n) => s + f.holes[n].par, 0);
   const nineToPar = nineTotals.scored && !nineTotals.pickedUp
@@ -558,7 +558,7 @@ export function cardPageHtml(entry, {nine = null, now = null, changed = new Set(
   const total = !played ? 'No scores yet' : f.pickedUp
     ? plural(f.scored, 'hole') + ' scored · ' + plural(f.pickedUp, 'pick-up') + (f.points !== null ? ' · ' + plural(f.points, 'point') : '')
     : f.total + ' after ' + f.scored + ' · ' + (f.toPar === 0 ? 'Level par' : toPar(f.toPar)) + (f.points !== null ? ' · ' + plural(f.points, 'point') : f.puttHoles ? ' · ' + plural(f.putts, 'putt') : '');
-  const sub = roundModeLabel(state) + ' · ' + teeText(state) + (state.card ? ' · ' + scoringCard(state.card).label : '') + (rated ? ' · HCP ' + handicapText(f.hcp) : '');
+  const sub = roundModeLabel(state) + ' · ' + teeText(state) + (state.card ? ' · ' + scoringCard(state.card).label : '') + (rated ? ' · Playing ' + handicapText(f.hcp) : '');
   const frontLabel = 'Front 9' + (f.out.scored ? ' (' + f.out.gross + ')' : '');
   const backLabel = 'Back 9' + (f.in.scored ? ' (' + f.in.gross + ')' : '');
   const seg = '<div class="cp-controls-row"><div class="seg cp-nines" role="group" aria-label="Which nine"><button type="button" data-act="nine:front" aria-pressed="' + (which === 'front') + '">' + frontLabel + '</button>' +
@@ -569,7 +569,7 @@ export function cardPageHtml(entry, {nine = null, now = null, changed = new Set(
   const competition = f.counting && !look;
   const head = '<div class="sheet-head cp-head' + (competition ? ' cp-comp' : '') + '"><div><h2 class="sheet-title">' + (look ? 'Card · preview' : competition ? 'Scorecard · Competition' : 'Scorecard') + '</h2><p>' + esc(competition ? sub.replace(/^Competition · /, '') : sub) + '</p></div>' +
     (look || editing ? '<button type="button" class="btn btn-line sheet-close-words" data-act="close">Close</button>' : '') + '</div>';
-  const hero = broadcastHeroHtml(f);
+  const hero = broadcastHeroHtml(f, {playing});
   const listTable = '<div data-card-panel="list"' + (layout === 'list' ? '' : ' hidden') + '><div class="cp-table" role="table" aria-label="' + (which === 'front' ? 'Front nine' : 'Back nine') + '"><div class="cp-row cp-colhead ' + colClass + '" role="row">' +
     cols.map(c => '<span role="columnheader">' + c + '</span>').join('') + '</div>' + holes.map(row).join('') + summaryRow + '</div></div>';
   const gridTable = '<div data-card-panel="grid"' + (layout === 'grid' ? '' : ' hidden') + '>' +
@@ -649,9 +649,10 @@ function fixSheetHtml(entry, {draft, clubTotal, editing, unit = 'yd', look = fal
   const gross = done ? (h.pickedUp && draft.putts === savedPutts ? null : projected) : tracked;
   const rated = f.rated && f.hcp !== null;
   const ptsOf = g => rated && Number.isInteger(g) ? pointsFor(par, fh.strokes, g) : null;
-  const ord = ordinal(sel), title = (done ? 'Fix the ' : 'Score for the ') + ord;
+  const earlier = done && !editing && !look && !scoreOnly && now !== sel && entry.state.mode === 'distances';
+  const ord = ordinal(sel), title = earlier ? 'Edit Hole ' + sel : (done ? 'Fix the ' : 'Score for the ') + ord;
   const meta = 'Par ' + par + (hole.index ? ' · Index ' + hole.index : '') + (rated && fh.strokes ? ' · ' + plural(Math.abs(fh.strokes), 'shot') + (fh.strokes < 0 ? ' given' : '') : '');
-  const banner = editing ? '<p class="fx-banner">' + icon('lock') + '<span>A saved round, ' + esc(dayText(entry.finishedAt || entry.startedAt)) + '.<br>This changes the ' + ord + ' only.</span></p>' :
+  const banner = earlier ? '<p class="fx-banner fx-earlier">Playing Hole ' + now + ' · Editing Hole ' + sel + '</p>' : editing ? '<p class="fx-banner">' + icon('lock') + '<span>A saved round, ' + esc(dayText(entry.finishedAt || entry.startedAt)) + '.<br>This changes the ' + ord + ' only.</span></p>' :
     sel !== now ? '<p class="fx-banner">' + icon('flag') + '<span>You are on the ' + ordinal(now) + '.<br>This changes the ' + ord + ' only.</span></p>' : '';
   const was = k => done && savedPutts === k && draft.putts !== savedPutts ? '<small>Was ' + k + '</small>' : '';
   const pick = k => {
@@ -677,7 +678,7 @@ function fixSheetHtml(entry, {draft, clubTotal, editing, unit = 'yd', look = fal
   else if (done && !pickedNow && draft.putts !== savedPutts) detail = 'Was ' + h.gross + ', ' + scoreName(h.gross, par).toLowerCase();
   else if (!done && tracked !== null) detail = plural(strokesTracked, 'shot') + ' + ' + plural(draft.putts, 'putt');
   const fits = gross === null || (gross <= 99 && (draft.putts === null || draft.putts < gross));
-  const scoreLine = '<div class="fx-score"><div><p class="fx-label">Score for the ' + ord + '</p>' +
+  const scoreLine = '<div class="fx-score"><div><p class="fx-label">' + (earlier && savedPutts !== draft.putts ? 'Updated score' : 'Score for the ' + ord) + '</p>' +
     (pickedNow && gross === null ? '<p class="fx-line"><b class="fx-num">PU</b><span class="fx-words"><b>Picked up</b>' + (rated ? '<span>0 points</span>' : '') + '</span></p>' :
       gross !== null ? '<p class="fx-line">' + lineFor(gross) + '</p>' : '<p class="fx-line fx-none">' + (done ? '' : h.shots.length ? 'Choose the putts' : 'No shots tracked · tap a score below') + '</p>') +
     (detail ? '<p class="fx-was">' + esc(detail) + '</p>' : '') + (!fits ? '<p class="fx-was fx-warn">Choose a score of ' + ((draft.putts ?? 0) + 1) + ' or more below.</p>' : '') + '</div></div>';
@@ -711,7 +712,7 @@ function fixSheetHtml(entry, {draft, clubTotal, editing, unit = 'yd', look = fal
   let save = '';
   if (done) {
     const label = keeps ? 'Save ' + plural(draft.putts, 'putt') + ' · Keep ' + gross + ' on the ' + ord : gross !== null ? 'Save ' + gross + ' · ' + scoreName(gross, par) + ' on the ' + ord : pickedNow ? 'Save putts on the ' + ord : 'Save on the ' + ord;
-    save = '<button type="button" class="btn btn-main wide fx-save" data-act="saveputts"' + (puttsChanged && fits ? '' : ' disabled') + '>' + esc(label) + '</button>';
+    save = '<button type="button" class="btn btn-main wide fx-save" data-act="saveputts"' + (puttsChanged && fits ? '' : ' disabled') + '>' + esc(earlier ? label.replace('on the ' + ord, 'on Hole ' + sel) : label) + '</button>';
   } else if (!scoreOnly && h.shots.length) {
     save = gross !== null && fits ? '<button type="button" class="btn btn-main wide fx-save" data-act="score:' + gross + '">' + esc('Save ' + gross + ' · ' + scoreName(gross, par) + ' on the ' + ord) + '</button>'
       : '<button type="button" class="btn btn-main wide fx-save" disabled>Save the ' + ord + '</button>';
@@ -723,8 +724,10 @@ function fixSheetHtml(entry, {draft, clubTotal, editing, unit = 'yd', look = fal
   const head = '<div class="sheet-head fx-head"><div><h2 class="sheet-title" tabindex="-1">' + title + '</h2><p>' + esc(meta) + '</p></div>' +
     '<button type="button" class="btn btn-line sheet-close-words" data-act="close">' + icon('close') + 'Close</button></div>';
   if (look) return head + '<p class="note-chip">Looking round the course. Scores go in once you start a round.</p>';
+  const secondary = links ? '<div class="fx-links">' + links + '</div>' : '';
+  const actions = earlier ? secondary + '<div class="fx-dock">' + save + '</div>' : save + secondary;
   // score only: putts (optional) first, because a score tap saves at once with the putts chosen so far
-  return head + banner + (scoreOnly ? putts + (done ? scoreLine : '') + scores : putts + scoreLine + toggle + scores) + save + (links ? '<div class="fx-links">' + links + '</div>' : '');
+  return head + banner + (scoreOnly ? putts + (done ? scoreLine : '') + scores : putts + scoreLine + toggle + scores) + actions;
 }
 
 // The full card: all 18 on one screen, PGA Tour Heritage list + Tour Grid toggle.
@@ -797,9 +800,9 @@ const BRING_BACK_LINE = 'You can restore a discarded round from Home until you s
 // Finish: the score, what is checked in blue, what needs a look, and Save at the thumb.
 // Release 3: bringBack (D14) = a thrown-away round can be brought back from Home; only then is the line under
 // "Discard round" true, so the app passes it once that is wired. The data-acts do not change: save, close, discard.
-export function finishHtml(entry, {clubTotal, unit = 'yd', saveFailed = false, bringBack = false}) {
+export function finishHtml(entry, {clubTotal, unit = 'yd', saveFailed = false, saveConflict = false, bringBack = false}) {
   const f = roundFacts(entry, 'h18', clubTotal), need = roundChecks(entry, {facts: f}), one = need.length === 1 && need[0].kind === 'mismatch' ? need[0] : null;
-  const nine = !saveFailed && stoppedAfterNine(entry.state);
+  const nine = !saveFailed && !saveConflict && stoppedAfterNine(entry.state);
   if (nine) {
     // J10-5: three plain choices, saving the nine is the gold one. Its checks wait for Round complete ("One hole to check").
     const t = nine === 'front' ? f.out : f.in;
@@ -817,9 +820,15 @@ export function finishHtml(entry, {clubTotal, unit = 'yd', saveFailed = false, b
   const blankActions = blanks.map(n => '<button type="button" class="btn btn-line" data-act="fix:' + n + '">Enter score for hole ' + n + '</button>').join('');
   const missing = blanks.length > 3 ? '<details class="look-box"><summary>' + plural(blanks.length, 'unplayed hole') +
     '</summary><div class="stack">' + blankActions + '</div></details>' : blankActions ? '<div class="stack">' + blankActions + '</div>' : '';
-  const recovery = saveFailed ? '<div class="look-box" data-finish-recovery><p class="look-title" role="alert">Round could not be saved</p>' +
-    '<p class="small">Keep this tab open. Retry the save or download a backup of your scores.</p>' +
-    '<button type="button" class="btn btn-line" data-act="backup">Download backup</button></div>' : '';
+  const recovery = saveConflict
+    ? '<div class="look-box" data-finish-recovery data-finish-conflict><p class="look-title" role="alert">Updated in another tab</p>' +
+      '<p class="small">Download a backup of this round before reloading the latest saved scores. A backup keeps a separate copy and does not automatically combine two scorecards.</p>' +
+      '<button type="button" class="btn btn-line" data-act="reload-latest">Reload latest</button></div>'
+    : saveFailed
+      ? '<div class="look-box" data-finish-recovery><p class="look-title" role="alert">Round could not be saved</p>' +
+        '<p class="small">Keep this tab open. Download a backup before leaving (saves a separate copy), or retry the save.</p>' +
+        '<button type="button" class="btn btn-line" data-act="backup">Download backup</button></div>'
+      : '';
   const par = f.scored ? (f.toPar === 0 ? 'level' : toPar(f.toPar)) : '';
   const tile = (v, label) => '<div class="tile"><b>' + v + '</b><small>' + label + '</small></div>';
   return '<div class="sheet-head"><div><h2 class="sheet-title">' + (f.allAccounted ? 'Finish the round' : 'End this round') + '</h2><p class="muted small">' + esc(meta(entry)) + '</p></div><button type="button" class="sheet-x" data-act="close" aria-label="Close">' + icon('close') + '</button></div>' +
@@ -828,7 +837,11 @@ export function finishHtml(entry, {clubTotal, unit = 'yd', saveFailed = false, b
       '<p class="muted small">Save now and fix ' + (need.length === 1 ? 'it' : 'them') + ' later in Rounds.' + (one ? ' Saving keeps ' + one.gross + ' on the ' + ordinal(one.hole) + '.' : '') + '</p>' : '') +
     '<div class="tiles three">' + tile(f.out.scored ? f.out.gross : '–', 'Out') + tile(f.in.scored ? f.in.gross : '–', 'In') + tile(f.putts ?? '–', f.puttHoles ? 'Putts · ' + plural(f.puttHoles, 'hole') : 'Putts') + '</div>' +
     missing + (!f.allAccounted ? '<p class="muted small">Saving ends this round. Unplayed holes stay blank.</p>' : '') + recovery +
-    '<div class="finish-foot"><button type="button" class="btn btn-line" data-act="resume-play">' + (f.allAccounted?'Back to Hole '+Number(entry.state.hole):'Keep playing') + '</button><button type="button" class="btn btn-main" data-act="save">' + (saveFailed ? 'Retry save' : f.allAccounted ? 'Save round' : 'Save partial round') + '</button></div>' +
+    '<div class="finish-foot">' +
+      (saveConflict
+        ? '<button type="button" class="btn btn-line" data-act="resume-play">Keep open</button><button type="button" class="btn btn-main" data-act="backup">Download backup</button>'
+        : '<button type="button" class="btn btn-line" data-act="resume-play">' + (f.allAccounted?'Back to Hole '+Number(entry.state.hole):'Keep playing') + '</button><button type="button" class="btn btn-main" data-act="save">' + (saveFailed ? 'Retry save' : f.allAccounted ? 'Save round' : 'Save partial round') + '</button>') +
+    '</div>' +
     '<div class="finish-discard-wrap"><button type="button" class="finish-discard-btn" data-act="discard">' + icon('close') + 'Discard round</button>' +
     (bringBack ? '<p class="fn9-note">' + BRING_BACK_LINE + '</p>' : '') + '</div>';
 }
@@ -931,18 +944,18 @@ export function statsSheetHtml(entry, entries, {clubTotal, fullShot}) {
     (st.avgScore != null ? '<p class="ss-last"><span>Last ' + plural(last, 'round') + '</span><span><b>' + st.avgScore.toFixed(1) + '</b> average</span></p>' : '') + all;
 }
 
-// Release 3 item 6 (J8-2, D7): the essentials panel in the caddie slot of a score-only round. Three tiles (par, bogey,
+// Release 3 item 6 (J8-2, D7): the essentials panel in the caddie slot of a score-only round. Four tiles (birdie, par, bogey,
 // double) and "Other score"; a tap chooses (data-act="qs:G"), then one gold "Save 4 · go to the 13th" (data-act="qs-save",
 // the label from the app). "Other score" (data-act="qs-other") opens the Fix sheet with the whole score row. No gold
 // until a tile is chosen. hole: the hole number; par: its par on the round's card; chosen: the gross picked, or null.
 export function quickScoreHtml({hole, par, chosen = null, saveLabel = ''} = {}) {
   const p = Number.isInteger(par) && par > 0 ? par : 4;
-  const words = {0: 'Par', 1: 'Bogey', 2: 'Double'};
-  const tiles = [0, 1, 2].map(d => {
+  const words = {'-1': 'Birdie', 0: 'Par', 1: 'Bogey', 2: 'Double'};
+  const tiles = [-1, 0, 1, 2].map(d => {
     const g = p + d, on = chosen === g;
     return '<button type="button" class="qs-tile" data-act="qs:' + g + '" aria-pressed="' + on + '" aria-label="' + g + ', ' + words[d].toLowerCase() + '"><b>' + g + '</b><small>' + words[d] + '</small></button>';
   }).join('');
-  const off = Number.isInteger(chosen) && (chosen < p || chosen > p + 2);
+  const off = Number.isInteger(chosen) && (chosen < p - 1 || chosen > p + 2);
   const other = '<button type="button" class="qs-tile qs-other" data-act="qs-other" aria-pressed="' + off + '">' + (off ? '<b>' + chosen + '</b><small>Other</small>' : '<span>More</span><span>+ putts</span>') + '</button>';
   const foot = Number.isInteger(chosen)
     ? '<button type="button" class="btn btn-main wide qs-save" data-act="qs-save">' + esc(saveLabel || 'Save ' + chosen) + '</button>'

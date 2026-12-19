@@ -1,14 +1,14 @@
 // Looking back: the list of rounds, one round's story, and the Stats pages.
-import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451213';
-import {roundFacts, statsFor, story, pointsStory, trustLabel, YARDSTICKS, PART_NAMES, PART_WORDS, approachBands, handicapFor, missingDropCount} from './facts.js?v=ux-r451213';
-import {computePlayLike, skillChart, skillInsights} from './play-like.js?v=ux-r451213';
-import {headlineFor, roundChecks, DROP_MISSING_WORDS} from './story-facts.js?v=ux-r451213';
-import {roundProgress, holeCountText} from './rounds-book.js?v=ux-r451213';
+import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451240';
+import {roundFacts, statsFor, story, pointsStory, trustLabel, YARDSTICKS, PART_NAMES, PART_WORDS, approachBands, handicapFor, missingDropCount} from './facts.js?v=ux-r451240';
+import {computePlayLike, skillChart, skillInsights} from './play-like.js?v=ux-r451240';
+import {headlineFor, roundChecks, DROP_MISSING_WORDS} from './story-facts.js?v=ux-r451240';
+import {roundProgress, holeCountText} from './rounds-book.js?v=ux-r451240';
 
-import {drawScoreTrend} from './score-trend.js?v=ux-r451213';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451213';
+import {drawScoreTrend} from './score-trend.js?v=ux-r451240';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451240';
 
-import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451213';
+import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451240';
 const PARTS = ['driving', 'approach', 'short', 'putting'];
 const kindText = e => (e.source === 'course' ? '' : 'Practice · ') + roundModeLabel(e.state);
 const metaLine = (e, hcp = null) => dayText(e.finishedAt || e.startedAt) + ' · ' + teeText(e.state) + ' · ' + kindText(e) + (hcp !== null ? ' · handicap ' + handicapText(hcp) : '');
@@ -442,6 +442,7 @@ function scoresLead(f, ctx) {
   const eagles = scored.filter(h => d(h) <= -2).length, birdies = scored.filter(h => d(h) === -1).length, pars = scored.filter(h => d(h) === 0).length;
   const over = scored.filter(h => d(h) > 0);
   const worst = over.length ? over.reduce((m, h) => d(h) > d(m) ? h : m) : null;
+  const tied = worst ? over.filter(h => d(h) === d(worst)) : [];
   const good = [eagles && plural(eagles, 'eagle'), birdies && plural(birdies, 'birdie'), pars && plural(pars, 'par')].filter(Boolean);
   const said = good.length ? [listAnd(good) + '.'] : [];
   if (!over.length) said.push('Nothing over par.');
@@ -451,6 +452,12 @@ function scoresLead(f, ctx) {
     const kinds = new Set(over.map(h => overName(h.gross, h.par)));
     const kind = [...kinds][0];
     if (kinds.size === 1 && over.length <= 4 && /bogey$/.test(kind)) said.push(capFirst(kind) + 's on the ' + listAnd(over.map(h => ordinal(h.number))) + '.');
+    else if (tied.length > 1) {
+      const loss = d(worst);
+      if (loss === 1) said.splice(0, said.length, listAnd([...good, plural(over.length, 'bogey')]) + '.');
+      else said.push(plural(over.length, 'hole') + ' over par, including ' +
+        (loss <= 3 ? plural(tied.length, overName(worst.gross, worst.par)) : plural(tied.length, 'hole') + ' at ' + loss + ' over') + '.');
+    }
     else said.push(plural(over.length, 'hole') + ' over par, ' + plural(over.reduce((t, h) => t + d(h), 0), 'shot') + ' in all. The ' + ordinal(worst.number) + ' cost most: ' +
       (d(worst) <= 3 ? 'a ' + overName(worst.gross, worst.par) : overName(worst.gross, worst.par)) + '.');
   }
@@ -463,7 +470,7 @@ function scoresLead(f, ctx) {
   const points = f.points !== null ? plural(f.points, 'point') : '';
   const head = [full ? (f.toPar === 0 ? 'Level par' : toPar(f.toPar)) : 'after ' + plural(f.scored, 'hole'), points].filter(Boolean).join(' · ');
   const nines = [f.out.scored === 9 ? 'Out ' + f.out.gross : '', f.in.scored === 9 ? 'In ' + f.in.gross : ''].filter(Boolean).join(' / ');
-  const button = worst
+  const button = worst && tied.length === 1
     ? '<button type="button" class="btn btn-quiet st-lead-go" data-go="' + esc(holePath(ctx, f.id, worst.number)) + '">Review the ' + ordinal(worst.number) + icon('chevron') + '</button>'
     : '<button type="button" class="btn btn-quiet st-lead-go" data-go="' + esc(ctx.sample ? 'stats/sample-round/' + f.id : 'round/' + f.id) + '">See the round' + icon('chevron') + '</button>';
   return '<section class="card st-lead" aria-labelledby="stLeadTitle"><p class="st-caps" id="stLeadTitle">Your latest round · ' + esc(dayText(f.date)) + ' · ' + esc(teeText(f.state)) + '</p>' +
@@ -545,11 +552,21 @@ export function renderStats(root, ctx) {
     tiles = '<div class="sx-tile sx-tile-main"><b>' + (pts ? one(s.avgPoints) : latest?.total ?? '—') + '</b><span>' + (pts ? 'Average points · ' + plural(s.pointRoundCount, 'round') : latest?.scored ? 'After ' + plural(latest.scored, 'hole') + ' · no full round yet' : 'No score yet') + '</span></div>' +
       (pts && s.bestPoints !== null ? '<div class="sx-tile"><b>' + s.bestPoints + '</b><span>Best points</span></div>' : '');
   }
-  const f14 = s.raw ? (s.raw.fairways.of ? s.raw.fairways.hit + ' of ' + s.raw.fairways.of : '—') : s.fairways != null ? one(s.fairways) + ' of 14' : '—';
-  const g18 = s.raw ? (s.raw.greens.of ? s.raw.greens.hit + ' of ' + s.raw.greens.of : '—') : s.greens != null ? one(s.greens) + ' of 18' : '—';
+  const singleFull = s.full.length === 1 ? s.full[0] : null;
+  const f14 = s.raw
+    ? (s.raw.fairways.of ? s.raw.fairways.hit + ' of ' + s.raw.fairways.of : '—')
+    : singleFull?.fairways?.of
+      ? singleFull.fairways.hit + ' of ' + singleFull.fairways.of
+      : s.fairways != null ? one(s.fairways) + ' of 14' : '—';
+  const g18 = s.raw
+    ? (s.raw.greens.of ? s.raw.greens.hit + ' of ' + s.raw.greens.of : '—')
+    : singleFull?.greens?.of
+      ? singleFull.greens.hit + ' of ' + singleFull.greens.of
+      : s.greens != null ? one(s.greens) + ' of 18' : '—';
   const pr = s.putts != null ? one(s.putts) : s.recordedPutts != null && s.recordedPuttHoles ? s.recordedPutts + ' in ' + plural(s.recordedPuttHoles, 'hole') : '—';
   const noFacts = f14 === '—' && g18 === '—' && pr === '—';
-  const facts3 = noFacts && !anyShots ? '' : '<div class="sx-three"><span><b>' + f14 + '</b><small>Fairways</small></span><span><b>' + g18 + '</b><small>Greens</small></span><span><b>' + pr + '</b><small>' + (s.putts != null ? 'Putts a round' : 'Putts') + '</small></span></div>' +
+  const partialPutts = !anyShots && s.putts == null && s.recordedPuttHoles && s.recordedPutts != null && f14 === '—' && g18 === '—';
+  const facts3 = partialPutts ? '<p class="st-note">' + plural(s.recordedPutts, 'putt') + ' recorded on ' + plural(s.recordedPuttHoles, 'hole') + '.</p>' : noFacts && !anyShots ? '' : '<div class="sx-three"><span><b>' + f14 + '</b><small>Fairways</small></span><span><b>' + g18 + '</b><small>Greens</small></span><span><b>' + pr + '</b><small>' + (s.putts != null ? 'Putts a round' : 'Putts') + '</small></span></div>' +
     (s.raw ? '<p class="st-note">' + plural(s.raw.holes, 'hole') + ' scored so far. Per round once a full round is in.</p>' : '');
   const pl = computePlayLike(book.entries(), {range, clubTotal: ctx.clubTotal, handicap: ctx.handicap || handicapFor, unit: ctx.unit});
   const holesPath = latest?.id ? (sample ? 'stats/sample-round/' + latest.id + '/holes' : 'round/' + latest.id + '/holes') : null;
