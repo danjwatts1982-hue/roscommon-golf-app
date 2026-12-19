@@ -94,8 +94,11 @@ To change a decision: propose it in the backlog, Daniel decides, and the program
 | --- | --- | --- | --- |
 | D-090 | 19 Dec 2026 | Code lives in this private GitHub repository; Release 45.12.13 is the baseline | Locked |
 | D-091 | 19 Dec 2026 | Build phase first, then the weekly run model | Locked |
-| D-092 | 19 Dec 2026 | Team: 4 central roles and 3 feature pods (Pro pod in Wave 4) | Open: awaiting Daniel's approval |
+| D-092 | 19 Dec 2026 | Team: 4 central roles (programme lead, Art and UX director, competitor analyst, integrator and release QA) and 3 feature pods (Clubhouse, Round, Card and insight), each a builder and a tester; Pro pod joins in Wave 4 | Locked |
 | D-093 | 19 Dec 2026 | Routine build work runs on a lower model to keep Daniel's usage for other tasks | Locked |
 | D-094 | 19 Dec 2026 | Done is shown in blue in every status report | Locked |
-| D-095 | 5 Dec 2026 | Castleknock 3rd hole (par 3) is a single-hole MVP test; timing not set | Open: which wave |
+| D-095 | 19 Dec 2026 | Castleknock 3rd hole (par 3) single-hole MVP test joins in Wave 4 | Locked |
 | D-096 | 5 Dec 2026 | Captain's Prize leaderboard is an idea only | Open |
+| D-097 | 19 Dec 2026 | Duplicate files (blender-orbit.js, ground-engine.js, hole-ranges.js, sw.js): the Round pod checks which copy is live and reports; nothing is retired without Daniel's yes | Locked |
+| D-098 | 19 Dec 2026 | Five golden rounds, replayed on every build: casual with tracking, score only, competition, resume mid-round, edit shots after finishing | Locked |
+| D-099 | 19 Dec 2026 | Hardening exit bar: 3 full 18-hole rounds by 2 human testers, one of them in bright sun | Locked |
