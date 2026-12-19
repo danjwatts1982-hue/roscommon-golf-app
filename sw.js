@@ -23,7 +23,7 @@ const files = [
   'play/green-study.js?v=ux-r451213',
 
   'index.html',
-  'phone.html',
+  // W0-09 (I-001): no phone.html here. validAsset() rejects every HTML page but index.html, so listing it failed every install.
   'play/manifest.webmanifest',
   'play/icons/icon-192.png',
   'play/icons/icon-512.png',
