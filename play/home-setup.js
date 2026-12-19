@@ -1,9 +1,9 @@
 // The Home setup choices are drafts until the golfer picks a tee/hole or saves.
-import {esc, icon, openSheet, ordinal, plural} from './ui.js?v=ux-r451240';
-import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451240';
-import {TEE_COLORS, teeName, teeTotal, scoringCard, defaultCardForTee, resolveRoundCard, teeChoices, teeOffCardNote} from './tee-cards.js?v=ux-r451240';
+import {esc, icon, openSheet, ordinal, plural} from './ui.js?v=ux-r451241r3';
+import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451241r3';
+import {TEE_COLORS, teeName, teeTotal, scoringCard, defaultCardForTee, resolveRoundCard, teeChoices, teeOffCardNote} from './tee-cards.js?v=ux-r451241r3';
 
-import {calculateHandicap, formatIndex, parseIndex, teeRating} from './whs.js?v=ux-r451240';
+import {calculateHandicap, formatIndex, parseIndex, teeRating} from './whs.js?v=ux-r451241r3';
 
 const TITLES = {tees: 'Pick your tees', scorecard: 'Scorecard for this round', 'start-hole': 'Starting hole', 'round-setup': 'Your round', handicap: 'Handicap'};
 const ROUND_TYPES = [
@@ -30,20 +30,29 @@ function heading(title, detail = '') {
     (detail ? '<p>' + esc(detail) + '</p>' : '') + '</div><button type="button" class="hs-close" aria-label="Close" data-act="dismiss">' +
     icon('close') + '</button></div>';
 }
-function teeSheet(setup, unit) {
+function teeSheet(setup, unit, chosenCard) {
   const hole = setup.startHole || 1;
   // 42.0.7 (item 12): the tees of the round's card only (a stored tee off the card stays listed until another is picked).
-  const onCard = setup.card ?? defaultCardForTee(setup.tee || 'white');
-  return heading(TITLES.tees, 'Card totals and map status for the ' + ordinal(hole) + ' tee.') +
+  const onCard = chosenCard ?? setup.card ?? defaultCardForTee(setup.tee || 'white');
+  const cardObj = scoringCard(onCard);
+  const par = cardObj.verified ? cardObj.pars.reduce((s, v) => s + v, 0) : null;
+  const cardSwitch = '<div class="hs-segments hs-card-seg" role="group" aria-label="Scorecard">' +
+    segment('tee-card', 'men', 'Men’s card', onCard === 'men') +
+    segment('tee-card', 'women', 'Women’s card', onCard === 'women') + '</div>';
+  return heading('Tees & scorecard', 'Sets tees, par' + (par ? ' (' + par + ')' : '') + ', course rating and stroke index.') +
+    cardSwitch +
     '<div class="hs-list">' + teeChoices(onCard, setup.tee).map(tee => {
       const reference = teeReference(hole, tee);
       const exact = reference.referenceTee === tee && ['marked', 'surveyed'].includes(reference.tag);
       const status = exact ? 'Tee spot saved' : 'Tee position estimated';
       const total = teeTotal(tee, unit);
       const distance = Number.isFinite(total) ? total.toLocaleString('en-IE') + ' ' + unit : 'Card length unavailable';
-      const card = resolveRoundCard(tee, setup.preferredCard, setup.cardOverride);
+      const rating = teeRating(tee, onCard);
+      const detail = rating
+        ? 'CR ' + rating.courseRating.toFixed(1) + ' · Slope ' + rating.slopeRating + ' · ' + status
+        : cardObj.label + ' · ' + status;
       return choice('<span class="hs-dot hs-dot-' + esc(tee) + '" aria-hidden="true"></span>', teeName(tee) + ' tees',
-        scoringCard(card).label + ' · ' + status, 'tee', tee, setup.tee === tee, distance);
+        detail, 'tee', tee, setup.tee === tee, distance);
     }).join('') + '</div><p class="hs-note">Card distances follow your tee. Your tee choice stays until you change it.</p>';
 }
 function scorecardSheet(setup) {
@@ -151,6 +160,7 @@ export function openHomeSetup(kind, ctx) {
   const setup = ctx.setup;
   const unit = ctx.unit === 'm' ? 'm' : 'yd';
   let grid = false, type = setup.type || null, trackingChoice = setup.trackingChoice;
+  let chosenCard = setup.card ?? defaultCardForTee(setup.tee || 'white');
   let method = setup.handicapMethod || (setup.handicap == null || setup.handicapIndex != null ? 'index' : 'manual');
   const drafts = {index:setup.handicapIndex != null ? formatIndex(setup.handicapIndex) : '', manual:handicapText(setup.handicap)};
   let text = drafts[method], scope = setup.handicapScope === 'default' ? 'default' : 'round';
@@ -161,7 +171,7 @@ export function openHomeSetup(kind, ctx) {
   const opener = document.activeElement;
   function body() {
     switch (kind) {
-      case 'tees': return teeSheet(setup, unit);
+      case 'tees': return teeSheet(setup, unit, chosenCard);
       case 'scorecard': return scorecardSheet(setup);
       case 'start-hole': return startSheet(setup, grid);
       case 'round-setup': {
@@ -218,7 +228,12 @@ export function openHomeSetup(kind, ctx) {
     onClick(act, button) {
       const v = button.dataset.value;
       if (act === 'dismiss') sheet.close('dismiss');
-      if (act === 'tee') save({tee: v});
+      if (act === 'tee') save(chosenCard !== (setup.card ?? defaultCardForTee(setup.tee || 'white')) ? {tee: v, card: chosenCard} : {tee: v});
+      if (act === 'tee-card' && (v === 'men' || v === 'women')) {
+        chosenCard = v;
+        render('[data-act="tee-card"][data-value="' + v + '"]');
+        return;
+      }
       if (act === 'scorecard') save({card: v});
       if (act === 'hole') save({startHole: Number(v)});
       if (act === 'all-holes') { grid = true; render('h2'); }

@@ -1,5 +1,5 @@
 // Small shared pieces: escaping, icons, dates, score names and the bottom sheet.
-import {HOLE_NUMBERS, ordinal, parOf} from './course.js?v=ux-r451240';
+import {HOLE_NUMBERS, ordinal, parOf} from './course.js?v=ux-r451241r3';
 
 export const $ = id => document.getElementById(id);
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));

@@ -1,8 +1,8 @@
-// Roscommon Hole UI · Unified Single-Document Shadow DOM Module (Release 45.12.40)
+// Roscommon Hole UI · Unified Single-Document Shadow DOM Module (Release 45.12.41)
 // Replaces iframe + 30 sequential scripts with one ES module; static course & green grids parsed once.
 const HOLE_BASE = import.meta.url;
 const firstUrl = u => new URL(u, HOLE_BASE).href;
-const HOLE_CSS_URL = firstUrl('./hole-ui.css?v=ux-r451240');
+const HOLE_CSS_URL = firstUrl('./hole-ui.css?v=ux-r451241r3');
 const HOLE_HTML = "\u003cdiv class=\"shell\"\u003e\n\u003cdiv class=\"mast\"\u003e\n \u003cbutton class=\"brand\" data-do=\"clubhouse\"\u003e\u003csvg viewBox=\"0 0 42 46\" width=\"38\" height=\"42\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\u003cpath d=\"M3 9Q13 7 21 3q8 4 18 6v13q0 12-18 21Q3 34 3 22z\"/\u003e\u003cpath d=\"M7 25q9-5 18 0t10 0M9 29q9-5 17 0l6 1M14 33q5-3 13 0M19 26V9l11 5-11 4\" /\u003e\u003cpath d=\"M19 9v9l11-4z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/svg\u003eRoscommon Golf Club\u003c/button\u003e\n \u003cdiv class=\"mastActs\"\u003e\u003cbutton id=\"storyButton\" data-do=\"holeTools\"\u003eHole tools\u003c/button\u003e\u003cbutton id=\"sizing\" aria-label=\"Toggle phone view\"\u003e\u003c/button\u003e\u003cbutton data-do=\"clubhouse\" class=\"user\"\u003e\u003cspan\u003eJ\u003c/span\u003e\u003cstrong\u003eJamie\u003csmall\u003e10 demo rounds\u003c/small\u003e\u003c/strong\u003e\u003c/button\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cmain id=\"box\"\u003e\n\u003cheader\u003e\n\u003cdiv class=\"row\"\u003e\n \u003cbutton id=\"hole\" aria-label=\"Go to a hole\"\u003e\u003c/button\u003e\n \u003ch1 class=\"holeFacts\"\u003e\u003cspan\u003ePar \u003cb id=\"holePar\"\u003e4\u003c/b\u003e\u003c/span\u003e\u003cspan class=\"strokeIndex\"\u003eSI \u003cb id=\"holeIndex\"\u003e10\u003c/b\u003e\u003c/span\u003e\u003c/h1\u003e\n \u003cspan class=\"teeName\"\u003eWhite tees\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"yds\" aria-label=\"White tee yardages\"\u003e\n\u003cdiv\u003e\u003cstrong id=\"front\"\u003e315\u003c/strong\u003e\u003csmall\u003eFront\u003c/small\u003e\u003c/div\u003e\n\u003cdiv class=\"middle\"\u003e\u003cstrong id=\"mid\"\u003e327\u003c/strong\u003e\u003csmall id=\"unit\"\u003eCentre · yd\u003c/small\u003e\u003c/div\u003e\n\u003cdiv\u003e\u003cstrong id=\"backY\"\u003e341\u003c/strong\u003e\u003csmall\u003eBack\u003c/small\u003e\u003c/div\u003e\n\u003cdiv class=\"plays\"\u003e\u003cstrong id=\"plays\"\u003e326\u003c/strong\u003e\u003csmall id=\"playsLabel\"\u003ePlays\u003c/small\u003e\u003c/div\u003e\n\u003c/div\u003e\u003c/header\u003e\n\u003csection id=\"editTop\" hidden\u003e\u003c/section\u003e\n\u003csection id=\"stage\" aria-label=\"Hole map\"\u003e\n\u003ccanvas id=\"terrain\"\u003e\u003c/canvas\u003e\u003ccanvas id=\"over\" tabindex=\"0\" aria-label=\"Tap the course to measure a point. Press Enter to place a marker and use the arrow keys to move it.\"\u003e\u003c/canvas\u003e\n\u003cdiv id=\"mapChips\" aria-label=\"Hole status\"\u003e\u003cbutton class=\"float\" id=\"back\"\u003e\u003c/button\u003e\u003cbutton id=\"aimNow\" class=\"float\" data-do=\"aimNow\" hidden\u003e\u003c/button\u003e\u003cbutton id=\"measureBadge\" class=\"float\" data-do=\"clearRuler\" hidden\u003e\u003c/button\u003e\u003cbutton id=\"weather\" class=\"float\"\u003e\u003c/button\u003e\u003cdiv id=\"gpsStatus\" role=\"status\" hidden\u003e\u003cbutton id=\"gpsNotice\" aria-label=\"GPS lost · Example warning\"\u003e\u003cspan\u003eGPS lost\u003c/span\u003e\u003c/button\u003e\u003c/div\u003e\u003cbutton id=\"playMode\" class=\"demo float\" data-do=\"playMenu\"\u003eDemo\u003c/button\u003e\u003c/div\u003e\n\u003cbutton class=\"float\" id=\"zoomShot\" data-do=\"zoomShot\" hidden\u003e\u003c/button\u003e\n\u003cbutton class=\"float\" id=\"expand\" aria-label=\"Focus map\"\u003e\u003c/button\u003e\n\u003cdiv id=\"rail\"\u003e\u003cbutton id=\"landing\"\u003e\u003c/button\u003e\u003cbutton id=\"green\"\u003e\u003c/button\u003e\u003cbutton id=\"mode\" aria-expanded=\"false\" aria-controls=\"viewMenu\"\u003e\u003c/button\u003e\u003c/div\u003e\n\u003cdiv id=\"viewMenu\" role=\"group\" aria-label=\"Map views\"\u003e\u003c/div\u003e\n\u003cdiv id=\"eyeControls\" hidden\u003e\u003cbutton id=\"lift\" data-do=\"lift\"\u003e\u003c/button\u003e\u003cbutton id=\"centreEye\" data-do=\"centreEye\" aria-label=\"Re-centre camera\" hidden\u003e\u003c/button\u003e\u003c/div\u003e\n\u003cdiv id=\"missPicker\" hidden\u003e\u003c/div\u003e\n\u003cdiv id=\"windCue\" hidden\u003e\u003c/div\u003e\n\u003cbutton id=\"placeTee\" data-do=\"tee\" hidden\u003e\u003cspan id=\"teeCaption\"\u003e\u003c/span\u003e\u003c/button\u003e\u003cbutton id=\"mapNotice\" data-do=\"retryMap\" hidden\u003e\u003c/button\u003e\n\u003cbutton id=\"tryRuler\" class=\"float\" data-do=\"sampleTarget\" hidden\u003e\u003c/button\u003e\n\u003cbutton id=\"credits\"\u003e© OSM · GSI / OPW\u003c/button\u003e\n\u003cdiv id=\"mapinfo\" class=\"float\" hidden\u003e\u003c/div\u003e\u003c/section\u003e\n\u003cdiv id=\"feedback\" role=\"status\" hidden\u003e\u003c/div\u003e\n\u003csection id=\"editBottom\" hidden\u003e\u003c/section\u003e\n\u003csection id=\"tray\"\u003e\n\u003cp id=\"landHint44\" role=\"status\" hidden\u003e\u003c/p\u003e\n\u003cdiv id=\"roundTools\" hidden\u003e\u003c/div\u003e\n \u003csection id=\"rulerPanel\" aria-label=\"Target distances\" hidden\u003e\u003c/section\u003e\n \u003cdiv id=\"rulerActions\" hidden\u003e\u003c/div\u003e\n \u003cdiv id=\"trayHead\"\u003e\u003c/div\u003e\n \u003cdiv id=\"toggleRow\"\u003e\u003c/div\u003e\n\u003cdiv id=\"options\"\u003e\u003cp class=\"estimateCaption\"\u003eEstimated score for this hole\u003c/p\u003e\u003cbutton class=\"choice\" data-club=\"4i\"\u003e\u003ci class=\"risk green\"\u003e\u003c/i\u003e4-iron\u003c/button\u003e\u003cbutton class=\"choice\" data-club=\"Driver\"\u003e\u003ci class=\"risk amber\"\u003e\u003c/i\u003eDriver\u003c/button\u003e\u003cbutton class=\"choice\" data-club=\"2i\"\u003e\u003ci class=\"risk red\"\u003e\u003c/i\u003e2-iron\u003c/button\u003e\u003cbutton id=\"close\" aria-label=\"Collapse caddie\"\u003e\u003c/button\u003e\u003c/div\u003e\n\u003cdiv id=\"note\" aria-live=\"polite\"\u003e\u003cbutton id=\"rating\" data-do=\"allClubs\" title=\"Compare all clubs\" aria-label=\"All clubs\"\u003e\u003c/button\u003e\u003cspan id=\"space\"\u003e\u003c/span\u003e\u003cspan id=\"leave\"\u003e\u003c/span\u003e\u003cbutton id=\"why\" class=\"link\"\u003eCompare\u003c/button\u003e\u003c/div\u003e\n\u003cdiv id=\"forecast\" hidden\u003e\u003c/div\u003e\n\u003cdiv id=\"compact\" hidden\u003e\u003c/div\u003e\n\u003cdiv id=\"tabs\" hidden\u003e\u003c/div\u003e\n\u003cdiv id=\"aux\" hidden\u003e\u003c/div\u003e\u003csection id=\"trackingInfo\" class=\"guide432\" hidden\u003e\u003c/section\u003e\u003cdiv id=\"sideBody\"\u003e\u003c/div\u003e\u003c/section\u003e\n\u003cfooter\u003e\u003cbutton id=\"home\"\u003e\u003c/button\u003e\u003cbutton id=\"shots\"\u003e\u003c/button\u003e\u003cbutton id=\"openCaddie\" hidden\u003e\u003c/button\u003e\u003cbutton id=\"track\"\u003e\u003c/button\u003e\u003cbutton id=\"card\"\u003e\u003c/button\u003e\u003cbutton id=\"exit\" hidden\u003e\u003c/button\u003e\u003c/footer\u003e\n\u003c/main\u003e\u003c/div\u003e\n\u003cdialog id=\"sheet\" aria-labelledby=\"heading\"\u003e\u003cdiv class=\"top\"\u003e\u003ch2 id=\"heading\"\u003e\u003c/h2\u003e\u003cbutton id=\"done\"\u003eDone\u003c/button\u003e\u003c/div\u003e\u003carticle id=\"content\"\u003e\u003c/article\u003e\u003c/dialog\u003e";
 
 // --- Static course & green survey data (parsed ONCE per session) ---
@@ -167,7 +167,7 @@ const course434=JSON.parse(JSON.stringify(bridge434.course));
 if(course434?.number!==bridge434.holeId)throw Error('Course geometry unavailable');
 const surfaces434={
  1:{centre:149,span:33,atlas:'course.webp',outside:'outside.webp',model:'./first.bin',teeProps:true},
- 2:{centre:176,span:40,atlas:'second.webp',outside:'second-outside.webp',detail:'../../survey/hole-2-shared-pond.js?v=ux-r451240'}
+ 2:{centre:176,span:40,atlas:'second.webp',outside:'second-outside.webp',detail:'../../survey/hole-2-shared-pond.js?v=ux-r451241r3'}
 };
 // The map and the ground camera use the same metre grid. The longer
 // par fives need room behind the tee as well as beyond the green.
@@ -176,8 +176,8 @@ function courseSurface44(h){
  const span=Math.ceil(Math.max(32,...h.rings.green.flat().map(([x,y])=>Math.max(Math.abs(x-h.green.x)*h.widthM*2.35,Math.abs(y-h.green.y)*h.heightM*2.35))));
  const size=Math.max(280,Math.ceil((2*centre+100)/20)*20);
  const variant=({8:'-shed',9:'',11:'-green',12:'-roadside',18:''})[n]??'-mapped';
- const model=(n===3?'../../model/':'../../ground-models/')+'hole'+n+variant+'-orbit.bin.gz'+(n===9?'?v=ux-r451240':'');
- return {centre,span,size,atlas:name+'.webp',outside:name+'-outside.webp',model,detail:'../../survey/hole-'+n+'.js?v=ux-r451240'}
+ const model=(n===3?'../../model/':'../../ground-models/')+'hole'+n+variant+'-orbit.bin.gz'+(n===9?'?v=ux-r451241r3':'');
+ return {centre,span,size,atlas:name+'.webp',outside:name+'-outside.webp',model,detail:'../../survey/hole-'+n+'.js?v=ux-r451241r3'}
 }
 const view434=surfaces434[course434.number]||courseSurface44(course434);if(view434.atlas)view434.atlas=firstUrl(view434.atlas);if(view434.outside)view434.outside=firstUrl(view434.outside);if(view434.model)view434.model=firstUrl(view434.model);if(view434.detail)view434.detail=firstUrl(view434.detail);
 const atlasMetres44=view434.size||430;
@@ -3120,11 +3120,9 @@ function syncViews(){
  const active=shownMode(),ground=groundActive(),stage=$('stage'),near=state.area==='near';
  const compView=!roundInfo.canPlay&&!host.look?.canPlay;
  const allowed=(compView?['plan','satellite']:host.look?.canPlay?['plan','satellite','relief']:Object.keys(mapNames)).filter(m=>m!=='ground'||!nextBall43&&!open432()&&!state.placing&&state.area!=='history');
- // Both entrances share the same Casual view. Competition keeps its own distance sheet.
- const greenView=(!compView||bookEligible())&&state.area!=='history'&&!state.placing;
+ // Green is already a dedicated button right above Views on the main hole screen.
  const head='<div class="vmHead45"><b>Views</b><button type="button" class="vmDone45" data-do="closeViews">Done</button></div>';
- const labels=allowed.map(m=>act('camera-'+m,icon(m,22)+'<span class="vmTxt45"><b>'+mapNames[m]+'</b><small>'+(viewSub45[m]||'')+'</small></span><span class="vmChk45" aria-hidden="true">'+icon('check',16)+'</span>',m===active)).join('')+
-  (greenView?act('greenView44',icon('pin',22)+'<span class="vmTxt45"><b>Green close-up</b><small>'+(compView?'Flat distances and pin setting.':'Slopes and the pin.')+'</small></span><span class="vmChk45" aria-hidden="true">'+icon('check',16)+'</span>',state.area==='green'):'');
+ const labels=allowed.map(m=>act('camera-'+m,icon(m,22)+'<span class="vmTxt45"><b>'+mapNames[m]+'</b><small>'+(viewSub45[m]||'')+'</small></span><span class="vmChk45" aria-hidden="true">'+icon('check',16)+'</span>',m===active)).join('');
  const compLock=compView?'<div class="vmLock45" role="note">'+icon('lock',20)+'<span><b>3D, Ground and green slopes</b><small>Not available in a competition round.</small></span></div>':'';
  const unitRow=!edit&&host.setUnit?
   '<div class="vmUnit45" role="group" aria-label="Distance units">'+
@@ -3357,7 +3355,7 @@ async function loadGround(retry=false){
  if(groundFailed&&!retry){groundNotice();return}
  loadingGround=true;groundFailed=false;groundNotice();
  try{
-  const engine=await import(firstUrl('./ground-engine.js?v=ux-r451240'));
+  const engine=await import(firstUrl('./ground-engine.js?v=ux-r451241r3'));
   if(ac.signal.aborted)return;
   const buffer=await engine.model(view434.model||course434.groundMesh,ac.signal);
   if(ac.signal.aborted)return;
@@ -4333,13 +4331,14 @@ function sessionUI(){
      explain.type='button';explain.className='explainPlays';
      explain.setAttribute('aria-haspopup','dialog');slot.appendChild(explain);
    }
-   explain.hidden=compMode||!roundInfo.plays||(!roundInfo.track&&loc.expired);
+   explain.hidden=compMode?false:(!roundInfo.plays||(!roundInfo.track&&loc.expired));
    explain.onclick=explain.hidden?null:ev=>{
      ev.stopPropagation();
+     if(compMode){if(host.active())host.openCompInfo?.(explain);return;}
      const simulated=groundActive()&&state.area==='near'&&cam?.eye&&cam?.near&&cam?.ground;
      if(host.active())host.explainPlays(Golf.point(simulated||origin),Golf.point(D.pin),simulated?'Preview':source||'Position',!!roundInfo.pin);
    };
-   explain.setAttribute('aria-label','Why it plays '+round(Math.max(0,pl)*(roundInfo.unit==='m'?.9144:1))+' '+unitWord44());
+   explain.setAttribute('aria-label',compMode?'Competition mode':'Why it plays '+round(Math.max(0,pl)*(roundInfo.unit==='m'?.9144:1))+' '+unitWord44());
    if(compMode){
      $('plays').innerHTML=icon('lock',20);
      delete $('plays').__src;
@@ -6136,7 +6135,7 @@ function createStudio9(){
    const images=[];
    const fetchImage=async name=>{
      const image=holeImage();images.push(image);
-     image.src=firstUrl('studio9/'+name+'.webp?v=ux-r451240');
+     image.src=firstUrl('studio9/'+name+'.webp?v=ux-r451241r3');
      await image.decode();
      return image;
    };

@@ -4,12 +4,12 @@
 // Truth (plan rule 1.4): the phone only knows the rounds kept on it. Every record names that scope: the qualifier
 // ("Of the 21 rounds on this phone") goes under any headline that claims one, and the short line for the Rounds
 // list carries "on this phone" itself. "This year" is the calendar year of the round, among rounds on this phone.
-import {story, pointsStory, roundFacts, holeFacts} from './facts.js?v=ux-r451240';
-import {recordRounds, firstsIn, roundFactsOf} from './honours.js?v=ux-r451240';
-import {HOLES} from './map.js?v=ux-r451240';
-import {puttStartForDistance, shotFinish, firstPuttMetres, roundCardHole} from './round.js?v=ux-r451240';
-import {ordinal, holeWord} from './course.js?v=ux-r451240';
-import {clubText} from './fix-sheet.js?v=ux-r451240';
+import {story, pointsStory, roundFacts, holeFacts} from './facts.js?v=ux-r451241r3';
+import {recordRounds, firstsIn, roundFactsOf} from './honours.js?v=ux-r451241r3';
+import {HOLES} from './map.js?v=ux-r451241r3';
+import {puttStartForDistance, shotFinish, firstPuttMetres, roundCardHole} from './round.js?v=ux-r451241r3';
+import {ordinal, holeWord} from './course.js?v=ux-r451241r3';
+import {clubText} from './fix-sheet.js?v=ux-r451241r3';
 
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const word = n => WORDS[n] ?? String(n);

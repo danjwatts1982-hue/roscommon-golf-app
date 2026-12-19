@@ -1,75 +1,75 @@
-import {openReview20} from './shot-review.js?v=ux-r451240';
+import {openReview20} from './shot-review.js?v=ux-r451241r3';
 let pendingReview20=null;
-import {plannerHazard} from './planner-hazard.js?v=ux-r451240';
-import {loadGreenSlope, drawGreenSlice3D, drawElevationSlice, computeApproachZones} from './green-slope.js?v=ux-r451240';
-import {createShotTracer} from './shot-tracer.js?v=ux-r451240';
-import {computeDecadeTee, computeDecadeApproach} from './decade-tee.js?v=ux-r451240';
-import './guide/terrain/hole-ranges.js?v=ux-r451240';
-import {calculateHandicap, formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451240';
-import {openHomeSetup, setupTracking} from './home-setup.js?v=ux-r451240';
-import {TEE_COLORS, teeName, defaultCardForTee, resolveRoundCard, scoringCard, teeChoices, teeOffCardNote} from './tee-cards.js?v=ux-r451240';
-import {handicapText, roundCardHole} from './round-card.js?v=ux-r451240';
-import {openTeeEditor} from './tee-editor.js?v=ux-r451240';
-import {openGreenEditor, openPuttingGreen, pinSheetOrigins} from './green-editor.js?v=ux-r451240';
-import {showShotAids, holeFeatures, featureName, viewName, showMapTools} from './trial-view.js?v=ux-r451240';
-import {HOLES, closestBoundaryPoint, renderMap, redrawMap, leavePlayMaps, clearSatelliteCache, distanceYards, greenDistanceArcs, lieAt, onGreen, greenEdgesOnLine, recordedPuttStart, zoomLevel, terrainRotated, resetTerrainOrbit, setTerrainFlyoverPose, resetZoom, zoomBy, frameView, screenOf, terrainViewFrame} from './map.js?v=ux-r451240';
-import {getSatelliteStatus, getGoogleTilesKey, clearGoogleTilesKey, testGoogleKey} from './satellite-provider.js?v=ux-r451240';
-import {createRoundBook, roundProgress, playOrder, holeDone, holeStatus} from './rounds-book.js?v=ux-r451240';
-import {createBag, sampleBagCarries} from './bag.js?v=ux-r451240';
-import {createGolfLocation, createTeeLocationHandoff, fixAwayFromHole, positionOnHole} from './golf-location.js?v=ux-r451240';
-import {createSheets, undoDeleteLabel} from './sheets.js?v=ux-r451240';
-import {HOLE_NUMBERS, FRONT_NINE, BACK_NINE, isFrontNine, hasPlayViews, isPar3Trial, hasClubPatterns, isPilotHole, yardageHazards, ordinal, activeTee, setActiveTee, teeReference, teeTrusted, teeAssumed, teeTag, teeMark, markTee, removeTeeMark, restoreTeeMark, metresBetween, marksText, unmarkedTees} from './course.js?v=ux-r451240';
-import {$, esc, icon, openSheet, closeSheet, sheetOpen, sheetLayer, ask, toast, dismissToast, scoreName, plural, yardsIn, dayText} from './ui.js?v=ux-r451240';
-import {renderHome, updateHomeWeather, previewHtml, VERSION} from './home.js?v=ux-r451240';
-import {renderRoundSetup} from './round-setup.js?v=ux-r451240';
-import {renderImprove, practiceBenchmark} from './improve.js?v=ux-r451240';
-import {testCase,deviceStorage, phoneTrialHole, memoryStorage, clubhouseTrial, approachTrial, studioTrial} from './device-storage.js?v=ux-r451240';
-import {activePlayer, BACKUP_KEYS, BOOK_KEY, COURSE_KEYS, MEMBER_KEY, playerStorage, PROFILE_KEY, updatePlayer, withProfileChange} from './player-store.js?v=ux-r451240';
-import {earlierRoundRecovery} from './earlier-rounds.js?v=ux-r451240';
-import {backupDrills, backupFileName, readPlayerBackup, restorePlayerBackup} from './player-backup.js?v=ux-r451240';
-import {createPreviewLocation} from './preview-location.js?v=ux-r451240';
-import {renderHoleReplay} from './hole-replay.js?v=ux-r451240';
-import {renderBag, renderClub, bagSeed, primeSeed} from './bagview.js?v=ux-r451240';
-import {renderRounds, renderRound, renderStats, renderGained, renderHow, renderApproach, renderSampleGaps} from './lookback.js?v=ux-r451240';
-import {renderPlayLike} from './play-like.js?v=ux-r451240';
-import {renderRoundStory} from './round-story.js?v=ux-r451240';
-import {renderCalmDistances} from './calm-distances.js?v=ux-r451240';
-import {teeGainZone, MIN_GAIN_ZONE_SHOTS, renderGainZonePage, gainBarHtml, GAIN_AREA_NAME, holeTeeHistory, teeShotAims, teeShotEvidence, ON_AIM_YD} from './gain-zone.js?v=ux-r451240';
-import {createCourseProfile, personalClubReferences} from './course-profile.js?v=ux-r451240';
-import {clubPatterns} from './iron-pattern-data.js?v=ux-r451240';
-import {renderClubPattern} from './iron-pattern-view.js?v=ux-r451240';
-import {roundSheetHtml, recapHtml, recapTitle, cardHtml, cardPageHtml, fullCardHtml, finishHtml, draftFor, bagSheetHtml, statsSheetHtml} from './roundviews.js?v=ux-r451240';
-import {planningBenchmark, roundFacts, holeFacts, statsFor, setHandicapSource, handicapFor, strokesOn as shotsReceived} from './facts.js?v=ux-r451240';
-import {fetchWind, WEATHER_STEP, windText, playsLike, bearingDeg, compass, REFERENCE_TEMP_C, groundComplete, groundState, whenGroundComplete, crosswind} from './wind.js?v=ux-r451240';
-import {ensureSurveyGround} from './survey-ground.js?v=ux-r451240';
-import {weatherAppearance} from './weather-icons.js?v=ux-r451240';
-import {teePlanSheetHtml} from './tee-plan-sheet.js?v=ux-r451240';
-import {teePlan, boundaries, moveBoundary, plannedTotalYd, hazardOnRoll, classify as planLie} from './teeplan.js?v=ux-r451240';
-import {groundLegAction, groundPlanRows} from './ground-legs.js?v=ux-r451240';
-import {targetCrosshair, targetStripHtml, compactTargetHtml, caddieAimRow, caddieLineHtml, aimLineButton, fitTargetStrip, banterLine, BANTER_FROM_YARDS, ownTargetHtml, crossNoteHtml} from './target-strip.js?v=ux-r451240';
-import {caddieCardHtml, conditionsLine, clubWords, betweenClubsHtml, crosswindText, planBasisHtml, clubBasisLabel, distanceBasisText, closeCallText, planModelText, holePlanWords} from './caddie-card.js?v=ux-r451240';
-import {holeName, metaLine, centreWords, actionLines, playsWords, gpsWarning, alertIcon, fitText} from './glance-hud.js?v=ux-r451240';
-import {firstScreenEngine, firstScreenLib, caddie, caddieOrigin, groundMeasurementAim, asPlayed, playsFactor, nextLegs, nextClub, scoreAt, greenZones, targetShotPattern, caddieShotPattern} from './caddie.js?v=ux-r451240';
+import {plannerHazard} from './planner-hazard.js?v=ux-r451241r3';
+import {loadGreenSlope, drawGreenSlice3D, drawElevationSlice, computeApproachZones} from './green-slope.js?v=ux-r451241r3';
+import {createShotTracer} from './shot-tracer.js?v=ux-r451241r3';
+import {computeDecadeTee, computeDecadeApproach} from './decade-tee.js?v=ux-r451241r3';
+import './guide/terrain/hole-ranges.js?v=ux-r451241r3';
+import {calculateHandicap, formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451241r3';
+import {openHomeSetup, setupTracking} from './home-setup.js?v=ux-r451241r3';
+import {TEE_COLORS, teeName, defaultCardForTee, resolveRoundCard, scoringCard, teeChoices, teeOffCardNote} from './tee-cards.js?v=ux-r451241r3';
+import {handicapText, roundCardHole} from './round-card.js?v=ux-r451241r3';
+import {openTeeEditor} from './tee-editor.js?v=ux-r451241r3';
+import {openGreenEditor, openPuttingGreen, pinSheetOrigins} from './green-editor.js?v=ux-r451241r3';
+import {showShotAids, holeFeatures, featureName, viewName, showMapTools} from './trial-view.js?v=ux-r451241r3';
+import {HOLES, closestBoundaryPoint, renderMap, redrawMap, leavePlayMaps, clearSatelliteCache, distanceYards, greenDistanceArcs, lieAt, onGreen, greenEdgesOnLine, recordedPuttStart, zoomLevel, terrainRotated, resetTerrainOrbit, setTerrainFlyoverPose, resetZoom, zoomBy, frameView, screenOf, terrainViewFrame} from './map.js?v=ux-r451241r3';
+import {getSatelliteStatus, getGoogleTilesKey, clearGoogleTilesKey, testGoogleKey} from './satellite-provider.js?v=ux-r451241r3';
+import {createRoundBook, roundProgress, playOrder, holeDone, holeStatus} from './rounds-book.js?v=ux-r451241r3';
+import {createBag, sampleBagCarries} from './bag.js?v=ux-r451241r3';
+import {createGolfLocation, createTeeLocationHandoff, fixAwayFromHole, positionOnHole} from './golf-location.js?v=ux-r451241r3';
+import {createSheets, undoDeleteLabel} from './sheets.js?v=ux-r451241r3';
+import {HOLE_NUMBERS, FRONT_NINE, BACK_NINE, isFrontNine, hasPlayViews, isPar3Trial, hasClubPatterns, isPilotHole, yardageHazards, ordinal, activeTee, setActiveTee, teeReference, teeTrusted, teeAssumed, teeTag, teeMark, markTee, removeTeeMark, restoreTeeMark, metresBetween, marksText, unmarkedTees} from './course.js?v=ux-r451241r3';
+import {$, esc, icon, openSheet, closeSheet, sheetOpen, sheetLayer, ask, toast, dismissToast, scoreName, plural, yardsIn, dayText} from './ui.js?v=ux-r451241r3';
+import {renderHome, updateHomeWeather, previewHtml, VERSION} from './home.js?v=ux-r451241r3';
+import {renderRoundSetup} from './round-setup.js?v=ux-r451241r3';
+import {renderImprove, practiceBenchmark} from './improve.js?v=ux-r451241r3';
+import {testCase,deviceStorage, phoneTrialHole, memoryStorage, clubhouseTrial, approachTrial, studioTrial} from './device-storage.js?v=ux-r451241r3';
+import {activePlayer, BACKUP_KEYS, BOOK_KEY, COURSE_KEYS, MEMBER_KEY, playerStorage, PROFILE_KEY, updatePlayer, withProfileChange} from './player-store.js?v=ux-r451241r3';
+import {earlierRoundRecovery} from './earlier-rounds.js?v=ux-r451241r3';
+import {backupDrills, backupFileName, readPlayerBackup, restorePlayerBackup} from './player-backup.js?v=ux-r451241r3';
+import {createPreviewLocation} from './preview-location.js?v=ux-r451241r3';
+import {renderHoleReplay} from './hole-replay.js?v=ux-r451241r3';
+import {renderBag, renderClub, bagSeed, primeSeed} from './bagview.js?v=ux-r451241r3';
+import {renderRounds, renderRound, renderStats, renderGained, renderHow, renderApproach, renderSampleGaps} from './lookback.js?v=ux-r451241r3';
+import {renderPlayLike} from './play-like.js?v=ux-r451241r3';
+import {renderRoundStory} from './round-story.js?v=ux-r451241r3';
+import {renderCalmDistances} from './calm-distances.js?v=ux-r451241r3';
+import {teeGainZone, MIN_GAIN_ZONE_SHOTS, renderGainZonePage, gainBarHtml, GAIN_AREA_NAME, holeTeeHistory, teeShotAims, teeShotEvidence, ON_AIM_YD} from './gain-zone.js?v=ux-r451241r3';
+import {createCourseProfile, personalClubReferences} from './course-profile.js?v=ux-r451241r3';
+import {clubPatterns} from './iron-pattern-data.js?v=ux-r451241r3';
+import {renderClubPattern} from './iron-pattern-view.js?v=ux-r451241r3';
+import {roundSheetHtml, recapHtml, recapTitle, cardHtml, cardPageHtml, fullCardHtml, finishHtml, draftFor, bagSheetHtml, statsSheetHtml} from './roundviews.js?v=ux-r451241r3';
+import {planningBenchmark, roundFacts, holeFacts, statsFor, setHandicapSource, handicapFor, strokesOn as shotsReceived} from './facts.js?v=ux-r451241r3';
+import {fetchWind, WEATHER_STEP, windText, playsLike, bearingDeg, compass, REFERENCE_TEMP_C, groundComplete, groundState, whenGroundComplete, crosswind} from './wind.js?v=ux-r451241r3';
+import {ensureSurveyGround} from './survey-ground.js?v=ux-r451241r3';
+import {weatherAppearance} from './weather-icons.js?v=ux-r451241r3';
+import {teePlanSheetHtml} from './tee-plan-sheet.js?v=ux-r451241r3';
+import {teePlan, boundaries, moveBoundary, plannedTotalYd, hazardOnRoll, classify as planLie} from './teeplan.js?v=ux-r451241r3';
+import {groundLegAction, groundPlanRows} from './ground-legs.js?v=ux-r451241r3';
+import {targetCrosshair, targetStripHtml, compactTargetHtml, caddieAimRow, caddieLineHtml, aimLineButton, fitTargetStrip, banterLine, BANTER_FROM_YARDS, ownTargetHtml, crossNoteHtml} from './target-strip.js?v=ux-r451241r3';
+import {caddieCardHtml, conditionsLine, clubWords, betweenClubsHtml, crosswindText, planBasisHtml, clubBasisLabel, distanceBasisText, closeCallText, planModelText, holePlanWords} from './caddie-card.js?v=ux-r451241r3';
+import {holeName, metaLine, centreWords, actionLines, playsWords, gpsWarning, alertIcon, fitText} from './glance-hud.js?v=ux-r451241r3';
+import {firstScreenEngine, firstScreenLib, caddie, caddieOrigin, groundMeasurementAim, asPlayed, playsFactor, nextLegs, nextClub, scoreAt, greenZones, targetShotPattern, caddieShotPattern} from './caddie.js?v=ux-r451241r3';
 // Release 2 "Thumb": new behaviour lives in modules owned by other packages; app.js only calls them (release2-plan 5a).
-import {createStrip, familyWord} from './strip.js?v=ux-r451240';
-import {openViewSheet} from './view-sheet.js?v=ux-r451240';
-import {openFixShot, openForgotShot} from './fix-sheet.js?v=ux-r451240';
-import {comfortLevel, comfortPrefs, comfortSheetHtml, comfortName} from './comfort.js?v=ux-r451240';
-import {renderFirstRun} from './first-run.js?v=ux-r451240';
-import {honoursFor} from './honours.js?v=ux-r451240';
-import {estimateForgottenStart} from './shot-estimate.js?v=ux-r451240';
+import {createStrip, familyWord} from './strip.js?v=ux-r451241r3';
+import {openViewSheet} from './view-sheet.js?v=ux-r451241r3';
+import {openFixShot, openForgotShot} from './fix-sheet.js?v=ux-r451241r3';
+import {comfortLevel, comfortPrefs, comfortSheetHtml, comfortName} from './comfort.js?v=ux-r451241r3';
+import {renderFirstRun} from './first-run.js?v=ux-r451241r3';
+import {honoursFor} from './honours.js?v=ux-r451241r3';
+import {estimateForgottenStart} from './shot-estimate.js?v=ux-r451241r3';
 // Release 3 "Belong": new behaviour lives in modules owned by packages B, C and D; app.js only calls them (release3-plan 5a).
-import {readTextSize, setTextSize, readLook, setLook, zoomSupported, applyLooks} from './looks.js?v=ux-r451240';
-import {canSpeak, say, canBuzz, buzz} from './phone-feedback.js?v=ux-r451240';
-import {makeShareCard, shareCard} from './share-card.js?v=ux-r451240';
-import {renderClubsLater} from './clubs-later.js?v=ux-r451240';
-import {renderMakeItYours} from './make-it-yours.js?v=ux-r451240';
-import {renderCourse, renderYardagePage} from './course-pages.js?v=ux-r451240';
+import {readTextSize, setTextSize, readLook, setLook, zoomSupported, applyLooks} from './looks.js?v=ux-r451241r3';
+import {canSpeak, say, canBuzz, buzz} from './phone-feedback.js?v=ux-r451241r3';
+import {makeShareCard, shareCard} from './share-card.js?v=ux-r451241r3';
+import {renderClubsLater} from './clubs-later.js?v=ux-r451241r3';
+import {renderMakeItYours} from './make-it-yours.js?v=ux-r451241r3';
+import {renderCourse, renderYardagePage} from './course-pages.js?v=ux-r451241r3';
 // Modules that already exist and gain exports in release 3 are also read through a namespace (the same module instance),
 // so a missing export is undefined, not a load error, while its owner is still writing it. Called with ?.() below.
-import * as honoursR3 from './honours.js?v=ux-r451240';
-import * as viewsR3 from './roundviews.js?v=ux-r451240';
-import * as storyFactsR3 from './story-facts.js?v=ux-r451240';
+import * as honoursR3 from './honours.js?v=ux-r451241r3';
+import * as viewsR3 from './roundviews.js?v=ux-r451241r3';
+import * as storyFactsR3 from './story-facts.js?v=ux-r451241r3';
 
 // Release 2: the strip (play/strip.js) draws the bar. No timers: it stays until the golfer's next action (plan item 2).
 // Created first, so render() can ask what it shows however early it runs. The hooks only run when a strip is shown or hidden.
@@ -3340,7 +3340,7 @@ function showPuttingGreen(opener, ball, {initialPutts = null, resumeDraft = null
   if (fromCard) cardBeforePin = {roundId, draft:fromCard, record:cardRecord(hole)};
   firstShotPanel = null;
   let scored = false;
-  // Release 45.12.40: show the score and destination ("Save 4 · Hole 2" / "Save 4 · Finish round") in both Casual and Competition.
+  // Release 45.12.41: show the score and destination ("Save 4 · Hole 2" / "Save 4 · Finish round") in both Casual and Competition.
   const next = nextInOrder(hole), live = isCourse() && !book.isEditing && !phonePreview;
   const missed = live ? directMissedShotFromGreen(hole, h) : null;
   const hcp = handicapFor(book.current), received = Number.isInteger(hcp) ? shotsReceived(hcp, cardHole(hole).index) : null;
@@ -3529,7 +3529,7 @@ function openFirstGreen(opener = $('hudNums'), initial = {}, returnToStory = fal
   const livePutting = quickPutting && isCourse() && initial.startedPuttingHere;
   let justScored = false, changed = false;
   const wrap = draft => ({...draft, hole, roundId, original});
-  // Release 45.12.40: unified score-on-save label and contextual direct missed-shot placement.
+  // Release 45.12.41: unified score-on-save label and contextual direct missed-shot placement.
   const nextHole = nextInOrder(hole), puttingPanel = quickPutting && isCourse() && hole === n() && !startedLocalReview && !phonePreview && !practicePutting;
   const missedEditor = puttingPanel ? directMissedShotFromGreen(hole, h) : null;
   const putting = puttingPanel ? {
@@ -8162,7 +8162,7 @@ function syncModel(preset, dispose = false) {
       }
     });
   }
-  import('./guide/hole-one.js?v=ux-r451240').then(({mountModel}) => {
+  import('./guide/hole-one.js?v=ux-r451241r3').then(({mountModel}) => {
     if (ticket !== modelTicket) return;
     if (!modelPreset) { syncModel('', true); return; }
     appliedModelPreset = modelPreset;
@@ -8627,7 +8627,14 @@ $('countChip').onclick = e => openCountsInfo(e.currentTarget);
 function openCountsInfo(trigger) {
   const hole = n(), tee = round.state.tee || 'white';
   const sheet = openSheet({name: 'counts', label: 'Competition mode', html: '<div class="sheet-head"><h2 class="sheet-title">Competition mode</h2><button type="button" class="sheet-x" data-act="close" aria-label="Close">' + icon('close') + '</button></div>' +
-  '<p>Satellite and plan maps show flat measured distances only. Shot tracking stays available for post-round stats, and your pre-round carries are fixed in Bag.</p><p class="muted">Flat green distances and pin setting are available. Caddie, plays-like, weather, 3D, Ground and slope views are off in Competition.</p>' +
+  '<div class="cmp-sheet-groups">' +
+    '<div class="cmp-group"><span class="cmp-kicker cmp-kicker-on">Available</span>' +
+      '<p class="cmp-line">Flat distances, maps and pin setting</p>' +
+      '<p class="cmp-line">Shot tracking and pre-round carries</p></div>' +
+    '<div class="cmp-group"><span class="cmp-kicker cmp-kicker-off">' + icon('lock') + 'Off in Competition</span>' +
+      '<p class="cmp-line">Caddie, plays-like, slope, 3D and Ground</p></div>' +
+    '<div class="cmp-forecast-box"><b>Forecast only</b><span>Weather does not adjust distances.</span></div>' +
+  '</div>' +
   '<a class="btn btn-line wide" href="../#hole-' + hole + '/tee/' + encodeURIComponent(tee) + '">Course guide for hole ' + hole + '</a>' +
   '<div class="pair"><button type="button" class="btn btn-line" data-act="bag">Your carries</button><button type="button" class="btn btn-main" data-act="close">OK</button></div>',
   onClick: (act, _b, sheet) => { if (act === 'bag') openBagSheet(); else sheet.close(); },
@@ -8814,7 +8821,7 @@ function openWind() {
     '<button type="button" class="wx-step-btn" data-act="temp:1" aria-label="Increase temperature by 1 degree">+</button></div></div>' +
     '<details class="wx-wind"><summary><span class="wx-ctrl-lbl"><span class="wx-ico" aria-hidden="true">💨</span><span><b>Wind</b><small class="wx-source" data-wind-source></small></span></span><strong data-wind-reading></strong>' + icon('down') + '</summary><p>Face ' + line.destination + ' from ' + esc(line.from) + ' and choose where the wind comes from.</p>' + windControls(mph, relative()) + '</details>' +
     '</div>' +
-    '<p class="wx-reference">' + (counting() ? 'Advisory only in Competition — distances stay flat.' : 'Local forecast — used to adjust your plays-like distances.') + '</p>' +
+    '<p class="wx-reference">' + (counting() ? 'Forecast only — weather does not adjust distances in Competition.' : 'Local forecast — used to adjust your plays-like distances.') + '</p>' +
     '<button type="button" data-act="save" class="btn btn-main wide">Done</button></div>';
 
   const sheet = openSheet({name:'wind', label:title, html:body,
@@ -9785,6 +9792,97 @@ function openReadBack() {
     onClick:(act, b, sheet) => {
       if (act === 'close') { back = true; sheet.close(); return; }
       if (act === 'say' && prefs.sayIt === true && b?.dataset.say) say(b.dataset.say);
+    }});
+}
+// Release 45.12.41 (Competition Design Review 05): saved-round Read back to marker with in-place
+// hole score editing, live totals preview, honest shot-mismatch review offer (no invented shots),
+// and atomic conflict-safe save before updating the displayed score.
+function openSavedReadBack(id, trigger = null) {
+  const initial = book.byId(id);
+  if (!initial || !initial.finishedAt) return;
+  let editingHole = null, draftGross = null, savedHole = null, saveError = null, mismatch = null, dirtyView = false;
+  const renderHtml = () => {
+    const entry = book.byId(id);
+    if (!entry) return '';
+    return viewsR3.readBackHtml?.(entry, {
+      clubTotal, canSay: false, editable: true, backLabel: 'Back to saved round',
+      editingHole, draftGross, savedHole, saveError, mismatch
+    }) || '';
+  };
+  const sheet = openSheet({name:'readback', label:'Read back to marker', page:true, textScale:true, html:renderHtml(),
+    onClose: () => {
+      if (dirtyView && route === 'round') displayPage();
+      else if (trigger?.isConnected) trigger.focus({preventScroll:true});
+    },
+    onClick: (act, b, s) => {
+      const redraw = (scrollHole = null) => {
+        const scroller = s.body.closest('.sheet') || s.body;
+        const prevTop = scroller.scrollTop;
+        s.set(renderHtml());
+        scroller.scrollTop = prevTop;
+        if (scrollHole != null) {
+          const row = s.body.querySelector('[data-rdb-hole="' + scrollHole + '"]');
+          row?.scrollIntoView?.({block: 'center', behavior: 'instant'});
+        }
+      };
+      if (act === 'close') { s.close(); return; }
+      if (act === 'say' && prefs.sayIt === true && b?.dataset.say) { say(b.dataset.say); return; }
+      if (act.startsWith('rdb-edit:')) {
+        const hNum = Number(act.slice(9));
+        const entry = book.byId(id);
+        if (!entry || !HOLE_NUMBERS.includes(hNum)) return;
+        const h = entry.state.holes[hNum];
+        const par = roundCardHole(entry.state, hNum)?.par ?? 4;
+        editingHole = hNum;
+        draftGross = Number.isInteger(h?.gross) ? h.gross : par;
+        saveError = null;
+        redraw(hNum);
+        return;
+      }
+      if (act.startsWith('rdb-step:') && editingHole != null) {
+        const delta = Number(act.slice(9));
+        if (!Number.isFinite(delta)) return;
+        draftGross = Math.max(1, Math.min(20, (draftGross ?? 4) + delta));
+        saveError = null;
+        redraw();
+        return;
+      }
+      if (act === 'rdb-cancel') {
+        const keepHole = editingHole;
+        editingHole = null; draftGross = null; saveError = null;
+        redraw(keepHole);
+        return;
+      }
+      if (act === 'rdb-save' && editingHole != null && Number.isInteger(draftGross)) {
+        const targetHole = editingHole;
+        const res = book.editSavedScore?.(id, targetHole, draftGross) || {status: 'failed'};
+        if (res.status === 'saved' || res.status === 'unchanged') {
+          savedHole = targetHole;
+          editingHole = null; draftGross = null; saveError = null;
+          dirtyView = true;
+          const fresh = book.byId(id);
+          const check = fresh ? viewsR3.roundChecks(fresh, {clubTotal}).find(c => c.hole === targetHole && c.kind === 'mismatch') : null;
+          mismatch = check ? {hole: targetHole, gross: check.gross, tracked: check.tracked} : null;
+          refreshRoundSaveStatus();
+          redraw(targetHole);
+          if (res.status === 'saved') toast('Hole ' + targetHole + ' updated');
+        } else if (res.status === 'conflict') {
+          saveError = 'Updated in another tab. Download a backup before reloading — your draft is kept below.';
+          refreshRoundSaveStatus();
+          redraw();
+        } else {
+          saveError = 'Could not save on this phone. Your draft is kept below — try again or download a backup.';
+          refreshRoundSaveStatus();
+          redraw();
+        }
+        return;
+      }
+      if (act.startsWith('rdb-review:')) {
+        const hNum = Number(act.slice(11));
+        dirtyView = false;
+        s.close();
+        if (HOLE_NUMBERS.includes(hNum)) openSavedHoleReview(hNum);
+      }
     }});
 }
 function openCard(hole = n(), opener = null, greenDraft = null, {afterScore = null, fromRecap = false, view = null} = {}) {
@@ -11191,7 +11289,7 @@ function setHolePreview(hole) {
 // ---- Release 3 page contexts (release3-plan 5a). The pages are other packages' modules; these hand them what they show. ----
 // Back from a page opened on top of another: one step back in the history when there is one, else the named page.
 function leavePage(fallback = 'home') { if (navState().above > 0) history.back(); else go(fallback, {replace:true}); }
-// Release 45.12.40 (#4): Screen Wake Lock while actively playing a hole (#play).
+// Release 45.12.41 (#4): Screen Wake Lock while actively playing a hole (#play).
 let wakeSentinel = null;
 const canWakeLock = () => !!(globalThis.navigator && 'wakeLock' in navigator && typeof navigator.wakeLock?.request === 'function');
 async function syncWakeLock() {
@@ -11363,7 +11461,7 @@ function renderSampleStats(root, parts, query) {
   if (!sampleStatsData) {
     const requested = location.hash;
     root.innerHTML = '<div class="page-body"><p role="status">Loading 20 sample rounds…</p></div>';
-    import('./data/jamie-rounds.js?v=ux-r451240').then(data => {
+    import('./data/jamie-rounds.js?v=ux-r451241r3').then(data => {
       sampleStatsData = data;
       if (requested === location.hash) displayPage();
     }, () => {
@@ -11390,9 +11488,11 @@ function renderSampleStats(root, parts, query) {
     setPref:(key,value) => go(samplePath(parts.join('/'), key === 'range' ? value : range, key === 'ref' ? value : ref), {replace:true})
   });
 }
-import {renderElite,clearElite,eliteRoute} from './elite.js?v=ux-r451240';
+import {renderElite,clearElite,eliteRoute} from './elite.js?v=ux-r451241r3';
 function savedDestination(id){
   const e=book.byId(id);
+  // Competition rounds land on Round saved so Read back to marker is one tap away right after Hole 18.
+  if (e?.finishedAt && e.state?.mode === 'distances') return 'round/'+id+'/saved';
   return e?.finishedAt && e.state.tracking && !viewsR3.roundChecks(e,{clubTotal}).length ? eliteRoute('complete',{id}) : 'round/'+id+'/saved';
 }
 function displayPage() {
@@ -11581,14 +11681,14 @@ function displayPage() {
         else if (act === 'unit' && (val === 'm' || val === 'yd')) { unit = val; savePrefs(); displayPage(); }
         else if (act === 'play-style' && ['score','shots','track','caddie'].includes(val)) {
           const level = val === 'track' ? 'shots' : val;
-          if (setup.type === 'competition') {
-            if (level === 'caddie') return;
-            // Keep the golfer's casual Caddie preference; Competition always locks advice.
+          if (level === 'caddie') {
+            if (setup.type === 'competition') return;
+            savePrefs(comfortPrefs('caddie', prefs));
+            saveHomeChoice({tracking: true});
+          } else {
+            // Keep Score only | Track shots steady across modes without clobbering Casual Caddie preference.
             if (level === 'shots' && prefs.simpleView === true) savePrefs({simpleView:false});
             saveHomeChoice({tracking: level === 'shots'});
-          } else {
-            savePrefs(comfortPrefs(level, prefs));
-            saveHomeChoice({tracking: level !== 'score'});
           }
           displayPage();
         }
@@ -11701,7 +11801,7 @@ function displayPage() {
       onReplay: (id, hole) => go('round/' + id + '/replay/' + hole),
       onEdit: id => { editingId = id; go('play'); },
       onAnalysis:(id,hole)=>{if(!competitionReviewLock20()){pendingReview20={id,hole};editingId=id;go('play',{replace:true})}}, 
-      onReviewHole:openSavedHoleReview, onHandicap: id => openHandicap({entry: book.byId(id)}), onFullCard: openFullCard});
+      onReviewHole:openSavedHoleReview, onHandicap: id => openHandicap({entry: book.byId(id)}), onFullCard: openFullCard, onReadBack: openSavedReadBack});
   }
   else renderRounds(root, {book, go, clubTotal});
   document.title = (sampleStats ? 'Sample stats' : ({home: 'Play', 'round-setup': 'Ready to play', improve: 'Improve', bag: 'Bag', stats: 'Stats', rounds: 'Rounds', round: 'Round', settings: 'Make it yours', course: 'The course', setup: 'Ready to play'})[name] || 'Play') + ' · Roscommon';
@@ -11889,7 +11989,7 @@ function loadHoleUiModule() {
   if (!holeUiModPromise) {
     // A failed module import may remain in the document's module map.
     // Retry without reloading the document or losing an open round.
-    holeUiModPromise = (failedModule91 ? import('./first/hole-ui.js?v=ux-r451240&retry='+failedModule91) : import('./first/hole-ui.js?v=ux-r451240'))
+    holeUiModPromise = (failedModule91 ? import('./first/hole-ui.js?v=ux-r451241r3&retry='+failedModule91) : import('./first/hole-ui.js?v=ux-r451241r3'))
       .then(m => { m.preloadHoleUi?.(); return m; })
       .catch(e => { holeUiModPromise = null; failedModule91++; throw e; });
   }
@@ -12033,7 +12133,7 @@ function firstScreen() {
      if(strip.kind==='tracked')hideBar();
      if(strip.kind==='restored'&&!strip.current?.another)window.roscommonFirst.restoredNotice?.();
      f.style.visibility='visible';container.inert=true;document.body.setAttribute('data-first43','');clearFirstTransition(false);sizeSavePanel();
-     document.title='Hole '+holeId+(looking?(window.roscommonFirst.look.done?' · Review':' · Preview'):'')+' · Roscommon 45.12.40';
+     document.title='Hole '+holeId+(looking?(window.roscommonFirst.look.done?' · Review':' · Preview'):'')+' · Roscommon 45.12.41';
    }
    function mount(){
      document.body.append(f);
@@ -12588,6 +12688,9 @@ function firstScreen() {
      },
      explainPlays(from,to,source,pin){
        if(active()&&!counting()&&playsEnabled()&&validPos(from)&&validPos(to))openPlaysDetail(from,to,source,pin);
+     },
+     openCompInfo(trigger){
+       if(active()&&counting())openCountsInfo(trigger||$('countChip'));
      },
      legAdjustment(from,to){
        if(!active()||!playsEnabled())return null;

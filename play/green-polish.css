@@ -36,7 +36,7 @@
   #glance .sheet-layer.pt-sheet .ge-footer .btn-main { min-height:52px; }
 }
 
-/* === Release 45.12.40 — Auto-Suggested Per-Putt Distance Chips & Comp Pin Header === */
+/* === Release 45.12.41 — Auto-Suggested Per-Putt Distance Chips & Comp Pin Header === */
 .ge-pt-strip:not([hidden]) {
   display:flex;
   flex-direction:column;
@@ -142,7 +142,7 @@
   padding:2px 8px;
 }
 
-/* === Release 45.12.40 — Direct Add Missed Shot Action on Putting Sheet === */
+/* === Release 45.12.41 — Direct Add Missed Shot Action on Putting Sheet === */
 .ge-missed-btn {
   width:100%;
   min-height:54px;
@@ -190,7 +190,7 @@
   color:var(--ink);
 }
 
-/* === Release 45.12.40 — Keep Score Check Visible Above the Fold === */
+/* === Release 45.12.41 — Keep Score Check Visible Above the Fold === */
 #glance .sheet-layer.pt-sheet .ge-score-review:not([hidden]):has([data-score-check]:not([hidden])),
 #glance .sheet-layer.pt-sheet .pg-review:not([hidden]) {
   margin-top:10px;

@@ -1,11 +1,11 @@
-/* Roscommon Play Shell · Unified Stylesheet (Release 45.12.40 — Slice 1: Night default, Daylight, Violet, Hanken Grotesk) */
-@font-face{font-family:"Hanken Grotesk";src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451240') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Body;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451240') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Fraunces;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451240') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Figures;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451240') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+/* Roscommon Play Shell · Unified Stylesheet (Release 45.12.41 — Slice 1: Night default, Daylight, Violet, Hanken Grotesk) */
+@font-face{font-family:"Hanken Grotesk";src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Body;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Fraunces;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Figures;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 /* === ../tokens.css === */
 /* Roscommon design tokens: one place for what both sites share. Loaded before every other stylesheet.
-   Slice 1 (Release 45.12.40): Night (default), Daylight, and Sun themes with Hanken Grotesk typography.
+   Slice 1 (Release 45.12.41): Night (default), Daylight, and Sun themes with Hanken Grotesk typography.
    Colour grammar, never broken:
      gold   = the one main action on a screen (one gold button per screen)
      violet = the Caddie talking (club, target, plays-like, est. score; never in competition)
@@ -3178,15 +3178,15 @@ body[data-skin=light] .hud-wind { display:none!important; }
    press feedback and the tee disc. The rules for the tee disc are the only ones that set a size. */
 
 /* Older family names pointed at Hanken Grotesk so legacy rules and canvas calls never fetch retired font files. */
-@font-face { font-family:"DM Sans"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451240) format("woff2"); }
-@font-face { font-family:DM; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451240) format("woff2"); }
-@font-face { font-family:DM; font-weight:600; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451240) format("woff2"); }
-@font-face { font-family:DM; font-weight:700; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451240) format("woff2"); }
-@font-face { font-family:Instrument; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451240) format("woff2"); }
-@font-face { font-family:Instrument; font-weight:401 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451240) format("woff2"); }
-@font-face { font-family:"Instrument Serif"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451240) format("woff2"); }
-@font-face { font-family:"Gelasio"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451240) format("woff2"); }
-@font-face { font-family:"Atkinson Hyperlegible Next"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451240) format("woff2"); }
+@font-face { font-family:"DM Sans"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3) format("woff2"); }
+@font-face { font-family:DM; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3) format("woff2"); }
+@font-face { font-family:DM; font-weight:600; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3) format("woff2"); }
+@font-face { font-family:DM; font-weight:700; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3) format("woff2"); }
+@font-face { font-family:Instrument; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3) format("woff2"); }
+@font-face { font-family:Instrument; font-weight:401 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3) format("woff2"); }
+@font-face { font-family:"Instrument Serif"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3) format("woff2"); }
+@font-face { font-family:"Gelasio"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3) format("woff2"); }
+@font-face { font-family:"Atkinson Hyperlegible Next"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3) format("woff2"); }
 
 :root { --rg-focus:var(--ink); --rg-focus-gap:var(--raised); }
 html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
@@ -11301,6 +11301,109 @@ html#glance:not([data-look="daylight"]):not([data-look="sun"]) .brass { color:va
 #glance .sheet-layer .rdb-all { margin-top:8px; padding:12px; border-radius:var(--r-card); background:var(--blue-soft); color:var(--blue); }
 #glance .sheet-layer .rdb-all .rdb-pts { color:var(--blue); }
 #glance .sheet-layer .rdb-all + .cp-record { margin-top:12px; }
+
+/* Release 45.12.41 — Competition Round Saved (04) & In-Place Marker Read-Back Edit (05) */
+#app #pageRoot .sty-comp-head { align-items:stretch; text-align:left; gap:10px; padding:4px 0 6px; }
+#app #pageRoot .sty-comp-meta { margin:0; color:var(--ink2); font:500 14px/1.3 var(--font-ui); }
+#app #pageRoot .sty-comp-saved {
+  display:inline-flex; align-items:center; gap:7px; margin:0;
+  color:#45df9b; font:700 22px/1.15 var(--font-ui);
+}
+:root:is([data-look="daylight"],[data-look="sun"]) #app #pageRoot .sty-comp-saved { color:#0f6b47; }
+#app #pageRoot .sty-comp-saved .ic { width:20px; height:20px; }
+#app #pageRoot .sty-comp-scores { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:2px; }
+#app #pageRoot .sty-comp-scores-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#app #pageRoot .sty-comp-scores-1 { grid-template-columns:minmax(0,1fr); }
+#app #pageRoot .sty-comp-tile {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  padding:14px 8px; border-radius:14px; background:var(--raised); border:1px solid var(--edge);
+}
+#app #pageRoot .sty-comp-tile.is-lead {
+  background:color-mix(in srgb, #134c3a 70%, var(--raised)); border-color:color-mix(in srgb, #45df9b 40%, var(--edge));
+}
+:root:is([data-look="daylight"],[data-look="sun"]) #app #pageRoot .sty-comp-tile.is-lead {
+  background:#e6f4ec; border-color:#134c3a;
+}
+#app #pageRoot .sty-comp-tile small { font:550 13px/1.15 var(--font-ui); color:var(--ink2); }
+#app #pageRoot .sty-comp-tile b { font:700 32px/1 var(--font-ui); color:var(--ink); font-variant-numeric:tabular-nums; }
+#app #pageRoot .sty-comp-splits { margin:2px 0 0; text-align:center; color:var(--ink2); font:550 14.5px/1.3 var(--font-ui); }
+#app #pageRoot .sty-comp-marker { display:flex; flex-direction:column; gap:10px; margin:2px 0 4px; }
+#app #pageRoot .sty-comp-marker .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:52px; font-weight:650; }
+#app #pageRoot .sty-comp-marker .btn .ic { width:18px; height:18px; }
+#app #pageRoot .sty-personal-note { margin:0; text-align:center; color:var(--muted); font:500 13px/1.3 var(--font-ui); }
+#app #pageRoot .sty-analysis-h { margin:10px 0 2px; font:700 18px/1.2 var(--font-ui); color:var(--ink); }
+#app #pageRoot .sty-comp-foot { margin-top:4px; }
+
+#glance .sheet-layer .rdb-wrap.has-editor { padding-bottom:230px; }
+#glance .sheet-layer .rdb-nine-head {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  margin:6px 0 2px; padding:4px 0 6px; border-bottom:1px solid var(--line);
+}
+#glance .sheet-layer .rdb-nine-head span { font:700 12px/1.1 var(--font-ui); letter-spacing:.06em; color:#45df9b; }
+:root:is([data-look="daylight"],[data-look="sun"]) #glance .sheet-layer .rdb-nine-head span { color:#0f6b47; }
+#glance .sheet-layer .rdb-nine-head small { font:500 12.5px/1.1 var(--font-ui); color:var(--ink2); }
+#glance .sheet-layer .rdb-row.is-editable {
+  grid-template-columns:42px 16px 50px minmax(0,1fr) auto; gap:4px; padding:6px 4px;
+}
+#glance .sheet-layer .rdb-row.is-editable .rdb-pts { text-align:left; font-size:16px; }
+#glance .sheet-layer .rdb-row.is-active {
+  margin:2px -8px; padding:6px 12px; border-radius:12px;
+  background:color-mix(in srgb, #134c3a 42%, var(--raised));
+  box-shadow:inset 0 0 0 1.5px var(--gold);
+  border-top-color:transparent;
+}
+:root:is([data-look="daylight"],[data-look="sun"]) #glance .sheet-layer .rdb-row.is-active {
+  background:#e6f4ec; box-shadow:inset 0 0 0 2px #134c3a;
+}
+#glance .sheet-layer .rdb-edit-btn {
+  min-height:40px; min-width:54px; padding:0 10px; border:0; border-radius:10px;
+  background:transparent; color:var(--gold); font:650 15px/1 var(--font-ui); cursor:pointer;
+}
+:root:is([data-look="daylight"],[data-look="sun"]) #glance .sheet-layer .rdb-edit-btn { color:#0f5239; text-decoration:underline; }
+#glance .sheet-layer .rdb-edit-btn:active { background:var(--line); }
+#glance .sheet-layer .rdb-mismatch {
+  grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  margin:4px 0 4px; padding:8px 10px; border-radius:10px;
+  background:color-mix(in srgb, var(--amber) 14%, var(--page)); border:1px solid color-mix(in srgb, var(--amber) 45%, var(--edge));
+  font:500 13.5px/1.35 var(--font-ui); color:var(--ink);
+}
+#glance .sheet-layer .rdb-review-btn {
+  min-height:36px; padding:0 12px; border-radius:9px; border:1px solid var(--edge);
+  background:var(--raised); color:var(--ink); font:650 13.5px/1 var(--font-ui); cursor:pointer;
+}
+#glance .sheet-layer .rdb-editor {
+  position:sticky; bottom:0; left:0; right:0; z-index:4;
+  margin:14px -16px -16px; padding:14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background:var(--paper); border-top:1.5px solid var(--gold);
+  box-shadow:0 -10px 28px rgba(0,0,0,.45);
+  display:flex; flex-direction:column; gap:12px;
+}
+#glance .sheet-layer .rdb-ed-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+#glance .sheet-layer .rdb-ed-head b { font:700 19px/1.2 var(--font-ui); color:var(--ink); }
+#glance .sheet-layer .rdb-ed-head span { font:550 14.5px/1.2 var(--font-ui); color:var(--ink2); }
+#glance .sheet-layer .rdb-ed-step-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#glance .sheet-layer .rdb-ed-lbl { font:600 16px/1.2 var(--font-ui); color:var(--ink); }
+#glance .sheet-layer .rdb-ed-stepper { display:inline-flex; align-items:center; gap:14px; }
+#glance .sheet-layer .rdb-step {
+  width:46px; height:46px; border-radius:999px; border:1.5px solid var(--edge);
+  background:var(--raised); color:var(--ink); font:700 24px/1 var(--font-ui); cursor:pointer;
+}
+#glance .sheet-layer .rdb-step:disabled { opacity:.35; }
+#glance .sheet-layer .rdb-ed-val { min-width:34px; text-align:center; font:700 28px/1 var(--font-ui); color:var(--ink); font-variant-numeric:tabular-nums; }
+#glance .sheet-layer .rdb-ed-preview {
+  display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px 10px;
+  margin:0; font:500 14px/1.3 var(--font-ui);
+}
+#glance .sheet-layer .rdb-ed-preview span { color:#45df9b; font-weight:650; }
+:root:is([data-look="daylight"],[data-look="sun"]) #glance .sheet-layer .rdb-ed-preview span { color:#0f6b47; }
+#glance .sheet-layer .rdb-ed-preview b { color:var(--ink); font-weight:650; }
+#glance .sheet-layer .rdb-ed-error {
+  margin:0; padding:9px 11px; border-radius:10px;
+  background:color-mix(in srgb, var(--danger, #e86b6b) 15%, var(--raised));
+  border:1px solid color-mix(in srgb, var(--danger, #e86b6b) 50%, var(--edge));
+  color:var(--ink); font:500 13.5px/1.35 var(--font-ui);
+}
+#glance .sheet-layer .rdb-ed-actions { margin:0; }
 /* Stop after 9 holes? (J10-5): three plain choices, saving the nine is the gold one */
 #glance .sheet-layer .fn9-why { margin:4px 0 14px; font:400 15px/1.4 var(--font-ui); color:var(--ink2); }
 #glance .sheet-layer .fn9-actions { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
@@ -11310,6 +11413,7 @@ html#glance:not([data-look="daylight"]):not([data-look="sun"]) .brass { color:va
 #glance .sheet-layer .fn9-note { margin:2px 0 0; font:400 14px/1.35 var(--font-ui); color:var(--muted); text-align:center; }
 @media (max-width:375px) {
   #glance .sheet-layer .rdb-row { grid-template-columns:44px 20px 56px minmax(0,1fr); }
+  #glance .sheet-layer .rdb-row.is-editable { grid-template-columns:34px 14px 44px minmax(0,1fr) auto; }
 }
 /* Release 3 (D1): the card page, Fix, End round and Read back follow the phone's text size (zoom). On a narrow phone at
    Large or Largest the page lays out at 320 px: the head's title and its worded close stack, and the card's column heads
@@ -12344,7 +12448,7 @@ body[data-first43] #first43{top:var(--save-panel-height,0px);height:calc(100% - 
 }
 #glance .ge-first-putt .ge-measure{scroll-margin-block:8px}
 
-/* ===== Release 45.12.40: Option B Clubhouse Home, Round Setup & Improve ===== */
+/* ===== Release 45.12.41: Option B Clubhouse Home, Round Setup & Improve ===== */
 #app #pageRoot .ch-home {
   display:flex; flex-direction:column; gap:0; min-height:100dvh; padding:0;
   background:var(--page); color:var(--ink); font-family:var(--font-ui);
@@ -13011,7 +13115,7 @@ html[data-look="sun"] #app :is(.ch-cta, .rs2-start, .imp-log-btn) { border:2px s
 #app .skill-context {display:flex;flex-direction:column;align-items:center;padding:12px var(--gutter);font:var(--t-body);color:var(--ink2);text-align:center;background:var(--raised)}
 #app .skill-context strong {font:var(--t-display-m);color:var(--ink)}
 
-/* 45.12.40: clear recording choice and measured-data progress. */
+/* 45.12.41: clear recording choice and measured-data progress. */
 .rs2-recording { padding: 14px 16px; display:grid; gap:9px; border-bottom:1px solid var(--line); }
 .rs2-recording .rs2-seg { margin:0; }
 .rs2-recording small,.rs2-estimate { font-size:14px; line-height:1.45; color:var(--muted); }
@@ -13019,7 +13123,7 @@ html[data-look="sun"] #app :is(.ch-cta, .rs2-start, .imp-log-btn) { border:2px s
 .gz-unlock-progress { width:100%; height:12px; accent-color:var(--gold,#e5c777); }
 .line-links small { font-size:14px; }
 
-/* 45.12.40: PGA Tour Heritage Scorecard + Broadcast Hero + Tour Grid Toggle + Momentum Sparkline */
+/* 45.12.41: PGA Tour Heritage Scorecard + Broadcast Hero + Tour Grid Toggle + Momentum Sparkline */
 #glance .sheet-layer[data-sheet=card] .cp-head { align-items:center; gap:8px; margin-bottom:8px; }
 #glance .sheet-layer[data-sheet=card] .cp-head > div:first-child { flex:1 1 160px; min-width:0; }
 #glance .sheet-layer .cp-controls-row {

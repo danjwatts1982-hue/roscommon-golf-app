@@ -1,9 +1,9 @@
 // The Bag pages: the list of clubs, the gapping chart, one club's pattern, and the plain yardage card.
-import {esc, icon, openSheet, closeSheet, yardsIn, plural} from './ui.js?v=ux-r451240';
-import {loadSeedFile, BAG_GROUPS, carryGaps} from './bag.js?v=ux-r451240';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451240';
-import {clubText} from './fix-sheet.js?v=ux-r451240';
-import {isClubShotEligible, shotFinish, puttStartForDistance} from './round.js?v=ux-r451240';
+import {esc, icon, openSheet, closeSheet, yardsIn, plural} from './ui.js?v=ux-r451241r3';
+import {loadSeedFile, BAG_GROUPS, carryGaps} from './bag.js?v=ux-r451241r3';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451241r3';
+import {clubText} from './fix-sheet.js?v=ux-r451241r3';
+import {isClubShotEligible, shotFinish, puttStartForDistance} from './round.js?v=ux-r451241r3';
 
 const SOURCE = {trackman: 'TrackMan', typed: 'My carry'};
 const GROUP_RANK = Object.fromEntries(BAG_GROUPS.map((g, i) => [g, i]));

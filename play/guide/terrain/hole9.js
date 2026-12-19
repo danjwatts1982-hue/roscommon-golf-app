@@ -1,4 +1,4 @@
-import survey from '../../../survey/hole-9.js?v=ux-r451240';
+import survey from '../../../survey/hole-9.js?v=ux-r451241r3';
 
 window.RoscommonSurvey ??= {};
 window.RoscommonSurvey.ROS_HOLE9 = survey;

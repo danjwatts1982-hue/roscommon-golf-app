@@ -405,7 +405,7 @@ dialog#sheet:not([open]) { pointer-events:none; }
   #glance[data-text] .wl-front .wl-card .actions .btn.gold { font-size:calc(18px * var(--key-size) / var(--text-zoom,1)); }
 }
 
-/* === Release 45.12.40 (J1-1) — Clean Guest Front Door === */
+/* === Release 45.12.41 (J1-1) — Clean Guest Front Door === */
 #glance .wl-guest-door > .hero {
   min-height:clamp(250px, 37svh, 350px);
 }

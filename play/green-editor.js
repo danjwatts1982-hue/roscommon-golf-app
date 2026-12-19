@@ -1,9 +1,9 @@
-import {esc, icon, openSheet, plural, ordinal, scoreName} from './ui.js?v=ux-r451240';
-import {HOLES, nudgeGreenMarker, onGreen, renderMap} from './map.js?v=ux-r451240';
-import {isPilotHole} from './course.js?v=ux-r451240';
-import {scoreAfterPuttEdit, cleanFirstPuttFt, cleanPuttDistancesFt, firstPuttFtFromMetres, firstPuttMetres} from './round.js?v=ux-r451240';
-import {pointsFor} from './facts.js?v=ux-r451240';
-import {firstPuttOf, firstPuttWords, firstPuttLength, presetPuttLength, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451240';
+import {esc, icon, openSheet, plural, ordinal, scoreName} from './ui.js?v=ux-r451241r3';
+import {HOLES, nudgeGreenMarker, onGreen, renderMap} from './map.js?v=ux-r451241r3';
+import {isPilotHole} from './course.js?v=ux-r451241r3';
+import {scoreAfterPuttEdit, cleanFirstPuttFt, cleanPuttDistancesFt, firstPuttFtFromMetres, firstPuttMetres} from './round.js?v=ux-r451241r3';
+import {pointsFor} from './facts.js?v=ux-r451241r3';
+import {firstPuttOf, firstPuttWords, firstPuttLength, presetPuttLength, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451241r3';
 
 const samePoint = (a, b) => a === b || (!!a && !!b && a.x === b.x && a.y === b.y);
 

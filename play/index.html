@@ -10,14 +10,14 @@
 </script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a110f"><meta name="color-scheme" content="dark light">
 <title>Roscommon Shot Tracker</title><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" as="font" type="font/woff2" href="../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451240" crossorigin>
-<link rel="stylesheet" href="shell.css?v=ux-r451240">
-<link rel="stylesheet" href="home-polish.css?v=ux-r451240">
-<link rel="stylesheet" href="review-polish.css?v=ux-r451240">
-<link rel="stylesheet" href="green-polish.css?v=ux-r451240">
-<link rel="stylesheet" href="elite.css?v=ux-r451240">
-<script src="../scenery12.js?v=ux-r451240"></script>
-<script defer src="../offline-register.js?v=ux-r451240"></script>
+<link rel="preload" as="font" type="font/woff2" href="../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3" crossorigin>
+<link rel="stylesheet" href="shell.css?v=ux-r451241r3">
+<link rel="stylesheet" href="home-polish.css?v=ux-r451241r3">
+<link rel="stylesheet" href="review-polish.css?v=ux-r451241r3">
+<link rel="stylesheet" href="green-polish.css?v=ux-r451241r3">
+<link rel="stylesheet" href="elite.css?v=ux-r451241r3">
+<script src="../scenery12.js?v=ux-r451241r3"></script>
+<script defer src="../offline-register.js?v=ux-r451241r3"></script>
 </head>
 <body data-route="home">
 <main id="app">
@@ -152,7 +152,7 @@
 <div id="toast" class="app-toast" role="status"></div>
 <!-- All tracker modules share the same shot model, including imports from earlier releases. -->
 <script type="importmap">
-{"imports":{"../survey/hole-2.js?v=ux-r451240":"../survey/hole-2-shared-pond.js?v=ux-r451240"}}
+{"imports":{"../survey/hole-2.js?v=ux-r451241r3":"../survey/hole-2-shared-pond.js?v=ux-r451241r3"}}
 </script>
 <script type="module">
 function profileReady() {
@@ -161,20 +161,20 @@ function profileReady() {
     return signedIn && !!JSON.parse(localStorage.getItem('roscommon.player.profile.v1') || '{}')?.name;
   } catch { return false; }
 }
-import {testCase,isRetiredWalkEntry, phoneTrialHole} from './device-storage.js?v=ux-r451240';
+import {testCase,isRetiredWalkEntry, phoneTrialHole} from './device-storage.js?v=ux-r451241r3';
 const isolatedEntry = !!phoneTrialHole() || !!testCase;
-if(testCase) await (await import('./release-sample.js?v=ux-r451240')).beginTest();
+if(testCase) await (await import('./release-sample.js?v=ux-r451241r3')).beginTest();
 if (isRetiredWalkEntry()) {
   location.replace('./walk-test-retired.html');
 } else if (isolatedEntry || profileReady()) {
-  await import('./app.js?v=ux-r451240');
+  await import('./app.js?v=ux-r451241r3');
   window.addEventListener('pageshow', event => { if (!isolatedEntry && event.persisted && !profileReady()) location.replace('../#player'); });
   window.addEventListener('storage', event => {
     if (!isolatedEntry && event.key === 'qr-welcome-member' && !profileReady()) location.replace('../#welcome');
   });
 } else if (location.hash==='#bag/accuracy/7i/example') {
   // Guest preview renders only synthetic shots. Leave profile and round storage untouched.
-  const {renderClubPattern}=await import('./iron-pattern-view.js?v=ux-r451240');
+  const {renderClubPattern}=await import('./iron-pattern-view.js?v=ux-r451241r3');
   const root=document.getElementById('pageRoot');
   document.body.dataset.route='bag';
   root.hidden=false;
