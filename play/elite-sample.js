@@ -1,5 +1,5 @@
 // Fictional white-tee round. No player storage, GPS fixes or live recommendations.
-import {HOLES, lieAt, distanceYards} from './map.js?v=ux-r451241r3';
+import {HOLES, lieAt, distanceYards} from './map.js?v=ux-r451245';
 
 const valid=p=>Number.isFinite(p?.x)&&Number.isFinite(p?.y);
 // Same projection as courseSurface44 and local434 in first/hole-ui.

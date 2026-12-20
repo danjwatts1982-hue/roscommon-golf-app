@@ -69,7 +69,7 @@
   :root[data-text] #app :is(.ch-cta,.rs2-start) { font-size:calc(18px * var(--key-size) / var(--text-zoom,1)); }
 }
 
-/* === Release 45.12.41 — Unified Ready to play (Fix 1 & Fix 2 + Emerald-Gold Night pills) === */
+/* === Release 45.12.45 — Unified Ready to play (Fix 1 & Fix 2 + Emerald-Gold Night pills) === */
 #app .rs2-type-wrap, #app .rs2-style-wrap { display:flex; flex-direction:column; gap:8px; }
 #app .rs2-kicker { font:600 15px/1.25 var(--font-ui); color:var(--ink2); padding-left:2px; }
 #app .rs2-seg { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
@@ -128,17 +128,36 @@
   #app .rs2-seg.rs2-seg-3 button { font-size:14px; padding:8px 3px; }
 }
 
-/* === Release 45.12.41 — J1-2 Unified Pre-Tee + J2-1/J2-2 Clubhouse Home === */
-/* J1-2 First-Run single-screen Ready to play */
-#app .fr-page-unified { display:flex; flex-direction:column; gap:10px; }
+/* === Release 45.12.45 — J1-2 Unified Pre-Tee + J2-1/J2-2 Clubhouse Home === */
+/* J1-2 First-Run single-screen Ready to play (B2: sticky Tee off, semantic blue offline pill) */
+#app .fr-page-unified {
+  display:flex; flex-direction:column; min-height:100dvh; padding-bottom:0; gap:0;
+}
+#app .fr-scroll-body {
+  display:flex; flex-direction:column; gap:10px; flex:1 1 auto; padding-bottom:16px;
+}
+#app .fr-foot-sticky {
+  position:sticky; bottom:0; z-index:5;
+  margin:0 calc(var(--gutter, 16px) * -1);
+  padding:10px var(--gutter, 16px) calc(12px + env(safe-area-inset-bottom, 0px));
+  background:linear-gradient(to bottom, color-mix(in srgb, var(--page) 0%, transparent) 0%, var(--page) 22%, var(--page) 100%);
+  display:flex; flex-direction:column; gap:6px;
+}
+#app .fr-foot-hint {
+  margin:0; text-align:center; color:var(--ink2); font:500 13px/1.3 var(--font-ui);
+}
 #app .fr-top-unified { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:2px; }
 #app .fr-pill {
   display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:4px 12px;
   border-radius:999px; border:1px solid var(--edge); background:var(--raised);
   color:var(--ink2); font:600 13px/1.15 var(--font-ui);
 }
+#app .fr-pill .ic { width:14px; height:14px; flex:none; }
 :root:not([data-look="daylight"]):not([data-look="sun"]) #app .fr-pill.is-ready {
-  background:#134c3a; border-color:rgba(228,199,128,.45); color:#e6f4ec;
+  background:#13294d; border-color:rgba(169,200,255,.45); color:#d8e7ff;
+}
+:root:is([data-look="daylight"],[data-look="sun"]) #app .fr-pill.is-ready {
+  background:#e6f0ff; border-color:#1b4ea8; color:#0f3478;
 }
 #app .fr-dot { width:7px; height:7px; border-radius:999px; background:#3fd08c; flex:none; }
 #app .fr-page-unified .fr-title { margin:2px 0 0; }
@@ -180,6 +199,8 @@
   display:inline-flex; align-items:center; justify-content:flex-end; gap:7px;
   min-width:0; color:var(--ink2); font:500 15px/1.2 var(--font-ui); text-align:right;
 }
+#app .fr-u-val.is-accent { color:var(--gold); font-weight:650; }
+:root:is([data-look="daylight"],[data-look="sun"]) #app .fr-u-val.is-accent { color:#0f5239; }
 #app .fr-u-gold { color:var(--gold); font-weight:650; white-space:nowrap; margin-left:2px; }
 :root:is([data-look="daylight"],[data-look="sun"]) #app .fr-u-gold { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
 #app .fr-tee-dot, #app .ch-tee-dot {
@@ -380,7 +401,7 @@ body[data-route="settings"] #app #roundRow button {
   min-height:38px; padding:0 12px 0 15px; border-radius:999px; font-size:14.5px; font-weight:650;
 }
 
-/* === Release 45.12.41 — Competition Design Review (01 Before Play & 02 Comp Sheet) === */
+/* === Release 45.12.45 — Competition Design Review (01 Before Play & 02 Comp Sheet) === */
 #app .rs2-caddie-card { margin-top:2px; }
 #app .rs2-scoring-card { padding:0; overflow:hidden; }
 #app .rs2-score-head {

@@ -1,4 +1,4 @@
-import {esc, yardsIn} from './ui.js?v=ux-r451241r3';
+import {esc, yardsIn} from './ui.js?v=ux-r451245';
 
 // Every row uses the same total-distance scale, so overlapping clubs can
 // be compared even when their individual shot maps are zoomed differently.

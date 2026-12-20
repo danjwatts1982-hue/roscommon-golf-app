@@ -7,10 +7,10 @@
 //   shots     [{hole, shotId, number, lie, pos, end, yards, penalty, drop}]: every shot of the round with no club
 //   families  [{name:'Woods'|'Hybrids'|'Irons'|'Wedges', clubs:[bag names in bag order]}]
 //   on('save', [{hole, shotId, club}]) -> false when the book refused; on('back')
-import {esc, icon, dayText, plural, ordinal, yardsIn} from './ui.js?v=ux-r451241r3';
-import {roundFacts} from './facts.js?v=ux-r451241r3';
-import {holeMiniSvg} from './round-story.js?v=ux-r451241r3';
-import {clubText} from './fix-sheet.js?v=ux-r451241r3';
+import {esc, icon, dayText, plural, ordinal, yardsIn} from './ui.js?v=ux-r451245';
+import {roundFacts} from './facts.js?v=ux-r451245';
+import {holeMiniSvg} from './round-story.js?v=ux-r451245';
+import {clubText} from './fix-sheet.js?v=ux-r451245';
 
 const FAMILY_WORD = {Woods: 'Wood', Hybrids: 'Hybrid', Irons: 'Iron', Wedges: 'Wedge'};
 const STROKE_WORD = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];

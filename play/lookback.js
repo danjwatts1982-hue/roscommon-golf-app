@@ -1,14 +1,14 @@
 // Looking back: the list of rounds, one round's story, and the Stats pages.
-import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451241r3';
-import {roundFacts, statsFor, story, pointsStory, trustLabel, YARDSTICKS, PART_NAMES, PART_WORDS, approachBands, handicapFor, missingDropCount} from './facts.js?v=ux-r451241r3';
-import {computePlayLike, skillChart, skillInsights} from './play-like.js?v=ux-r451241r3';
-import {headlineFor, roundChecks, DROP_MISSING_WORDS} from './story-facts.js?v=ux-r451241r3';
-import {roundProgress, holeCountText} from './rounds-book.js?v=ux-r451241r3';
+import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451245';
+import {roundFacts, statsFor, story, pointsStory, trustLabel, YARDSTICKS, PART_NAMES, PART_WORDS, approachBands, handicapFor, missingDropCount} from './facts.js?v=ux-r451245';
+import {computePlayLike, skillChart, skillInsights} from './play-like.js?v=ux-r451245';
+import {headlineFor, roundChecks, DROP_MISSING_WORDS} from './story-facts.js?v=ux-r451245';
+import {roundProgress, holeCountText} from './rounds-book.js?v=ux-r451245';
 
-import {drawScoreTrend} from './score-trend.js?v=ux-r451241r3';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451241r3';
+import {drawScoreTrend} from './score-trend.js?v=ux-r451245';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451245';
 
-import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451241r3';
+import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451245';
 const PARTS = ['driving', 'approach', 'short', 'putting'];
 const kindText = e => (e.source === 'course' ? '' : 'Practice · ') + roundModeLabel(e.state);
 const metaLine = (e, hcp = null) => dayText(e.finishedAt || e.startedAt) + ' · ' + teeText(e.state) + ' · ' + kindText(e) + (hcp !== null ? ' · handicap ' + handicapText(hcp) : '');

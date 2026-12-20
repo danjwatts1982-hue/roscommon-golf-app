@@ -1,13 +1,13 @@
 // The round in play, seen whole: the round sheet, the card on one page, and the finish check.
-import {esc, icon, dayText, toPar, plural, ordinal, scoreName, signed, yardsIn} from './ui.js?v=ux-r451241r3';
-import {roundFacts, statsFor, pointsFor} from './facts.js?v=ux-r451241r3';
-import {holeCountText, holeStatus} from './rounds-book.js?v=ux-r451241r3';
-import {scoringCard} from './tee-cards.js?v=ux-r451241r3';
-import {roundCardHole, roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451241r3';
-import {carryGaps} from './bag.js?v=ux-r451241r3';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451241r3';
-import {scoreAfterPuttEdit} from './round.js?v=ux-r451241r3';
-import {roundChecks} from './story-facts.js?v=ux-r451241r3';
+import {esc, icon, dayText, toPar, plural, ordinal, scoreName, signed, yardsIn} from './ui.js?v=ux-r451245';
+import {roundFacts, statsFor, pointsFor} from './facts.js?v=ux-r451245';
+import {holeCountText, holeStatus} from './rounds-book.js?v=ux-r451245';
+import {scoringCard} from './tee-cards.js?v=ux-r451245';
+import {roundCardHole, roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451245';
+import {carryGaps} from './bag.js?v=ux-r451245';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451245';
+import {scoreAfterPuttEdit} from './round.js?v=ux-r451245';
+import {roundChecks} from './story-facts.js?v=ux-r451245';
 export {roundChecks};
 
 const FRONT9 = [1, 2, 3, 4, 5, 6, 7, 8, 9], BACK9 = [10, 11, 12, 13, 14, 15, 16, 17, 18], HOLES18 = [...FRONT9, ...BACK9];
@@ -498,7 +498,7 @@ function tourGridHtml(f, holes, totalLabel, nineTotals, {rated = false, showPutt
     ptsRow + puttRow + '</tbody></table></div>';
 }
 
-// Release 2 item 9 (J3-6, J9-4, J5-4, J12-3) + 45.12.41 PGA Tour Heritage Scorecard & Tour Grid toggle.
+// Release 2 item 9 (J3-6, J9-4, J5-4, J12-3) + 45.12.45 PGA Tour Heritage Scorecard & Tour Grid toggle.
 export function cardPageHtml(entry, {nine = null, now = null, changed = new Set(), unit = 'yd', clubTotal, picking = false, look = false, editing = false} = {}) {
   const f = roundFacts(entry, 'h18', clubTotal), state = entry.state;
   const playing = HOLES18.includes(now) ? now : state.hole;
@@ -592,7 +592,7 @@ export function cardPageHtml(entry, {nine = null, now = null, changed = new Set(
   return head + hero + seg + pickNote + listTable + gridTable + legend + foot + dock;
 }
 
-// Release 3 (D16) + Release 45.12.41 (Competition Design Review 05): "Read back to marker", the card read out
+// Release 3 (D16) + Release 45.12.45 (Competition Design Review 05): "Read back to marker", the card read out
 // in large type, hole by hole in play order, with the nine totals (and points in Stableford).
 // In-round (editable: false): read-only, back goes to the card.
 // Saved round (editable: true): allows editing any hole's gross score in place with live totals preview,
@@ -1012,22 +1012,51 @@ export function statsSheetHtml(entry, entries, {clubTotal, fullShot}) {
     (st.avgScore != null ? '<p class="ss-last"><span>Last ' + plural(last, 'round') + '</span><span><b>' + st.avgScore.toFixed(1) + '</b> average</span></p>' : '') + all;
 }
 
-// Release 3 item 6 (J8-2, D7): the essentials panel in the caddie slot of a score-only round. Four tiles (birdie, par, bogey,
-// double) and "Other score"; a tap chooses (data-act="qs:G"), then one gold "Save 4 · go to the 13th" (data-act="qs-save",
-// the label from the app). "Other score" (data-act="qs-other") opens the Fix sheet with the whole score row. No gold
-// until a tile is chosen. hole: the hole number; par: its par on the round's card; chosen: the gross picked, or null.
-export function quickScoreHtml({hole, par, chosen = null, saveLabel = ''} = {}) {
+// Release 3 item 6 (J8-2, D7) + Release 45.12.45 (C3 Improved): the essentials panel in a score-only round.
+// When a handicap is active (0, 1, 2, 3+ shots or plus handicap), auto-centres the 4 quick gross tiles around
+// Net par (showing gross + Stableford points with 2 pts highlighted) and shows the exact shot allowance in the header.
+export function quickScoreHtml({hole, par, chosen = null, saveLabel = '', received = null, hcp = null, competition = false} = {}) {
   const p = Number.isInteger(par) && par > 0 ? par : 4;
-  const words = {'-1': 'Birdie', 0: 'Par', 1: 'Bogey', 2: 'Double'};
-  const tiles = [-1, 0, 1, 2].map(d => {
-    const g = p + d, on = chosen === g;
-    return '<button type="button" class="qs-tile" data-act="qs:' + g + '" aria-pressed="' + on + '" aria-label="' + g + ', ' + words[d].toLowerCase() + '"><b>' + g + '</b><small>' + words[d] + '</small></button>';
-  }).join('');
-  const off = Number.isInteger(chosen) && (chosen < p - 1 || chosen > p + 2);
+  const rated = Number.isInteger(received);
+  let scores, tiles, metaHtml = '';
+  if (rated) {
+    const netPar = Math.max(2, p + received);
+    const start = Math.max(1, netPar - 1);
+    scores = [start, start + 1, start + 2, start + 3];
+    const dots = received > 0 ? '•'.repeat(Math.min(3, received)) + ' ' : '';
+    const metaText = received > 0
+      ? dots + plural(received, 'shot') + ' · Net par ' + (p + received)
+      : received < 0
+        ? 'Give ' + plural(Math.abs(received), 'shot') + ' · Net par ' + (p + received)
+        : '0 shots · Net par ' + p;
+    metaHtml = '<span class="qs-shots-meta' + (received > 0 ? ' is-shots' : received < 0 ? ' is-give' : '') + '">' + esc(metaText) + '</span>';
+    tiles = scores.map(g => {
+      const on = chosen === g;
+      const pts = pointsFor(p, received, g);
+      const ptsLabel = pts === 1 ? '1 pt' : pts + ' pts';
+      const isNetPar = g === p + received;
+      return '<button type="button" class="qs-tile' + (isNetPar ? ' is-net-par' : '') + '" data-act="qs:' + g + '" aria-pressed="' + on +
+        '" aria-label="' + g + ', ' + plural(pts, 'point') + (isNetPar ? ', net par' : '') + '"><b>' + g + '</b><small>' + ptsLabel + '</small></button>';
+    }).join('');
+  } else {
+    const words = {'-1': 'Birdie', 0: 'Par', 1: 'Bogey', 2: 'Double'};
+    scores = [p - 1, p, p + 1, p + 2];
+    tiles = [-1, 0, 1, 2].map(d => {
+      const g = p + d, on = chosen === g;
+      return '<button type="button" class="qs-tile" data-act="qs:' + g + '" aria-pressed="' + on + '" aria-label="' + g + ', ' + words[d].toLowerCase() + '"><b>' + g + '</b><small>' + words[d] + '</small></button>';
+    }).join('');
+  }
+  const off = Number.isInteger(chosen) && !scores.includes(chosen);
   const other = '<button type="button" class="qs-tile qs-other" data-act="qs-other" aria-pressed="' + off + '">' + (off ? '<b>' + chosen + '</b><small>Other</small>' : '<span>More</span><span>+ putts</span>') + '</button>';
+  const hintCopy = rated && Number.isInteger(hcp)
+    ? 'Tap your gross score · Playing ' + handicapText(hcp)
+    : rated
+      ? 'Tap your gross score; the app works out net and points.'
+      : 'Choose a score, then tap Save.';
   const foot = Number.isInteger(chosen)
     ? '<button type="button" class="btn btn-main wide qs-save" data-act="qs-save">' + esc(saveLabel || 'Save ' + chosen) + '</button>'
-    : '<p class="qs-hint">Choose a score, then tap Save.</p>';
-  return '<section class="qs-panel" aria-label="Your score on the ' + ordinal(hole) + '"><p class="qs-title">Your score on the ' + ordinal(hole) + '</p>' +
+    : '<p class="qs-hint">' + esc(hintCopy) + '</p>';
+  return '<section class="qs-panel" aria-label="Your score on the ' + ordinal(hole) + '">' +
+    '<div class="qs-head"><p class="qs-title">Your score on the ' + ordinal(hole) + '</p>' + metaHtml + '</div>' +
     '<div class="qs-tiles" role="group" aria-label="Score">' + tiles + other + '</div>' + foot + '</section>';
 }

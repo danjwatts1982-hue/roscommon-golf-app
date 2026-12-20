@@ -1,5 +1,5 @@
 /* Roscommon design tokens: one place for what both sites share. Loaded before every other stylesheet.
-   Slice 1 (Release 45.12.41): Night (default), Daylight, and Sun themes with Hanken Grotesk typography.
+   Slice 1 (Release 45.12.45): Night (default), Daylight, and Sun themes with Hanken Grotesk typography.
    Colour grammar, never broken:
      gold   = the one main action on a screen (one gold button per screen)
      violet = the Caddie talking (club, target, plays-like, est. score; never in competition)
@@ -13,7 +13,7 @@
   font-style:normal;
   font-weight:100 900;
   font-display:swap;
-  src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451241r3) format("woff2");
+  src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451245) format("woff2");
 }
 
 /* ---- Night (primary default look) ----

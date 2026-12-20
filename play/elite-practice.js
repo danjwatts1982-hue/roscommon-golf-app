@@ -1,8 +1,8 @@
 // Path to scratch and weekly practice. A drill is never a scored round.
-import {demoCard} from './elite-sample.js?v=ux-r451241r3';
-import {clubWords} from './caddie-card.js?v=ux-r451241r3';
-import {statsFor} from './facts.js?v=ux-r451241r3';
-import {esc, icon, one, plural} from './ui.js?v=ux-r451241r3';
+import {demoCard} from './elite-sample.js?v=ux-r451245';
+import {clubWords} from './caddie-card.js?v=ux-r451245';
+import {statsFor} from './facts.js?v=ux-r451245';
+import {esc, icon, one, plural} from './ui.js?v=ux-r451245';
 
 const drills = {
   approach: {name:'Approach', title:'7-iron start line', tip:'Hit 10 balls through a target gate. Log where each starts.', question:'Where did it start?', chart:'Where the ball started', labels:['Left','Through the gate','Right']},
