@@ -1,0 +1,520 @@
+{
+  "checkpoints": [
+    {
+      "at": "h1 tee",
+      "back": "341",
+      "caddie": null,
+      "centre": "327",
+      "centreLabel": "Centre · yd",
+      "front": "315",
+      "hole": "Hole 1",
+      "next": "Track shot 1",
+      "plays": ""
+    },
+    {
+      "at": "h1 fairway",
+      "back": "115",
+      "caddie": null,
+      "centre": "101",
+      "centreLabel": "GPS · yd",
+      "front": "88",
+      "hole": "Hole 1",
+      "next": "Track shot 2Finish 1 · start 2",
+      "plays": ""
+    },
+    {
+      "at": "h1 on green",
+      "back": "115",
+      "caddie": null,
+      "centre": "101",
+      "centreLabel": "Start · yd",
+      "front": "88",
+      "hole": "Hole 1",
+      "next": "PuttsShot 2 finishes on the green",
+      "plays": ""
+    },
+    {
+      "at": "h2 tee",
+      "back": "401",
+      "caddie": null,
+      "centre": "385",
+      "centreLabel": "Centre · yd",
+      "front": "368",
+      "hole": "Hole 2",
+      "next": "Track shot 1",
+      "plays": ""
+    },
+    {
+      "at": "h2 fairway",
+      "back": "138",
+      "caddie": null,
+      "centre": "122",
+      "centreLabel": "GPS · yd",
+      "front": "105",
+      "hole": "Hole 2",
+      "next": "Track shot 2Finish 1 · start 2",
+      "plays": ""
+    },
+    {
+      "at": "h2 on green",
+      "back": "138",
+      "caddie": null,
+      "centre": "122",
+      "centreLabel": "Start · yd",
+      "front": "105",
+      "hole": "Hole 2",
+      "next": "PuttsShot 2 finishes on the green",
+      "plays": ""
+    }
+  ],
+  "notes": {},
+  "pageErrors": [],
+  "round": "3-competition",
+  "saved": {
+    "activeId": null,
+    "rounds": [
+      {
+        "finishedAt": "2026-06-20T08:19:00.000Z",
+        "id": "00000000-0000-4000-8000-000000000003",
+        "source": "course",
+        "startedAt": "2026-06-20T08:00:00.000Z",
+        "startedExplicitly": true,
+        "state": {
+          "card": "men",
+          "cardHoles": {
+            "1": {
+              "index": 10,
+              "metres": 307,
+              "par": 4,
+              "yards": 336
+            },
+            "2": {
+              "index": 6,
+              "metres": 352,
+              "par": 4,
+              "yards": 385
+            },
+            "3": {
+              "index": 14,
+              "metres": 300,
+              "par": 4,
+              "yards": 328
+            },
+            "4": {
+              "index": 16,
+              "metres": 462,
+              "par": 5,
+              "yards": 505
+            },
+            "5": {
+              "index": 2,
+              "metres": 363,
+              "par": 4,
+              "yards": 397
+            },
+            "6": {
+              "index": 12,
+              "metres": 149,
+              "par": 3,
+              "yards": 163
+            },
+            "7": {
+              "index": 18,
+              "metres": 403,
+              "par": 5,
+              "yards": 441
+            },
+            "8": {
+              "index": 4,
+              "metres": 380,
+              "par": 4,
+              "yards": 416
+            },
+            "9": {
+              "index": 8,
+              "metres": 163,
+              "par": 3,
+              "yards": 178
+            },
+            "10": {
+              "index": 3,
+              "metres": 367,
+              "par": 4,
+              "yards": 401
+            },
+            "11": {
+              "index": 17,
+              "metres": 455,
+              "par": 5,
+              "yards": 498
+            },
+            "12": {
+              "index": 11,
+              "metres": 130,
+              "par": 3,
+              "yards": 142
+            },
+            "13": {
+              "index": 5,
+              "metres": 361,
+              "par": 4,
+              "yards": 395
+            },
+            "14": {
+              "index": 7,
+              "metres": 357,
+              "par": 4,
+              "yards": 390
+            },
+            "15": {
+              "index": 13,
+              "metres": 456,
+              "par": 5,
+              "yards": 499
+            },
+            "16": {
+              "index": 15,
+              "metres": 118,
+              "par": 3,
+              "yards": 129
+            },
+            "17": {
+              "index": 9,
+              "metres": 325,
+              "par": 4,
+              "yards": 355
+            },
+            "18": {
+              "index": 1,
+              "metres": 383,
+              "par": 4,
+              "yards": 419
+            }
+          },
+          "cardVerified": true,
+          "competitionLocked": true,
+          "frozenBag": null,
+          "handicapAllowance": null,
+          "handicapIndex": null,
+          "handicapMethod": "manual",
+          "handicapRating": null,
+          "hole": 3,
+          "holes": {
+            "1": {
+              "greenPin": null,
+              "gross": 4,
+              "puttDistancesFt": [
+                12,
+                1.5
+              ],
+              "puttStart": {
+                "x": 0.461001,
+                "y": 0.123293
+              },
+              "putts": 2,
+              "shots": [
+                {
+                  "aim": {
+                    "x": 0.464563,
+                    "y": 0.115
+                  },
+                  "aimSource": "default",
+                  "club": null,
+                  "clubSource": "unknown",
+                  "end": {
+                    "x": 0.460966,
+                    "y": 0.340067
+                  },
+                  "fix": {
+                    "accuracyM": 4,
+                    "src": "gps"
+                  },
+                  "id": "00000000-0000-4000-8000-000000000004",
+                  "lie": "tee",
+                  "lieSource": "map",
+                  "penalty": 0,
+                  "pos": {
+                    "x": 0.535437,
+                    "y": 0.845
+                  },
+                  "time": 1781942400000,
+                  "wx": 1781942400000
+                },
+                {
+                  "aim": {
+                    "x": 0.464563,
+                    "y": 0.115
+                  },
+                  "aimSource": "default",
+                  "club": null,
+                  "clubSource": "unknown",
+                  "end": {
+                    "x": 0.461001,
+                    "y": 0.123293
+                  },
+                  "fix": {
+                    "accuracyM": 4,
+                    "src": "gps"
+                  },
+                  "id": "00000000-0000-4000-8000-000000000005",
+                  "lie": "rough",
+                  "lieSource": "map",
+                  "penalty": 0,
+                  "pos": {
+                    "x": 0.460966,
+                    "y": 0.340067
+                  },
+                  "priorLanding": {
+                    "at": {
+                      "x": 0.460966,
+                      "y": 0.340067
+                    },
+                    "end": null,
+                    "id": "00000000-0000-4000-8000-000000000004"
+                  },
+                  "time": 1781942640000,
+                  "wx": 1781942400000
+                }
+              ]
+            },
+            "2": {
+              "greenPin": null,
+              "gross": 3,
+              "puttDistancesFt": [
+                6
+              ],
+              "puttStart": {
+                "x": 0.499542,
+                "y": 0.130666
+              },
+              "putts": 1,
+              "shots": [
+                {
+                  "aim": {
+                    "x": 0.499542,
+                    "y": 0.115
+                  },
+                  "aimSource": "default",
+                  "club": null,
+                  "clubSource": "unknown",
+                  "end": {
+                    "x": 0.483064,
+                    "y": 0.345745
+                  },
+                  "fix": {
+                    "accuracyM": 4,
+                    "src": "gps"
+                  },
+                  "id": "00000000-0000-4000-8000-000000000006",
+                  "lie": "tee",
+                  "lieSource": "map",
+                  "penalty": 0,
+                  "pos": {
+                    "x": 0.500458,
+                    "y": 0.845
+                  },
+                  "time": 1781943000000,
+                  "wx": 1781942400000
+                },
+                {
+                  "aim": {
+                    "x": 0.499542,
+                    "y": 0.115
+                  },
+                  "aimSource": "default",
+                  "club": null,
+                  "clubSource": "unknown",
+                  "end": {
+                    "x": 0.499542,
+                    "y": 0.130666
+                  },
+                  "fix": {
+                    "accuracyM": 4,
+                    "src": "gps"
+                  },
+                  "id": "00000000-0000-4000-8000-000000000007",
+                  "lie": "fairway",
+                  "lieSource": "map",
+                  "penalty": 0,
+                  "pos": {
+                    "x": 0.483064,
+                    "y": 0.345745
+                  },
+                  "priorLanding": {
+                    "at": {
+                      "x": 0.483064,
+                      "y": 0.345745
+                    },
+                    "end": null,
+                    "id": "00000000-0000-4000-8000-000000000006"
+                  },
+                  "time": 1781943240000,
+                  "wx": 1781942400000
+                }
+              ]
+            },
+            "3": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "4": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "5": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "6": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "7": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "8": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "9": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "10": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "11": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "12": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "13": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "14": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "15": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "16": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "17": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            },
+            "18": {
+              "gross": null,
+              "puttStart": null,
+              "putts": null,
+              "shots": []
+            }
+          },
+          "mode": "distances",
+          "playingHandicap": null,
+          "startHole": 1,
+          "tee": "white",
+          "tracking": true,
+          "weatherHistory": [
+            {
+              "at": 1781942400000,
+              "deg": 240,
+              "fetchedAt": 1781942400000,
+              "mph": 10,
+              "source": "forecast",
+              "tempC": 12
+            },
+            {
+              "at": 1781943420000,
+              "deg": 240,
+              "fetchedAt": 1781943420000,
+              "mph": 10,
+              "source": "forecast",
+              "tempC": 12
+            }
+          ],
+          "wind": null
+        }
+      }
+    ],
+    "v": 2
+  },
+  "scorecard": [
+    {
+      "finished": true,
+      "holes": [
+        {
+          "gross": 4,
+          "hole": 1,
+          "putts": 2,
+          "puttsFt": [
+            12,
+            1.5
+          ],
+          "shots": [
+            "- tee 0",
+            "- rough 0"
+          ]
+        },
+        {
+          "gross": 3,
+          "hole": 2,
+          "putts": 1,
+          "puttsFt": [
+            6
+          ],
+          "shots": [
+            "- tee 0",
+            "- fairway 0"
+          ]
+        }
+      ],
+      "holesPlayed": 2,
+      "mode": "distances",
+      "total": 7,
+      "tracking": true
+    }
+  ],
+  "scriptError": null,
+  "title": "Competition round (Caddie and plays-like locked)"
+}
