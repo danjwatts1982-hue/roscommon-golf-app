@@ -2,16 +2,16 @@
 // overlaid with the golfer's own last 20 tracked tee shots.
 // 42.0.9: the area is called "Where shots gain strokes" on every screen (item 3), and its grid is valued by the tee planner's
 // own finish rule (item 2). Always hidden in Competition mode.
-import {esc, icon, plural, yardsIn} from './ui.js?v=ux-r451241r3';
-import {HOLES, distanceYards, lieAt, onGreen} from './map.js?v=ux-r451241r3';
-import {expected, holeFacts, YARDSTICKS} from './facts.js?v=ux-r451241r3';
-import {isClubHoleEligible, shotFinish, puttStartForDistance, roundCardHole} from './round.js?v=ux-r451241r3';
-import {DAY} from './map-palette.js?v=ux-r451241r3';
-import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451241r3';
-import {holeMiniSvg} from './round-story.js?v=ux-r451241r3';
-import {TEE_COLORS, teeName, holeInfo, teesForCard, defaultTeeForCard} from './tee-cards.js?v=ux-r451241r3';
-import {finishRule, boundaries} from './teeplan.js?v=ux-r451241r3';
-import {groundState, groundComplete, whenGroundComplete} from './wind.js?v=ux-r451241r3';
+import {esc, icon, plural, yardsIn} from './ui.js?v=ux-r451245';
+import {HOLES, distanceYards, lieAt, onGreen} from './map.js?v=ux-r451245';
+import {expected, holeFacts, YARDSTICKS} from './facts.js?v=ux-r451245';
+import {isClubHoleEligible, shotFinish, puttStartForDistance, roundCardHole} from './round.js?v=ux-r451245';
+import {DAY} from './map-palette.js?v=ux-r451245';
+import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451245';
+import {holeMiniSvg} from './round-story.js?v=ux-r451245';
+import {TEE_COLORS, teeName, holeInfo, teesForCard, defaultTeeForCard} from './tee-cards.js?v=ux-r451245';
+import {finishRule, boundaries} from './teeplan.js?v=ux-r451245';
+import {groundState, groundComplete, whenGroundComplete} from './wind.js?v=ux-r451245';
 
 export const MIN_GAIN_ZONE_SHOTS = 10;
 // 42.0.9 (item 3): the area's one name, on the Stats page and the hole screen.

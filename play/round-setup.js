@@ -1,9 +1,9 @@
-// Unified Ready to play setup screen (Release 45.12.41 — Competition Design Review 01).
-import {teeReference} from './course.js?v=ux-r451241r3';
-import {esc, icon, ordinal} from './ui.js?v=ux-r451241r3';
-import {defaultCardForTee, scoringCard, teeName, teeOffCardNote} from './tee-cards.js?v=ux-r451241r3';
-import {formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451241r3';
-import {handicapText} from './round-card.js?v=ux-r451241r3';
+// Unified Ready to play setup screen (Release 45.12.45 — Competition Design Review 01).
+import {teeReference} from './course.js?v=ux-r451245';
+import {esc, icon, ordinal} from './ui.js?v=ux-r451245';
+import {defaultCardForTee, scoringCard, teeName, teeOffCardNote} from './tee-cards.js?v=ux-r451245';
+import {formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451245';
+import {handicapText} from './round-card.js?v=ux-r451245';
 
 let settingsExpanded = false;
 

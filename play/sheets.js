@@ -1,10 +1,10 @@
-import {renderMap, distanceYards, recordedPuttStart} from './map.js?v=ux-r451241r3';
-import {HOLE_NUMBERS, ordinal} from './course.js?v=ux-r451241r3';
-import {playOrder} from './rounds-book.js?v=ux-r451241r3';
-import {roundCardHole} from './round-card.js?v=ux-r451241r3';
-import {holeAudit, scoreAfterPuttEdit} from './round.js?v=ux-r451241r3';
-import {holeFacts} from './facts.js?v=ux-r451241r3';
-import {firstPuttOf, firstPuttWords, DROP_MISSING_SHORT} from './story-facts.js?v=ux-r451241r3';
+import {renderMap, distanceYards, recordedPuttStart} from './map.js?v=ux-r451245';
+import {HOLE_NUMBERS, ordinal} from './course.js?v=ux-r451245';
+import {playOrder} from './rounds-book.js?v=ux-r451245';
+import {roundCardHole} from './round-card.js?v=ux-r451245';
+import {holeAudit, scoreAfterPuttEdit} from './round.js?v=ux-r451245';
+import {holeFacts} from './facts.js?v=ux-r451245';
+import {firstPuttOf, firstPuttWords, DROP_MISSING_SHORT} from './story-facts.js?v=ux-r451245';
 
 // In-round quick logging, editable hole cards and confirmed gross scores.
 const defaultClubs = ["Driver", "3W", "5W", "4H", "4i", "5i", "6i", "7i", "8i", "9i", "PW", "GW", "SW", "LW", "Putter"];

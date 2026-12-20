@@ -23,6 +23,230 @@
   opacity:.72;
   cursor:not-allowed;
 }
+
+/* === Release 45.12.45 — C4 Improved Docked On-the-Green Putts Strip === */
+#glance .sheet-layer.pt-strip-sheet {
+  bottom:0;
+  z-index:40;
+  background:transparent;
+  pointer-events:none;
+}
+#glance .sheet-layer.pt-strip-sheet .sheet {
+  pointer-events:auto;
+  height:auto;
+  max-height:min(54dvh, 430px);
+  border-top:1.5px solid color-mix(in srgb, var(--gold) 45%, var(--edge));
+  box-shadow:0 -12px 32px rgba(0, 0, 0, .52);
+}
+#glance .sheet-layer.pt-strip-sheet .pt-strip-body {
+  padding:12px 14px 6px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-strip-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-strip-title-wrap {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:4px 8px;
+  min-width:0;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-strip-title {
+  margin:0;
+  font:700 17px/1.15 var(--font-ui);
+  color:var(--ink);
+}
+#glance .sheet-layer.pt-strip-sheet .pt-strip-sub {
+  font:500 13px/1.2 var(--font-ui);
+  color:var(--ink2);
+}
+#glance .sheet-layer.pt-strip-sheet .pt-strip-head-acts {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  flex:none;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-head-missed {
+  min-height:34px;
+  padding:0 9px;
+  border-radius:999px;
+  border:1px solid color-mix(in srgb, var(--gold) 55%, var(--edge));
+  background:color-mix(in srgb, var(--gold) 14%, var(--raised));
+  color:var(--gold);
+  font:650 12.5px/1 var(--font-ui);
+  white-space:nowrap;
+  cursor:pointer;
+}
+:root:is([data-look="daylight"],[data-look="sun"]) #glance .sheet-layer.pt-strip-sheet .pt-head-missed {
+  color:#0f5239;
+  border-color:#0f5239;
+  background:#e6f4ec;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-head-more {
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  min-height:34px;
+  padding:0 10px;
+  border-radius:999px;
+  border:1px solid var(--edge);
+  background:var(--raised);
+  color:var(--ink2);
+  font:600 13px/1 var(--font-ui);
+  white-space:nowrap;
+  cursor:pointer;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-head-more[aria-expanded="true"] {
+  border-color:var(--gold);
+  color:var(--ink);
+}
+#glance .sheet-layer.pt-strip-sheet .pt-more-chev {
+  display:inline-block;
+  transition:transform .16s ease;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-head-more[aria-expanded="true"] .pt-more-chev {
+  transform:rotate(180deg);
+}
+#glance .sheet-layer.pt-strip-sheet .pt-more-tray {
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:6px;
+  padding:8px;
+  border-radius:12px;
+  background:var(--raised);
+  border:1px solid var(--line);
+}
+#glance .sheet-layer.pt-strip-sheet .pt-more-tray[hidden] { display:none; }
+#glance .sheet-layer.pt-strip-sheet .pt-more-item {
+  min-height:40px;
+  padding:6px 10px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--page);
+  color:var(--ink);
+  font:600 13.5px/1.2 var(--font-ui);
+  text-align:center;
+  cursor:pointer;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-more-item[aria-pressed="true"] {
+  border-color:var(--gold);
+  background:#134c3a;
+  color:#f5f2e8;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-pickup-banner {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+  padding:8px 11px;
+  border-radius:11px;
+  background:color-mix(in srgb, var(--amber) 14%, var(--raised));
+  border:1px solid color-mix(in srgb, var(--amber) 45%, var(--edge));
+  color:var(--ink);
+  font:500 13.5px/1.25 var(--font-ui);
+}
+#glance .sheet-layer.pt-strip-sheet .pt-pickup-banner[hidden] { display:none; }
+#glance .sheet-layer.pt-strip-sheet .pt-putts-5 {
+  display:grid;
+  grid-template-columns:repeat(5, minmax(0, 1fr));
+  gap:6px;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-putt-btn {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1px;
+  min-height:54px;
+  padding:4px 2px;
+  border-radius:12px;
+  border:1.5px solid var(--line);
+  background:var(--raised);
+  color:var(--ink);
+  cursor:pointer;
+  font-family:var(--font-ui);
+}
+#glance .sheet-layer.pt-strip-sheet .pt-putt-btn b {
+  font:750 20px/1.05 var(--font-ui);
+}
+#glance .sheet-layer.pt-strip-sheet .pt-putt-btn small {
+  font:600 11px/1.05 var(--font-ui);
+  color:var(--ink2);
+}
+#glance .sheet-layer.pt-strip-sheet .pt-putt-btn[aria-pressed="true"] {
+  background:#134c3a;
+  color:#f5f2e8;
+  border-color:#e4c780;
+  box-shadow:inset 0 0 0 1px rgba(228, 199, 128, .25);
+}
+#glance .sheet-layer.pt-strip-sheet .pt-putt-btn[aria-pressed="true"] small {
+  color:#e4c780;
+}
+:root:is([data-look="daylight"],[data-look="sun"]) #glance .sheet-layer.pt-strip-sheet .pt-putt-btn[aria-pressed="true"] {
+  background:var(--ink);
+  color:var(--page);
+  border-color:var(--ink);
+}
+:root:is([data-look="daylight"],[data-look="sun"]) #glance .sheet-layer.pt-strip-sheet .pt-putt-btn[aria-pressed="true"] small {
+  color:var(--page);
+}
+#glance .sheet-layer.pt-strip-sheet .pt-more-step {
+  margin-top:8px;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-fp-block {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-top:10px;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-fp-block[hidden] { display:none; }
+#glance .sheet-layer.pt-strip-sheet .pt-fp-label {
+  margin:0;
+  font:550 12.5px/1.25 var(--font-ui);
+  color:var(--ink2);
+}
+#glance .sheet-layer.pt-strip-sheet .pt-fp-chips {
+  display:grid;
+  grid-template-columns:repeat(5, minmax(0, 1fr));
+  gap:5px;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-fp-chips .ge-pt-chip {
+  min-height:38px;
+  padding:4px 2px;
+  font-size:13px;
+  text-align:center;
+  justify-content:center;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-strip-footer {
+  padding:8px 14px max(12px, env(safe-area-inset-bottom, 0px));
+  border-top:1px solid var(--line);
+}
+#glance .sheet-layer.pt-strip-sheet .pt-save-row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-live-score {
+  flex:none;
+  padding:6px 10px;
+  border-radius:10px;
+  background:var(--raised);
+  border:1px solid var(--line);
+  color:var(--ink);
+  font:650 13.5px/1.15 var(--font-ui);
+  white-space:nowrap;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-live-score[hidden] { display:none; }
+#glance .sheet-layer.pt-strip-sheet .pt-save-row .btn-main {
+  flex:1 1 auto;
+  min-height:48px;
+}
 #glance .sheet-layer.pt-sheet .pg-scroll { padding-bottom:8px; }
 #glance .sheet-layer.pt-sheet :is(.fx-putt,.fx-four,.fx-pickup) { border-color:var(--line); }
 #glance .sheet-layer.pt-sheet :is(.fx-putt,.fx-four,.fx-pickup)[aria-pressed=true] {
@@ -36,7 +260,7 @@
   #glance .sheet-layer.pt-sheet .ge-footer .btn-main { min-height:52px; }
 }
 
-/* === Release 45.12.41 — Auto-Suggested Per-Putt Distance Chips & Comp Pin Header === */
+/* === Release 45.12.45 — Auto-Suggested Per-Putt Distance Chips & Comp Pin Header === */
 .ge-pt-strip:not([hidden]) {
   display:flex;
   flex-direction:column;
@@ -142,7 +366,7 @@
   padding:2px 8px;
 }
 
-/* === Release 45.12.41 — Direct Add Missed Shot Action on Putting Sheet === */
+/* === Release 45.12.45 — Direct Add Missed Shot Action on Putting Sheet === */
 .ge-missed-btn {
   width:100%;
   min-height:54px;
@@ -190,7 +414,7 @@
   color:var(--ink);
 }
 
-/* === Release 45.12.41 — Keep Score Check Visible Above the Fold === */
+/* === Release 45.12.45 — Keep Score Check Visible Above the Fold === */
 #glance .sheet-layer.pt-sheet .ge-score-review:not([hidden]):has([data-score-check]:not([hidden])),
 #glance .sheet-layer.pt-sheet .pg-review:not([hidden]) {
   margin-top:10px;

@@ -3,16 +3,16 @@
 // The rules, in our words: know your pattern; aim the pattern, not the ball; the middle of the safe strip;
 // the centre or the fat side of a green, the pin only when the pattern round it is safe; full swing, safe target;
 // lay up when it scores better.
-import {HOLES, distanceYards, greenEdgesOnLine, lieAt, onGreen} from './map.js?v=ux-r451241r3';
-import {playLine} from './golf-location.js?v=ux-r451241r3';
-import {expected, holeFacts} from './facts.js?v=ux-r451241r3';
-import {createRound, holeAudit, scoreAfterPuttEdit} from './round.js?v=ux-r451241r3';
-import {playsLike, crosswind, groundState} from './wind.js?v=ux-r451241r3';
-import {boundaries, offset, bearingOf, YD, Z80, plannedTotalYd, hazardOnRoll, missSet, finishRule, PLAN_MODEL, distanceBasis, TIE_MARGIN, teeShotAt, tenths, classify, courseChoice, courseReason} from './teeplan.js?v=ux-r451241r3';
-import {decadeFromPlan} from './decade-tee.js?v=ux-r451241r3';
+import {HOLES, distanceYards, greenEdgesOnLine, lieAt, onGreen} from './map.js?v=ux-r451245';
+import {playLine} from './golf-location.js?v=ux-r451245';
+import {expected, holeFacts} from './facts.js?v=ux-r451245';
+import {createRound, holeAudit, scoreAfterPuttEdit} from './round.js?v=ux-r451245';
+import {playsLike, crosswind, groundState} from './wind.js?v=ux-r451245';
+import {boundaries, offset, bearingOf, YD, Z80, plannedTotalYd, hazardOnRoll, missSet, finishRule, PLAN_MODEL, distanceBasis, TIE_MARGIN, teeShotAt, tenths, classify, courseChoice, courseReason} from './teeplan.js?v=ux-r451245';
+import {decadeFromPlan} from './decade-tee.js?v=ux-r451245';
 
-import {reviewedCrowns, flightRise, firstCanopyContact, approachBlocked} from './tree-clearance.js?v=ux-r451241r3';
-import {clubWords, crosswindText, closeCallText, distanceBasisText} from './caddie-card.js?v=ux-r451241r3';
+import {reviewedCrowns, flightRise, firstCanopyContact, approachBlocked} from './tree-clearance.js?v=ux-r451245';
+import {clubWords, crosswindText, closeCallText, distanceBasisText} from './caddie-card.js?v=ux-r451245';
 
 const R80 = 1.794, TIE = TIE_MARGIN;
 // 42.0.7 (item 10): a shot is "between clubs" when it plays more than this many yards from the stock distance of both

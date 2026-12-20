@@ -3,7 +3,7 @@
   if (!('serviceWorker' in navigator) || !window.isSecureContext ||
       new URLSearchParams(location.search).get('walk') === '1') return;
   const root = new URL('./', document.currentScript.src);
-  const build = 'ux-r451241r3';
+  const build = 'ux-r451245';
   const sw = navigator.serviceWorker;
   const scripts = ['sw.js','play/sw.js'];
   let full = false;
@@ -23,7 +23,11 @@
   let updateDismissed = false, reloading = false, pendingRegs = null;
   function canShowUpdateBanner() {
     const inPlayApp = /\/play\/(?:index\.html|round\.html)?$/i.test(location.pathname);
-    if (!inPlayApp) return true;
+    if (!inPlayApp) {
+      // Never interrupt a first-time visitor on the public Welcome screen with an update bar.
+      try { if (!localStorage.getItem('roscommon.member.v1')) return false; } catch { return false; }
+      return !document.body?.classList.contains('is-welcome-hybrid');
+    }
     const h = (location.hash || '').replace(/^#/, '');
     if (h && h !== 'home') return false;
     if (document.querySelector('.ch-is-playing')) return false;

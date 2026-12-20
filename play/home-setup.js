@@ -1,9 +1,9 @@
 // The Home setup choices are drafts until the golfer picks a tee/hole or saves.
-import {esc, icon, openSheet, ordinal, plural} from './ui.js?v=ux-r451241r3';
-import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451241r3';
-import {TEE_COLORS, teeName, teeTotal, scoringCard, defaultCardForTee, resolveRoundCard, teeChoices, teeOffCardNote} from './tee-cards.js?v=ux-r451241r3';
+import {esc, icon, openSheet, ordinal, plural} from './ui.js?v=ux-r451245';
+import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451245';
+import {TEE_COLORS, teeName, teeTotal, scoringCard, defaultCardForTee, resolveRoundCard, teeChoices, teeOffCardNote} from './tee-cards.js?v=ux-r451245';
 
-import {calculateHandicap, formatIndex, parseIndex, teeRating} from './whs.js?v=ux-r451241r3';
+import {calculateHandicap, formatIndex, parseIndex, teeRating} from './whs.js?v=ux-r451245';
 
 const TITLES = {tees: 'Pick your tees', scorecard: 'Scorecard for this round', 'start-hole': 'Starting hole', 'round-setup': 'Your round', handicap: 'Handicap'};
 const ROUND_TYPES = [

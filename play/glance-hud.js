@@ -1,6 +1,6 @@
 // Release 1 "Glance": words and small pieces of markup for the hole screen (header, gold button, banners).
 // Pure helpers: nothing here reads or writes the round, storage, GPS or the page. Owner: package 2.
-// Import under one URL only: './glance-hud.js?v=ux-r451241r3'.
+// Import under one URL only: './glance-hud.js?v=ux-r451245'.
 
 const ORDINAL_NAMES = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth',
   'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth', 'Sixteenth', 'Seventeenth', 'Eighteenth'];

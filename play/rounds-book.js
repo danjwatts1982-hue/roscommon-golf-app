@@ -1,13 +1,13 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451241r3';
-import {alignGreenLanding, createRound, holeAudit, recoverDeletedLanding} from './round.js?v=ux-r451241r3';
+import {deviceStorage} from './device-storage.js?v=ux-r451245';
+import {alignGreenLanding, createRound, holeAudit, recoverDeletedLanding} from './round.js?v=ux-r451245';
 
 const BOOK_KEY = 'roscommon.shot-tracking.rounds.v2';
 const LEGACY_KEY = 'roscommon.shot-tracking.prototype.v1';
 const SELECTION_KEY = 'roscommon.shot-tracking.review.v2';
 // Release 3 (D14): the last round thrown away, kept in one slot until the next round starts. Not in backups.
 export const THROWN_AWAY_KEY = 'roscommon.shot-tracking.thrown-away.v1';
-import {HOLE_NUMBERS as HOLES} from './course.js?v=ux-r451241r3';
-import {restoreCard, roundCardHole, snapshotCard, snapshotHandicap} from './round-card.js?v=ux-r451241r3';
+import {HOLE_NUMBERS as HOLES} from './course.js?v=ux-r451245';
+import {restoreCard, roundCardHole, snapshotCard, snapshotHandicap} from './round-card.js?v=ux-r451245';
 
 
 export function holeStatus(h) {

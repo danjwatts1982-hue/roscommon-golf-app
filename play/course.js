@@ -1,8 +1,8 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451241r3';
+import {deviceStorage} from './device-storage.js?v=ux-r451245';
 // One place for the hole list, hole names and the golfer's own tee marks.
 // The course file is never changed. Tee marks are kept on this device and laid over it on load.
-import course, {about} from './maps/hole-2-shared-course.js?v=ux-r451241r3';
-import {TEE_COLORS, teeName} from './tee-cards.js?v=ux-r451241r3';
+import course, {about} from './maps/hole-2-shared-course.js?v=ux-r451245';
+import {TEE_COLORS, teeName} from './tee-cards.js?v=ux-r451245';
 
 export const COURSE = course;
 export const ABOUT = about;
