@@ -1,0 +1,13 @@
+{
+  "name": "roscommon-golden-rounds",
+  "private": true,
+  "description": "Five scripted rounds replayed on every build of the Roscommon golf app",
+  "scripts": {
+    "golden": "node run.js",
+    "golden:update": "node run.js --update",
+    "golden:twice": "node run.js --repeat 2"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
