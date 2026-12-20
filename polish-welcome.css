@@ -405,7 +405,7 @@ dialog#sheet:not([open]) { pointer-events:none; }
   #glance[data-text] .wl-front .wl-card .actions .btn.gold { font-size:calc(18px * var(--key-size) / var(--text-zoom,1)); }
 }
 
-/* === Release 45.12.45 (J1-1) — Clean Guest Front Door === */
+/* === Release 45.12.46 (J1-1) — Clean Guest Front Door === */
 #glance .wl-guest-door > .hero {
   min-height:clamp(250px, 37svh, 350px);
 }
@@ -615,7 +615,7 @@ dialog#sheet:not([open]) { pointer-events:none; }
   margin:0;
 }
 
-/* === Release 45.12.45 — C + B1 Hybrid Visitor Welcome (Full-bleed course + centred crest + quiet B1 utility) === */
+/* === Release 45.12.46 — C + B1 Hybrid Visitor Welcome (Full-bleed course + centred crest + quiet B1 utility) === */
 #glance body.is-welcome-hybrid {
   background:#070e0b;
   min-height:100dvh;
@@ -669,12 +669,16 @@ dialog#sheet:not([open]) { pointer-events:none; }
   text-decoration:underline;
   text-underline-offset:4px;
 }
-#glance body.is-welcome-hybrid #content {
+#glance body.is-welcome-hybrid #content,
+#glance body.is-welcome-hybrid main:has(> .welcome) {
   padding:0;
   margin:0;
   max-width:none;
+  width:100%;
 }
-#glance .wl-hybrid {
+#glance .welcome.wl-hybrid {
+  display:block;
+  grid-template-columns:none;
   width:100%;
   min-height:100dvh;
   margin:0 auto;
@@ -929,7 +933,7 @@ dialog#sheet:not([open]) { pointer-events:none; }
   color:#ffffff;
 }
 @media (min-width:560px) {
-  #glance .wl-hybrid {
+  #glance .welcome.wl-hybrid {
     box-shadow:0 0 60px rgba(0, 0, 0, .55);
   }
 }

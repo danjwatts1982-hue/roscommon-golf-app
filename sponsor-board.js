@@ -1,4 +1,4 @@
-import {holes, guideScorecard} from './course-guide.js?v=ux-r451245';
+import {holes, guideScorecard} from './course-guide.js?v=ux-r451246';
 
 const sampleSponsor = {name:'Lough & Links', disclosure:'Sample sponsor'};
 const teeNames = {red:'Red', green:'Green', white:'White', blue:'Blue'};

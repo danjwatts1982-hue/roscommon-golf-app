@@ -1,11 +1,11 @@
-/* Roscommon Play Shell · Unified Stylesheet (Release 45.12.45 — Slice 1: Night default, Daylight, Violet, Hanken Grotesk) */
-@font-face{font-family:"Hanken Grotesk";src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451245') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Body;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451245') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Fraunces;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451245') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Figures;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451245') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+/* Roscommon Play Shell · Unified Stylesheet (Release 45.12.46 — Slice 1: Night default, Daylight, Violet, Hanken Grotesk) */
+@font-face{font-family:"Hanken Grotesk";src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Body;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Fraunces;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Figures;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 /* === ../tokens.css === */
 /* Roscommon design tokens: one place for what both sites share. Loaded before every other stylesheet.
-   Slice 1 (Release 45.12.45): Night (default), Daylight, and Sun themes with Hanken Grotesk typography.
+   Slice 1 (Release 45.12.46): Night (default), Daylight, and Sun themes with Hanken Grotesk typography.
    Colour grammar, never broken:
      gold   = the one main action on a screen (one gold button per screen)
      violet = the Caddie talking (club, target, plays-like, est. score; never in competition)
@@ -3178,15 +3178,15 @@ body[data-skin=light] .hud-wind { display:none!important; }
    press feedback and the tee disc. The rules for the tee disc are the only ones that set a size. */
 
 /* Older family names pointed at Hanken Grotesk so legacy rules and canvas calls never fetch retired font files. */
-@font-face { font-family:"DM Sans"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451245) format("woff2"); }
-@font-face { font-family:DM; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451245) format("woff2"); }
-@font-face { font-family:DM; font-weight:600; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451245) format("woff2"); }
-@font-face { font-family:DM; font-weight:700; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451245) format("woff2"); }
-@font-face { font-family:Instrument; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451245) format("woff2"); }
-@font-face { font-family:Instrument; font-weight:401 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451245) format("woff2"); }
-@font-face { font-family:"Instrument Serif"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451245) format("woff2"); }
-@font-face { font-family:"Gelasio"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451245) format("woff2"); }
-@font-face { font-family:"Atkinson Hyperlegible Next"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451245) format("woff2"); }
+@font-face { font-family:"DM Sans"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
+@font-face { font-family:DM; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
+@font-face { font-family:DM; font-weight:600; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
+@font-face { font-family:DM; font-weight:700; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
+@font-face { font-family:Instrument; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
+@font-face { font-family:Instrument; font-weight:401 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
+@font-face { font-family:"Instrument Serif"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
+@font-face { font-family:"Gelasio"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
+@font-face { font-family:"Atkinson Hyperlegible Next"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
 
 :root { --rg-focus:var(--ink); --rg-focus-gap:var(--raised); }
 html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
@@ -11302,7 +11302,7 @@ html#glance:not([data-look="daylight"]):not([data-look="sun"]) .brass { color:va
 #glance .sheet-layer .rdb-all .rdb-pts { color:var(--blue); }
 #glance .sheet-layer .rdb-all + .cp-record { margin-top:12px; }
 
-/* Release 45.12.45 — Competition Round Saved (04) & In-Place Marker Read-Back Edit (05) */
+/* Release 45.12.46 — Competition Round Saved (04) & In-Place Marker Read-Back Edit (05) */
 #app #pageRoot .sty-comp-head { align-items:stretch; text-align:left; gap:10px; padding:4px 0 6px; }
 #app #pageRoot .sty-comp-meta { margin:0; color:var(--ink2); font:500 14px/1.3 var(--font-ui); }
 #app #pageRoot .sty-comp-saved {
@@ -12448,7 +12448,7 @@ body[data-first43] #first43{top:var(--save-panel-height,0px);height:calc(100% - 
 }
 #glance .ge-first-putt .ge-measure{scroll-margin-block:8px}
 
-/* ===== Release 45.12.45: Option B Clubhouse Home, Round Setup & Improve ===== */
+/* ===== Release 45.12.46: Option B Clubhouse Home, Round Setup & Improve ===== */
 #app #pageRoot .ch-home {
   display:flex; flex-direction:column; gap:0; min-height:100dvh; padding:0;
   background:var(--page); color:var(--ink); font-family:var(--font-ui);
@@ -13115,7 +13115,7 @@ html[data-look="sun"] #app :is(.ch-cta, .rs2-start, .imp-log-btn) { border:2px s
 #app .skill-context {display:flex;flex-direction:column;align-items:center;padding:12px var(--gutter);font:var(--t-body);color:var(--ink2);text-align:center;background:var(--raised)}
 #app .skill-context strong {font:var(--t-display-m);color:var(--ink)}
 
-/* 45.12.45: clear recording choice and measured-data progress. */
+/* 45.12.46: clear recording choice and measured-data progress. */
 .rs2-recording { padding: 14px 16px; display:grid; gap:9px; border-bottom:1px solid var(--line); }
 .rs2-recording .rs2-seg { margin:0; }
 .rs2-recording small,.rs2-estimate { font-size:14px; line-height:1.45; color:var(--muted); }
@@ -13123,7 +13123,7 @@ html[data-look="sun"] #app :is(.ch-cta, .rs2-start, .imp-log-btn) { border:2px s
 .gz-unlock-progress { width:100%; height:12px; accent-color:var(--gold,#e5c777); }
 .line-links small { font-size:14px; }
 
-/* 45.12.45: PGA Tour Heritage Scorecard + Broadcast Hero + Tour Grid Toggle + Momentum Sparkline */
+/* 45.12.46: PGA Tour Heritage Scorecard + Broadcast Hero + Tour Grid Toggle + Momentum Sparkline */
 #glance .sheet-layer[data-sheet=card] .cp-head { align-items:center; gap:8px; margin-bottom:8px; }
 #glance .sheet-layer[data-sheet=card] .cp-head > div:first-child { flex:1 1 160px; min-width:0; }
 #glance .sheet-layer .cp-controls-row {

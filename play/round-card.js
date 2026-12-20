@@ -1,9 +1,9 @@
 // Keep the scorecard used at the first tee with the round. New ratings must never
 // change the par, stroke index or handicap on a saved card.
-import {HOLE_NUMBERS, ordinal} from './course.js?v=ux-r451245';
-import {defaultCardForTee, holeInfo, scoringCard, teeName, TEE_COLORS} from './tee-cards.js?v=ux-r451245';
+import {HOLE_NUMBERS, ordinal} from './course.js?v=ux-r451246';
+import {defaultCardForTee, holeInfo, scoringCard, teeName, TEE_COLORS} from './tee-cards.js?v=ux-r451246';
 
-import {calculateHandicap, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451245';
+import {calculateHandicap, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451246';
 
 export const validPlayingHandicap = value => value === null || (Number.isInteger(value) && Math.abs(value) <= 99);
 export const handicapText = value => value < 0 ? '+' + Math.abs(value) : String(value);

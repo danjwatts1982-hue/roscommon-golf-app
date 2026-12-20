@@ -1,8 +1,8 @@
-import {dayText, esc, icon, plural, yardsIn} from './ui.js?v=ux-r451245';
-import {finishPatterns, REFERENCE_SHOT_WEIGHT} from './iron-pattern-data.js?v=ux-r451245';
-import {clubComparison} from './iron-compare.js?v=ux-r451245';
-import {bagTabsHtml} from './bagview.js?v=ux-r451245';
-import {clubText} from './fix-sheet.js?v=ux-r451245';
+import {dayText, esc, icon, plural, yardsIn} from './ui.js?v=ux-r451246';
+import {finishPatterns, REFERENCE_SHOT_WEIGHT} from './iron-pattern-data.js?v=ux-r451246';
+import {clubComparison} from './iron-compare.js?v=ux-r451246';
+import {bagTabsHtml} from './bagview.js?v=ux-r451246';
+import {clubText} from './fix-sheet.js?v=ux-r451246';
 
 const distance = (value, unit) => Number.isFinite(value) ? yardsIn(value, unit) + ' ' + unit : '—';
 const isMapped = point => Number.isFinite(point.side) && Number.isFinite(point.forward);

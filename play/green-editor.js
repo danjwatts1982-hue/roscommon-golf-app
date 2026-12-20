@@ -1,9 +1,9 @@
-import {esc, icon, openSheet, plural, ordinal, scoreName} from './ui.js?v=ux-r451245';
-import {HOLES, nudgeGreenMarker, onGreen, renderMap} from './map.js?v=ux-r451245';
-import {isPilotHole} from './course.js?v=ux-r451245';
-import {scoreAfterPuttEdit, cleanFirstPuttFt, cleanPuttDistancesFt, firstPuttFtFromMetres, firstPuttMetres} from './round.js?v=ux-r451245';
-import {pointsFor} from './facts.js?v=ux-r451245';
-import {firstPuttOf, firstPuttWords, firstPuttLength, presetPuttLength, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451245';
+import {esc, icon, openSheet, plural, ordinal, scoreName} from './ui.js?v=ux-r451246';
+import {HOLES, nudgeGreenMarker, onGreen, renderMap} from './map.js?v=ux-r451246';
+import {isPilotHole} from './course.js?v=ux-r451246';
+import {scoreAfterPuttEdit, cleanFirstPuttFt, cleanPuttDistancesFt, firstPuttFtFromMetres, firstPuttMetres} from './round.js?v=ux-r451246';
+import {pointsFor} from './facts.js?v=ux-r451246';
+import {firstPuttOf, firstPuttWords, firstPuttLength, presetPuttLength, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451246';
 
 const samePoint = (a, b) => a === b || (!!a && !!b && a.x === b.x && a.y === b.y);
 
@@ -705,7 +705,7 @@ export function openGreenEditor({
 }
 
 // An active tracked hole stages the two positions and the score together.
-// Release 45.12.45 (C4 Improved): compact docked On-the-Green Putts Strip (scrim: false) keeping ~58% of the
+// Release 45.12.46 (C4 Improved): compact docked On-the-Green Putts Strip (scrim: false) keeping ~58% of the
 // painted map/green visible above, ascending 0 Holed | 1 | 2 | 3 | 4+ putt selector, inline 1st-putt chips with
 // ball-to-flag suggestion and tap-in default for the final putt, explicit 1-tap Save (no auto-save on walking),
 // and full 9.2/10 recovery safety (+ Missed shot & More ⌄: Picked up, Add penalty, Fix a shot, Not on green yet).

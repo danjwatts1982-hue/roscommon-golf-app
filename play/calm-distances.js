@@ -1,10 +1,10 @@
 // Calm-day distances: normalises on-course club distances back to calm air,
 // then projects what each club will play into the wind and downwind in today's weather.
 // Advice — stays hidden during Competition rounds.
-import {esc, icon, yardsIn} from './ui.js?v=ux-r451245';
-import {HOLES, distanceYards} from './map.js?v=ux-r451245';
-import {playsLike, REFERENCE_TEMP_C} from './wind.js?v=ux-r451245';
-import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451245';
+import {esc, icon, yardsIn} from './ui.js?v=ux-r451246';
+import {HOLES, distanceYards} from './map.js?v=ux-r451246';
+import {playsLike, REFERENCE_TEMP_C} from './wind.js?v=ux-r451246';
+import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451246';
 
 const CARRY_CHANGE_PER_C = 0.00135;
 

@@ -12,7 +12,7 @@
 //                      'flyover', 'threeD', 'close'
 // Plan, Photo and the three switches keep the sheet open (no scrim, so the map behind shows the change); From the tee,
 // Fly over and 3D close it first, because they take over the screen. Returns the sheet, with update(partialCtx).
-import {esc, icon, openSheet} from './ui.js?v=ux-r451245';
+import {esc, icon, openSheet} from './ui.js?v=ux-r451246';
 
 const SURFACES = [['plan', 'Plan'], ['photo', 'Photo'], ['tee', 'From the tee']];
 

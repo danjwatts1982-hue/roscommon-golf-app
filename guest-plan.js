@@ -1,9 +1,9 @@
-import {retryUnavailableGoogle} from './play/satellite-provider.js?v=ux-r451245';
-import {loadGuestHole} from './guest-terrain.js?v=ux-r451245';
-import {baseLayer, contourLines, courseFeatures, mapSymbols, DAY, PLAN_FONT} from './plan-source/illustrated.js?v=ux-r451245';
-import {imageFrames} from './plan-source/image-frames.js?v=ux-r451245';
-import {drawMeasurement} from './plan-source/measurement-overlay.js?v=ux-r451245';
-import {guestTee,measureLegs} from './guest-measure.js?v=ux-r451245';
+import {retryUnavailableGoogle} from './play/satellite-provider.js?v=ux-r451246';
+import {loadGuestHole} from './guest-terrain.js?v=ux-r451246';
+import {baseLayer, contourLines, courseFeatures, mapSymbols, DAY, PLAN_FONT} from './plan-source/illustrated.js?v=ux-r451246';
+import {imageFrames} from './plan-source/image-frames.js?v=ux-r451246';
+import {drawMeasurement} from './plan-source/measurement-overlay.js?v=ux-r451246';
+import {guestTee,measureLegs} from './guest-measure.js?v=ux-r451246';
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const tau = Math.PI * 2;
@@ -61,7 +61,7 @@ async function planSurface(h, features) {
   const frame=DAYLIGHT_PLAN ? null : imageFrames[h.n];
   if (frame) {
     const image=new Image();
-    image.src=new URL(h.n === 2 ? './play/maps/plan-2-shared-pond.webp?v=ux-r451245' : './plan-source/plan-'+h.n+'.webp'+([1,9].includes(h.n)?'?v=ux-r451245':''),import.meta.url).href;
+    image.src=new URL(h.n === 2 ? './play/maps/plan-2-shared-pond.webp?v=ux-r451246' : './plan-source/plan-'+h.n+'.webp'+([1,9].includes(h.n)?'?v=ux-r451246':''),import.meta.url).href;
     try {
       await image.decode();
       return {surface:image,frame,painted:true};
@@ -211,7 +211,7 @@ export async function mountGuestPlan(host,{number,tee='white',unit='yd',point=nu
     }
     try {
       retryUnavailableGoogle();
-      const {loadSatellite}=await import('./plan-source/satellite.js?v=ux-r451245');
+      const {loadSatellite}=await import('./plan-source/satellite.js?v=ux-r451246');
       if(request.signal.aborted) return;
       const data=await loadSatellite(hole,{signal:request.signal,coverage});
       if(request.signal.aborted || dead) return;
