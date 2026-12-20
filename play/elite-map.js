@@ -1,10 +1,10 @@
 // Post-round only. Replay uses recorded endpoints, never simulated ball flight.
-import {esc, scoreName, yardsIn, plural, icon} from './ui.js?v=ux-r451245';
-import {HOLES, lieAt} from './map.js?v=ux-r451245';
-import {holeFacts} from './facts.js?v=ux-r451245';
-import {isClubShotEligible, roundCardHole, shotFinish, puttStartForDistance} from './round.js?v=ux-r451245';
-import {survey,demoCard} from './elite-sample.js?v=ux-r451245';
-import {teeName} from './tee-cards.js?v=ux-r451245';
+import {esc, scoreName, yardsIn, plural, icon} from './ui.js?v=ux-r451246';
+import {HOLES, lieAt} from './map.js?v=ux-r451246';
+import {holeFacts} from './facts.js?v=ux-r451246';
+import {isClubShotEligible, roundCardHole, shotFinish, puttStartForDistance} from './round.js?v=ux-r451246';
+import {survey,demoCard} from './elite-sample.js?v=ux-r451246';
+import {teeName} from './tee-cards.js?v=ux-r451246';
 
 const gold='#f5cb70', ink='#0b1c17', light='#fffdf2';
 const palette=['#8ad5e9','#ffb68a','#e3b4ff','#ffe38a'];

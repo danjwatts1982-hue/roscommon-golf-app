@@ -1,4 +1,4 @@
-/* Roscommon Hole UI · Unified Shadow DOM Stylesheet (Release 45.12.45) */
+/* Roscommon Hole UI · Unified Shadow DOM Stylesheet (Release 45.12.46) */
 :host{display:block;width:100%;height:100%;box-sizing:border-box;color-scheme:light}
 .hole-body{width:100%;height:100%;min-height:100%;box-sizing:border-box}
 /* === course.css === */
@@ -399,7 +399,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
  .comparing #close{display:flex!important}
 }
 @media(min-width:570px){
- .hole-body{background-color:#0a3027;background-image:url('contour.svg?v=ux-r451245'),radial-gradient(ellipse at 70% 8%,#22523e 0%,#0a3027 67%);background-size:cover;background-position:center}
+ .hole-body{background-color:#0a3027;background-image:url('contour.svg?v=ux-r451246'),radial-gradient(ellipse at 70% 8%,#22523e 0%,#0a3027 67%);background-size:cover;background-position:center}
  .shell{width:min(95vw,1180px);height:min(98dvh,996px);display:flex;flex-direction:column;align-items:center;justify-content:center}
  main#box{width:403px;flex:none;border-radius:23px;height:min(calc(100dvh - 26px),886px);box-shadow:0 2px 1px #0001,0 10px 55px #041e194f}
  #sheet.sheetMap{margin:auto;border-radius:21px}
@@ -2904,7 +2904,7 @@ footer .off44{opacity:.45;cursor:default}
 #box:not(.desk) #roundTools:has(> .approaches) .edit43 svg {display:none}
 #box:not(.desk) #roundTools .approaches button {min-height:48px}
 
-/* === Release 45.12.45 — Green Studio Heritage Upgrade (Competition & Casual) === */
+/* === Release 45.12.46 — Green Studio Heritage Upgrade (Competition & Casual) === */
 #box.greenBook:is(.bkLive89,.bkDiscovery89) :is(#bookMap,#bookHead) .bkGroup button[aria-pressed=true] {
   background:var(--bk-active);
   color:var(--bk-active-ink);

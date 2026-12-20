@@ -69,7 +69,7 @@
   :root[data-text] #app :is(.ch-cta,.rs2-start) { font-size:calc(18px * var(--key-size) / var(--text-zoom,1)); }
 }
 
-/* === Release 45.12.45 — Unified Ready to play (Fix 1 & Fix 2 + Emerald-Gold Night pills) === */
+/* === Release 45.12.46 — Unified Ready to play (Fix 1 & Fix 2 + Emerald-Gold Night pills) === */
 #app .rs2-type-wrap, #app .rs2-style-wrap { display:flex; flex-direction:column; gap:8px; }
 #app .rs2-kicker { font:600 15px/1.25 var(--font-ui); color:var(--ink2); padding-left:2px; }
 #app .rs2-seg { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
@@ -128,7 +128,7 @@
   #app .rs2-seg.rs2-seg-3 button { font-size:14px; padding:8px 3px; }
 }
 
-/* === Release 45.12.45 — J1-2 Unified Pre-Tee + J2-1/J2-2 Clubhouse Home === */
+/* === Release 45.12.46 — J1-2 Unified Pre-Tee + J2-1/J2-2 Clubhouse Home === */
 /* J1-2 First-Run single-screen Ready to play (B2: sticky Tee off, semantic blue offline pill) */
 #app .fr-page-unified {
   display:flex; flex-direction:column; min-height:100dvh; padding-bottom:0; gap:0;
@@ -401,7 +401,7 @@ body[data-route="settings"] #app #roundRow button {
   min-height:38px; padding:0 12px 0 15px; border-radius:999px; font-size:14.5px; font-weight:650;
 }
 
-/* === Release 45.12.45 — Competition Design Review (01 Before Play & 02 Comp Sheet) === */
+/* === Release 45.12.46 — Competition Design Review (01 Before Play & 02 Comp Sheet) === */
 #app .rs2-caddie-card { margin-top:2px; }
 #app .rs2-scoring-card { padding:0; overflow:hidden; }
 #app .rs2-score-head {

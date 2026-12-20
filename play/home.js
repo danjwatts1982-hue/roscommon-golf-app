@@ -1,15 +1,15 @@
-import {mapCredits} from '../map-credits.js?v=ux-r451245';
-// Option B Clubhouse Home (Release 45.12.45): full-bleed Roscommon hero, 6-tile clubhouse grid,
+import {mapCredits} from '../map-credits.js?v=ux-r451246';
+// Option B Clubhouse Home (Release 45.12.46): full-bleed Roscommon hero, 6-tile clubhouse grid,
 // in-progress resume card, "Your game" strip for players with rounds, and single gold Start/Resume CTA.
-import {esc, icon, dayText, ordinal, toPar, plural} from './ui.js?v=ux-r451245';
-import {roundProgress} from './rounds-book.js?v=ux-r451245';
-import {HOLE_NUMBERS, hasPlayViews} from './course.js?v=ux-r451245';
-import {HOLES} from './map.js?v=ux-r451245';
-import {holeInfo, teeName} from './tee-cards.js?v=ux-r451245';
-import {homeAtmosphere} from './home-atmosphere.js?v=ux-r451245';
-import {weatherAppearance} from './weather-icons.js?v=ux-r451245';
+import {esc, icon, dayText, ordinal, toPar, plural} from './ui.js?v=ux-r451246';
+import {roundProgress} from './rounds-book.js?v=ux-r451246';
+import {HOLE_NUMBERS, hasPlayViews} from './course.js?v=ux-r451246';
+import {HOLES} from './map.js?v=ux-r451246';
+import {holeInfo, teeName} from './tee-cards.js?v=ux-r451246';
+import {homeAtmosphere} from './home-atmosphere.js?v=ux-r451246';
+import {weatherAppearance} from './weather-icons.js?v=ux-r451246';
 
-export const VERSION = 'Roscommon Golf Club · Release 45.12.45 · All 18 holes';
+export const VERSION = 'Roscommon Golf Club · Release 45.12.46 · All 18 holes';
 
 // A small drawing of the hole from its own outlines: fairway, green, sand and water, and the line from the tee.
 export function holeThumb(n) {

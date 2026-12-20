@@ -1,13 +1,13 @@
 // The round in play, seen whole: the round sheet, the card on one page, and the finish check.
-import {esc, icon, dayText, toPar, plural, ordinal, scoreName, signed, yardsIn} from './ui.js?v=ux-r451245';
-import {roundFacts, statsFor, pointsFor} from './facts.js?v=ux-r451245';
-import {holeCountText, holeStatus} from './rounds-book.js?v=ux-r451245';
-import {scoringCard} from './tee-cards.js?v=ux-r451245';
-import {roundCardHole, roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451245';
-import {carryGaps} from './bag.js?v=ux-r451245';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451245';
-import {scoreAfterPuttEdit} from './round.js?v=ux-r451245';
-import {roundChecks} from './story-facts.js?v=ux-r451245';
+import {esc, icon, dayText, toPar, plural, ordinal, scoreName, signed, yardsIn} from './ui.js?v=ux-r451246';
+import {roundFacts, statsFor, pointsFor} from './facts.js?v=ux-r451246';
+import {holeCountText, holeStatus} from './rounds-book.js?v=ux-r451246';
+import {scoringCard} from './tee-cards.js?v=ux-r451246';
+import {roundCardHole, roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451246';
+import {carryGaps} from './bag.js?v=ux-r451246';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451246';
+import {scoreAfterPuttEdit} from './round.js?v=ux-r451246';
+import {roundChecks} from './story-facts.js?v=ux-r451246';
 export {roundChecks};
 
 const FRONT9 = [1, 2, 3, 4, 5, 6, 7, 8, 9], BACK9 = [10, 11, 12, 13, 14, 15, 16, 17, 18], HOLES18 = [...FRONT9, ...BACK9];
@@ -498,7 +498,7 @@ function tourGridHtml(f, holes, totalLabel, nineTotals, {rated = false, showPutt
     ptsRow + puttRow + '</tbody></table></div>';
 }
 
-// Release 2 item 9 (J3-6, J9-4, J5-4, J12-3) + 45.12.45 PGA Tour Heritage Scorecard & Tour Grid toggle.
+// Release 2 item 9 (J3-6, J9-4, J5-4, J12-3) + 45.12.46 PGA Tour Heritage Scorecard & Tour Grid toggle.
 export function cardPageHtml(entry, {nine = null, now = null, changed = new Set(), unit = 'yd', clubTotal, picking = false, look = false, editing = false} = {}) {
   const f = roundFacts(entry, 'h18', clubTotal), state = entry.state;
   const playing = HOLES18.includes(now) ? now : state.hole;
@@ -592,7 +592,7 @@ export function cardPageHtml(entry, {nine = null, now = null, changed = new Set(
   return head + hero + seg + pickNote + listTable + gridTable + legend + foot + dock;
 }
 
-// Release 3 (D16) + Release 45.12.45 (Competition Design Review 05): "Read back to marker", the card read out
+// Release 3 (D16) + Release 45.12.46 (Competition Design Review 05): "Read back to marker", the card read out
 // in large type, hole by hole in play order, with the nine totals (and points in Stableford).
 // In-round (editable: false): read-only, back goes to the card.
 // Saved round (editable: true): allows editing any hole's gross score in place with live totals preview,
@@ -1012,7 +1012,7 @@ export function statsSheetHtml(entry, entries, {clubTotal, fullShot}) {
     (st.avgScore != null ? '<p class="ss-last"><span>Last ' + plural(last, 'round') + '</span><span><b>' + st.avgScore.toFixed(1) + '</b> average</span></p>' : '') + all;
 }
 
-// Release 3 item 6 (J8-2, D7) + Release 45.12.45 (C3 Improved): the essentials panel in a score-only round.
+// Release 3 item 6 (J8-2, D7) + Release 45.12.46 (C3 Improved): the essentials panel in a score-only round.
 // When a handicap is active (0, 1, 2, 3+ shots or plus handicap), auto-centres the 4 quick gross tiles around
 // Net par (showing gross + Stableford points with 2 pts highlighted) and shows the exact shot allowance in the header.
 export function quickScoreHtml({hole, par, chosen = null, saveLabel = '', received = null, hcp = null, competition = false} = {}) {

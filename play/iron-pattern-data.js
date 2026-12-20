@@ -1,5 +1,5 @@
-import {HOLES} from './map.js?v=ux-r451245';
-import {isClubShotEligible, shotFinish} from './round.js?v=ux-r451245';
+import {HOLES} from './map.js?v=ux-r451246';
+import {isClubShotEligible, shotFinish} from './round.js?v=ux-r451246';
 
 // A launch-monitor total gets the weight of 15 eligible course shots. This is
 // a planning choice, not a measured precision for either source.

@@ -1,10 +1,10 @@
 // The demo card is local to this screen. Never add it to the player's round book.
-import {roundFacts} from './facts.js?v=ux-r451245';
-import {teeText} from './round-card.js?v=ux-r451245';
-import {esc,dayText,ordinal,plural,scoreName,toPar,icon} from './ui.js?v=ux-r451245';
-import {shotLineFor} from './story-facts.js?v=ux-r451245';
+import {roundFacts} from './facts.js?v=ux-r451246';
+import {teeText} from './round-card.js?v=ux-r451246';
+import {esc,dayText,ordinal,plural,scoreName,toPar,icon} from './ui.js?v=ux-r451246';
+import {shotLineFor} from './story-facts.js?v=ux-r451246';
 
-import {demoCard} from './elite-sample.js?v=ux-r451245';
+import {demoCard} from './elite-sample.js?v=ux-r451246';
 
 const relativeScore = h => h.gross == null || h.par == null ? null : h.gross-h.par;
 const numeric = n => n>0?'+'+n:n<0?'−'+Math.abs(n):'–';

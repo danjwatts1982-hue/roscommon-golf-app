@@ -1,9 +1,9 @@
-import {mapCredits} from '../map-credits.js?v=ux-r451245';
-import './guide/terrain/hole1-trees.js?v=ux-r451245';
-import {teeName} from './tee-cards.js?v=ux-r451245';
-import {activeTee, hasPlayViews, teeAssumed, teeReference, yardageHazards} from './course.js?v=ux-r451245';
-import {closestBoundaryPoint} from './map.js?v=ux-r451245';
-import {esc, icon, openSheet} from './ui.js?v=ux-r451245';
+import {mapCredits} from '../map-credits.js?v=ux-r451246';
+import './guide/terrain/hole1-trees.js?v=ux-r451246';
+import {teeName} from './tee-cards.js?v=ux-r451246';
+import {activeTee, hasPlayViews, teeAssumed, teeReference, yardageHazards} from './course.js?v=ux-r451246';
+import {closestBoundaryPoint} from './map.js?v=ux-r451246';
+import {esc, icon, openSheet} from './ui.js?v=ux-r451246';
 
 const titles = {
   'gorse-tree': 'Landmark tree', 'tee-area': 'Tee', tree: 'Fairway trees', landing: 'Landing area',

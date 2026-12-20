@@ -1,6 +1,6 @@
-// Starter Improve page (Release 45.12.45): powered by real Stats, Strokes Gained, Honours, and local drill log.
-import {esc, icon, signed, ordinal, plural, yardsIn, openSheet} from './ui.js?v=ux-r451245';
-import {HOLE_NUMBERS} from './course.js?v=ux-r451245';
+// Starter Improve page (Release 45.12.46): powered by real Stats, Strokes Gained, Honours, and local drill log.
+import {esc, icon, signed, ordinal, plural, yardsIn, openSheet} from './ui.js?v=ux-r451246';
+import {HOLE_NUMBERS} from './course.js?v=ux-r451246';
 
 const PART_META = {
   driving: {

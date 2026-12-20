@@ -1,6 +1,6 @@
-import {roundFacts} from './facts.js?v=ux-r451245';
-import {sampleBagCarries} from './bag.js?v=ux-r451245';
-import {clubPatterns, MIN_SPREAD_SHOTS, SPREAD_PRIOR_WEIGHT} from './iron-pattern-data.js?v=ux-r451245';
+import {roundFacts} from './facts.js?v=ux-r451246';
+import {sampleBagCarries} from './bag.js?v=ux-r451246';
+import {clubPatterns, MIN_SPREAD_SHOTS, SPREAD_PRIOR_WEIGHT} from './iron-pattern-data.js?v=ux-r451246';
 
 const Z80 = 1.2816;
 

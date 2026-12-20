@@ -1,7 +1,7 @@
-import {meshSource} from '../../ground-models/scenes.js?v=ux-r451245';
+import {meshSource} from '../../ground-models/scenes.js?v=ux-r451246';
 // Add the approved Hole 2 pond and tee scenery to the original course survey.
-import course, {about} from './course-data.js?v=ux-r451245';
-import survey from '../../survey/hole-2-shared-pond.js?v=ux-r451245';
+import course, {about} from './course-data.js?v=ux-r451246';
+import survey from '../../survey/hole-2-shared-pond.js?v=ux-r451246';
 export {about};
 
 const hole = course[2];
@@ -20,7 +20,7 @@ const revisedTree = {
   c:1, habit:surveyedTree.habit, canopyId:surveyedTree.canopyId
 };
 const shared = {
-  ...hole, plateSuffix:'-shared-pond', plateQuery:'?v=ux-r451245',
+  ...hole, plateSuffix:'-shared-pond', plateQuery:'?v=ux-r451246',
   groundMesh:meshSource(2),
   rings:{...hole.rings, water:survey.waters.map(ring), gorse:survey.approachVegetation.map(g => ring(g.ring))},
   neighbouringSand:survey.contextBunkers.map(ring),
