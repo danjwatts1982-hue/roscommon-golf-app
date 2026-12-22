@@ -1,10 +1,10 @@
 // The Bag pages: the list of clubs, the gapping chart, one club's pattern, and the plain yardage card.
-import {plannedTotalYd} from './teeplan.js?v=ux-r451260r1';
-import {esc, icon, openSheet, closeSheet, yardsIn, plural} from './ui.js?v=ux-r451260r1';
-import {loadSeedFile, BAG_GROUPS, carryGaps} from './bag.js?v=ux-r451260r1';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451260r1';
-import {clubText} from './fix-sheet.js?v=ux-r451260r1';
-import {isClubShotEligible, shotFinish, puttStartForDistance} from './round.js?v=ux-r451260r1';
+import {plannedTotalYd} from './teeplan.js?v=ux-r451268r1';
+import {esc, icon, openSheet, closeSheet, yardsIn, plural} from './ui.js?v=ux-r451268r1';
+import {loadSeedFile, BAG_GROUPS, carryGaps} from './bag.js?v=ux-r451268r1';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451268r1';
+import {clubText} from './fix-sheet.js?v=ux-r451268r1';
+import {isClubShotEligible, shotFinish, puttStartForDistance} from './round.js?v=ux-r451268r1';
 
 const SOURCE = {trackman: 'TrackMan', typed: 'My carry'};
 const GROUP_RANK = Object.fromEntries(BAG_GROUPS.map((g, i) => [g, i]));

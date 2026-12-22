@@ -399,7 +399,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
  .comparing #close{display:flex!important}
 }
 @media(min-width:570px){
- .hole-body{background-color:#0a3027;background-image:url('contour.svg?v=ux-r451260r1'),radial-gradient(ellipse at 70% 8%,#22523e 0%,#0a3027 67%);background-size:cover;background-position:center}
+ .hole-body{background-color:#0a3027;background-image:url('contour.svg?v=ux-r451268r1'),radial-gradient(ellipse at 70% 8%,#22523e 0%,#0a3027 67%);background-size:cover;background-position:center}
  .shell{width:min(95vw,1180px);height:min(98dvh,996px);display:flex;flex-direction:column;align-items:center;justify-content:center}
  main#box{width:403px;flex:none;border-radius:23px;height:min(calc(100dvh - 26px),886px);box-shadow:0 2px 1px #0001,0 10px 55px #041e194f}
  #sheet.sheetMap{margin:auto;border-radius:21px}
@@ -1448,13 +1448,12 @@ footer .off44{opacity:.45;cursor:default}
 .locActs44 .line44,#roundTools .line44{background:var(--cream);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--grey)}
 #track[data-quiet=true]{background:var(--cream);border-color:var(--faint);color:var(--ink)}
 :host([data-look=sun]) #track[data-quiet=true]{background:#fffffa;border:3px solid var(--ink);color:var(--ink)}
-/* Essentials: "Your score on the 1st", three tiles and Other score; one gold Save once a tile is chosen */
+/* Score only: four totals and More + putts, with a single Save action. */
 #box.essentials44 #roundTools:not([hidden]){display:block;padding:10px 12px 12px}
 #box.essentials44 footer{justify-content:space-between}
 #box.essentials44 footer button{flex:1;max-width:none;flex-direction:row;gap:9px;font-size:17px;min-height:60px;border:1.5px solid #ffffff40;border-radius:12px;margin:0 4px}
 .qs-panel{display:flex;flex-direction:column;gap:8px}
 .qs-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.qs-title{margin:0;font-size:17px;font-weight:750;color:var(--ink)}
 .qs-shots-meta{font:650 13.5px/1.2 var(--font-ui);color:var(--grey);white-space:nowrap}
 .qs-shots-meta.is-shots{color:#e4c780}
 :host(:is([data-look="daylight"],[data-look="sun"])) .qs-shots-meta.is-shots{color:#0f5239}
@@ -1479,8 +1478,6 @@ footer .off44{opacity:.45;cursor:default}
 .locActs44:has(> :only-child){grid-template-columns:1fr}
 /* "From the white tee" stays on one line (lead): the middle column widens while Location is off. */
 @media(max-width:340px){.locActs44 button{font-size:15px;padding:4px 6px}}
-.qsPlace44{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;font-size:15px;color:var(--grey);line-height:1.25}
-.qsPlace44 button{flex:0 0 auto;max-width:56%;white-space:normal}
 /* 44.1 (D2, lead): every in-round control at least 48 x 48, the dock and the rail 56, on short phones too (course.css's
    max-height:649px / 775px rules shrank them to 45-51). The dock gives back the height by its padding, not its buttons. */
 #box footer button{min-height:56px;min-width:48px}
@@ -1579,7 +1576,7 @@ footer .off44{opacity:.45;cursor:default}
 
 /* Keep Undo and Dismiss below the map's navigation, clear of Focus. */
 @media(max-width:599px){
- #box:not(.desk,.editing) #feedback:not([hidden]){margin-top:62px;right:78px}
+ #box:not(.desk,.editing) #feedback:not([hidden]){right:78px}
  #box:not(.desk,.editing):has(#stage.lowRail44) #feedback:not([hidden]){right:8px}
  #box:not(.desk,.editing) #feedback>div{padding-inline:7px;column-gap:4px}
  #box:not(.desk,.editing) #feedback span{overflow-wrap:anywhere;line-height:1.2}
@@ -1885,6 +1882,13 @@ footer .off44{opacity:.45;cursor:default}
 #box #mapChips #playMode:before { width:7px; height:7px; border-radius:50%; flex:none; background:var(--amber); }
 #box #mapChips #playMode.ok:before { background:var(--green); }
 #box #mapChips #playMode.warn:before { background:var(--amber); }
+#box.essentials44 #mapChips #playMode.warn { color:var(--amber); padding-inline:10px; font-weight:650; }
+/* Keep the age and the adjacent weather or clear-target action inside the map. */
+#box #mapChips .fixAge65 { line-height:1.13; }
+@media (max-width:389px) {
+ #mapChips:has(:is(#weather,#resetMeasure93):not([hidden])) .fixAge65 > span:first-child { display:none; }
+ #mapChips:has(:is(#weather,#resetMeasure93):not([hidden])) .fixAge65 > span:last-child { display:block; }
+}
 #box #mapChips #measureBadge { color:var(--ink); }
 #box #mapChips #measureBadge svg { color:var(--ink); --icon-accent:var(--ink); }
 #box #mapChips #gpsNotice { min-height:34px; padding:0; background:transparent; border:0; box-shadow:none; }
@@ -2649,6 +2653,10 @@ footer .off44{opacity:.45;cursor:default}
 #box:is(.bkLive89,.bkDiscovery89) #bookHead h1 {font:650 clamp(20px,5.6vw,24px)/1.1 var(--font-ui);letter-spacing:-.4px}
 #box:is(.bkLive89,.bkDiscovery89) #bookHead small {font-size:var(--bk-label);font-weight:500;line-height:1.2;color:var(--ink2);margin-top:2px}
 #box:is(.bkLive89,.bkDiscovery89) #bkDistance {font-weight:650;color:var(--ink);white-space:nowrap}
+#box.bkLive89 #bkDistance {display:inline-flex;align-items:center;vertical-align:bottom;gap:5px;min-height:1.2em}
+#box.bkLive89 #bkDistance.warn {background:var(--warn-bg);color:var(--warn-ink);border-radius:4px;padding-inline:4px;width:fit-content}
+#box.bkLive89 #bkLastFix:empty {display:none}
+#box.bkLive89 #bkLastFix {background:var(--warn-bg);color:var(--warn-ink);border-radius:5px;padding-inline:4px;font-size:14px;line-height:1.2}
 #box:is(.bkLive89,.bkDiscovery89) #bookHead .bkGroup {background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line)}
 #box:is(.bkLive89,.bkDiscovery89) #bkBack {margin-right:0}
 #box:is(.bkLive89,.bkDiscovery89) #bookMap {color:var(--ink);padding:10px}
@@ -2714,14 +2722,24 @@ footer .off44{opacity:.45;cursor:default}
 :host([data-look=sun]) #box:is(.bkLive89,.bkDiscovery89) :is(#bkLegend,#bookMap .bkGroup,#bkFlow,#bkGain,#bkZoom) {
   box-shadow:0 0 0 2px var(--edge);
 }
-@media(max-width:370px){
+/* Reserve the second line for distance and signal together, so a change of
+   GPS quality never pushes the green or its controls down. */
+@media(max-width:440px){
   #box:is(.bkLive89,.bkDiscovery89) .bkName:has(.bkPar89) {
-    display:grid;grid-template-columns:max-content auto;
+    display:grid;grid-template-columns:max-content minmax(0,1fr);
     align-items:baseline;column-gap:6px;row-gap:2px;
   }
   #box:is(.bkLive89,.bkDiscovery89) .bkName:has(.bkPar89) small {display:contents}
   #box:is(.bkLive89,.bkDiscovery89) #bkDistance {grid-column:1/-1}
   #box:is(.bkLive89,.bkDiscovery89) .bkSep89 {display:none}
+}
+@media(max-width:375px){
+  #box.bkLive89 #bkDistance {gap:3px;letter-spacing:-.25px}
+  #box.bkLive89 #bkLastFix {padding-inline:3px;font-size:13px}
+}
+@media(max-width:350px){
+  #box.bkLive89 #bkDistance.bkLong #bkValue {font-size:14px}
+  #box.bkLive89 #bkDistance.bkLong #bkLastFix {font-size:12px}
 }
 #box.bkDiscovery89 footer,#box.bkDiscovery89 .mast,#box.bkDiscovery89 #trackingInfo {display:none!important}
 #box.bkDiscovery89 .bkBar {justify-content:space-between}
@@ -2995,7 +3013,7 @@ footer .off44{opacity:.45;cursor:default}
  .hole-body #sheet #content .shot-actions .shot-fix {flex-basis:54px}
 }
 
-/* Score only: reserve exactly the same space for draft, saved and undo states. */
+/* Keep the score row anchored when the selection or Undo changes. */
 .qs-panel .qs-head{align-items:center;min-height:44px;flex-wrap:nowrap;gap:4px}
 .qs-panel .qs-shots-meta{white-space:normal;text-align:right;line-height:1.15;max-width:49%}
 .qs-panel .qs-tile{position:relative}
@@ -3013,25 +3031,21 @@ footer .off44{opacity:.45;cursor:default}
 #box.await432 #roundTools .pending48 button{min-height:44px;border-radius:10px;border:1px solid var(--grey);font-size:15px;justify-content:center;color:var(--ink);text-decoration:none}
 #box.await432 #roundTools .pending48 .back432{justify-self:end;padding-inline:18px}
 @media(min-width:420px){#box.await432 #roundTools .pending48{grid-template-columns:1fr auto auto auto;gap:5px}}
-@media(max-height:700px){#box.essentials44 .qs-panel{gap:4px}#box.essentials44 .qsPlace44{margin-top:5px}#box.essentials44 .qsPlace44 button{min-height:44px}}
+@media(max-height:700px){#box.essentials44 .qs-panel{gap:4px}}
 
 #box.await432 #roundTools .pending48 button.pick432{max-width:none;min-width:0}
 #box.putting48 :is(#landHint44,#roundTools,#mapChips,#expand,#green,#landing,#placeTee,#mode,#windCue,#track,#back,#tray,footer){visibility:hidden!important}
+/* In the expanded green the putt sheet shrinks to a single row. Give the
+   map the space otherwise reserved for the hidden shot and navigation bars. */
+:host([data-putting-expanded]) #box.putting48:not(.desk) :is(#tray,footer){display:none!important}
 #box.putting48 header .yds>*{visibility:hidden!important}
 #box.putting48 header .yds{position:relative}
 #box.putting48 header .yds:after{content:'On the green';position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);font:730 17px/1.2 var(--font-ui)}
 #box.putting48.flat48 header .yds:after{content:'On the green · Comp';font-size:clamp(14px,4vw,17px)}
 
 #box.essentials44 :is(#words44,#plan44){display:none!important}
-#box.essentials44 #roundTools .qsPlace44{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.2}
-#box.essentials44 #roundTools .qsPlace44 .line44{flex:0 0 auto;min-width:94px;min-height:48px}
-#box.essentials44 #roundTools .qsPlace44 .scoreAdvice48{display:flex;flex-direction:column;align-items:flex-start;text-align:left;justify-content:center;flex:1 1 0;padding:2px 0;gap:2px;max-width:none;min-height:48px;color:var(--ink);background:none;border:none;box-shadow:none;font:560 15px/1.16 var(--font-ui);text-decoration:none}
-#box.essentials44 #roundTools .qsPlace44 .scoreAdvice48 b{font-weight:770;color:var(--violet)}
-#box.essentials44 #roundTools .qsPlace44 .scoreAdvice48 small{color:var(--ink2);font:500 14px/1.16 var(--font-ui)}
 @media(max-height:700px){
  #box.essentials44 #roundTools:not([hidden]){padding:4px 10px 6px}
- #box.essentials44 #roundTools .qsPlace44 .scoreAdvice48{font-size:14px}
- #box.essentials44 #roundTools .qsPlace44 .line44{font-size:15px;min-width:88px;min-height:48px}
  #box.essentials44 #rail{gap:4px}
  #box.essentials44 #rail button{min-height:48px;height:48px;width:62px;gap:1px}
  #box.essentials44 #stage.lowRail44 #rail{flex-direction:column;width:62px;gap:4px}
@@ -3044,15 +3058,13 @@ footer .off44{opacity:.45;cursor:default}
  #box.essentials44 #stage.lowRail44 #credits{bottom:59px}
 }
 #box.essentials44 #roundTools .qs-panel .qs-save{height:58px;min-height:58px;max-height:58px}
-@media(max-width:350px){#box.essentials44 .qsPlace44{font-size:14px}#box.essentials44 .qsPlace44 button{font-size:15px;min-height:44px}}
 
-/* Score-only already reserves a row for its receipt, including after reload. */
+/* Manual positioning remains above the optional receipt. */
 #box.essentials44 #placeTee{bottom:8px;transition:none}
 @media(max-height:610px){
  #box.essentials44 #stage.lowRail44 #rail{width:60px;flex-direction:column;gap:2px;bottom:5px}
  #box.essentials44 #stage.lowRail44 #rail button{min-height:44px;height:44px;width:60px;font-size:13px;border-left:none}
  #box.essentials44 #stage.lowRail44 #credits{bottom:6px}
- #box.essentials44 #roundTools .qsPlace44 .scoreAdvice48{font-size:14px;gap:1px}
  #box.essentials44 #roundTools .qs-undo{height:44px;min-height:44px}
 }
 #box.essentials44 #stage.tinyStage48 #rail{flex-direction:row;width:auto;gap:4px;bottom:5px}
@@ -3094,7 +3106,6 @@ footer .off44{opacity:.45;cursor:default}
 .strip52 .s52w { grid-area:1/2; justify-self:end; display:flex; align-items:center; gap:8px; font:680 calc(17px*var(--t52))/1.1 var(--font-ui); }
 .strip52 .s52n { grid-area:2/2; justify-self:end; font:500 calc(14px*var(--t52))/1.2 var(--font-ui); color:var(--ink2); }
 .strip52 > svg { grid-area:1/3/3/4; color:var(--ink2); }
-#quickCaddie88 .teeLinks88.off52 { padding:0 12px; justify-content:center; gap:24px; }
 .reliability { margin-right:6px; }
 
 /* the plan */
@@ -3119,7 +3130,6 @@ footer .off44{opacity:.45;cursor:default}
 .c52s { display:flex; gap:8px; }
 #plan52 .c52s button { flex:1 1 0; min-width:0; min-height:68px; padding:0; border-radius:14px; background:var(--surface); display:grid; justify-items:center; align-content:center; gap:7px; font:640 calc(16px*var(--t52))/1.1 var(--font-ui); letter-spacing:-.02em; position:relative; box-shadow:inset 0 0 0 1px var(--line); }
 #plan52 .c52s .fit52 { background:var(--tile52); border-radius:6px; max-width:calc(100% - 8px); height:auto; }
-#plan52 .c52s .star52 { position:absolute; top:-9px; left:50%; margin-left:-10px; width:20px; height:20px; border-radius:20px; background:var(--ground); display:grid; place-items:center; font-size:15px; }
 :host(:not([data-look="daylight"]):not([data-look="sun"])) #plan52 .c52s button[aria-pressed="true"] { background:#134c3a; color:#f8f5e8; box-shadow:inset 0 0 0 2px #e4c780; }
 :host(:is([data-look="daylight"],[data-look="sun"])) #plan52 .c52s button[aria-pressed="true"] { background:var(--ink); color:var(--surface); box-shadow:none; }
 .a52 { display:grid; grid-template-columns:78px minmax(0,1fr) 78px; gap:8px; align-items:center; }
@@ -3129,7 +3139,6 @@ footer .off44{opacity:.45;cursor:default}
 #plan52 .a52 .link52 { min-height:24px; margin:-2px 0 -4px; padding:2px 8px; font-weight:500; font-size:calc(14px*var(--t52)); text-decoration:underline; text-underline-offset:3px; white-space:normal; }
 .w52 { display:flex; align-items:center; gap:12px; min-height:46px; line-height:1.32; }
 .w52 p { flex:1; text-wrap:pretty; }
-#plan52 .use52 { flex:none; min-height:44px; padding:0 14px; border-radius:14px; color:var(--violet); box-shadow:inset 0 0 0 1.5px var(--violet); }
 @media (max-width:374px) { #plan52 { padding-inline:12px; } .c52s { gap:6px; } #plan52 .c52s button { font-size:calc(15px*var(--t52)); } }
 @media (max-height:720px) { #plan52 { gap:7px; padding-bottom:8px; } #plan52 .c52s button { min-height:58px; gap:4px; } .v52 { min-height:38px; } #box.planOpen52 #tray { max-height:66dvh; } }
 @media (max-height:600px) { #plan52 { gap:5px; padding-top:11px; } .h52 { min-height:40px; } .h52 h2 { font-size:calc(25px*var(--t52)); } .v52 { min-height:0; } #plan52 .c52s button { min-height:54px; } #box.planOpen52 #tray { max-height:68dvh; } }
@@ -3199,17 +3208,15 @@ footer .off44{opacity:.45;cursor:default}
 #box.essentials44:has(#scoreDock:not([hidden])) #roundTools:not([hidden]){
  display:block;padding:4px 10px 8px; border-top:1px solid var(--line); margin:0;
 }
+#box.essentials44:has(#scoreDock:not([hidden])) #roundTools:not([hidden]):not(:has(.qs-head,.score63)) {padding-top:8px}
 #box.essentials44 #roundTools .qs-panel{display:flex;flex-direction:column;gap:6px;min-width:0}
 #box.essentials44 #roundTools .qs-head{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:5px}
 #box.essentials44 #roundTools .qs-heading{min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:1px 9px;flex:1 1 0;line-height:1.15}
-#box.essentials44 #roundTools .qs-heading .qs-title {font-size:16px;line-height:1.18}
+#box.essentials44 #roundTools .qs-head > .line44:only-child {margin-inline-start:auto}
 #box.essentials44 #roundTools .qs-shots-meta {text-align:left;max-width:none;line-height:1.15;font-size:14px}
 #box.essentials44 #roundTools .qs-head .line44{min-height:44px;flex:0 0 auto;min-width:85px;padding:0 11px;font-size:15px;line-height:1.12}
 #box.essentials44 #roundTools .qs-undo{font-size:14px;min-height:44px;padding:2px 6px}
 #box.essentials44 #roundTools .qs-tile{min-height:56px;gap:2px}
-#box.essentials44 #roundTools .qsPlace44{margin:5px 0 0;min-height:27px}
-#box.essentials44 #roundTools .qsPlace44 .scoreAdvice48{display:flex;align-items:baseline;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;column-gap:9px;row-gap:1px;line-height:1.17;min-height:46px}
-#box.essentials44 #roundTools .qsPlace44 .scoreAdvice48 small{font-size:13.5px}
 #box.essentials44 footer:has(#scoreDock:not([hidden])){
  display:flex;height:auto;min-height:0;gap:5px;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));align-items:center
 }
@@ -3223,10 +3230,9 @@ footer .off44{opacity:.45;cursor:default}
  font:750 clamp(16px,4.4vw,18px)/1.14 var(--font-ui);background:var(--gold);color:var(--on-gold);opacity:1;
  box-shadow:none;white-space:normal;
 }
-#box.essentials44 footer #scoreDock .qs-save small{color:inherit;font:600 14px/1.12 var(--font-ui)}
 #box.essentials44 footer #scoreDock .qs-save:disabled{
- background:var(--surface);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--edge);
- font-weight:650;font-size:15px;cursor:default
+ background:transparent;color:var(--on-dock);box-shadow:none;
+ font-weight:550;font-size:16px;cursor:default
 }
 #box.essentials44 footer #scoreDock .qs-save:focus-visible {outline:2px solid currentColor;outline-offset:2px}
 @media(min-height:750px) and (min-width:355px){
@@ -3246,9 +3252,71 @@ footer .off44{opacity:.45;cursor:default}
  #box:not(.editing):not(.desk):not(.greenBook) > header .row .holeFacts.has-shots .strokeIndex:before {display:none}
 }
 
-/* 45.12.58. Between two shots: one row for the shot just hit. With live GPS the centre of the bar is a line of words, not a button. */
-.hole-body #box.await432.walk58 footer #track { background:none; border:0; box-shadow:none; }
+/* 45.12.58. Between two shots: one row for the shot just hit. 45.12.61: the centre of the bar is a quiet outline on the walk, and
+   solid gold only once he has stopped at his ball. */
+.hole-body #box.await432.walk58 footer #track { background:none; border:1.5px solid color-mix(in srgb, var(--gold) 62%, transparent); box-shadow:none; }
 .hole-body #box.await432.walk58 footer #track strong { font-size:16px; color:var(--on-dock); }
-.hole-body #box.await432.walk58 footer #track small { color:var(--on-dock); opacity:.82; }
+.hole-body #box.await432.walk58 footer #track small { font-size:14px; letter-spacing:0; color:var(--on-dock); opacity:.86; }
 #box.await432 #roundTools .last54 + .linked43 { padding:0 12px 8px; }
 .badge54 { flex:none; }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   45.12.63: one Caddie for every shot. The strip, the panel and Details are the same three pieces on the tee, after it, from a
+   tap on the map and in a score-only round. Star, club and distance keep their place as the strip opens.
+   --------------------------------------------------------------------------------------------------------------- */
+:is(#quickCaddie88,.near54) .strip52 { min-height:76px; }
+.strip52 .fit52 { width:64px; height:27px; }
+.strip52 .s52w em { font-style:normal; }
+.strip52 .s52n { display:flex; align-items:center; }
+.h52 { min-height:44px; gap:10px; }
+.h52 h2 { display:flex; align-items:baseline; gap:8px; min-width:0; font-size:calc(26px*var(--t52)); }
+.h52 h2 .star52 { align-self:center; font-size:19px; }
+.who52 b { color:var(--ink); font-weight:600; font-size:calc(16px*var(--t52)); } .who52 span { display:flex; align-items:center; font-size:calc(14px*var(--t52)); }
+.v52 { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.v52 > div:first-child { min-width:0; } .v52 > div:first-child span { display:block; margin-top:3px; font-size:calc(16px*var(--t52)); line-height:1.3; }
+.x63 { flex:none; text-align:right; } .v52 .x63 b { font:660 calc(27px*var(--t52))/1 var(--font-ui); letter-spacing:-.03em; } .v52 .x63 span { display:block; margin-top:4px; font-size:calc(14px*var(--t52)); line-height:1.1; }
+#plan52 .c52s button { min-height:76px; gap:5px; padding:5px 2px; }
+#plan52 .c52s button small { display:flex; justify-content:center; gap:10px; width:100%; font:640 calc(14px*var(--t52))/1 var(--font-ui); letter-spacing:0; color:var(--ink); }
+#plan52 .c52s button small b { font-weight:700; font-size:calc(16px*var(--t52)); line-height:.9; }
+#plan52 .c52s button[aria-pressed="true"] small :is(i,b) { color:inherit; }
+.n63 { display:flex; align-items:center; gap:4px; } .n63 .star52 { font-size:14px; }
+@media (max-width:374px) { :host([data-text="largest"]) .strip52 .fit52 { display:none; } }
+.w52 { min-height:0; padding-bottom:4px; font-size:calc(16px*var(--t52)); }
+.a52 .link52 { color:var(--violet)!important; }
+@media (max-width:350px) { .strip52 .fit52 { width:52px; height:22px; } .h52 { gap:7px; } .h52 h2 { font-size:calc(22px*var(--t52)); } #plan52 .c52s button { min-height:56px; } #plan52 .c52s .fit52 { display:none; } #plan52 .c52s button small { gap:6px; } .a52 { grid-template-columns:66px minmax(0,1fr) 66px; } }
+@media (max-height:720px) { #plan52 .c52s button { min-height:66px; } }
+/* Keep the bag source in view. Let a longer club selection wrap before Details. */
+@media (max-width:390px) {
+ .h52 h2, #plan52 .h52 button { flex:none; }
+ .h52 .who52 { min-width:0; flex:1; grid-template-columns:minmax(0,1fr); white-space:normal; }
+}
+@media (max-width:350px) {
+ :host([data-text="largest"]) .h52 h2 { font-size:25px; }
+ :is(#quickCaddie88,.near54) .strip52 { padding-inline:10px; column-gap:6px; }
+ .strip52 .s52n .reliability, .h52 .who52 .reliability { display:none!important; }
+}
+#box.planOpen52 #tray { max-height:min(66dvh,480px); }
+/* Keep the attribution below the pattern label. Retain the compact phone's
+   scrollable plan height so the map labels have room above the dock. */
+@media (min-height:431px) {
+ .hole-body #box.planOpen52:not(.desk) #tray { margin-top:0; }
+ #box.planOpen52:not(.desk) #stage #credits { left:8px; right:auto; bottom:1px; transform:none; }
+}
+#plan52 .w52[hidden] { display:none; }
+.aim63 { height:24px; display:flex; align-items:center; font:560 calc(14px*var(--t52))/1 var(--font-ui); letter-spacing:-.01em; white-space:nowrap; color:var(--ink2); }
+#plan52 .c52s button[aria-pressed="true"] .aim63 { color:inherit; } #plan52 .c52s button[aria-pressed="true"] .star52 { color:#c9b8ff; }
+
+/* Details */
+.hole-body #sheet #content .n52 .r52 { grid-template-columns:56px minmax(0,1fr) auto; }
+.hole-body #sheet #content .n52 .r52 b em { font:640 14px/1 var(--font-ui); margin-left:auto; }
+.hole-body #sheet #content .n52 .r52 strong { font:640 22px/1 var(--font-ui); min-width:54px; text-align:right; }
+.hole-body #sheet #content .n52 .r52 strong small { display:block; margin-top:5px; font:560 14px/1.15 var(--font-ui); letter-spacing:0; color:var(--ink2); max-width:62px; margin-left:auto; }
+.part63 { padding:14px 0 2px; border-top:1px solid var(--line); }
+.hole-body #sheet #content .part63 h3 { margin:0 0 6px; font:660 17px/1.2 var(--font-ui); color:var(--ink); }
+.hole-body #sheet #content .part63 p { margin:0 0 8px; font:480 15px/1.4 var(--font-ui); color:var(--ink2); }
+
+/* Score only: the Caddie, then one row of scores. */
+#box.essentials44 #roundTools .score63 { width:auto; margin:-4px -10px 4px; border-bottom:1px solid var(--line); background:var(--ground); }
+#box.essentials44:has(#scoreDock:not([hidden])) #roundTools:has(.score63) { border-top:1.5px solid var(--violet); }
+#box:not(.essentials44) #roundTools:has(.score63) { display:none; }
+@media (max-height:430px) { #box.planOpen52:not(.desk) #stage { min-height:104px; } #box.planOpen52 #tray { max-height:56dvh; } }

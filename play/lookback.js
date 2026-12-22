@@ -1,16 +1,16 @@
 // Looking back: the list of rounds, one round's story, and the Stats pages.
-import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451260r1';
-import {roundFacts, statsFor, story, pointsStory, YARDSTICKS, PART_NAMES, PART_WORDS, approachBands, missingDropCount, puttNote} from './facts.js?v=ux-r451260r1';
-import {skillEstimate} from './play-like.js?v=ux-r451260r1';
-import {findShots, puttMakes, puttTable, shotTable, clubName} from './gain-zone.js?v=ux-r451260r1';
-import {headlineFor, roundChecks} from './story-facts.js?v=ux-r451260r1';
-import {roundProgress} from './rounds-book.js?v=ux-r451260r1';
+import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451268r1';
+import {roundFacts, statsFor, story, pointsStory, YARDSTICKS, PART_NAMES, PART_WORDS, approachBands, missingDropCount, puttNote} from './facts.js?v=ux-r451268r1';
+import {skillEstimate} from './play-like.js?v=ux-r451268r1';
+import {findShots, puttMakes, puttTable, shotTable, clubName} from './gain-zone.js?v=ux-r451268r1';
+import {headlineFor, roundChecks} from './story-facts.js?v=ux-r451268r1';
+import {roundProgress} from './rounds-book.js?v=ux-r451268r1';
 
-import {honoursFor} from './honours.js?v=ux-r451260r1';
-import {drawScoreTrend} from './score-trend.js?v=ux-r451260r1';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451260r1';
+import {honoursFor} from './honours.js?v=ux-r451268r1';
+import {drawScoreTrend} from './score-trend.js?v=ux-r451268r1';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451268r1';
 
-import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451260r1';
+import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451268r1';
 const PARTS = ['driving', 'approach', 'short', 'putting'];
 const kindText = e => (e.source === 'course' ? '' : 'Practice · ') + roundModeLabel(e.state);
 const metaLine = (e, hcp = null) => dayText(e.finishedAt || e.startedAt) + ' · ' + teeText(e.state) + ' · ' + kindText(e) + (hcp !== null ? ' · handicap ' + handicapText(hcp) : '');

@@ -1,4 +1,4 @@
-import course from './maps/hole-2-shared-course.js?v=ux-r451260r1';
+import course from './maps/hole-2-shared-course.js?v=ux-r451268r1';
 
 const METRES_PER_DEGREE = 111195;
 export const MAX_AGE_MS = 15000;
@@ -53,6 +53,45 @@ export function positionOnHole(number, latitude, longitude) {
   return {x: .5 + (across - mid) / hole.widthM, y: (top - along) / hole.heightM};
 }
 
+// 45.12.61. Has the golfer stopped, or is he still walking to his ball? GPS wanders a little while the phone lies still, so
+// his pace is read from the last few seconds, older half against newer half, over a longer time when the signal is rougher.
+// Once he has stopped, a few steps around the ball change nothing: he has to walk off before the bar says "Walk" again.
+export function createStopWatch({now = Date.now} = {}) {
+  const GAP_MS = 20000, SILENT_MS = 7000, STOPPED = .4, WALKING = .6;
+  let trail = [], anchor = null, stopped = false;
+  const metres = (a, b) => Math.hypot((a.lat - b.lat) * METRES_PER_DEGREE,
+    (a.lon - b.lon) * METRES_PER_DEGREE * Math.cos(a.lat * Math.PI / 180));
+  const middle = fixes => ['lat', 'lon', 'time'].reduce((at, key) =>
+    ({...at, [key]: fixes.reduce((sum, fix) => sum + fix[key], 0) / fixes.length}), {});
+  function restart() { trail = []; anchor = null; stopped = false; }
+  // Metres a second, or null until there are enough seconds to tell.
+  function pace() {
+    const last = trail.at(-1), span = Math.max(4000, Math.min(8000, last.accuracy * 800));
+    if (last.time - trail[0].time < span) return null;
+    const half = Math.floor(trail.length / 2), older = middle(trail.slice(0, half)), newer = middle(trail.slice(half));
+    return metres(older, newer) / (newer.time - older.time) * 1000;
+  }
+  function add(fix) {
+    const last = trail.at(-1);
+    if (!Number.isFinite(fix?.lat) || !Number.isFinite(fix.lon) || !(fix.accuracy > 0) || !(fix.time > (last?.time || 0))) return;
+    if (last && fix.time - last.time > GAP_MS) trail = [];
+    trail.push(fix);
+    const span = Math.max(4000, Math.min(8000, fix.accuracy * 800));
+    while (trail.length > 2 && fix.time - trail[1].time >= span) trail.shift();
+    const speed = pace(), away = anchor ? metres(anchor, fix) : Infinity;
+    if (stopped) stopped = away <= Math.max(6, fix.accuracy * 1.5);
+    else {
+      // The phone's own speed, where it gives one, answers sooner. It never overrules a pace that says he is walking.
+      const reads = Number.isFinite(fix.speed) && Number.isFinite(last?.speed);
+      stopped = reads && fix.speed <= .3 && last.speed <= .3 ? !(speed >= WALKING) : speed !== null && speed < STOPPED && !(fix.speed >= .8);
+      if (stopped) anchor = fix;
+    }
+  }
+  // Some phones send nothing at all while they lie still.
+  const still = () => stopped || !!trail.length && now() - trail.at(-1).time >= SILENT_MS;
+  return {add, still, restart};
+}
+
 // The line of play: tee, the mapped fairway points, then the green.
 export function playLine(hole) {
   const mids = (hole.steps || []).slice(1, -1).filter(s => Number.isFinite(s.x) && Number.isFinite(s.y));
@@ -99,6 +138,7 @@ export function createGolfLocation({onUpdate = () => {}, geolocation, now = Date
     const next = {
       status, point, accuracy: Number.isFinite(sample?.accuracy) ? sample.accuracy : null,
       timestamp: sample?.time ?? null, watching, label: labels[status],
+      speed: Number.isFinite(sample?.speed) ? sample.speed : null,
       lat: Number.isFinite(sample?.lat) ? sample.lat : null, lon: Number.isFinite(sample?.lon) ? sample.lon : null
     };
     if (status === 'ready') next.label += ' · ±' + Math.ceil(next.accuracy) + ' m';
@@ -163,7 +203,7 @@ export function createGolfLocation({onUpdate = () => {}, geolocation, now = Date
         lastSeen = time;
         cancelTimer();
         fix = {lat:position.coords?.latitude, lon:position.coords?.longitude,
-          accuracy:position.coords?.accuracy, time};
+          accuracy:position.coords?.accuracy, speed:position.coords?.speed, time};
         refresh();
         if (attempt === generation && watching && fix && now() - time < MAX_AGE_MS) {
           timer = setTimer(() => { if (attempt === generation) refresh(); }, Math.max(1, time + MAX_AGE_MS - now()));

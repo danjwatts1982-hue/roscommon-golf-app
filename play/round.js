@@ -1,11 +1,11 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451260r1';
+import {deviceStorage} from './device-storage.js?v=ux-r451268r1';
 // Private prototype rounds are stored independently of the course guide's scorecard.
-import {HOLE_NUMBERS, FIRST_HOLE, isPilotHole} from './course.js?v=ux-r451260r1';
-import {normalizeWeather, bearingDeg} from './wind.js?v=ux-r451260r1';
-import {onGreen, recordedPuttStart} from './map.js?v=ux-r451260r1';
-import {restoreCard, snapshotHandicap} from './round-card.js?v=ux-r451260r1';
-import {TEE_COLORS} from './tee-cards.js?v=ux-r451260r1';
-export {roundCardHole} from './round-card.js?v=ux-r451260r1';
+import {HOLE_NUMBERS, FIRST_HOLE, isPilotHole} from './course.js?v=ux-r451268r1';
+import {normalizeWeather, bearingDeg} from './wind.js?v=ux-r451268r1';
+import {onGreen, recordedPuttStart} from './map.js?v=ux-r451268r1';
+import {restoreCard, snapshotHandicap} from './round-card.js?v=ux-r451268r1';
+import {TEE_COLORS} from './tee-cards.js?v=ux-r451268r1';
+export {roundCardHole} from './round-card.js?v=ux-r451268r1';
 const LIES = new Set(['tee', 'fairway', 'rough', 'sand', 'recovery', 'fringe', 'green', 'water', 'unknown']);
 const DEFAULT_STORAGE_KEY = 'roscommon.shot-tracking.prototype.v1';
 const FIRST_PUTT = 'first-putt';

@@ -1,8 +1,8 @@
 /* Roscommon Play Shell · Unified Stylesheet (Release 45.12.47 — Slice 1: Night default, Daylight, Violet, Hanken Grotesk) */
-@font-face{font-family:"Hanken Grotesk";src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Body;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Fraunces;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Figures;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451268r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Body;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451268r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Fraunces;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451268r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Figures;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451268r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 /* === ../tokens.css === */
 /* Roscommon design tokens: one place for what both sites share. Loaded before every other stylesheet.
    Slice 1 (Release 45.12.47): Night (default), Daylight, and Sun themes with Hanken Grotesk typography.
@@ -388,7 +388,7 @@
 .ss-notice .ss-suggest{background:var(--raised);border-color:var(--edge);flex:1;justify-content:flex-start;font-size:14px;min-height:48px}
 .ss-suggest svg:last-child{margin-left:auto;width:15px}
 .ss-notice .ss-done{min-height:48px;font-size:14px}
-.ss-sr{position:absolute!important;width:1px;height:1px;padding:0;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
+.ss-sr{position:absolute!important;top:0;left:0;width:1px;height:1px;padding:0;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
 @media(max-width:650px){
   .ss-dialog{margin:auto auto 0;width:100%;max-width:100%;max-height:calc(93dvh - env(safe-area-inset-top));border-radius:22px 22px 0 0;border-bottom:0}
   .ss-grip{display:block;align-self:center;width:35px;height:4px;border-radius:8px;margin-top:9px;background:var(--line);flex-shrink:0}
@@ -3174,15 +3174,15 @@ body[data-skin=light] .hud-wind { display:none!important; }
    press feedback and the tee disc. The rules for the tee disc are the only ones that set a size. */
 
 /* Older family names pointed at Hanken Grotesk so legacy rules and canvas calls never fetch retired font files. */
-@font-face { font-family:"DM Sans"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
-@font-face { font-family:DM; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
-@font-face { font-family:DM; font-weight:600; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
-@font-face { font-family:DM; font-weight:700; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
-@font-face { font-family:Instrument; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
-@font-face { font-family:Instrument; font-weight:401 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
-@font-face { font-family:"Instrument Serif"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
-@font-face { font-family:"Gelasio"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
-@font-face { font-family:"Atkinson Hyperlegible Next"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
+@font-face { font-family:"DM Sans"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451268r1) format("woff2"); }
+@font-face { font-family:DM; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451268r1) format("woff2"); }
+@font-face { font-family:DM; font-weight:600; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451268r1) format("woff2"); }
+@font-face { font-family:DM; font-weight:700; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451268r1) format("woff2"); }
+@font-face { font-family:Instrument; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451268r1) format("woff2"); }
+@font-face { font-family:Instrument; font-weight:401 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451268r1) format("woff2"); }
+@font-face { font-family:"Instrument Serif"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451268r1) format("woff2"); }
+@font-face { font-family:"Gelasio"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451268r1) format("woff2"); }
+@font-face { font-family:"Atkinson Hyperlegible Next"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451268r1) format("woff2"); }
 
 :root { --rg-focus:var(--ink); --rg-focus-gap:var(--raised); }
 html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
@@ -12041,7 +12041,8 @@ body[data-route=play] { --bar-h:104px; --dock-pad-top:10px; --dock-pad-bottom:14
 #app #playPage[data-qs] #roundBar { gap:10px; padding-left:12px; padding-right:12px; }
 #app #playPage[data-qs] #roundBar .bar-item { flex:1 1 0; flex-direction:row; gap:10px; min-height:64px; border:2px solid var(--edge); border-radius:14px; font:700 18px/1.2 var(--font-ui); }
 #app #playPage .qs-panel { display:flex; flex-direction:column; gap:10px; box-sizing:border-box; margin:0; padding:12px 12px 14px; background:var(--paper); color:var(--ink); border:0; border-top:2px solid var(--ink); border-radius:0; box-shadow:none; }
-#app #playPage .qs-panel .qs-title { margin:0; font:700 20px/1.25 var(--font-ui); color:var(--ink); }
+#app #playPage .qs-panel .qs-heading {display:flex;align-items:center;gap:2px 9px;min-width:0;flex-wrap:wrap}
+#app #playPage .qs-panel .qs-shots-meta {text-align:left;max-width:none;line-height:1.15}
 #app #playPage .qs-panel .qs-tiles { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:clamp(4px,calc(6vw - 15px),8px); }
 #app #playPage .qs-panel .qs-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; box-sizing:border-box; min-width:0; min-height:84px; margin:0; padding:4px;
   background:var(--raised); color:var(--ink); border:2px solid var(--edge); border-radius:14px; box-shadow:none; font:700 36px/1 var(--font-ui); }
@@ -12591,17 +12592,13 @@ html[data-look="sun"] #app :is(.ch-cta, .rs2-start) { border:2px solid var(--ink
 .pd-actions .btn {flex:1;min-height:50px;padding-inline:5px}
 .pd-club {text-align:center;margin:12px 0}
 
-/* Completed live card. Keep the score with its review action on either nine. */
+/* Completed live card. The score stays above the table on either nine. */
 #glance .sheet-layer[data-sheet=card] .cp-play-dock.cp-ready {
   grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
   row-gap:6px; padding-top:7px;
 }
-#glance .sheet-layer[data-sheet=card] .cp-summary {
-  grid-column:1/-1; margin:0; color:var(--ink); text-align:center;
-  font:600 1rem/1.3 var(--font-ui); text-wrap:balance;
-}
 #glance .sheet-layer.as-page[data-sheet=card]:has(.cp-ready) .sheet {
-  scroll-padding-bottom:calc(140px + env(safe-area-inset-bottom,0px));
+  scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));
 }
 #glance .sheet-layer[data-sheet=card] .cp-ready .btn,
 #glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-ready) .cp-foot .btn {
@@ -12671,7 +12668,7 @@ html[data-look="sun"] #app :is(.ch-cta, .rs2-start) { border:2px solid var(--ink
   position:sticky; top:var(--cp-head-height,0); z-index:2; background:var(--paper);
 }
 #glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-ready) button.cp-row {
-  min-height:var(--cp-row-height,48px);
+  min-height:var(--cp-row-height,44px);
 }
 #app .sty-saved-hole:has(.sty-highlight-replay){position:relative}
 #app .sty-saved-hole .sty-highlight-replay{position:absolute;inset:0;border-radius:inherit;width:100%;height:100%;background:transparent;border:0;text-align:left;padding:0}
@@ -13123,7 +13120,7 @@ html[data-look="sun"] #app :is(.ch-cta, .rs2-start) { border:2px solid var(--ink
 .qs-panel .qs-tile[aria-pressed=true]:not(.qs-other)::after{content:'✓';position:absolute;top:3px;right:4px;font:900 12px/1 var(--font-ui);color:#e4c780}
 .qs-panel .qs-save{display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.15;gap:2px;height:58px;min-height:58px;padding:2px 6px}
 .qs-panel .qs-save small{font-size:14px;line-height:1.15;font-weight:650;color:inherit}
-.qs-panel .qs-save:disabled,#app #playPage .qs-panel .qs-save:disabled{background:var(--cream,transparent);color:var(--ink);box-shadow:none;border:1px solid var(--grey,#74867d);opacity:1;font-size:15px;font-weight:650}
+.qs-panel .qs-save:disabled,#app #playPage .qs-panel .qs-save:disabled{background:transparent;color:var(--ink2);box-shadow:none;border:0;opacity:1;font-size:16px;font-weight:550;cursor:default}
 .qs-panel .qs-undo{display:flex;justify-content:center;align-items:center;font:700 14px/1.1 var(--font-ui);min-height:44px;border-radius:10px;padding:4px 8px;letter-spacing:-.25px;color:var(--ink);background:var(--cream,transparent);border:1px solid var(--grey,#74867d)}
 .qs-panel .qs-undo:focus-visible,.qs-panel .qs-save:focus-visible,.qs-panel .qs-tile:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 

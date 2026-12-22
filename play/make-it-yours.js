@@ -7,8 +7,8 @@
 // ctx.set(key, value) stores the choice (app.js: textSize and look as device keys through looks.js, the rest as prefs, off as
 // an absent key). Nothing is stored here. Each switch says On or Off in words; a row the phone cannot do is text,
 // "Not on this phone", not a switch.
-import {esc, icon} from './ui.js?v=ux-r451260r1';
-import {COMFORT_LEVELS, comfortName} from './comfort.js?v=ux-r451260r1';
+import {esc, icon} from './ui.js?v=ux-r451268r1';
+import {COMFORT_LEVELS, comfortName} from './comfort.js?v=ux-r451268r1';
 
 const SVG = body => '<svg class="ic miy-ic" viewBox="0 0 24 24" aria-hidden="true">' + body + '</svg>';
 const ICONS = {

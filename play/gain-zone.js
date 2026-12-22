@@ -2,16 +2,16 @@
 // overlaid with the golfer's own last 20 tracked tee shots.
 // 42.0.9: the area is called "Where shots gain strokes" on every screen (item 3), and its grid is valued by the tee planner's
 // own finish rule (item 2). Always hidden in Competition mode.
-import {esc, icon, one, ordinal, plural, yardsIn} from './ui.js?v=ux-r451260r1';
-import {HOLES, distanceYards, fairwayLine, lieAt, onGreen} from './map.js?v=ux-r451260r1';
-import {expected, holeFacts, roundFacts, handicapFor, planningBenchmark, YARDSTICKS} from './facts.js?v=ux-r451260r1';
-import {isClubHoleEligible, shotFinish, puttStartForDistance, roundCardHole} from './round.js?v=ux-r451260r1';
-import {DAY} from './map-palette.js?v=ux-r451260r1';
-import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451260r1';
-import {TEE_COLORS, teeName, holeInfo, defaultTeeForCard} from './tee-cards.js?v=ux-r451260r1';
-import {finishRule, boundaries} from './teeplan.js?v=ux-r451260r1';
-import {survey} from './elite-sample.js?v=ux-r451260r1';
-import {groundState, groundComplete, whenGroundComplete} from './wind.js?v=ux-r451260r1';
+import {esc, icon, one, ordinal, plural, yardsIn} from './ui.js?v=ux-r451268r1';
+import {HOLES, distanceYards, fairwayLine, lieAt, onGreen} from './map.js?v=ux-r451268r1';
+import {expected, holeFacts, roundFacts, handicapFor, planningBenchmark, YARDSTICKS} from './facts.js?v=ux-r451268r1';
+import {isClubHoleEligible, shotFinish, puttStartForDistance, roundCardHole} from './round.js?v=ux-r451268r1';
+import {DAY} from './map-palette.js?v=ux-r451268r1';
+import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451268r1';
+import {TEE_COLORS, teeName, holeInfo, defaultTeeForCard} from './tee-cards.js?v=ux-r451268r1';
+import {finishRule, boundaries} from './teeplan.js?v=ux-r451268r1';
+import {survey} from './elite-sample.js?v=ux-r451268r1';
+import {groundState, groundComplete, whenGroundComplete} from './wind.js?v=ux-r451268r1';
 
 export const MIN_GAIN_ZONE_SHOTS = 10;
 // 42.0.9 (item 3): the area's one name, on the Stats page and the hole screen.

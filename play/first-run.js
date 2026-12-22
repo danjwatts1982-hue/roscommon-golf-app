@@ -13,13 +13,13 @@
 // 42.0.1 (review 03, fix 5): Ready to play offers Casual round | Competition, as Home's start card does, and "Tee off on the
 // 1st" starts the round in the mode chosen. The choice is drawn only when the app can honour it (ctx.setRoundType).
 // ctx.askLocation / ctx.location are not used: no round exists yet, so the browser is asked directly here.
-import {readLook, setLook} from './looks.js?v=ux-r451260r1';
-import {comfortChoicesHtml, COMFORT_LEVELS} from './comfort.js?v=ux-r451260r1';
-import {esc, icon, ordinal, sheetOpen, openSheet} from './ui.js?v=ux-r451260r1';
-import {defaultTeeForCard, holeInfo, scoringCard, teeChoices, teeName, teeOffCardNote, TEE_COLORS} from './tee-cards.js?v=ux-r451260r1';
-import {holeWord, teeReference} from './course.js?v=ux-r451260r1';
-import {formatIndex, validIndex} from './whs.js?v=ux-r451260r1';
-import {handicapText} from './round-card.js?v=ux-r451260r1';
+import {readLook, setLook} from './looks.js?v=ux-r451268r1';
+import {comfortChoicesHtml, COMFORT_LEVELS} from './comfort.js?v=ux-r451268r1';
+import {esc, icon, ordinal, sheetOpen, openSheet} from './ui.js?v=ux-r451268r1';
+import {defaultTeeForCard, holeInfo, scoringCard, teeChoices, teeName, teeOffCardNote, TEE_COLORS} from './tee-cards.js?v=ux-r451268r1';
+import {holeWord, teeReference} from './course.js?v=ux-r451268r1';
+import {formatIndex, validIndex} from './whs.js?v=ux-r451268r1';
+import {handicapText} from './round-card.js?v=ux-r451268r1';
 
 export const FIRST_RUN_STEPS = ['ready'];
 // One-shot, per tab (sessionStorage), device level: {v:1, player, step, level, tee, askName, gps}
