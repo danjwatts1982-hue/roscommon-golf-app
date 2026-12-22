@@ -1,11 +1,11 @@
-import {readLook, setLook} from './looks.js?v=ux-r451260r1';
-import {offlinePill, watchOffline} from './first-run.js?v=ux-r451260r1';
+import {readLook, setLook} from './looks.js?v=ux-r451268r1';
+import {offlinePill, watchOffline} from './first-run.js?v=ux-r451268r1';
 // Unified Ready to play setup screen (Release 45.12.47 — Competition Design Review 01).
-import {teeReference} from './course.js?v=ux-r451260r1';
-import {esc, icon, ordinal} from './ui.js?v=ux-r451260r1';
-import {defaultCardForTee, scoringCard, teeName, teeOffCardNote} from './tee-cards.js?v=ux-r451260r1';
-import {formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451260r1';
-import {handicapText} from './round-card.js?v=ux-r451260r1';
+import {teeReference} from './course.js?v=ux-r451268r1';
+import {esc, icon, ordinal} from './ui.js?v=ux-r451268r1';
+import {defaultCardForTee, scoringCard, teeName, teeOffCardNote} from './tee-cards.js?v=ux-r451268r1';
+import {formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451268r1';
+import {handicapText} from './round-card.js?v=ux-r451268r1';
 
 let settingsExpanded = false;
 

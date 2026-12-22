@@ -3,7 +3,7 @@
   if (!('serviceWorker' in navigator) || !window.isSecureContext ||
       new URLSearchParams(location.search).get('walk') === '1') return;
   const root = new URL('./', document.currentScript.src);
-  const build = 'ux-r451260r1';
+  const build = 'ux-r451268r1';
   const sw = navigator.serviceWorker;
   const scripts = ['sw.js','play/sw.js'];
   let full = false;

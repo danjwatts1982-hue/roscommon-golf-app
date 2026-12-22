@@ -601,8 +601,6 @@
 #glance .sheet-layer[data-sheet=saved-card] .saved-scroll .sc-tg-btn {min-height:44px}
 #glance .sheet-layer[data-sheet=saved-card] .saved-scroll .sc-tg-card {overflow-x:auto}
 #glance .saved-scroll .cp-row .gm:not(.gm-par){width:1.6em;height:1.6em}
-#glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-comp-foot) .cp-head {margin-bottom:6px;padding-block:6px 1px}
-#glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-comp-foot) .sc-hero {padding-block:5px;margin-bottom:6px}
 #glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-comp-foot) .cp-controls-row {margin-block:4px 6px}
 #glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-comp-foot) .cp-sum-row {min-height:43px}
 @media (max-width:375px) {
@@ -615,10 +613,10 @@
 #glance .sheet-layer[data-sheet=saved-card] .sc-tg-table thead th:first-child {width:42px;padding-left:4px;}
 #glance .sheet-layer[data-sheet=saved-card] .sc-tg-tot {width:32px}
 #glance .sheet-layer[data-sheet=saved-card] .sc-tg-score .gm {min-width:22px;width:22px;height:24px}
-/* Do not offset the completed card's headings inside a clipped table. */
-#glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-comp-foot):has(.cp-ready) .cp-table { overflow:clip; }
-#glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-comp-foot):has(.cp-ready) .cp-colhead {top:var(--cp-head-height,0);background:var(--raised);}
-#glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-comp-foot):has(.cp-ready) .cp-comp-foot {row-gap:14px;}
+/* The sheet, not the table, owns the scroll position for both completed cards. */
+#glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-ready) .cp-table { overflow:clip; }
+#glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-ready) .cp-colhead { background:var(--raised); }
+#glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-ready) .cp-foot { padding-top:8px; }
 
 /* 45.12.58. A saved round on one page: tap a hole to replay it, one line of counts, then quiet rows. */
 #app #pageRoot .r58-holes h2 { margin:8px 0 6px; font:650 20px/1.2 var(--font-ui); letter-spacing:-.018em; color:var(--ink); }

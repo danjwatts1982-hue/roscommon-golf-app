@@ -3,16 +3,16 @@
 // The rules, in our words: know your pattern; aim the pattern, not the ball; the middle of the safe strip;
 // the centre or the fat side of a green, the pin only when the pattern round it is safe; full swing, safe target;
 // lay up when it scores better.
-import {HOLES, distanceYards, greenEdgesOnLine, lieAt, onGreen} from './map.js?v=ux-r451260r1';
-import {playLine} from './golf-location.js?v=ux-r451260r1';
-import {expected, holeFacts} from './facts.js?v=ux-r451260r1';
-import {createRound, holeAudit, scoreAfterPuttEdit} from './round.js?v=ux-r451260r1';
-import {playsLike, crosswind, groundState} from './wind.js?v=ux-r451260r1';
-import {boundaries, offset, bearingOf, YD, Z80, plannedTotalYd, hazardOnRoll, missSet, finishRule, PLAN_MODEL, distanceBasis, TIE_MARGIN, STRATEGY_MARGIN, teeShotAt, tenths, classify, courseChoice, courseReason} from './teeplan.js?v=ux-r451260r1';
-import {decadeFromPlan} from './decade-tee.js?v=ux-r451260r1';
+import {HOLES, distanceYards, greenEdgesOnLine, lieAt, onGreen} from './map.js?v=ux-r451268r1';
+import {playLine} from './golf-location.js?v=ux-r451268r1';
+import {expected, holeFacts} from './facts.js?v=ux-r451268r1';
+import {createRound, holeAudit, scoreAfterPuttEdit} from './round.js?v=ux-r451268r1';
+import {playsLike, crosswind, groundState} from './wind.js?v=ux-r451268r1';
+import {boundaries, offset, bearingOf, YD, Z80, plannedTotalYd, hazardOnRoll, missSet, finishRule, PLAN_MODEL, distanceBasis, TIE_MARGIN, STRATEGY_MARGIN, teeShotAt, tenths, classify, courseChoice, courseReason} from './teeplan.js?v=ux-r451268r1';
+import {decadeFromPlan} from './decade-tee.js?v=ux-r451268r1';
 
-import {reviewedCrowns, flightRise, firstCanopyContact, approachBlocked} from './tree-clearance.js?v=ux-r451260r1';
-import {clubWords, crosswindText, closeCallText, distanceBasisText} from './caddie-card.js?v=ux-r451260r1';
+import {reviewedCrowns, flightRise, firstCanopyContact, approachBlocked} from './tree-clearance.js?v=ux-r451268r1';
+import {clubWords, crosswindText, closeCallText, distanceBasisText} from './caddie-card.js?v=ux-r451268r1';
 
 const R80 = 1.794, TIE = TIE_MARGIN;
 // 42.0.7 (item 10): a shot is "between clubs" when it plays more than this many yards from the stock distance of both
@@ -557,13 +557,14 @@ export function chipOut({hole: number, from, pin = null, ref = PLAN_MODEL}) {
   const goal = pin || h.green, crowns = reviewedCrowns(h), b0 = bearingOf(h, from, goal), misses = missSet(number), all = misses.length / 2;
   const rule = finishRule(number, {goal, fromLie: 'recovery', fromYards: distanceYards(number, from, goal), crowns, ref});
   const low = to => firstCanopyContact(h, crowns, from, to, LOW_RISE);
-  const run = (bearing, m, step) => {
+  const run = (bearing, m, step, stops = null) => {
     const sa = Math.max(4, m * .16), sc = Math.max(3, m * .11);
     let total = 0, good = 0, n = 0;
     for (let i = 0; i < all; i += step, n++) {
       const stop = offset(h, from, bearing, Math.max(2, m + misses[2 * i] * sa), misses[2 * i + 1] * sc);
       const hit = low(stop) || hazardOnRoll(number, offset(h, from, bearing, m * .35, 0), stop), f = rule(stop, hit);
       total += f.strokes;
+      if (stops) stops.push({pos: hit?.point || stop, lie: f.kind, recovery: !!f.recovery, toGo: f.strokes});
       if (!f.recovery && ['fairway', 'rough', 'green'].includes(f.kind)) good++;
     }
     return {score: 1 + total / n, safe: good / n};
@@ -579,7 +580,11 @@ export function chipOut({hole: number, from, pin = null, ref = PLAN_MODEL}) {
   tries.sort((a, b) => a.score + (a.lie === 'fairway' ? 0 : STRATEGY_MARGIN) - b.score - (b.lie === 'fairway' ? 0 : STRATEGY_MARGIN));
   const best = tries.slice(0, 5).map(t => ({...t, ...run(t.bearing, t.m, 2)}))
     .sort((a, b) => a.score + (a.lie === 'fairway' ? 0 : STRATEGY_MARGIN) - b.score - (b.lie === 'fairway' ? 0 : STRATEGY_MARGIN))[0];
-  return {point: best.point, metres: best.m, yards: best.m / YD, leaves: distanceYards(number, best.point, goal), lie: best.lie, score: best.score, safe: best.safe, turn: best.turn};
+  // 45.12.63: the same shot's finishes, so the screen can show ten of them.
+  const stops = [];
+  run(best.bearing, best.m, 1, stops);
+  return {point: best.point, metres: best.m, yards: best.m / YD, leaves: distanceYards(number, best.point, goal), lie: best.lie, score: best.score, safe: best.safe, turn: best.turn,
+    stops, sa: Math.max(4, best.m * .16), sc: Math.max(3, best.m * .11)};
 }
 // How often this golfer is likely to hit the green, from the distance he has really played from. The pattern alone counts only
 // clean, full shots, so it promises too much. His own record from the same distance band counts, with an 18 handicap's rate
@@ -719,7 +724,12 @@ export function firstScreenEngine(ctx) {
     r.room = decadeFromPlan({holeNumber: number, from: at, plan: {main: r, others: [r]}, selectedClub: r.name, unit, rows: [r]});
     return r;
   }
-  return {answer, target};
+  // 45.12.63: where a set of balls would leave the golfer, by the finish rule every plan is scored with.
+  function finishes(from, points, lie = 'fairway') {
+    const rule = finishRule(number, {goal, fromLie: lie === 'tee' ? 'tee' : 'fairway', fromYards: distanceYards(number, from, goal), lines: boundaries(number), crowns: reviewedCrowns(h), ref});
+    return points.map(p => { const f = rule(p); return {lie: f.kind, recovery: !!f.recovery, toGo: f.strokes}; });
+  }
+  return {answer, target, finishes};
 }
 
 // 44.1 (item 1): the app's own functions behind the new screen's lies, hole facts and past rounds (window.roscommonFirst.lib),

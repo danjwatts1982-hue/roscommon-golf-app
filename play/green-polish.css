@@ -37,7 +37,7 @@
   max-width:100%;
   box-sizing:border-box;
   height:auto;
-  max-height:min(54dvh, 430px);
+  max-height:calc(100% - max(24px,env(safe-area-inset-top,0px)));
   border-top:1.5px solid color-mix(in srgb, var(--gold) 45%, var(--edge));
   box-shadow:0 -12px 32px rgba(0, 0, 0, .52);
 }
@@ -46,31 +46,6 @@
   display:flex;
   flex-direction:column;
   gap:10px;
-}
-#glance .sheet-layer.pt-strip-sheet .pt-head-more {
-  display:inline-flex;
-  align-items:center;
-  gap:3px;
-  min-height:34px;
-  padding:0 10px;
-  border-radius:999px;
-  border:1px solid var(--edge);
-  background:var(--raised);
-  color:var(--ink2);
-  font:600 13px/1 var(--font-ui);
-  white-space:nowrap;
-  cursor:pointer;
-}
-#glance .sheet-layer.pt-strip-sheet .pt-head-more[aria-expanded="true"] {
-  border-color:var(--gold);
-  color:var(--ink);
-}
-#glance .sheet-layer.pt-strip-sheet .pt-more-chev {
-  display:inline-block;
-  transition:transform .16s ease;
-}
-#glance .sheet-layer.pt-strip-sheet .pt-head-more[aria-expanded="true"] .pt-more-chev {
-  transform:rotate(180deg);
 }
 #glance .sheet-layer.pt-strip-sheet .pt-more-tray {
   display:grid;
@@ -106,21 +81,6 @@
   display:flex;
   align-items:center;
   gap:10px;
-}
-#glance .sheet-layer.pt-strip-sheet .pt-live-score {
-  flex:none;
-  padding:6px 10px;
-  border-radius:10px;
-  background:var(--raised);
-  border:1px solid var(--line);
-  color:var(--ink);
-  font:650 13.5px/1.15 var(--font-ui);
-  white-space:nowrap;
-}
-#glance .sheet-layer.pt-strip-sheet .pt-live-score[hidden] { display:none; }
-#glance .sheet-layer.pt-strip-sheet .pt-save-row .btn-main {
-  flex:1 1 auto;
-  min-height:48px;
 }
 #glance .sheet-layer.pt-sheet .pg-scroll { padding-bottom:8px; }
 #glance .sheet-layer.pt-sheet :is(.fx-putt,.fx-four,.fx-pickup) { border-color:var(--line); }
@@ -231,82 +191,150 @@
 }
 
 
-#glance .sheet-layer.pt-strip-sheet .pt-save-row .btn-main{min-height:54px;flex-direction:column;gap:1px;line-height:1.15;padding:6px;font-size:16.5px}
-#glance .sheet-layer.pt-strip-sheet .pt-save-row .btn-main small{display:block;font:600 13.5px/1.1 var(--font-ui);color:inherit}
-#glance .sheet-layer.pt-strip-sheet .pt-live-score{white-space:normal;max-width:34%;padding:5px 6px}
-
-/* 45.12.59. One tap for each putt: the ruler holds this putt's length, the answers say where it finished. */
+/* One count row in all entry points. The changing hint and the lengths link
+   share their height so a correction stays under the golfer's thumb. */
+#glance .sheet-layer :is(.pc,.pt-summary) {
+  --pc-accent:#98e3be;
+  --pc-border:#53685b;
+  --pc-on:#134a37;
+  --pc-selected:#f9f7ee;
+  --pc-tick:var(--gold);
+  --pc-tick-ink:#10291d;
+  --pc-gap:8px;
+  --pc-height:74px;
+  --pc-detail:58px;
+  font-family:var(--font-ui); color:var(--ink); min-width:0;
+}
+#glance:is([data-look=daylight],[data-look=sun]) .sheet-layer :is(.pc,.pt-summary) {
+  --pc-accent:#14563f; --pc-on:var(--ink); --pc-selected:#fff;
+  --pc-border:var(--edge); --pc-tick:var(--gold); --pc-tick-ink:#10291d;
+}
+#glance .sheet-layer :is(.pc,.pt-summary) button {
+  appearance:none; padding:0; margin:0; cursor:pointer; touch-action:manipulation;
+  display:flex; align-items:center; justify-content:center;
+  text-indent:0; min-height:46px; color:inherit; border:0; background:none;
+  font-family:var(--font-ui); box-shadow:none; border-radius:12px;
+}
+#glance .sheet-layer :is(.pc,.pt-summary) button:focus-visible {outline:3px solid var(--blue);outline-offset:3px}
+#glance .sheet-layer .pc-label {margin:6px 0 16px; font:780 27px/1.12 var(--font-ui); letter-spacing:-.03em; color:var(--ink)}
+#glance .sheet-layer .pc-label small {font-size:15px; font-weight:550; color:var(--ink2); letter-spacing:0}
+#glance .sheet-layer .pc-numbers {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--pc-gap)}
+#glance .sheet-layer .pc .pc-number {
+  position:relative; border:1.5px solid var(--pc-border); background:var(--raised); border-radius:15px;
+  min-height:var(--pc-height); min-width:0; font:780 32px/1 var(--font-ui);
+  letter-spacing:-.025em; font-variant-numeric:tabular-nums; overflow:visible;
+}
+#glance .sheet-layer .pc .pc-number:last-child {font-size:27px}
+#glance .sheet-layer .pc .pc-number[aria-pressed=true] {
+  border-color:var(--pc-tick); box-shadow:inset 0 0 0 1px var(--pc-tick);
+  background:var(--pc-on); color:var(--pc-selected);
+}
+#glance .sheet-layer .pc-tick {width:20px; height:20px; position:absolute; top:-5px; right:-4px; fill:var(--pc-tick); color:var(--pc-tick-ink); pointer-events:none}
+/* Keep the original count and Save rows anchored. The +/- actions share
+   the heading row, including when a golfer corrects four putts to three. */
+#glance .sheet-layer .pc:has(.pc-adjust) .pc-label {display:none}
+#glance .sheet-layer .pc .pc-adjust {
+  display:flex; align-items:center; justify-content:flex-end; gap:9px; margin:6px 0 10px;
+}
+#glance .sheet-layer .pc .pc-adjust strong {margin-right:auto; font:780 23px/1.12 var(--font-ui); letter-spacing:-.03em}
+#glance .sheet-layer .pc .pc-adjust button {min-width:58px; min-height:46px; background:var(--raised); border:1px solid var(--pc-border); padding:0}
+#glance .sheet-layer .pc .pc-adjust button:disabled {opacity:.5}
+#glance .sheet-layer .pc .pc-adjust .ic {width:22px; height:22px}
+#glance .sheet-layer .pc .pc-adjust output.pf-hide {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden}
+#glance .sheet-layer .pc.pc-card .pc-adjust strong {font-size:20px}
+@media (max-width:355px),(max-height:700px) {
+  #glance .sheet-layer .pc .pc-adjust {gap:7px}
+  #glance .sheet-layer .pc .pc-adjust button {min-width:54px; min-height:44px}
+  #glance .sheet-layer .pc .pc-adjust strong {font-size:20px}
+}
+#glance .sheet-layer .pc-help {min-height:var(--pc-detail);display:flex;align-items:center;justify-content:center;margin:0;font:550 15px/1.2 var(--font-ui);color:var(--ink2);text-align:center}
+#glance .sheet-layer .pc button.pc-lengths {
+  width:100%; min-height:var(--pc-detail); padding-inline:3px; justify-content:space-between;
+  gap:5px; font:680 17px/1.15 var(--font-ui); text-align:left;
+}
+#glance .sheet-layer .pc-lengths :is(span,small) {display:inline-flex;align-items:center;gap:8px}
+#glance .sheet-layer .pc-lengths small {gap:3px;color:var(--ink2);font:560 15px/1.15 var(--font-ui);text-align:right}
+#glance .sheet-layer .pc-lengths .ic {width:21px;height:21px;flex:none;color:var(--pc-accent)}
+#glance .sheet-layer .pc-lengths small .ic {width:17px}
+#glance .sheet-layer .pc-card {--pc-height:60px;--pc-detail:48px;margin-top:12px}
+#glance .sheet-layer .pc-card .pc-label {font-size:21px;margin:6px 0 13px}
+#glance .sheet-layer .pc-card .pc-number {font-size:27px}
+#glance .sheet-layer .pc-pickup {display:flex;justify-content:flex-end}
+#glance .sheet-layer .pc-pickup .fx-pickup {min-height:44px;height:44px;padding-inline:16px}
+#glance .sheet-layer .pc-keep {min-height:44px}
+#glance .sheet-layer [data-pc][hidden],#glance .sheet-layer .pg-scoring[hidden] {display:none!important}
+#glance .sheet-layer.pt-strip-sheet .pt-strip-body {gap:0; padding:8px 18px 0}
+#glance .sheet-layer.pt-strip-sheet .pt-summary {display:flex; align-items:center; gap:9px;min-height:48px;flex:none}
+#glance .sheet-layer.pt-strip-sheet .pt-summary .ic {flex:none;width:20px;height:20px;color:var(--pc-accent)}
+#glance .sheet-layer.pt-strip-sheet .pt-summary .pt-edit {margin-left:auto;gap:6px;color:var(--pc-accent);font:680 16px/1.1 var(--font-ui);white-space:nowrap;flex:none}
+#glance .sheet-layer.pt-strip-sheet .pt-summary .pt-edit .ic {width:17px;height:17px}
+#glance .sheet-layer.pt-strip-sheet .pt-summary .pt-map-size {color:var(--pc-accent);min-width:45px;padding:0 8px;gap:6px;font:680 16px/1.15 var(--font-ui);background:var(--raised);border:1px solid var(--edge)}
+#glance .sheet-layer.pt-strip-sheet .pt-breakdown {display:flex;align-items:center;gap:7px;min-width:0;color:var(--ink2);font:650 16px/1.12 var(--font-ui)}
+#glance .sheet-layer.pt-strip-sheet .pt-more-tray {margin-block:5px 10px;flex:none}
+#glance .sheet-layer.pt-strip-sheet .pt-more-item {min-height:46px;font-size:15px}
+#glance .sheet-layer.pt-strip-sheet .pg-review:not([hidden]) {margin-bottom:12px}
+#glance .sheet-layer.pt-strip-sheet .pt-strip-footer {border:0; padding:0 18px max(16px,env(safe-area-inset-bottom,0px))}
+#glance .sheet-layer.pt-strip-sheet .pt-save-row .btn-main {
+  display:flex; flex-direction:row; align-items:center; justify-content:center;
+  gap:6px; font:710 18px/1.13 var(--font-ui); min-height:60px; padding:6px 18px; margin:0;
+}
+#glance .sheet-layer.pt-strip-sheet .pt-save-row .btn-main.pt-ready {justify-content:space-between;opacity:1}
+#glance .sheet-layer.pt-strip-sheet .pt-save-row .btn-main:disabled {opacity:1;color:var(--ink2)}
+#glance .sheet-layer:is(.pt-strip-sheet,.ge-quick) .pt-value {text-align:left;font-size:21px;font-weight:790;letter-spacing:-.025em}
+#glance .sheet-layer:is(.pt-strip-sheet,.ge-quick) .pt-value small {font:620 14px/1.08 var(--font-ui);display:block;letter-spacing:0}
+#glance .sheet-layer:is(.pt-strip-sheet,.ge-quick) .pt-next {display:inline-flex;align-items:center;gap:5px;font:670 17px/1.08 var(--font-ui);text-align:right}
+#glance .sheet-layer:is(.pt-strip-sheet,.ge-quick) .pt-next .ic {width:21px;height:21px;flex:none}
+#glance .sheet-layer.pt-strip-sheet .pf-end {margin:8px 0 15px}
+#glance .sheet-layer.pt-strip-sheet.pt-expanded :is(.pt-strip-footer,.pt-edit,.pg-scoring,.pf-end,.pt-more-tray) {display:none!important}
+#glance .sheet-layer.pt-strip-sheet.pt-expanded .pt-map-size {margin-left:auto}
+#glance .sheet-layer.pt-strip-sheet.pt-expanded .pt-strip-body {padding-bottom:max(9px,env(safe-area-inset-bottom,0px))}
 .pf-hide{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.pf[hidden],.pf [hidden]{display:none!important}
-.pf{display:grid;gap:8px;min-width:0;font-family:var(--font-ui);color:var(--ink)}
-.pf-top{display:flex;align-items:center;gap:10px;min-height:46px;min-width:0}
-.pf-now{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:11px}
-.pf-now>b{flex:none;font:760 29px/1 var(--font-ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em;min-width:78px}
-.pf-now>span{display:grid;gap:3px;min-width:0}
-.pf-now strong{font:680 16px/1.1 var(--font-ui)}
-.pf-now small{font:500 14px/1.2 var(--font-ui);color:var(--ink2)}
-.pf-trail{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;padding:1px}
-.pf-trail::-webkit-scrollbar{display:none}
-.pf-trail button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 11px 0 9px;border-radius:12px;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);font:680 15.5px/1 var(--font-ui);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
-.pf-trail button small{font:650 14px/1 var(--font-ui);color:var(--ink2)}
-.pf-trail button[aria-pressed=true]{background:#134c3a;border-color:#e4c780;color:#f5f2e8}
-.pf-trail button[aria-pressed=true] small{color:#e4c780}
-.pf-holed{flex:none;display:grid;place-items:center;width:26px;color:var(--ink2);--icon-accent:#e2574c}
-.pf-holed .ic{width:22px;height:22px}
-.pf-len{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:6px;align-items:stretch;height:52px}
-.pf-step{display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--ink);cursor:pointer;touch-action:manipulation}
-.pf-step .ic{width:22px;height:22px}
-.pf-step:disabled{opacity:.35}
-.pf-ruler{position:relative;min-width:0;border-radius:12px;background:var(--raised);overflow:hidden}
-.pf-ruler:after{content:'';position:absolute;left:50%;top:0;height:29px;width:3px;margin-left:-1.5px;border-radius:0 0 2px 2px;background:var(--gold);pointer-events:none}
-.pf-tape{--tick:20px;display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
-.pf-tape[aria-valuemax="99"]{--tick:12px}
-.pf-tape::-webkit-scrollbar{display:none}
-.pf-tape:before,.pf-tape:after{content:'';flex:0 0 calc(50% - var(--tick)/2)}
-.pf-tape i{flex:0 0 var(--tick);position:relative;scroll-snap-align:center;font-style:normal}
-.pf-tape i:before{content:'';position:absolute;left:50%;top:8px;width:2px;height:9px;margin-left:-1px;border-radius:1px;background:var(--ink2);opacity:.55}
-.pf-tape i[data-n]:before{height:15px;opacity:1}
-.pf-tape i[data-n]:after{content:attr(data-n);position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font:650 14px/1 var(--font-ui);font-variant-numeric:tabular-nums;color:var(--ink)}
-.pf-tape.is-blank+*{opacity:.4}
-.pf-tape:focus-visible{outline:2px solid var(--gold);outline-offset:-3px;border-radius:12px}
-.pf-q{margin:3px 0 0;font:680 17px/1.2 var(--font-ui);color:var(--ink)}
-.pf-ends{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px}
-.pf-pick{grid-column:span 5;min-height:56px;border-radius:13px;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);font:700 17.5px/1.1 var(--font-ui);cursor:pointer;touch-action:manipulation}
-.pf-pick.pf-leave{grid-column:span 2;min-height:52px;font-size:18.5px;font-variant-numeric:tabular-nums}
-.pf-pick small{margin-left:3px;font:600 14px/1 var(--font-ui);color:var(--ink2)}
-.pf-pick[aria-pressed=true]{background:#134c3a;border-color:#e4c780;color:#f5f2e8;box-shadow:inset 0 0 0 1px rgba(228,199,128,.25)}
-.pf-pick[aria-pressed=true] small{color:#e4c780}
-:root:is([data-look=daylight],[data-look=sun]) :is(.pf-pick,.pf-trail button)[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--page)}
-:root:is([data-look=daylight],[data-look=sun]) :is(.pf-pick,.pf-trail button)[aria-pressed=true] small{color:var(--page)}
-#glance .sheet-layer.pt-strip-sheet .pt-strip-body{padding-top:10px}
-#glance .sheet-layer.pt-strip-sheet .pt-head-more{flex:none;min-height:44px;font-size:14.5px;padding:0 13px;display:inline-flex;align-items:center;gap:5px}
-#glance .sheet-layer.pt-strip-sheet .pt-more-chev{display:grid}
-#glance .sheet-layer.pt-strip-sheet .pt-more-chev .ic{width:16px;height:16px}
-#glance .sheet-layer.pt-strip-sheet .pt-more-item{min-height:46px;font-size:14.5px}
-#glance .sheet-layer.pt-strip-sheet .pt-live-score{margin:0;padding:0;border:0;background:none;display:grid;gap:4px;min-width:74px;max-width:36%}
-#glance .sheet-layer.pt-strip-sheet .pt-live-score b{font:720 16px/1.15 var(--font-ui)}
-#glance .sheet-layer.pt-strip-sheet .pt-live-score small{font:500 14px/1.1 var(--font-ui);color:var(--ink2)}
 .pf-end{display:flex;align-items:center;gap:8px 12px;min-height:56px;padding:6px 4px 6px 16px;border-radius:13px;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);font:500 15px/1.25 var(--font-ui)}
 .pf-end[hidden]{display:none}
-.pf-end b{font:700 17.5px/1.2 var(--font-ui)}
+.pf-end b{font:700 17px/1.2 var(--font-ui)}
 .pf-end span{color:var(--ink2)}
 .pf-end .link{margin-left:auto;min-height:44px;padding:0 14px}
-.pf-step:disabled{background:none!important;border:0!important}
 .pf-links{display:flex!important;flex-wrap:wrap;gap:0 18px;justify-content:flex-start!important}
 .pf-links .link{min-height:46px}
-#glance .sheet-layer.pt-strip-sheet .pt-more-chev{transform:rotate(90deg)}
-#glance .sheet-layer.pt-strip-sheet .pt-head-more[aria-expanded="true"] .pt-more-chev{transform:rotate(-90deg)}
-/* A saved hole: the green stays in view while the putts are answered, and grows when the ball or pin is being moved. */
-.ge-first:not(.ge-quick):not(.ge-moving) .ge-map{height:clamp(130px,calc(100dvh - var(--hud-h,108px) - var(--bar-h,68px) - 500px),400px)}
-.ge-first .pf{padding:6px 0 4px}
-.pf-ok{flex:none;min-width:52px;height:44px;border-radius:22px;font:680 15px/1 var(--font-ui);border:1.5px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
-:root:is([data-look=daylight],[data-look=sun]) .pf-ok{border-color:var(--ink);color:var(--ink)}
-.fx-flow{margin-top:14px}
-.fx-flow>.link,.fx-lengths{display:flex!important;align-items:center;width:max-content;min-height:46px;margin:4px 0 0!important;padding-inline:0!important}
-@media(max-height:720px){.pf{gap:6px}.pf-len{height:48px}.pf-pick{min-height:50px}.pf-pick.pf-leave{min-height:47px}#glance .sheet-layer.pt-strip-sheet .pt-strip-body{padding-top:6px}}
-@media(max-width:350px){.pf-now{gap:8px}.pf-now>b{font-size:24px;min-width:62px}.pf-top{gap:7px}.pf-pick.pf-leave{font-size:17px}.pf-pick small{margin-left:2px}.pf-ok{min-width:46px}}
-:root:is([data-look=daylight],[data-look=sun]) .pf-ruler:after{background:var(--ink);width:4px;margin-left:-2px;height:31px}
-.pf{container-type:inline-size}
-@container(max-width:288px){.pf-pick.pf-leave{font-size:15.5px}.pf-pick small{margin-left:1px;font-size:12px}.pf-ends{gap:5px}}
+.ge-first:not(.ge-quick):not(.ge-moving) .ge-map{height:clamp(130px,calc(100dvh - var(--hud-h,108px) - var(--bar-h,68px) - 440px),400px)}
+@media(max-width:355px),(max-height:700px) {
+  #glance .sheet-layer .pc {--pc-gap:6px;--pc-height:62px;--pc-detail:52px}
+  #glance .sheet-layer .pc .pc-number {font-size:29px}
+  #glance .sheet-layer .pc .pc-number:last-child {font-size:24px}
+  #glance .sheet-layer .pc .pc-label {font-size:23px;margin:4px 0 13px}
+  #glance .sheet-layer .pc button.pc-lengths {font-size:16px}
+  #glance .sheet-layer .pc .pc-help,#glance .sheet-layer .pc-lengths small {font-size:14px}
+  #glance .sheet-layer .pc-lengths span {gap:5px}
+  #glance .sheet-layer .pc-card {--pc-height:54px;--pc-detail:46px}
+  #glance .sheet-layer .pc-card .pc-label {font-size:19px}
+  #glance .sheet-layer.pt-strip-sheet .pt-strip-body {padding:4px 13px 0}
+  #glance .sheet-layer.pt-strip-sheet .pt-strip-footer {padding-inline:13px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+  #glance .sheet-layer.pt-strip-sheet .pt-summary {gap:8px;min-height:46px}
+  #glance .sheet-layer.pt-strip-sheet .pt-breakdown,#glance .sheet-layer.pt-strip-sheet .pt-summary .pt-edit {font-size:15px}
+  #glance .sheet-layer:is(.pt-strip-sheet,.ge-quick) .pt-value {font-size:19px}
+  #glance .sheet-layer:is(.pt-strip-sheet,.ge-quick) .pt-next {font-size:15px}
+  #glance .sheet-layer.pt-strip-sheet .pt-save-row .btn-main {min-height:55px;padding-inline:14px}
+}
+@media(max-width:355px){
+  #glance .sheet-layer.pt-strip-sheet .pt-breakdown .ic {display:none}
+  #glance .sheet-layer.pt-strip-sheet .pt-summary .pt-edit .ic {display:none}
+  #glance .sheet-layer .pc-card .pc-number {font-size:24px}
+}
+
 /* On an iPad the sheet takes the empty side of the screen and leaves the green clear. */
 @media(min-width:1000px){#glance .sheet-layer.pt-strip-sheet{left:auto;right:max(30px,calc(50vw - 590px));width:min(500px,calc(42.5vw - 26px));max-width:none;transform:none;translate:none}#glance .sheet-layer.pt-strip-sheet .sheet{border-radius:var(--r-4,20px) var(--r-4,20px) 0 0}}
+
+/* No extra prompt for normal scoring. Only the last Back with unsaved edits
+   can ask for discard, and Keep editing is the initial focus. */
+#glance .sheet-layer .pt-discard {
+  width:min(390px,calc(100% - 28px)); max-height:calc(100dvh - 28px);
+  border:1px solid var(--edge); padding:20px; border-radius:22px; margin:auto;
+  color:var(--ink); background:var(--page); text-align:left; pointer-events:auto;
+  font:500 17px/1.3 var(--font-ui); box-shadow:0 12px 40px #0005;
+}
+#glance .sheet-layer .pt-discard::backdrop {background:#020a07b3}
+#glance .sheet-layer .pt-discard h2 {margin:0; font:760 23px/1.14 var(--font-ui)}
+#glance .sheet-layer .pt-discard p {margin:12px 0 16px; color:var(--ink2)}
+#glance .sheet-layer .pt-discard button {width:100%; min-height:52px; margin:0}
+#glance .sheet-layer .pt-discard button + button {margin-top:10px}
+#glance .sheet-layer.ge-quick .ge-footer button.pt-ready {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:8px 15px}

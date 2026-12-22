@@ -5,7 +5,7 @@
 // Each leg leads with the measured distance (the same number the map's line carries), with "plays N"
 // beneath when Plays-like is on. The Hole 9 trial pairs the measured and adjusted clubs on the inbound leg. When no stock club reaches the target, the club is shown dashed with how far short it
 // finishes, and the next shot is measured from where it finishes.
-import {esc} from './ui.js?v=ux-r451260r1';
+import {esc} from './ui.js?v=ux-r451268r1';
 
 const UNIT_WORDS = {m:'metres', yd:'yards'};
 // The words a club note is shown in: in full, and the cut for a strip short of room (a 320 px phone).

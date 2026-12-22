@@ -1,0 +1,157 @@
+/* The modal owns its scroll area. Its heading and actions remain reachable over either score sheet. */
+#glance .sheet-layer dialog.pl-dialog {
+  --pl-pad: clamp(12px, 4vw, 18px);
+  position:fixed; inset:0; margin:auto; padding:0;
+  width:min(440px, calc(100% - 22px)); max-width:calc(100% - 22px);
+  max-height:calc(100% - 28px);
+  max-height:min(calc(100% - 28px), calc(100dvh - 28px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  box-sizing:border-box; overflow:hidden; overscroll-behavior:contain;
+  background:var(--page); color:var(--ink); border:var(--edge-w, 1px) solid var(--edge);
+  border-radius:24px; box-shadow:0 18px 58px #0006;
+  font:500 16px/1.35 var(--font-ui); font-variant-numeric:tabular-nums;
+  pointer-events:auto; text-align:left;
+}
+#glance .sheet-layer .pl-dialog[open] {display:flex; flex-direction:column}
+#glance .pl-dialog::backdrop {background:#020a07b3; backdrop-filter:blur(4px)}
+#glance .pl-dialog * {box-sizing:border-box}
+#glance .pl-dialog :is(.pl-head,.pl-caption,.pl-number,.pl-foot) {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+#glance .pl-dialog .pl-head {flex:none; padding:10px var(--pl-pad) 6px}
+#glance .pl-dialog h2 {margin:0; color:var(--ink); font:650 24px/1.12 var(--font-ui); letter-spacing:-.02em; outline:none}
+#glance .pl-dialog .pl-scroll {
+  min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  padding:0 var(--pl-pad); scroll-padding:6px; touch-action:pan-y;
+}
+#glance .pl-dialog #pl-hint {margin:0 0 6px; color:var(--ink2); font:500 16px/1.35 var(--font-ui)}
+#glance .pl-dialog .pl-putt-row {padding:13px 0 15px}
+#glance .pl-dialog .pl-putt-row + .pl-putt-row {border-top:1px solid var(--line)}
+#glance .pl-dialog .pl-caption {margin-bottom:9px; font-size:18px; font-weight:700}
+#glance .pl-dialog .pl-caption span {font-size:16px; font-weight:600; color:var(--blue)}
+#glance .pl-dialog .pl-presets {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.22fr); gap:6px}
+#glance .pl-dialog button {
+  appearance:none; margin:0; padding:4px 2px; min-height:52px; min-width:0;
+  border:var(--edge-w, 1px) solid var(--edge); border-radius:12px;
+  background:var(--raised); color:var(--ink); font:650 16px/1.15 var(--font-ui);
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  cursor:pointer; touch-action:manipulation; box-shadow:none; letter-spacing:-.015em;
+}
+#glance .pl-dialog button .ic {width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:2}
+#glance .pl-dialog button[data-pl-close] {
+  flex:none; width:46px; height:46px; min-height:46px; margin-right:-5px;
+  background:transparent; color:var(--ink2); border:0;
+}
+#glance .pl-dialog button[aria-pressed=true] {
+  background:var(--blue-soft); color:var(--blue); border-color:var(--blue); box-shadow:inset 0 0 0 1px var(--blue);
+}
+#glance .pl-dialog button:active {filter:brightness(.88)}
+#glance .pl-dialog :is(button,input):focus-visible {outline:3px solid var(--ink); outline-offset:-4px}
+#glance .pl-dialog .pl-foot {flex:none; padding:6px var(--pl-pad) 16px}
+#glance .pl-dialog .pl-foot button {min-height:54px; font-size:17px; padding-inline:16px; border-radius:14px}
+#glance .pl-dialog .pl-foot :is([data-pl-use],[data-pl-done]) {
+  flex:1; font-size:18px; font-weight:700; color:var(--gold-ink); background:var(--gold); border:0;
+}
+#glance .pl-dialog .pl-foot :is([data-pl-use],[data-pl-done]):focus-visible {outline-color:var(--gold-ink)}
+#glance .pl-dialog .pl-number {justify-content:center; gap:10px; padding:18px 0 10px; font-weight:650; font-size:22px}
+#glance .pl-dialog [data-pl-step] {width:52px; flex:none}
+#glance .pl-dialog input[data-pl-input] {
+  appearance:textfield; margin:0; padding:3px; border:var(--edge-w, 1px) solid var(--edge); border-radius:12px;
+  height:58px; min-width:0; width:110px; background:var(--raised); color:var(--ink);
+  font:650 26px/1 var(--font-ui); text-align:center;
+}
+#glance .pl-dialog input::-webkit-inner-spin-button {appearance:none}
+#glance .pl-dialog #pl-error {color:var(--amber-ink); font-weight:600; margin:0 0 10px}
+#glance[data-look=sun] .pl-dialog .pl-foot :is([data-pl-use],[data-pl-done]) {border:2px solid var(--ink)}
+@media (max-width:375px), (max-height:700px) {
+  #glance .pl-dialog .pl-presets {gap:4px}
+  #glance .pl-dialog .pl-presets button {min-height:48px; font-size:14px; padding-inline:1px}
+  #glance .pl-dialog .pl-caption {margin-bottom:7px}
+  #glance .pl-dialog .pl-putt-row {padding:10px 0 12px}
+  #glance .pl-dialog .pl-foot {padding-bottom:12px}
+}
+@media (max-height:440px) {
+  #glance .pl-dialog :is(.pl-head,.pl-foot) {padding-block:3px}
+  #glance .pl-dialog .pl-foot button {min-height:46px}
+  #glance .pl-dialog .pl-number {padding-block:6px}
+}
+
+/* Live green. Keep the map in place while the lengths panel replaces the count sheet.
+   A native modal keeps taps and keyboard focus away from the hidden controls. */
+#glance .sheet-layer .sheet:has(.pl-live[open]),
+#glance .sheet-layer .sheet-body:has(.pl-live[open]) {visibility:hidden}
+#glance .sheet-layer dialog.pl-dialog.pl-live {
+  --pl-pad:18px; --pl-accent:#98e3be; --pl-selected:#134a37; --pl-border:#53685b;
+  visibility:visible; width:min(100%,520px); max-width:100%;
+  margin:auto auto 0; top:auto; bottom:0;
+  border-radius:24px 24px 0 0; border:0; border-top:1.5px solid var(--edge);
+  border-top-color:color-mix(in srgb,var(--gold) 45%,var(--edge));
+  box-shadow:0 -12px 32px #0008;
+}
+#glance:is([data-look=daylight],[data-look=sun]) .sheet-layer dialog.pl-dialog.pl-live {
+  --pl-accent:#14563f; --pl-selected:var(--ink); --pl-border:var(--edge);
+  border-top-color:var(--edge);
+}
+#glance .pl-dialog.pl-live::backdrop {background:transparent; backdrop-filter:none}
+#glance .pl-live.pl-dialog .pl-head {padding:16px var(--pl-pad) 6px}
+#glance .pl-live.pl-dialog h2 {font-size:26px; font-weight:780}
+#glance .pl-live.pl-dialog #pl-hint {margin:3px 0 0; font-size:16px; font-weight:620}
+#glance .pl-live.pl-dialog .pl-limit {margin:5px 0; color:var(--ink2)}
+#glance .pl-live.pl-dialog button[data-pl-return] {
+  flex:none; gap:5px; min-height:46px; color:var(--pl-accent); background:transparent; border:0;
+}
+#glance .pl-live.pl-dialog button[data-pl-return] .ic {height:17px; width:17px}
+#glance .pl-live.pl-dialog .pl-caption span {color:var(--ink2); font-size:15px}
+#glance .pl-live.pl-dialog .pl-caption [data-entered] {color:var(--pl-accent); font-weight:700}
+#glance .pl-live.pl-dialog .pl-putt-row {padding:12px 0 15px}
+#glance .pl-live.pl-dialog .pl-presets button {border-color:var(--pl-border); min-height:54px}
+#glance .pl-live.pl-dialog .pl-presets button[aria-pressed=true] {
+  position:relative; color:white; background:var(--pl-selected); border-color:var(--gold);
+  box-shadow:inset 0 0 0 1px var(--gold);
+}
+#glance .pl-live.pl-dialog .pl-presets button[aria-pressed=true]::after {
+  content:'✓' / ''; position:absolute; right:-3px; top:-5px; color:var(--gold-ink); background:var(--gold);
+  font:800 13px/18px var(--font-ui); width:18px; height:18px; text-align:center; border-radius:50%;
+}
+#glance .pl-live.pl-dialog .pl-presets button[aria-pressed=true]:focus-visible {outline-color:white}
+#glance .pl-live.pl-dialog .pl-foot {padding:4px var(--pl-pad) max(40px,env(safe-area-inset-bottom,0px))}
+#glance .pl-live.pl-dialog button[data-pl-save] {
+  justify-content:space-between; gap:8px; width:100%; min-height:60px; padding:6px 18px;
+  font:710 18px/1.13 var(--font-ui); color:var(--gold-ink); background:var(--gold);
+  border-radius:16px; border:0;
+}
+#glance .pl-live.pl-dialog button[data-pl-save]:focus-visible {outline-color:var(--gold-ink)}
+#glance[data-look=sun] .pl-live.pl-dialog button[data-pl-save] {border:2px solid var(--ink)}
+#glance .pl-live.pl-dialog .pt-value {text-align:left; font:790 21px/1.13 var(--font-ui); letter-spacing:-.025em}
+#glance .pl-live.pl-dialog .pt-value small {display:block; font:620 14px/1.08 var(--font-ui); letter-spacing:0}
+#glance .pl-live.pl-dialog .pt-next {display:inline-flex; align-items:center; gap:5px; font:670 17px/1.08 var(--font-ui); text-align:right}
+#glance .pl-live.pl-dialog .pt-next .ic {width:21px; height:21px; flex:none}
+@media (max-width:355px),(max-height:700px) {
+  #glance .sheet-layer dialog.pl-dialog.pl-live {--pl-pad:13px}
+  #glance .pl-live.pl-dialog .pl-head {padding-block:11px 1px}
+  #glance .pl-live.pl-dialog h2 {font-size:23px}
+  #glance .pl-live.pl-dialog #pl-hint {font-size:15px}
+  #glance .pl-live.pl-dialog .pl-putt-row {padding:7px 0 8px}
+  #glance .pl-live.pl-dialog .pl-presets button {min-height:48px}
+  #glance .pl-live.pl-dialog .pl-foot {padding-bottom:max(36px,env(safe-area-inset-bottom,0px))}
+  #glance .pl-live.pl-dialog button[data-pl-save] {min-height:55px; padding:6px 14px}
+  #glance .pl-live.pl-dialog .pt-value {font-size:19px}
+  #glance .pl-live.pl-dialog .pt-next {font-size:15px}
+}
+@media (max-height:440px) {
+  #glance .pl-live.pl-dialog .pl-head {padding-block:3px}
+  #glance .pl-live.pl-dialog .pl-foot {padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
+}
+/* Remove the underlying manual score sheet's dimming while the green is in view. */
+#glance .sheet-layer.ge-quick.scrim:has(.pl-live[open]) {background:transparent}
+/* Keep the ball in view on short phones without moving Save or reducing tap targets. */
+@media (max-height:680px) {
+  #glance .pl-live.pl-dialog .pl-head {padding-block:7px 0}
+  #glance .pl-live.pl-dialog h2 {font-size:22px}
+  #glance .pl-live.pl-dialog #pl-hint {margin-top:0}
+  #glance .pl-live.pl-dialog .pl-putt-row {padding:4px 0 6px}
+  #glance .pl-live.pl-dialog .pl-caption {margin-bottom:5px; font-size:16px}
+}
+@media (max-height:440px) {
+  #glance .pl-live.pl-dialog .pl-head {padding-block:3px}
+  #glance .pl-live.pl-dialog .pl-putt-row {padding-block:3px}
+}

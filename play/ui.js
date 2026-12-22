@@ -1,5 +1,5 @@
 // Small shared pieces: escaping, icons, dates, score names and the bottom sheet.
-import {HOLE_NUMBERS, ordinal, parOf} from './course.js?v=ux-r451260r1';
+import {HOLE_NUMBERS, ordinal, parOf} from './course.js?v=ux-r451268r1';
 
 export const $ = id => document.getElementById(id);
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -57,6 +57,7 @@ export {ordinal, parOf, HOLE_NUMBERS};
 let open = null;
 export function closeSheet(reason) {
   if (!open) return;
+  if (reason === 'dismiss' && open.beforeDismiss?.() === false) return;
   const was = open; open = null;
   was.layer.remove();
   document.body.classList.remove('sheet-open', 'sheet-full', 'sheet-page');
@@ -70,7 +71,7 @@ export function closeSheet(reason) {
 // square top, so the dock stays in reach. It is still the one open sheet: sheetOpen() names it and closeSheet() closes it.
 // textScale (release 3, D1): a reading sheet (card page, Fix, End round, handicap) follows the phone's text size.
 // Never for sheets that turn a tap into a stored position (pin, green editor, putting green).
-export function openSheet({name, html, scrim = false, full = false, page = false, onClose, onClick, label, textScale = false}) {
+export function openSheet({name, html, scrim = false, full = false, page = false, onClose, onClick, label, textScale = false, beforeDismiss}) {
   const trigger = document.activeElement;
   if (open) closeSheet('replaced');
   if (page) { scrim = false; full = true; }
@@ -86,7 +87,7 @@ export function openSheet({name, html, scrim = false, full = false, page = false
   document.body.classList.add('sheet-open');
   if (full) document.body.classList.add('sheet-full');
   if (page) document.body.classList.add('sheet-page');
-  const me = {layer, body, onClose, name, trigger, set(next) { body.innerHTML = next; }, close: reason => { if (open === me) closeSheet(reason); }};
+  const me = {layer, body, onClose, beforeDismiss, name, trigger, set(next) { body.innerHTML = next; }, close: reason => { if (open === me) closeSheet(reason); }};
   layer.addEventListener('click', e => {
     if (e.target === layer && scrim) { closeSheet('dismiss'); return; }
     const b = e.target.closest('[data-act]');

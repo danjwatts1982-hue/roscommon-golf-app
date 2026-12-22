@@ -53,15 +53,61 @@
 #app #playPage.review91 #mapCards .shot-review-panel {width:min(100%,32rem);margin-inline:auto}
 #app #playPage.review91 .shot-review-panel .sr-clubs {grid-template-columns:repeat(4,minmax(0,1fr))}
 
+/* Keep the round totals visible when the player scrolls between scores. */
+#glance .sheet-layer[data-sheet=card] .sheet-body > .cs {
+  flex:none; position:sticky; top:0; z-index:3; background:var(--page);
+  padding:4px 0 6px; margin:0 0 4px; container-type:inline-size;
+  font-family:var(--font-ui); color:var(--ink); font-variant-numeric:tabular-nums;
+}
+#glance .sheet-layer[data-sheet=card] .cs .stat-heading {
+  display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap;
+}
+#glance .sheet-layer[data-sheet=card] .cs .stat-title {
+  margin:0; padding:0; color:var(--ink); font:700 21px/1.17 var(--font-ui);
+  font-size:clamp(19px,6.35cqw,23px); letter-spacing:-.03em;
+}
+#glance .cs .stat-type {
+  display:flex; align-items:center; gap:5px; font:600 14px/1 var(--font-ui);
+  font-size:clamp(13px,4cqw,15px); letter-spacing:.002em; color:var(--gold);
+}
+#glance:is([data-look=daylight],[data-look=sun]) .cs .stat-type { color:var(--ink); }
+#glance .cs .stat-type svg { width:15px; height:17px; }
+#glance .cs .stat-meta {
+  font:400 14px/1.25 var(--font-ui); font-size:clamp(14px,4.1cqw,15px);
+  margin:3px 0 7px; color:var(--muted);
+}
+#glance .cs .totals {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center;
+  min-height:64px; padding-block:5px; border-radius:14px; border:1px solid #52614c;
+  background:linear-gradient(112deg,#183228 0%,#12251e 57%,#11241e 100%); color:#fffcf4;
+}
+#glance .cs .datum {
+  position:relative; text-align:center; display:flex; flex-direction:column;
+  justify-content:center; align-items:center; gap:4px;
+}
+#glance .cs .datum + .datum::before {
+  position:absolute; content:''; background:#496055; top:10%; height:80%; width:1px; left:0;
+}
+#glance .cs .datum strong {
+  display:block; color:#fffcf4; font:700 29px/1.26 var(--font-ui); margin-block:-.13em;
+  font-size:clamp(27px,8.9cqw,32px); letter-spacing:-.025em;
+}
+#glance .cs .datum span {
+  display:block; font:500 15px/1.1 var(--font-ui); font-size:clamp(14px,4.42cqw,16px);
+  color:#e0eae4; letter-spacing:0;
+}
+#glance .cs .nett strong { color:#f3d288; }
+#glance .cs .under strong { color:#ff8984; }
+#glance .cs .over strong { color:#a7d2ff; }
+#glance .cs .na strong { color:#b4c6bb; }
+#glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-comp-foot) > .cs { margin-bottom:0; }
+@media (max-height:480px) {
+  #glance .sheet-layer[data-sheet=card] .sheet-body > .cs { position:static; }
+}
+
 /* Live card only. Make the current hole, score and total easy to find at a glance. */
 #glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-play-dock) {
   font-variant-numeric:tabular-nums;
-  & .cp-head { padding-bottom:0; margin-bottom:10px; }
-  & .sc-hero { padding:9px 12px; box-shadow:none; border-radius:14px; }
-  & .sc-hero-row { gap:5px; }
-  & .sc-hero-left span, & .sc-hero-right span { font-size:15px; letter-spacing:0; color:#dce6df; }
-  & .sc-par-pill { padding:7px 9px; white-space:normal; text-align:center; text-wrap:balance; }
-  & .sc-hero-hcp { min-height:44px; padding:5px; text-align:center; }
   & .cp-controls-row { gap:6px; }
   & .cp-controls-row button { min-height:44px; padding-inline:5px; white-space:normal; }
   & .sc-view-toggle button { min-width:44px; }
@@ -78,21 +124,35 @@
     background:var(--gold); color:var(--gold-ink); font-weight:750;
   }
   & .cp-row .gm { font-size:19px; }
+  /* Stack an extended stroke allowance below the number to keep holes 10–18 aligned. */
+  & .cp-row .cp-hole:has(.sc-hcp-dots small) { flex-direction:column; gap:1px; line-height:1.04; }
+  & .sc-hcp-dots:has(small) .sc-hcp-dot + .sc-hcp-dot { display:none; }
   & .cp-par, & .cp-putt { color:var(--ink2); }
   & .cp-sum-row { border-top:2px solid var(--edge); }
   & .cp-sum-score { font-size:18px; flex-wrap:wrap; justify-content:center; }
   & .sc-tg-table th[scope=row], & .sc-tg-table thead th:first-child { width:48px; padding-left:5px; font-size:12px; letter-spacing:0; }
   & .sc-tg-table .sc-tg-btn { min-height:44px; }
+  & .sc-tg-card { container-type:inline-size; }
+  & .sc-tg-score .sc-tg-btn { grid-template-columns:minmax(0,1fr); }
+  & .sc-tg-score .gm {
+    min-width:0; width:min(24px,100% - 2px); height:auto; aspect-ratio:1; padding:0;
+    font-size:clamp(12px,4cqw,14px);
+  }
+  & .sc-tg-score .gm-double { border-width:3px; }
   & .sc-tg-head th:has(button), & .sc-tg-score td:has(button) { padding-block:0; }
   & .sc-tg-score { background:var(--raised); }
-  & .cp-play-dock { border-color:var(--edge); box-shadow:0 -6px 12px var(--page); }
+  & .cp-play-dock { margin-top:auto; border-color:var(--edge); box-shadow:0 -6px 12px var(--page); }
   & button:focus-visible { outline:3px solid var(--blue); outline-offset:-3px; }
+}
+/* Reserve at least 24px per hole in the nine-across grid on narrow phones. */
+@container (max-width:306px) {
+  #glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-play-dock) .sc-tg-table {
+    & th[scope=row], & thead th:first-child { width:43px; padding-left:3px; font-size:11.5px; }
+    & .sc-tg-tot { width:30px; font-size:13px; }
+  }
 }
 @media (max-width:365px) {
   #glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-play-dock) {
-    & .sc-hero { padding:8px; }
-    & .sc-hero-row { grid-template-columns:1.2fr auto 1fr; }
-    & .sc-par-pill { letter-spacing:0; padding:6px; }
     & .cp-controls-row .cp-nines button { padding-inline:1px; }
     & .cp-row { padding-inline:4px; }
     & .cp-now { padding-inline:5px; }
@@ -212,4 +272,20 @@
   & .fx-dock {padding-top:6px}
   & .fx-save {min-height:52px}
  }
+}
+
+/* Score correction and the missing-shot check share the bottom action area.
+   Keep the golf context readable above it even when the player enlarges text. */
+#glance .sheet-layer[data-sheet=card] .fx-dock {border-top:1px solid var(--line)}
+#glance .sheet-layer[data-sheet=card] .fx-dock:has(.fx-missing) {margin-top:8px}
+#glance .sheet-layer[data-sheet=card] .fx-missing {padding:10px 12px;border:1px solid var(--edge);background:var(--raised);border-radius:14px;color:var(--ink);font:var(--t-body)}
+#glance .sheet-layer[data-sheet=card] .fx-missing b {font-weight:700}
+#glance .sheet-layer[data-sheet=card] .fx-missing p {font:var(--t-label);margin:3px 0 0;color:var(--ink2)}
+#glance .sheet-layer[data-sheet=card] :is(.fx-missing .btn,.fx-expand-putts) {min-height:50px;height:auto;white-space:normal;line-height:1.15;padding:6px;min-width:0;font-size:max(15px,.9375rem)}
+#glance .sheet-layer[data-sheet=card] .fx-added {display:flex;align-items:center;justify-content:space-between;gap:8px;font:var(--t-label);color:var(--ink)}
+#glance .sheet-layer[data-sheet=card] .fx-added .link {min-height:44px}
+#glance .sheet-layer[data-sheet=card] .fx-discard {margin-block:auto;padding-block:18px}
+#glance .sheet-layer[data-sheet=card] .fx-discard .sheet-text {margin:12px 0 20px}
+@media (max-height:690px) {
+  #glance .sheet-layer[data-sheet=card] .fx-missing {padding:8px}
 }

@@ -2,18 +2,18 @@
 // (J7-2), the replay of one hole (J11-2) and "Against your usual". Release 3 (package C) rewrote the first and added
 // the story; every number shown is read from roundFacts() and the release 3 helpers (story-facts.js, facts.js
 // againstHandicap, honours.js), never computed again here.
-import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451260r1';
-import {roundFacts, story, pointsStory, expected, YARDSTICKS, PART_NAMES, PART_WORDS, againstHandicap, storyHandicap} from './facts.js?v=ux-r451260r1';
-import {HOLES, distanceYards, lieAt} from './map.js?v=ux-r451260r1';
-import {roundProgress} from './rounds-book.js?v=ux-r451260r1';
-import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451260r1';
-import {compass} from './wind.js?v=ux-r451260r1';
-import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451260r1';
-import {holeWord} from './course.js?v=ux-r451260r1';
-import {headlineFor, holeOfDay, shareSpecFor, shotLineFor as storyShotLine, roundChecks, firstPuttWords, DROP_MISSING_WORDS, NOT_VALUED_WORDS, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451260r1';
-import {honoursFor} from './honours.js?v=ux-r451260r1';
-import {competitionTotals, marked} from './roundviews.js?v=ux-r451260r1';
-import {clubText} from './fix-sheet.js?v=ux-r451260r1';
+import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451268r1';
+import {roundFacts, story, pointsStory, expected, YARDSTICKS, PART_NAMES, PART_WORDS, againstHandicap, storyHandicap} from './facts.js?v=ux-r451268r1';
+import {HOLES, distanceYards, lieAt} from './map.js?v=ux-r451268r1';
+import {roundProgress} from './rounds-book.js?v=ux-r451268r1';
+import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451268r1';
+import {compass} from './wind.js?v=ux-r451268r1';
+import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451268r1';
+import {holeWord} from './course.js?v=ux-r451268r1';
+import {headlineFor, holeOfDay, shareSpecFor, shotLineFor as storyShotLine, roundChecks, firstPuttWords, DROP_MISSING_WORDS, NOT_VALUED_WORDS, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451268r1';
+import {honoursFor} from './honours.js?v=ux-r451268r1';
+import {competitionTotals, marked} from './roundviews.js?v=ux-r451268r1';
+import {clubText} from './fix-sheet.js?v=ux-r451268r1';
 
 const PARTS = ['driving', 'approach', 'short', 'putting'];
 
@@ -756,7 +756,7 @@ async function prepareShare(root, ctx, entry, f, sf) {
   const prevUrl = st.url; st.url = null;
   try {
     if (!spec) throw new Error('no hole of the day');
-    const mod = await import('./share-card.js?v=ux-r451260r1');
+    const mod = await import('./share-card.js?v=ux-r451268r1');
     const blob = await mod.makeShareCard(spec);
     if (st.key !== key) { if (prevUrl) URL.revokeObjectURL(prevUrl); return; }
     if (!blob || !blob.size) throw new Error('empty picture');
@@ -818,7 +818,7 @@ function renderStoryCard(root, ctx, entry, f, k) {
       const day = new Date(entry.finishedAt || entry.startedAt);
       const file = 'roscommon-round-' + (Number.isNaN(day.getTime()) ? 'card' : day.toISOString().slice(0, 10)) + '.png';
       // called inside the tap, with the picture already made
-      import('./share-card.js?v=ux-r451260r1').then(mod => mod.shareCard(s.blob, file)).then(result => {
+      import('./share-card.js?v=ux-r451268r1').then(mod => mod.shareCard(s.blob, file)).then(result => {
         s.status = result === 'shared' || result === 'saved' ? result : s.status;
         const line = root.querySelector('.sty-share-status');
         if (line) line.textContent = result === 'shared' ? 'Shared.' : result === 'saved' ? 'Saved as a picture on this phone.' : '';
