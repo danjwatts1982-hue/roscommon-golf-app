@@ -30,6 +30,9 @@ To change a decision: propose it in the backlog, Daniel decides, and the program
 | D-024 | Dec 2026 | Casual round: score only, or score and tracking, with plays-like and Caddie. Competition round: tracking only, no Caddie or plays-like | Locked |
 | D-025 | 30 Nov 2026 | The next hole moves on by itself via GPS when at the course | Locked |
 | D-026 | 16 Dec 2026 | Putt distances (putt 1, putt 2 and so on) are needed for strokes gained putting | Locked |
+| D-027 | 22 Dec 2026 | Choose first, then one gold Save: tapping a score only selects it, and nothing is written to the card until Save. Built in 45.12.53 | Locked |
+| D-028 | 22 Dec 2026 | Adding putts must be easy and take a distance for each putt, not only the first. Adds to D-026. Built in 45.12.59 | Locked |
+| D-029 | 21 Dec 2026 | Stableford points leading on the competition finish screen | Open: mock only, not approved to build |
 
 ## Navigation and structure
 
@@ -44,6 +47,7 @@ To change a decision: propose it in the backlog, Daniel decides, and the program
 | D-036 | 16 Dec 2026 | Top bar: one compact floating bar with hole and par on the left, then Front, Centre, Back and Plays each with a word under it, and a lock shown in competition | Locked |
 | D-037 | 16 Dec 2026 | Home upgrade in two steps: the as-built Home in the new look first, then the newer Home views as the target. A middle-path Home is drawn as a third option | Open: which target Home |
 | D-038 | 16 Dec 2026 | The clubhouse "your game" strip stays as an option alongside the current signed-in page | Locked |
+| D-039 | 22 Dec 2026 | A saved round reads on one page, where tapping a hole replays it. The Bag shows one line for each club. Built in 45.12.58 | Locked |
 
 ## Round screen, Caddie and Track
 
@@ -63,6 +67,12 @@ To change a decision: propose it in the backlog, Daniel decides, and the program
 | D-051 | 16 Dec 2026 | Confidence (data) bars show in the Caddie view on the tee, with the traffic-light system as in the current build | Locked |
 | D-052 | Nov 2026 | Use 263 yd driver carry for now; a club with only two launch-monitor shots may still be suggested | Locked |
 | D-053 | Nov 2026 | Caddie thinks like a Tour caddie using DECADE-style course management; target lines that cut corners are fine | Locked |
+| D-054 | 21 Dec 2026 | The Caddie applies DECADE golf strategy when it chooses the club. Adds to D-053. Built in 45.12.52 | Locked |
+| D-055 | 21 Dec 2026 | The Caddie scores its choices as an 18 handicap, not 12. Built in 45.12.52 | Locked |
+| D-056 | 21 Dec 2026 | The Caddie view and Smart aim work as one cohesive, slick view. Built as one Caddie panel in 45.12.52, which replaces the row in D-046 | Locked |
+| D-057 | 22 Dec 2026 | Second shot: the Caddie weighs a chip-out against going for the green. Built in 45.12.54 | Locked |
+| D-058 | 22 Dec 2026 | A golfer's own course shots count for more than TrackMan once a club has about 10 of them. Adds to D-052. Built in 45.12.54 | Locked |
+| D-059 | 22 Dec 2026 | After a tee shot, one row for the shot just hit, with GPS marking the ball. Built in 45.12.58 | Locked |
 
 ## Stats, Bag and insight
 
@@ -74,6 +84,10 @@ To change a decision: propose it in the backlog, Daniel decides, and the program
 | D-063 | Nov 2026 | The preloaded TrackMan bag is Daniel's own, there on purpose so testers have something to test with | Locked |
 | D-064 | 5 Dec 2026 | The "Jamie" test rounds in Stats are there on purpose, for demo | Locked |
 | D-065 | 5 Dec 2026 | A weather-adjusted ("normalised shot") report is to be mocked alongside the strokes-gained report | Open: mock only, not approved to build |
+| D-066 | 22 Dec 2026 | One Gain Zone page that finds the shots to save and shows them on the map, in place of three pages that disagreed. Built in 45.12.55 | Locked |
+| D-067 | 22 Dec 2026 | Shots gained is cleaner and more professional, with ideas taken from the PGA Tour, and its numbers corrected (18 handicap, one verdict a shot, water penalties, first putts). Built in 45.12.55 | Locked |
+| D-068 | 22 Dec 2026 | Improve is one job at a time, with one road of score targets: break 100, 90, 80, 75 and 72. Path to scratch and Weekly report are closed. Carries out D-062. Built in 45.12.60 | Locked |
+| D-069 | 22 Dec 2026 | Play and Prove: put a Gain Zone finding into the Caddie, then show whether it saved shots | Open: offered with D-066 and D-067, not approved to build |
 
 ## Design
 
@@ -87,6 +101,8 @@ To change a decision: propose it in the backlog, Daniel decides, and the program
 | D-075 | 10 Dec 2026 | Designs keep in mind the different ages of the golfers using it | Locked |
 | D-076 | 16 Dec 2026 | Home icons centred, more distinctive, and within app guidelines; 3D and Slope icons should better show what they mean and transfer to a watch | Locked |
 | D-077 | 16 Dec 2026 | Where storyboards and the build disagree, draw new storyboards of the build's own journeys in the new look, so they are working journeys and easy to code | Locked |
+| D-078 | 21 Dec 2026 | One style for selected buttons across the app: green fill with a gold edge. Chosen on its own for now; the other premium-look ideas drawn that day are not approved to build. Built in 45.12.51 | Locked |
+| D-079 | 22 Dec 2026 | Every journey should take less effort, with unnecessary clutter removed | Locked |
 
 ## Ways of working
 
@@ -102,3 +118,4 @@ To change a decision: propose it in the backlog, Daniel decides, and the program
 | D-097 | 19 Dec 2026 | Duplicate files (blender-orbit.js, ground-engine.js, hole-ranges.js, sw.js): the Round pod checks which copy is live and reports; nothing is retired without Daniel's yes | Locked |
 | D-098 | 19 Dec 2026 | Five golden rounds, replayed on every build: casual with tracking, score only, competition, resume mid-round, edit shots after finishing | Locked |
 | D-099 | 19 Dec 2026 | Hardening exit bar: 3 full 18-hole rounds by 2 human testers, one of them in bright sun | Locked |
+| D-100 | 22 Dec 2026 | Release 45.12.60 is the latest version on `main`. Updates the baseline in D-090 | Locked |
