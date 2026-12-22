@@ -1,13 +1,13 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451246';
-import {alignGreenLanding, createRound, holeAudit, recoverDeletedLanding} from './round.js?v=ux-r451246';
+import {deviceStorage} from './device-storage.js?v=ux-r451260r1';
+import {alignGreenLanding, createRound, holeAudit, recoverDeletedLanding} from './round.js?v=ux-r451260r1';
 
 const BOOK_KEY = 'roscommon.shot-tracking.rounds.v2';
 const LEGACY_KEY = 'roscommon.shot-tracking.prototype.v1';
 const SELECTION_KEY = 'roscommon.shot-tracking.review.v2';
 // Release 3 (D14): the last round thrown away, kept in one slot until the next round starts. Not in backups.
 export const THROWN_AWAY_KEY = 'roscommon.shot-tracking.thrown-away.v1';
-import {HOLE_NUMBERS as HOLES} from './course.js?v=ux-r451246';
-import {restoreCard, roundCardHole, snapshotCard, snapshotHandicap} from './round-card.js?v=ux-r451246';
+import {HOLE_NUMBERS as HOLES} from './course.js?v=ux-r451260r1';
+import {restoreCard, roundCardHole, snapshotCard, snapshotHandicap} from './round-card.js?v=ux-r451260r1';
 
 
 export function holeStatus(h) {
@@ -530,8 +530,7 @@ export function createRoundBook(options = {}) {
     controller = null;
     return 'saved';
   }
-  // Competition Design Review 05: edit one hole's gross score in place on a saved round (e.g. during
-  // Read back to marker). Runs through the real round engine on a scratch copy without inventing or
+  // Edit the saved score on a scratch copy without inventing or
   // altering tracked shots, writes atomically via write() with cross-tab conflict protection, and
   // reports 'saved' | 'unchanged' | 'conflict' | 'changed' | 'failed'.
   function editSavedScore(id, holeNum, gross) {
@@ -548,8 +547,9 @@ export function createRoundBook(options = {}) {
     const engine = createRound({...options, storage:{getItem:() => scratch, setItem:(_key, value) => { scratch = value; }}});
     engine.configure({hole:hNum});
     const prevPutts = Number.isInteger(currentHole.putts) ? currentHole.putts : null;
-    const puttsOpt = prevPutts !== null && prevPutts >= g ? {putts:Math.max(0, g - 1)} : {};
-    if (!engine.saveScore({gross:g, ...puttsOpt})) return {status:'failed', reason:'invalid'};
+    // A quick gross correction must never silently reduce a recorded putt count.
+    if (prevPutts !== null && prevPutts >= g) return {status:'failed', reason:'putts'};
+    if (!engine.saveScore({gross:g})) return {status:'failed', reason:'invalid'};
     const updatedHole = engine.state.holes[hNum];
     const copy = JSON.parse(JSON.stringify(entry));
     const target = copy.state.holes[hNum];
@@ -561,6 +561,10 @@ export function createRoundBook(options = {}) {
     if (updatedHole.puttDistancesFt != null) target.puttDistancesFt = updatedHole.puttDistancesFt; else delete target.puttDistancesFt;
     const next = {...snapshot, rounds:snapshot.rounds.map(r => r === entry ? copy : r)};
     if (!write(next)) {
+      // Only the isolated copy was edited. Keep the draft in the sheet and
+      // retain the clean snapshot so the same write can be retried safely.
+      dirty = false;
+      report();
       return {status:saveFailureReason === 'conflict' ? 'conflict' : 'failed', reason:saveFailureReason || 'storage'};
     }
     controller = null;

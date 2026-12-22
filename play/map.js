@@ -1,14 +1,14 @@
-import {bindMapPinch} from './map-pinch.js?v=ux-r451246';
-import course from './maps/hole-2-shared-course.js?v=ux-r451246';
+import {bindMapPinch} from './map-pinch.js?v=ux-r451260r1';
+import course from './maps/hole-2-shared-course.js?v=ux-r451260r1';
 
-import {hasPlayViews, isPar3Trial, isPilotHole, yardageHazards} from './course.js?v=ux-r451246';
-import {waterCarryPoint} from './planner-hazard.js?v=ux-r451246';
-import {CREDITS as SAT_CREDITS, tileSource as satTileSource, fetchBestSatelliteTile, getSatelliteStatus, retryUnavailableGoogle} from './satellite-provider.js?v=ux-r451246';
-import {drawGreenSlope, drawApproachZones2D} from './green-slope.js?v=ux-r451246';
-import {drawShotTracer} from './shot-tracer.js?v=ux-r451246';
-import {drawDecadeTee, drawDecadeApproach} from './decade-tee.js?v=ux-r451246';
-import {drawGainZoneCanvas} from './gain-zone.js?v=ux-r451246';
-import {PHOTO, DAY, DUSK, MAP_FONT, paletteFor, surfaceName, isLightPlan, currentLook} from './map-palette.js?v=ux-r451246';
+import {hasPlayViews, isPar3Trial, isPilotHole, yardageHazards} from './course.js?v=ux-r451260r1';
+import {waterCarryPoint} from './planner-hazard.js?v=ux-r451260r1';
+import {CREDITS as SAT_CREDITS, tileSource as satTileSource, fetchBestSatelliteTile, getSatelliteStatus, retryUnavailableGoogle} from './satellite-provider.js?v=ux-r451260r1';
+import {drawGreenSlope, drawApproachZones2D} from './green-slope.js?v=ux-r451260r1';
+import {drawShotTracer} from './shot-tracer.js?v=ux-r451260r1';
+import {drawDecadeTee, drawDecadeApproach} from './decade-tee.js?v=ux-r451260r1';
+import {drawGainZoneCanvas} from './gain-zone.js?v=ux-r451260r1';
+import {PHOTO, DAY, DUSK, MAP_FONT, paletteFor, surfaceName, isLightPlan, currentLook} from './map-palette.js?v=ux-r451260r1';
 
 export const HOLES = course;
 const METRES_PER_YARD = 0.9144;
@@ -245,7 +245,7 @@ function ensureHoleLandmarks(holeNum, onReady) {
   landmarkLoading.add(holeNum);
   const convRing = pts => (pts || []).map(([s, t]) => stToNorm(h, s, t));
   const job = holeNum === 3
-    ? import('../survey/hole-3.js?v=ux-r451246').then(({default: g}) => ({
+    ? import('../survey/hole-3.js?v=ux-r451260r1').then(({default: g}) => ({
         yard: g?.contextYard?.yard?.outline ? convRing(g.contextYard.yard.outline) : null,
         buildings: (g?.contextYard?.buildings || []).map(b => ({
           ring: convRing(b.footprint),
@@ -255,7 +255,7 @@ function ensureHoleLandmarks(holeNum, onReady) {
         paths: (g?.paths || []).map(convRing)
       }))
     : Promise.all([
-        import('../survey/hole-12.js?v=ux-r451246').then(({default: g}) => g).catch(() => null),
+        import('../survey/hole-12.js?v=ux-r451260r1').then(({default: g}) => g).catch(() => null),
         loadRoadside12Script()
       ]).then(([g, rs]) => ({
         road: rs?.road?.points ? {points: convRing(rs.road.points), widthM: rs.road.widthMetres || 4.8, name: rs.road.name || 'Golf Links Road'} : null,
@@ -3241,7 +3241,7 @@ export function renderMap(host,options={}) {
   if (needsTerrain && !state.loadingTerrain && !state.terrain && !state.terrainError) {
     const ticket={};state.loadingTerrain=ticket;
     const fail=()=>{if(state.loadingTerrain===ticket){state.terrainError=true;queueMicrotask(()=>{if(state.loadingTerrain===ticket){state.terrain?.destroy();state.terrain=null;draw(state);}});}};
-    import('./guide/play-terrain.js?v=ux-r451246').then(({mountPlayTerrain})=>{
+    import('./guide/play-terrain.js?v=ux-r451260r1').then(({mountPlayTerrain})=>{
       if(state.loadingTerrain!==ticket)return;
       state.terrain=mountPlayTerrain(host,HOLES[options.hole],()=>draw(state),fail);
       draw(state);
@@ -3279,7 +3279,7 @@ export function renderMap(host,options={}) {
     const platePalette=paletteFor(options.mode==='3d'&&!hSpec.elevation?'map':(options.mode||'map'),{look:currentLook()});
     const pictured=ILLUSTRATED_PLATES.has(options.hole) && hSpec.pictures!==false && (platePalette===PHOTO || platePalette===DUSK);
     if (!pictured) ensureHoleLandmarks(options.hole, () => { if (host.isConnected && state.options?.hole === options.hole) draw(state); });
-    const imageURL=pictured?new URL('./maps/'+(options.mode==='3d'&&hSpec.elevation?'ground':'plan')+'-'+options.hole+(hSpec.plateSuffix || '')+'.webp'+(hSpec.plateQuery ?? ([1,9].includes(options.hole)?'?v=ux-r451246':'')),import.meta.url).href:null;
+    const imageURL=pictured?new URL('./maps/'+(options.mode==='3d'&&hSpec.elevation?'ground':'plan')+'-'+options.hole+(hSpec.plateSuffix || '')+'.webp'+(hSpec.plateQuery ?? ([1,9].includes(options.hole)?'?v=ux-r451260r1':'')),import.meta.url).href:null;
     if(imageURL!==state.url){state.url=imageURL;state.base=null;if(imageURL)loadImage(imageURL).then(im=>{if(state.url===imageURL&&host.isConnected){state.base=options.mode==='3d'?im:outdoorContrastPlate(im,hSpec);draw(state);}}).catch(()=>{});}
   }
   const key=options.mode==='satellite'?options.hole:null;

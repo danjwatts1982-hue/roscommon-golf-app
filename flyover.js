@@ -1,5 +1,5 @@
-import './model/blender-orbit.js?v=ux-r451246';
-import {meshSource, scenes} from './ground-models/scenes.js?v=ux-r451246';
+import './model/blender-orbit.js?v=ux-r451260r1';
+import {meshSource, scenes} from './ground-models/scenes.js?v=ux-r451260r1';
 
 // Native Blender camera routes, in survey metres [along, right, elevation].
 // The first three retain the visitor guide's mapped tee and landing camera path.

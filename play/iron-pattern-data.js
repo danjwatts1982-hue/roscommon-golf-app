@@ -1,9 +1,11 @@
-import {HOLES} from './map.js?v=ux-r451246';
-import {isClubShotEligible, shotFinish} from './round.js?v=ux-r451246';
+import {HOLES} from './map.js?v=ux-r451260r1';
+import {isClubShotEligible, shotFinish} from './round.js?v=ux-r451260r1';
 
-// A launch-monitor total gets the weight of 15 eligible course shots. This is
-// a planning choice, not a measured precision for either source.
-export const REFERENCE_SHOT_WEIGHT = 15;
+// 45.12.54: the golfer's own course shots against his launch-monitor session. A few course shots barely move a club; at
+// eight they count the same as the session; from about ten they count for more, and by twenty they are nearly all of it.
+// This is a planning choice, not a measured precision for either source.
+export const EVEN_SHOTS = 8;
+export const courseShare = n => n > 0 ? n * n / (n * n + EVEN_SHOTS * EVEN_SHOTS) : 0;
 // Minimum confirmed full course shots before blending a club's real spread into Caddie & DECADE.
 export const MIN_SPREAD_SHOTS = 8;
 export const SPREAD_PRIOR_WEIGHT = 10;
@@ -118,7 +120,7 @@ export function finishPatterns(models,putting) {
     model.courseMedian = median;
     model.distanceRange = n >= 10 ? [percentile(totals,.1), percentile(totals,.9)] : null;
     if (ref !== null && n) {
-      model.courseWeight = n / (n + REFERENCE_SHOT_WEIGHT);
+      model.courseWeight = courseShare(n);
       model.playingTotal = median * model.courseWeight + ref * (1 - model.courseWeight);
     } else if (carryPrior !== null && n) {
       // Blend small course samples against stock carry so a single short/mis-hit wedge never inverts the bag.

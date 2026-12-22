@@ -1,11 +1,11 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451246';
+import {deviceStorage} from './device-storage.js?v=ux-r451260r1';
 // Private prototype rounds are stored independently of the course guide's scorecard.
-import {HOLE_NUMBERS, FIRST_HOLE, isPilotHole} from './course.js?v=ux-r451246';
-import {normalizeWeather, bearingDeg} from './wind.js?v=ux-r451246';
-import {onGreen, recordedPuttStart} from './map.js?v=ux-r451246';
-import {restoreCard, snapshotHandicap} from './round-card.js?v=ux-r451246';
-import {TEE_COLORS} from './tee-cards.js?v=ux-r451246';
-export {roundCardHole} from './round-card.js?v=ux-r451246';
+import {HOLE_NUMBERS, FIRST_HOLE, isPilotHole} from './course.js?v=ux-r451260r1';
+import {normalizeWeather, bearingDeg} from './wind.js?v=ux-r451260r1';
+import {onGreen, recordedPuttStart} from './map.js?v=ux-r451260r1';
+import {restoreCard, snapshotHandicap} from './round-card.js?v=ux-r451260r1';
+import {TEE_COLORS} from './tee-cards.js?v=ux-r451260r1';
+export {roundCardHole} from './round-card.js?v=ux-r451260r1';
 const LIES = new Set(['tee', 'fairway', 'rough', 'sand', 'recovery', 'fringe', 'green', 'water', 'unknown']);
 const DEFAULT_STORAGE_KEY = 'roscommon.shot-tracking.prototype.v1';
 const FIRST_PUTT = 'first-putt';
@@ -61,7 +61,7 @@ export function cleanFirstPuttFt(value) {
   const feet = Math.round(value * 10) / 10;
   return feet >= FIRST_PUTT_FT.min && feet <= FIRST_PUTT_FT.max ? feet : null;
 }
-// 45.12.46: optional per-putt distance trail in feet (e.g. [24, 3] or [30, 6, 1.5]).
+// 45.12.47: optional per-putt distance trail in feet (e.g. [24, 3] or [30, 6, 1.5]).
 // Putt 1 stays aligned with firstPuttFt; later putts accept 0.5–99 ft (e.g. 1.5 ft for Tap-in).
 export function cleanPuttDistancesFt(value, maxPutts = 6) {
   if (!Array.isArray(value)) return null;
@@ -1087,15 +1087,25 @@ export function createRound(options = {}) {
     });
   }
 
-  function saveScore({ gross, putts, paces } = {}) {
+  function saveScore({ gross, putts, paces, firstPuttFt, puttDistancesFt } = {}) {
     // Omission keeps the recorded count. An explicit null clears it.
     const count = putts === undefined ? hole().putts : putts;
     if (!integer(gross, 1) || (count !== null && (!integer(count, 0) || count >= gross))) return false;
+    if (firstPuttFt != null && cleanFirstPuttFt(firstPuttFt) === null) return false;
     return apply(h => {
       h.gross = gross;
       delete h.pickedUp;
       if (putts !== undefined) writePutts(h, putts);
       if (PACES.includes(paces) && h.putts !== 0) { h.paces = paces; delete h.firstPuttFt; if (h.puttDistancesFt) h.puttDistancesFt[0] = null; } else if (paces === null) delete h.paces;
+      // 45.12.59: the lengths ride with the count from the card too, under the same rules as saveGreen.
+      if (count) {
+        if (firstPuttFt === null) delete h.firstPuttFt;
+        else if (firstPuttFt !== undefined) { h.firstPuttFt = cleanFirstPuttFt(firstPuttFt); delete h.paces; }
+        if (puttDistancesFt !== undefined) {
+          const trail = cleanPuttDistancesFt(puttDistancesFt, count);
+          if (trail) h.puttDistancesFt = trail; else delete h.puttDistancesFt;
+        }
+      }
     });
   }
 

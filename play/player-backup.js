@@ -1,6 +1,6 @@
-import {ELITE_PRACTICE_KEY,activePlayer, BACKUP_KEYS, BAG_KEY, BOOK_KEY, COURSE_KEYS, PREFS_KEY, updatePlayer, withProfileChange} from './player-store.js?v=ux-r451246';
-import {earlierRoundOwnerKey} from './earlier-rounds.js?v=ux-r451246';
-import {createRoundBook, roundProgress} from './rounds-book.js?v=ux-r451246';
+import {ELITE_PRACTICE_KEY,activePlayer, BACKUP_KEYS, BAG_KEY, BOOK_KEY, COURSE_KEYS, PREFS_KEY, updatePlayer, withProfileChange} from './player-store.js?v=ux-r451260r1';
+import {earlierRoundOwnerKey} from './earlier-rounds.js?v=ux-r451260r1';
+import {createRoundBook, roundProgress} from './rounds-book.js?v=ux-r451260r1';
 
 const PROTOTYPE = 'roscommon.shot-tracking.prototype.v1';
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);

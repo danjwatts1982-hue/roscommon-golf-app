@@ -1,10 +1,10 @@
 // The demo card is local to this screen. Never add it to the player's round book.
-import {roundFacts} from './facts.js?v=ux-r451246';
-import {teeText} from './round-card.js?v=ux-r451246';
-import {esc,dayText,ordinal,plural,scoreName,toPar,icon} from './ui.js?v=ux-r451246';
-import {shotLineFor} from './story-facts.js?v=ux-r451246';
+import {roundFacts} from './facts.js?v=ux-r451260r1';
+import {teeText} from './round-card.js?v=ux-r451260r1';
+import {esc,dayText,ordinal,plural,scoreName,toPar,icon} from './ui.js?v=ux-r451260r1';
+import {shotLineFor} from './story-facts.js?v=ux-r451260r1';
 
-import {demoCard} from './elite-sample.js?v=ux-r451246';
+import {demoCard} from './elite-sample.js?v=ux-r451260r1';
 
 const relativeScore = h => h.gross == null || h.par == null ? null : h.gross-h.par;
 const numeric = n => n>0?'+'+n:n<0?'−'+Math.abs(n):'–';
@@ -13,15 +13,15 @@ const fraction = stat => stat.of ? stat.hit+'/'+stat.of : '—';
 function counts(holes) {
   const scores = Object.values(holes).map(relativeScore).filter(v=>v!=null);
   const groups = [
-    [v=>v<-1, 'eagle or better','eagles or better','ec-low'],
-    [v=>v===-1,'birdie','birdies','ec-low'],
+    [v=>v<-1, 'eagle or better','eagles or better','ec-eagle'],
+    [v=>v===-1,'birdie','birdies','ec-birdie'],
     [v=>v===0,'par','pars',''],
-    [v=>v===1,'bogey','bogeys','ec-high'],
-    [v=>v>1,'double or worse','doubles or worse','ec-high']
+    [v=>v===1,'bogey','bogeys','ec-bogey'],
+    [v=>v>1,'double or worse','doubles or worse','ec-double']
   ];
   return groups.map(([test,one,many,color])=>{
     const n=scores.filter(test).length;
-    return n ? '<span class="'+color+'">'+plural(n,one,many)+'</span>' : '';
+    return n ? '<span>'+(color?'<i class="ec-key '+color+'" aria-hidden="true"></i>':'')+plural(n,one,many)+'</span>' : '';
   }).join('');
 }
 
@@ -40,13 +40,17 @@ const styles = `
 .elite .ec-nine b{display:grid;place-items:center;min-height:26px;min-width:0;padding:0 1px;font-size:15px;line-height:1.15;color:var(--ink)}
 .elite .ec-hole b{background:var(--line);border-radius:6px;max-width:30px;width:calc(100% - 2px);aspect-ratio:1;min-height:0}
 .elite .ec-hole b.ec-blank{background:none;color:var(--ink2)}
-.elite .ec-hole b.ec-under{border-radius:50%;background:var(--petrol);color:var(--paper)}
-.elite .ec-hole b.ec-over{background:var(--rust);color:var(--paper)}
+/* 45.12.53: the scorecard's own marks (shell.css .gm): red circle birdie, blue box bogey, orange double box. */
+.elite :is(.ec-hole b,.ec-key).ec-eagle{border-radius:50%;background:var(--sc-eagle-bg,#f5c84c24);color:var(--sc-eagle-ink,#fff5d6);border:4.5px double var(--sc-eagle,#f5c84c)}
+.elite :is(.ec-hole b,.ec-key).ec-birdie{border-radius:50%;background:var(--sc-birdie-bg,#e53935);color:var(--sc-birdie-ink,#fff)}
+.elite :is(.ec-hole b,.ec-key).ec-bogey{background:var(--sc-bogey-bg,#5b9cf61f);color:var(--sc-bogey-ink,#f3f0e6);border:1.5px solid var(--sc-bogey,#5b9cf6)}
+.elite :is(.ec-hole b,.ec-key).ec-double{background:var(--sc-double-bg,#e07a4f24);color:var(--sc-double-ink,#ffe3d4);border:4.5px double var(--sc-double,#e07a4f)}
+.elite .ec-key{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:4px;vertical-align:-1px;box-sizing:border-box}
+.elite .ec-key:is(.ec-eagle,.ec-double){border-width:3px}
 .elite .ec-hole b.ec-long{font-size:13px;width:100%}
 .elite .ec-hole[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 13%,transparent);box-shadow:inset 0 0 0 1.5px currentColor}
 .elite .ec-nine .ec-subtotal{align-self:end;margin-bottom:4px;height:clamp(26px,7vw,30px);font-size:16px}
 .elite .ec-count{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;border-top:1px solid var(--line);padding-top:12px;margin-top:10px;font-size:15px;font-weight:720}
-.elite .ec-low{color:var(--petrol)} .elite .ec-high{color:var(--rust)}
 .elite .ec-feature{background:linear-gradient(120deg,color-mix(in srgb,var(--petrol) 8%,var(--raised)),var(--raised))}
 .elite .ec-feature h3{margin:5px 0}
 .elite .ec-feature p{color:var(--ink2);line-height:1.35}
@@ -62,7 +66,7 @@ function nine(rf, side, index) {
     const f=rf.holes[n], v=relativeScore(f);
     const word = f.pickedUp ? 'Picked up' : f.gross==null ? 'No score' : plural(f.gross,'stroke')+(v==null?'':', '+scoreName(f.gross,f.par));
     const label = v!=null ? numeric(v) : f.pickedUp ? 'P' : f.gross ?? '·';
-    const color = v==null ? 'ec-blank' : v<0 ? 'ec-under' : v>0 ? 'ec-over' : '';
+    const color = v==null ? 'ec-blank' : v<-1 ? 'ec-eagle' : v===-1 ? 'ec-birdie' : v===1 ? 'ec-bogey' : v>1 ? 'ec-double' : '';
     return '<button type="button" class="ec-hole" data-ec-hole="'+n+'" aria-label="Hole '+n+', '+esc(word)+'" aria-pressed="'+(index===n)+'">'+n+
       '<b class="'+color+(String(label).length>2?' ec-long':'')+'">'+label+'</b></button>';
   }).join('');
@@ -106,7 +110,7 @@ export function render(root,ctx) {
   const first = !ctx.demo && ctx.entries.length === 1;
   const puttHoles = scored.filter(h => Number.isInteger(h.putts));
   const three = puttHoles.filter(h => h.putts >= 3).length;
-  const planLink = '<button class="e-secondary" data-baseline>See practice plan</button>';
+  const planLink = '<button class="e-secondary" data-baseline>What to work on</button>';
   const puttingLine = puttHoles.length
     ? 'Three putts or more on ' + three + ' of ' + plural(puttHoles.length,'hole') + ' with putts recorded.'
     : 'Record putts next time to see your putting baseline.';
@@ -140,7 +144,7 @@ export function render(root,ctx) {
   root.onclick=e=>{
     const b=e.target.closest('button');
     if(!b||!root.contains(b))return;
-    if(b.hasAttribute('data-baseline')){ctx.go('path');return;}
+    if(b.hasAttribute('data-baseline')){ctx.go('improve');return;}
     if(b.dataset.ecHole){
       selectHole(Number(b.dataset.ecHole));
       if(ctx.standalone)ctx.rememberHole?.(n);

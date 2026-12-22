@@ -1,10 +1,11 @@
 // Calm-day distances: normalises on-course club distances back to calm air,
 // then projects what each club will play into the wind and downwind in today's weather.
 // Advice — stays hidden during Competition rounds.
-import {esc, icon, yardsIn} from './ui.js?v=ux-r451246';
-import {HOLES, distanceYards} from './map.js?v=ux-r451246';
-import {playsLike, REFERENCE_TEMP_C} from './wind.js?v=ux-r451246';
-import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451246';
+import {esc, icon, yardsIn} from './ui.js?v=ux-r451260r1';
+import {HOLES, distanceYards} from './map.js?v=ux-r451260r1';
+import {playsLike, REFERENCE_TEMP_C} from './wind.js?v=ux-r451260r1';
+import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451260r1';
+import {courseShare} from './iron-pattern-data.js?v=ux-r451260r1';
 
 const CARRY_CHANGE_PER_C = 0.00135;
 
@@ -110,9 +111,9 @@ export function computeCalmDistances(entries, patterns, {fullShot = () => true, 
       const fallback = Number.isFinite(c.playingTotal) ? Math.round(c.playingTotal)
         : prior != null ? Math.round(prior) : null;
       // Only override playingTotal when recorded weather adjustments exist, blending once against the raw prior (never double-counting course shots).
-      const priorW = Number.isFinite(c.referenceTotal) ? 15 : 6;
+      const n = calmVals.length, share = Number.isFinite(c.referenceTotal) ? courseShare(n) : n / (n + 6);
       const calmFromShots = rawCalm !== null
-        ? (prior != null ? Math.round(rawCalm * (calmVals.length / (calmVals.length + priorW)) + prior * (priorW / (calmVals.length + priorW))) : Math.round(rawCalm))
+        ? (prior != null ? Math.round(rawCalm * share + prior * (1 - share)) : Math.round(rawCalm))
         : null;
       const calmYd = calmFromShots ?? fallback;
       return {
@@ -213,8 +214,11 @@ export function renderCalmDistances(root, ctx) {
     return '<tr><th scope="row">' + esc(clubName(r.label)) + '<small>'+r.basis+'</small></th><td class="cw-calm">' + n(r.calmYd) + '</td><td class="cw-today"><b>' + n(r.todayYd) + '</b></td><td>' + delta + '</td></tr>';
   };
   const temp = hasTemp ? Math.round(wx.tempC)+'°C' : 'No temperature adjustment';
+  // 45.12.53: calm air still changes a club when the day is cooler or warmer than the bag's own baseline, so say which it is.
+  const gapC = hasTemp ? Math.round(wx.tempC) - REFERENCE_TEMP_C : 0;
+  const tempWhy = Math.abs(gapC) >= 2 ? '<span class="cw-why">' + (gapC < 0 ? 'Cooler' : 'Warmer') + ' than your ' + REFERENCE_TEMP_C + '°C distances, so each club goes a little ' + (gapC < 0 ? 'shorter' : 'further') + (speed[2] ? ' before any wind' : '') + '.</span>' : '';
   const condition = speed[2] ? speed[2]+' mph '+(dir==='against'?'headwind':'tailwind') : 'Calm air';
-  const caption = '<div class="cw-condition" aria-live="polite"><small>Manual scenario</small><b>'+condition+'</b><span>'+temp+'</span></div>';
+  const caption = '<div class="cw-condition" aria-live="polite"><small>Manual scenario</small><b>'+condition+'</b><span>'+temp+'</span>'+tempWhy+'</div>';
   const hints = [
     ['Shot total','Median finish distance from at least three recorded full shots, including roll.'],
     ['Adjusted total','Median finish distance with wind and temperature effects removed where recorded.'],
@@ -227,8 +231,8 @@ export function renderCalmDistances(root, ctx) {
     '</p>'+hints.map(([key,text])=>'<p><b>'+key+'</b> · '+text+'</p>').join('')+'</details>';
   root.innerHTML = '<div class="page bag-page cd-page">' + header +
     (rows.length
-      ? '<section class="cw-controls">'+caption+seg('speed', SPEEDS, speed[0]) + seg('dir', [['helping', 'Helping'], ['against', 'Against']], dir) + '</section>' +
-        '<table class="cw-wind"><thead><tr><th scope="col">Club · '+u+'</th><th scope="col">Calm</th><th scope="col">Estimate</th><th scope="col">Change</th></tr></thead><tbody>' + rows.map(line).join('') + '</tbody></table>' + glossary
+      ? '<section class="cw-controls">'+caption+seg('speed', SPEEDS, speed[0]) + (speed[2] ? seg('dir', [['helping', 'Helping'], ['against', 'Against']], dir) : '') + '</section>' +
+        '<table class="cw-wind"><thead><tr><th scope="col">Club · '+u+'</th><th scope="col">'+(hasTemp?'At '+REFERENCE_TEMP_C+'°C':'Calm')+'</th><th scope="col">Estimate</th><th scope="col">Change</th></tr></thead><tbody>' + rows.map(line).join('') + '</tbody></table>' + glossary
       : '<section class="card cd-locked"><h2>Add your distances</h2><p class="muted">Save a carry or track full shots to try different winds.</p>' +
         (sample?'':'<button type="button" class="btn btn-line" data-go="bag/edit">Edit carries</button>')+'</section>') +
     '</div>';

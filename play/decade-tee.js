@@ -1,10 +1,10 @@
 // DECADE Golf-inspired Tee-Shot Safe Corridor & Shotgun Cone overlay.
 // Computes the real trouble-to-trouble playable corridor at each tee club's landing
 // distance from surveyed rings, OB boundaries, and OPW LiDAR tree crowns.
-import {HOLES, distanceYards, onGreen, lieAt, greenEdgesOnLine} from './map.js?v=ux-r451246';
-import {teePlan, boundaries, classify, offset, bearingOf, missSet, YD, Z80} from './teeplan.js?v=ux-r451246';
-import {expected} from './facts.js?v=ux-r451246';
-import {reviewedCrowns, approachBlocked} from './tree-clearance.js?v=ux-r451246';
+import {HOLES, distanceYards, onGreen, lieAt, greenEdgesOnLine} from './map.js?v=ux-r451260r1';
+import {teePlan, boundaries, classify, offset, bearingOf, missSet, YD, Z80} from './teeplan.js?v=ux-r451260r1';
+import {expected} from './facts.js?v=ux-r451260r1';
+import {reviewedCrowns, approachBlocked} from './tree-clearance.js?v=ux-r451260r1';
 
 const DANGER_LABELS = {
   out: 'OB',
@@ -90,6 +90,32 @@ function clearPercent(holeNumber, h, from, bearing, distM, sigmaM, lines, crowns
   return Math.round((clearSum / (weightSum || 1)) * 100);
 }
 
+// 45.12.52: the one reading of the room a tee shot has where it finishes. The Caddie picks with it (teeplan.js teePlan) and
+// the hole screen draws it, so the club, the colour and the picture can never disagree.
+//   green  the whole pattern (8 shots in 10) fits between the trouble, both sides, and penalty shots are rare
+//   amber  playable: a little wide, or fits but is aimed past one edge, or 1 shot in 10 finishes in water or out of bounds,
+//          or it is wider than the gap but the gap is OPEN_YD or more (`open`: the published width that is enough for Driver)
+//   red    it is too wide, or 2 or more in 10 finish in water or out of bounds
+// spill: metres of the pattern past each edge that has trouble on it (0 or less: inside; null: that side is open).
+export const OPEN_YD = 65;
+export function shotRoom(number, from, centre, acrossM, penalty = 0, lines = boundaries(number), crowns = reviewedCrowns(HOLES[number])) {
+  const h = HOLES[number], bearing = bearingOf(h, from, centre);
+  const distM = Math.hypot((centre.x - from.x) * h.widthM, (centre.y - from.y) * h.heightM);
+  const midSlice = scanSlice(number, h, from, bearing, distM, lines, crowns);
+  // Z80 * 1.4 was used in teeplan.js for the 8-in-10 oval half-width (~1.79 sigma).
+  const clearPct = clearPercent(number, h, from, bearing, distM, acrossM / 1.79, lines, crowns);
+  const corridorWidthM = midSlice ? midSlice.widthM : 36, coneWidthM = acrossM * 2;
+  const ratio = corridorWidthM / Math.max(12, coneWidthM);
+  const spill = {left: midSlice?.leftDanger ? acrossM + midSlice.leftAcross : null, right: midSlice?.rightDanger ? acrossM - midSlice.rightAcross : null};
+  let verdict = clearPct >= 82 && ratio >= 1.0 ? 'green' : clearPct >= 68 && ratio >= 0.78 ? 'amber' : 'red';
+  if (verdict === 'green' && (Math.max(spill.left ?? 0, spill.right ?? 0) > 1.5 || penalty >= .05)) verdict = 'amber';
+  const side = Math.min(midSlice?.leftDanger ? -midSlice.leftAcross : 99, midSlice?.rightDanger ? midSlice.rightAcross : 99);
+  const open = corridorWidthM >= OPEN_YD * YD && side >= 20 * YD && verdict === 'red';
+  if (open) verdict = 'amber';
+  if (penalty >= .15) verdict = 'red';
+  return {open: open && verdict === 'amber', bearing, distM, midSlice, clearPct, corridorWidthM, coneWidthM, spill, verdict};
+}
+
 export function computeDecadeTee({holeNumber, from, carries, selectedClub = null, unit = 'yd'}) {
   const h = HOLES[holeNumber];
   if (!h || !from || !carries?.length) return null;
@@ -114,16 +140,10 @@ export function decadeFromPlan({holeNumber, from, plan, selectedClub = null, uni
     const distM = Math.hypot((row.centre.x - from.x) * h.widthM, (row.centre.y - from.y) * h.heightM);
     const acrossM = Math.max(10, row.acrossM || distM * 0.11);
     const alongM = Math.max(12, row.alongM || distM * 0.08);
-    // Z80 * 1.4 was used in teeplan.js for the 8-in-10 oval half-width (~1.79 sigma).
     const sigmaM = acrossM / 1.79;
-    const midSlice = scanSlice(holeNumber, h, from, bearing, distM, lines, crowns);
-    const clearPct = clearPercent(holeNumber, h, from, bearing, distM, sigmaM, lines, crowns);
-    const corridorWidthM = midSlice ? midSlice.widthM : 36;
-    const coneWidthM = acrossM * 2;
-    const ratio = corridorWidthM / Math.max(12, coneWidthM);
-    const verdict = clearPct >= 82 && ratio >= 1.0 ? 'green' : clearPct >= 68 && ratio >= 0.78 ? 'amber' : 'red';
+    const {midSlice, clearPct, corridorWidthM, coneWidthM, spill, verdict, open} = shotRoom(holeNumber, from, row.centre, acrossM, row.penalty || 0, lines, crowns);
     return {
-      row, bearing, distM, acrossM, alongM, sigmaM, midSlice, clearPct,
+      row, bearing, distM, acrossM, alongM, sigmaM, midSlice, clearPct, spill, open,
       corridorWidthM, coneWidthM, verdict,
       distText: toUnit(distM) + ' ' + unitLabel,
       corridorText: toUnit(corridorWidthM) + ' ' + unitLabel,
@@ -136,7 +156,7 @@ export function decadeFromPlan({holeNumber, from, plan, selectedClub = null, uni
   const activeEval = evals.find(e => e.row.name === (selectedClub || plan.main.name)) || evals[0];
   const bestFit = evals.find(e => e.verdict === 'green')
     || evals.slice().sort((a, b) => b.clearPct - a.clearPct)[0];
-  const {bearing, distM, acrossM, alongM, midSlice, clearPct, verdict} = activeEval;
+  const {bearing, distM, acrossM, alongM, midSlice, clearPct, verdict, spill, open} = activeEval;
 
   // Build a smooth 5-slice corridor polygon spanning the landing depth zone.
   const depthFracs = [-0.75, -0.38, 0, 0.38, 0.75];
@@ -193,6 +213,8 @@ export function decadeFromPlan({holeNumber, from, plan, selectedClub = null, uni
     coneWidthText: activeEval.coneText,
     clearPct,
     verdict,
+    spill,
+    open,
     verdictWord,
     summaryLine: `${activeEval.corridorText} corridor vs ${activeEval.coneText} ${activeEval.row.label} cone · ${verdictWord}`,
     biasText: `${clearPct}% clear · ${biasText}`,

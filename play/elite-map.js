@@ -1,10 +1,10 @@
 // Post-round only. Replay uses recorded endpoints, never simulated ball flight.
-import {esc, scoreName, yardsIn, plural, icon} from './ui.js?v=ux-r451246';
-import {HOLES, lieAt} from './map.js?v=ux-r451246';
-import {holeFacts} from './facts.js?v=ux-r451246';
-import {isClubShotEligible, roundCardHole, shotFinish, puttStartForDistance} from './round.js?v=ux-r451246';
-import {survey,demoCard} from './elite-sample.js?v=ux-r451246';
-import {teeName} from './tee-cards.js?v=ux-r451246';
+import {esc, scoreName, yardsIn, plural, icon} from './ui.js?v=ux-r451260r1';
+import {HOLES, lieAt} from './map.js?v=ux-r451260r1';
+import {holeFacts} from './facts.js?v=ux-r451260r1';
+import {isClubShotEligible, roundCardHole, shotFinish, puttStartForDistance} from './round.js?v=ux-r451260r1';
+import {survey,demoCard} from './elite-sample.js?v=ux-r451260r1';
+import {teeName} from './tee-cards.js?v=ux-r451260r1';
 
 const gold='#f5cb70', ink='#0b1c17', light='#fffdf2';
 const palette=['#8ad5e9','#ffb68a','#e3b4ff','#ffe38a'];
@@ -265,7 +265,7 @@ function gain(root,ctx,n,map,card,tee) {
     (data.length?mapBox(map,true)+'<div class="e-card er-board"><div class="e-row er-head"><b class="er-result" aria-live="polite"></b><small class="e-muted">Solid = hit · × = miss</small></div><div class="e-row er-head"><h3>'+title(target)+' hit</h3>'+button('Show all','data-all disabled','er-link')+'</div>'+
     groups.map((g,i)=>button('<span class="e-row"><span><span style="color:'+palette[i%4]+';text-shadow:0 0 2px #17291c">'+symbols[i%4]+'</span> &nbsp;'+esc(g.name)+'</span><span>'+g.hits+' of '+g.rows.length+'</span></span><span class="er-meter"><i style="width:'+100*g.hits/g.rows.length+'%;background:'+palette[i%4]+'"></i></span>','data-group="'+i+'" aria-pressed="true"','er-filter')).join('')+'</div>':'')+
     '<p class="er-detail">'+esc(message)+'</p>'+
-    button(name?'Shot '+(next+1)+' · View '+esc(club(name))+' '+icon('arrowRight'):'See practice priorities '+icon('arrowRight'),'data-profile');
+    button(name?'Shot '+(next+1)+' · View '+esc(club(name))+' '+icon('arrowRight'):(ctx.demo?'Sample menu ':'What to work on ')+icon('arrowRight'),'data-profile');
   let chosen=null;
   function paint(el){
     const {w,h,pos}=project(el,data.map(r=>r.point),card.par===3?'green':true);
@@ -311,7 +311,7 @@ function gain(root,ctx,n,map,card,tee) {
   root.onclick=e=>{
     const b=e.target.closest('button');
     if(!b)return;
-    if(b.hasAttribute('data-profile'))return name?ctx.go('club',{club:name}):ctx.go('path');
+    if(b.hasAttribute('data-profile'))return name?ctx.go('club',{club:name}):ctx.go(ctx.demo?'menu':'improve');
     if(!b.matches('[data-group],[data-all]'))return;
     const i=Number(b.dataset.group);
     chosen=Number.isInteger(i)&&i!==chosen?i:null;

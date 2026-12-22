@@ -1,6 +1,6 @@
-import './survey/hole-ranges.js?v=ux-r451246';
-import './survey/geometry.js?v=ux-r451246';
-import {guestTee, measureLegs} from './guest-measure.js?v=ux-r451246';
+import './survey/hole-ranges.js?v=ux-r451260r1';
+import './survey/geometry.js?v=ux-r451260r1';
+import {guestTee, measureLegs} from './guest-measure.js?v=ux-r451260r1';
 export {guestTee};
 
 const loadedHoles = new Map();
@@ -10,9 +10,9 @@ export async function loadGuestHole(number) {
   if (!Number.isInteger(n) || n < 1 || n > 18) throw new RangeError('Choose a hole from 1 to 18.');
   if (!loadedHoles.has(n)) {
     const load = Promise.all([
-      n === 2 ? import('./survey/hole-2-shared-pond.js?v=ux-r451246') : import('./survey/hole-' + n + '.js?v=ux-r451246'),
-      n === 8 ? import('./survey/shed8.js?v=ux-r451246') : undefined,
-      n === 12 ? import('./survey/roadside12.js?v=ux-r451246') : undefined
+      n === 2 ? import('./survey/hole-2-shared-pond.js?v=ux-r451260r1') : import('./survey/hole-' + n + '.js?v=ux-r451260r1'),
+      n === 8 ? import('./survey/shed8.js?v=ux-r451260r1') : undefined,
+      n === 12 ? import('./survey/roadside12.js?v=ux-r451260r1') : undefined
     ]).then(([data]) => {
       window.CourseMap.register(data.default);
       return data.default;
@@ -53,7 +53,7 @@ export async function mountGuestTerrain(host, {number, tee = 'white', unit = 'yd
   signal?.addEventListener('abort', destroy, {once:true});
 
   try {
-    const [hole] = await Promise.all([loadGuestHole(number), import('./survey/terrain-viewer.js?v=ux-r451246')]);
+    const [hole] = await Promise.all([loadGuestHole(number), import('./survey/terrain-viewer.js?v=ux-r451260r1')]);
     if (disposed) return controls;
     survey=hole;
     const start = guestTee(hole, tee);

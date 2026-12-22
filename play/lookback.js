@@ -1,14 +1,16 @@
 // Looking back: the list of rounds, one round's story, and the Stats pages.
-import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451246';
-import {roundFacts, statsFor, story, pointsStory, trustLabel, YARDSTICKS, PART_NAMES, PART_WORDS, approachBands, handicapFor, missingDropCount} from './facts.js?v=ux-r451246';
-import {computePlayLike, skillChart, skillInsights} from './play-like.js?v=ux-r451246';
-import {headlineFor, roundChecks, DROP_MISSING_WORDS} from './story-facts.js?v=ux-r451246';
-import {roundProgress, holeCountText} from './rounds-book.js?v=ux-r451246';
+import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451260r1';
+import {roundFacts, statsFor, story, pointsStory, YARDSTICKS, PART_NAMES, PART_WORDS, approachBands, missingDropCount, puttNote} from './facts.js?v=ux-r451260r1';
+import {skillEstimate} from './play-like.js?v=ux-r451260r1';
+import {findShots, puttMakes, puttTable, shotTable, clubName} from './gain-zone.js?v=ux-r451260r1';
+import {headlineFor, roundChecks} from './story-facts.js?v=ux-r451260r1';
+import {roundProgress} from './rounds-book.js?v=ux-r451260r1';
 
-import {drawScoreTrend} from './score-trend.js?v=ux-r451246';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451246';
+import {honoursFor} from './honours.js?v=ux-r451260r1';
+import {drawScoreTrend} from './score-trend.js?v=ux-r451260r1';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451260r1';
 
-import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451246';
+import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451260r1';
 const PARTS = ['driving', 'approach', 'short', 'putting'];
 const kindText = e => (e.source === 'course' ? '' : 'Practice · ') + roundModeLabel(e.state);
 const metaLine = (e, hcp = null) => dayText(e.finishedAt || e.startedAt) + ' · ' + teeText(e.state) + ' · ' + kindText(e) + (hcp !== null ? ' · handicap ' + handicapText(hcp) : '');
@@ -37,122 +39,7 @@ function ringSvg(pct, text) {
     (p > 0 ? '<circle cx="32" cy="32" r="' + r + '" fill="none" stroke="' + INK + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 32 32)"/>' : '') +
     '<text x="32" y="37" text-anchor="middle" ' + SVG_FONT + ' font-size="15" font-weight="700" fill="' + INK + '">' + esc(text) + '</text></svg>';
 }
-function ringTiles(fairways, greens, {putts, puttHoles, recordedPutts = null, recordedPuttHoles = 0}, per = false) {
-  const fwPct = fairways.hit != null && (per || fairways.of) ? Math.round(fairways.hit / (per ? 14 : fairways.of) * 100) : null;
-  const grPct = greens.hit != null && (per || greens.of) ? Math.round(greens.hit / (per ? 18 : greens.of) * 100) : null;
-  const fwSub = fairways.hit != null && (per || fairways.of) ? (per ? one(fairways.hit) + ' of 14' : fairways.hit + ' of ' + fairways.of) : 'No data';
-  const grSub = greens.hit != null && (per || greens.of) ? (per ? one(greens.hit) + ' of 18' : greens.hit + ' of ' + greens.of) : 'No data';
-  const fallbackPutts = per && putts == null && recordedPutts != null && recordedPuttHoles > 0;
-  const puttText = putts != null ? (per ? one(putts) : String(putts)) : fallbackPutts ? String(recordedPutts) : '—';
-  const puttTitle = fallbackPutts ? 'Putts' : (per ? 'Putts/rd' : 'Putts');
-  const puttSub = putts != null
-    ? (per ? one(putts / 18) + ' / hole' : puttHoles ? plural(puttHoles, 'hole') : 'Total')
-    : fallbackPutts
-      ? recordedPutts + ' recorded across ' + plural(recordedPuttHoles, 'hole')
-      : 'No data';
-  const puttsPerHole = putts != null
-    ? (per ? putts / 18 : puttHoles ? putts / puttHoles : null)
-    : fallbackPutts ? recordedPutts / recordedPuttHoles : null;
-  const puttPct = puttsPerHole == null ? 0 : Math.max(12, Math.min(96, (2.6 - puttsPerHole) / 1.15 * 100));
-  return '<div class="rg-rings-3">' +
-    '<div class="rg-ring-tile">' + ringSvg(fwPct ?? 0, fwPct == null ? '—' : fwPct + '%') + '<b>Fairways</b><small>' + fwSub + '</small></div>' +
-    '<div class="rg-ring-tile">' + ringSvg(grPct ?? 0, grPct == null ? '—' : grPct + '%') + '<b>Greens</b><small>' + grSub + '</small></div>' +
-    '<div class="rg-ring-tile">' + ringSvg(puttPct, puttText) + '<b>' + puttTitle + '</b><small>' + puttSub + '</small></div></div>';
-}
-function sgDialSvg(val, err, maxVal) {
-  const cx = 66, cy = 62, r = 46, span = 100;
-  const clamp = v => Math.max(-maxVal, Math.min(maxVal, v));
-  const deg = (clamp(val) / maxVal) * span;
-  const eLo = (clamp(val - err) / maxVal) * span, eHi = (clamp(val + err) / maxVal) * span;
-  const pos = val >= 0;
-  const col = pos ? PETROL : RUST;
-  const [dx, dy] = polarPt(cx, cy, r, deg);
-  const [t1x, t1y] = polarPt(cx, cy, r - 6, 0), [t2x, t2y] = polarPt(cx, cy, r + 6, 0);
-  const bandPath = err > 0.05 ? arcPath(cx, cy, r, eLo, eHi) : '';
-  const sweepPath = Math.abs(deg) > 1.2 ? arcPath(cx, cy, r, 0, deg) : '';
-  return '<svg class="rg-dial-svg" viewBox="0 0 132 78" aria-hidden="true">' +
-    '<path d="' + arcPath(cx, cy, r, -span, span) + '" fill="none" stroke="' + LINE + '" stroke-width="8" stroke-linecap="round"/>' +
-    (bandPath ? '<path d="' + bandPath + '" fill="none" stroke="' + col + '" stroke-opacity="0.24" stroke-width="11.5" stroke-linecap="round"/>' : '') +
-    (sweepPath ? '<path d="' + sweepPath + '" fill="none" stroke="' + col + '" stroke-width="7.5" stroke-linecap="round"/>' : '') +
-    '<line x1="' + t1x.toFixed(1) + '" y1="' + t1y.toFixed(1) + '" x2="' + t2x.toFixed(1) + '" y2="' + t2y.toFixed(1) + '" stroke="' + INK + '" stroke-width="2" stroke-linecap="round"/>' +
-    '<circle cx="' + dx.toFixed(1) + '" cy="' + dy.toFixed(1) + '" r="5" fill="' + RAISED + '" stroke="' + col + '" stroke-width="2.6"/>' +
-    '<text x="' + cx + '" y="58" text-anchor="middle" ' + SVG_FONT + ' font-size="22" font-weight="700" fill="' + INK + '">' + signed(val) + '</text></svg>' +
-    '<small class="rg-dial-unit">shots a round</small>';
-}
-function sgDialsGrid(sg, {err = 0, worstPart = null, open = true} = {}) {
-  const bestPart = PARTS.reduce((m, p) => sg[p] > sg[m] ? p : m, PARTS[0]);
-  const maxVal = Math.max(2.5, ...PARTS.map(p => Math.abs(sg[p]) + err)) * 1.1;
-  return '<div class="rg-dial-grid">' + PARTS.map(p => {
-    const v = sg[p];
-    const isBest = p === bestPart && v >= 0.3;
-    const isFocus = p === worstPart && v <= -0.3;
-    const cls = isBest ? ' best' : isFocus ? ' focus' : '';
-    const tag = isBest ? '<span class="rg-dial-tag str">Best part</span>'
-      : isFocus ? '<span class="rg-dial-tag foc">Costs most</span>'
-      : (open ? icon('chevron') : '');
-    return '<' + (open ? 'button type="button" data-part="' + p + '"' : 'div') + ' class="rg-dial-card' + cls + '">' +
-      sgDialSvg(v, err, maxVal) +
-      '<div class="rg-dial-label"><span>' + PART_WORDS[p] + '</span>' + tag + '</div></' + (open ? 'button' : 'div') + '>';
-  }).join('') + '</div>';
-}
-function sgHeroArcSvg(val, benchShort, countText) {
-  const cx = 130, cy = 108, r = 80;
-  const maxVal = Math.max(10, Math.ceil((Math.abs(val) + 1) / 5) * 5);
-  const deg = (Math.max(-maxVal, Math.min(maxVal, val)) / maxVal) * 90;
-  const col = val >= 0 ? PETROL : RUST;
-  const [dx, dy] = polarPt(cx, cy, r, deg);
-  const sweep = Math.abs(deg) > 1.2 ? arcPath(cx, cy, r, 0, deg) : '';
-  const dir = Math.abs(val) < 0.05 ? 'level with ' + benchShort : 'shots ' + (val < 0 ? 'behind ' : 'ahead of ') + benchShort;
-  return '<svg class="rg-hero-arc" viewBox="0 0 260 130" role="img" aria-label="Shots gained or lost in all ' + signed(val) + ', ' + esc(dir) + '">' +
-    '<path d="' + arcPath(cx, cy, r, -90, 90) + '" fill="none" stroke="' + LINE + '" stroke-width="11" stroke-linecap="round"/>' +
-    (sweep ? '<path d="' + sweep + '" fill="none" stroke="' + col + '" stroke-width="11" stroke-linecap="round"/>' : '') +
-    '<line x1="' + cx + '" y1="' + (cy - r - 7) + '" x2="' + cx + '" y2="' + (cy - r + 7) + '" stroke="' + INK + '" stroke-width="2" stroke-linecap="round"/>' +
-    '<text x="' + cx + '" y="13" text-anchor="middle" ' + SVG_FONT + ' font-size="14" font-weight="700" fill="' + INK + '">0</text>' +
-    '<text x="50" y="126" text-anchor="middle" ' + SVG_FONT + ' font-size="14" font-weight="600" fill="' + INK + '">−' + maxVal + '</text>' +
-    '<text x="210" y="126" text-anchor="middle" ' + SVG_FONT + ' font-size="14" font-weight="600" fill="' + INK + '">+' + maxVal + '</text>' +
-    '<circle cx="' + dx.toFixed(1) + '" cy="' + dy.toFixed(1) + '" r="7" fill="' + RAISED + '" stroke="' + col + '" stroke-width="3"/>' +
-    '<text x="' + cx + '" y="96" text-anchor="middle" ' + SVG_FONT + ' font-size="44" font-weight="700" letter-spacing="-1" fill="' + INK + '">' + signed(val) + '</text></svg>' +
-    '<p class="rg-hero-dir">' + esc(dir + ' · ' + countText) + '</p>';
-}
 const pickedSgRound = new Map();
-function rbrTimeline(rounds, scopeKey, benchName) {
-  if (!rounds.length) return '';
-  const savedId = pickedSgRound.get(scopeKey);
-  let idx = rounds.findIndex(r => r.id === savedId);
-  if (idx < 0) idx = rounds.length - 1;
-  const r = rounds[idx];
-  const maxPos = Math.max(0, ...rounds.map(x => Math.max(0, x.total)));
-  const maxNeg = Math.max(0, ...rounds.map(x => Math.max(0, -x.total)));
-  const hasPos = maxPos > 0.05, hasNeg = maxNeg > 0.05;
-  const plotH = 74;
-  let zeroBottom = 4;
-  if (hasPos && hasNeg) zeroBottom = Math.max(18, Math.min(plotH - 18, Math.round((maxNeg / (maxPos + maxNeg)) * plotH)));
-  else if (hasNeg && !hasPos) zeroBottom = plotH - 4;
-  const posSpace = Math.max(12, plotH - zeroBottom - 4), negSpace = Math.max(12, zeroBottom - 4);
-  const scalePos = Math.max(1, maxPos), scaleNeg = Math.max(1, maxNeg);
-  const shortDate = d => dayText(d).replace(/^\w+ /, '');
-  const barCols = rounds.map((rd, i) => {
-    const pos = rd.total >= 0;
-    const h = pos
-      ? Math.max(8, Math.round((Math.abs(rd.total) / scalePos) * posSpace))
-      : Math.max(8, Math.round((Math.abs(rd.total) / scaleNeg) * negSpace));
-    const style = pos ? 'bottom:' + zeroBottom + 'px;height:' + h + 'px' : 'bottom:' + (zeroBottom - h) + 'px;height:' + h + 'px';
-    const dText = shortDate(rd.date);
-    const parts = dText.split(' ');
-    const lbl = parts.length >= 2 ? parts[0] + '<br><span>' + parts[1] + '</span>' : dText;
-    return '<button type="button" class="rbr-col' + (i === idx ? ' active' : '') + '" data-pick-sg-round="' + esc(rd.id) + '" aria-pressed="' + (i === idx) + '" aria-label="' + esc(dText + ', in all ' + signed(rd.total)) + '">' +
-      '<span class="rbr-slot" style="height:' + plotH + 'px"><span class="rbr-pill ' + (pos ? 'pos' : 'neg') + '" style="' + style + '"></span></span>' +
-      '<span class="rbr-date">' + lbl + '</span></button>';
-  }).join('');
-  const splitChip = (shortLbl, v) => '<span class="rbr-chip ' + (v >= 0 ? 'pos' : 'neg') + '">' + shortLbl + ' ' + signed(v) + '</span>';
-  const netCls = r.total >= 0 ? 'pos' : 'neg';
-  return '<div class="rbr-wrap">' +
-    '<div class="rbr-inspect"><div><b>' + esc(shortDate(r.date)) + ' · In all ' + signed(r.total) + '</b><small>against ' + esc(benchName) + '</small></div>' +
-    '<span class="rg-net-pill ' + netCls + '">' + signed(r.total) + '</span></div>' +
-    '<div class="rbr-scroll" role="region" tabindex="0" aria-label="Round by round, ' + plural(rounds.length, 'contributing round') + '">' +
-    '<div class="rbr-bars"><span class="rbr-zero-line" style="bottom:' + (zeroBottom + 28) + 'px"></span>' + barCols + '</div></div>' +
-    '<div class="rbr-parts">' + splitChip('Tee', r.driving) + splitChip('Approach', r.approach) + splitChip('Around the green', r.short) + splitChip('Putting', r.putting) + '</div></div>';
-}
 
 // Bars from a centre line: solid to the right is gained, hollow to the left is lost. Used on single-round review cards.
 function sgBars(sg, {scale, open = false, flag = null, err = 0, sub = {}} = {}) {
@@ -381,7 +268,8 @@ function statsControls(root, ctx) {
     }
     else if (range) setPref('range', range);
     else if (ref) setPref('ref', ref);
-    else if (part) go(part === 'approach' ? 'stats/approach' : 'stats/gained/' + part);
+    else if (button.dataset.tab55) go('stats/gained/' + button.dataset.tab55, {replace:true});
+    else if (part) go('stats/gained/' + part);
     else if (band !== undefined) go('stats/approach/' + band);
     else if (path) go(path);
   };
@@ -397,14 +285,7 @@ export function renderSampleGaps(root, ctx) {
 }
 
 // ---- Release 3 (J7-1, J11-7): "Your game". The same numbers as before, in plain words. ----
-// The tiles are statsFor()'s average and best; "You play like" is play-like.js computePlayLike() over the same range,
-// its six rows with plain names (D23); nothing here computes a number of its own.
-
-function playLikeCard(data) {
-  if (!data.rounds) return '';
-  return '<section class="card skill-card"><header><h2>Skill handicaps</h2><button type="button" class="link" data-go="stats/play-like">Details</button></header>'+
-    '<p>Estimates from '+plural(data.rounds,'tracked round')+'</p>'+skillChart(data)+skillInsights(data)+'</section>';
-}
+// The tiles are statsFor()'s average and best; nothing here computes a number of its own.
 
 // J11-7: before the first round, what appears and when, by the code's own rules (plan section 7, item 6).
 function firstStats(s, ctx) {
@@ -416,7 +297,8 @@ function firstStats(s, ctx) {
     '<p class="st-lede">Your stats build as you play.</p>' +
     '<section class="card st-steps-card"><p class="st-caps">Unlock your insights</p><ol class="st-steps">' +
       step(s.allRounds >= 1, 'After 1 round', 'Your score, fairways, greens and putts', Math.min(1, s.allRounds) + ' of 1') +
-      step(tracked >= 9, 'After 9 holes tracked, with putts', 'See an estimated handicap for each skill', Math.min(9, tracked) + ' of 9') +
+      step(tracked >= 9, 'After 9 holes tracked, with putts', 'Shots gained, and the handicap each part of your game plays like', Math.min(9, tracked) + ' of 9') +
+      step(false, 'After 3 rounds tracked', 'Gain Zone: where to save shots at Roscommon', s.sgRounds?.length ? Math.min(3, s.sgRounds.length) + ' of 3' : '0 of 3') +
       step(shots >= 30, 'After 30 shots with a club', 'How far it really goes. Building at 10 shots, Trusted at 30.', shots + ' of 30') +
     '</ol></section>' +
     '<div class="st-first-actions"><button type="button" class="btn btn-gold" data-go="sample-stats">' + icon('stats') + 'Preview my stats</button></div></div>';
@@ -568,32 +450,28 @@ export function renderStats(root, ctx) {
   const partialPutts = !anyShots && s.putts == null && s.recordedPuttHoles && s.recordedPutts != null && f14 === '—' && g18 === '—';
   const facts3 = partialPutts ? '<p class="st-note">' + plural(s.recordedPutts, 'putt') + ' recorded on ' + plural(s.recordedPuttHoles, 'hole') + '.</p>' : noFacts && !anyShots ? '' : '<div class="sx-three"><span><b>' + f14 + '</b><small>Fairways</small></span><span><b>' + g18 + '</b><small>Greens</small></span><span><b>' + pr + '</b><small>' + (s.putts != null ? 'Putts a round' : 'Putts') + '</small></span></div>' +
     (s.raw ? '<p class="st-note">' + plural(s.raw.holes, 'hole') + ' scored so far. Per round once a full round is in.</p>' : '');
-  const pl = computePlayLike(book.entries(), {range, clubTotal: ctx.clubTotal, handicap: ctx.handicap || handicapFor, unit: ctx.unit});
+  const like = s.sg ? likeFor(book.entries(), ctx, s, ctx.ref) : null, d = findShots(book.entries(), ctx);
   const holesPath = latest?.id ? (sample ? 'stats/sample-round/' + latest.id + '/holes' : 'round/' + latest.id + '/holes') : null;
   const row = (path, title, line) => '<button type="button" class="st-row" data-go="' + path + '"><span><b>' + title + '</b>' + (line ? '<small>' + line + '</small>' : '') + '</span>' + icon('chevron') + '</button>';
   // 42.0.7 (item 9): a report shows only when it has something in it; for a golfer with no tracked shots one card says what
   // fills the rest (fillsWithShots).
   const showHoles = holesPath && !!latest?.sg;
-  const showApproach = anyShots && approachBands(s.shown).some(b => b.shots > 0);
-  const showSafest = sample || s.pool.some(r => r.tracking && Object.values(r.holes).some(f => f.shots[0]?.lie === 'tee'));
-  const hidden = anyShots ? [] : [['Skill handicaps', 'Each part of your game as a handicap'], ['Approach shots', 'Greens hit from each distance'],
-    ['Where shots gain strokes', 'Your tee shots on each hole, and against your aim'], ['Shots gained and lost', 'Hole by hole, against a handicap']];
-  const rows = (showHoles || s.sg || showApproach || showSafest) ? '<section class="card st-rows">' +
-    (showHoles ? row(holesPath, 'Shots gained and lost, hole by hole', 'Your latest round, ' + dayText(latest.date)) : '') +
-    (s.sg ? row('stats/gained', 'Each part, round by round', 'Shots gained or lost against a handicap') : '') +
-    (showApproach ? row('stats/approach', 'Approach shots', 'Greens hit from each distance') : '') +
-    // 42.0.9 (item 3): the report is named after its area, "Where shots gain strokes" (was "Safest target").
-    (showSafest ? row((sample ? 'sample-stats/gain-zone/1' : 'stats/gain-zone/1'), 'Where shots gain strokes', 'Your tee shots on each hole, and how close they finish to your aim') : '') +
+  const hidden = anyShots ? [] : [['Gain Zone', 'Where you can save shots at Roscommon'], ['Shots gained', 'Each part of your game against a handicap'], ['Approach shots', 'How close you hit it from each distance']];
+  const rows = showHoles ? '<section class="card st-rows">' +
+    (showHoles ? row(holesPath, 'Your latest round, hole by hole', dayText(latest.date)) : '') +
     '</section>' : '';
   const trend = s.trend.length > 1 ? '<figure class="score-trend" aria-label="Round score history"></figure>' : '';
   root.innerHTML = '<div class="page stats-page st-page"><header class="sx-head"><h1>' + (sample ? 'Sample stats' : 'Your game') + '</h1>' + segRange(range) + '</header>' +
     (sample ? sampleSource(true) : '') +
     (s.usingPractice ? '<p class="note-chip">Showing practice rounds until an on-course round is saved.</p>' : '') +
     lead + (tiles || facts3 || trend ? '<section class="card elite-score">' + (tiles ? '<div class="sx-tiles">' + tiles + '</div>' : '') + trend + facts3 + '</section>' : '') +
-    playLikeCard(pl) + costlyHoles(s.shown, ctx) +
-    (!pl.rounds && anyShots ? '<section class="card st-wait"><h2>Skill handicaps</h2><p>Track at least 9 holes from tee to cup in one round, including putts, to see your estimates.</p></section>' : '') +
+    (ctx.locked ? '' : gainCard55(d)) +
+    (s.sg ? '<section class="card g55 g55-home"><header><h2>Shots gained</h2><button type="button" class="link" data-go="stats/gained">See all</button></header><p>A round against ' + vs55[ctx.ref] + '</p>' + ledger55(s.sg, like) + '</section>' : '') +
+    (d.rounds ? '' : costlyHoles(s.shown, ctx)) +
+    (!s.sg && anyShots ? '<section class="card st-wait"><h2>Shots gained</h2><p>Track at least 9 holes from tee to cup in one round, putts included, to see where you gain and lose.</p></section>' : '') +
     fillsWithShots(hidden) +
     rows +
+    honoursHtml(book.entries(), s.pool, ctx) +
     (sample ? '' : '<p class="muted small">' + plural(s.allRounds, 'round') + ' on this phone</p>') +
     '<p class="st-links"><button type="button" class="link" data-go="stats/how">How these numbers work</button>' +
       (sample ? '' : '<button type="button" class="link" data-go="sample-stats">See a sample (20 rounds)</button>') + '</p></div>';
@@ -601,45 +479,75 @@ export function renderStats(root, ctx) {
   statsControls(root, ctx);
 }
 
+// Your honours board. 45.12.60: moved here from Improve, which now holds one job.
+function honoursHtml(entries, pool, {clubTotal, fullShot, unit = 'yd'}) {
+  const h = honoursFor(entries, {clubTotal, fullShot}), best = pool.filter(r => r.complete).reduce((m, r) => !m || r.total <= m.total ? r : m, null), rows = [], on = at => at ? ', ' + dayText(at) : '';
+  if (best) rows.push(['Best round', best.total + on(best.date)]);
+  if (h.bestNine) rows.push(['Best ' + h.bestNine.nine + ' nine', h.bestNine.total + on(h.bestNine.date)]);
+  if (h.longestDrive) rows.push(['Longest drive', (unit === 'm' ? Math.round(h.longestDrive.metres) : Math.round(h.longestDrive.yards)) + ' ' + unit + ' on the ' + ordinal(h.longestDrive.hole)]);
+  return rows.length ? '<section class="card g55 g55-home i60-honours"><header><h2>Your honours board</h2></header><dl>' + rows.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>').join('') + '</dl></section>' : '';
+}
+
+// ---- 45.12.55: Shots gained, as a Tour stats page sets it out: a name, a value and where it ranks, on thin rules. ----
+// The value is against the golfer chosen above. "Plays like" is the handicap that part of the game plays to (play-like.js), the same
+// whoever is chosen, so a club golfer has a rank to read as a Tour player has his.
+const plays55 = (scratch, h18) => { const e = scratch === undefined || h18 === undefined ? null : skillEstimate(scratch, h18); return !e ? '–' : e.outside ? (e.position ? '18+' : 'Scratch') : e.label; };
+const val55 = v => Math.abs(v) < .05 ? '0.0' : signed(v);
+const vs55 = {tour: 'a tour pro', scratch: 'a scratch golfer', h18: 'an 18 handicap'};
+const TAB55 = {driving: 'Tee shots', approach: 'Approach', short: 'Around green', putting: 'Putting'};
+function likeFor(entries, ctx, s, ref) {
+  const of = k => k === ref ? s.sg : statsFor(entries, {...ctx, ref: k}).sg, a = of('scratch'), b = of('h18');
+  return Object.fromEntries([...PARTS, 'total'].map(p => [p, plays55(a?.[p], b?.[p])]));
+}
+// One scale for the four parts. The zero line sits where the figures need it, so the bars use the whole width.
+const bar55 = (v, lo, hi) => { const z = -lo / (hi - lo) * 100, w = Math.abs(v) / (hi - lo) * 100; return '<i class="g55-bar" aria-hidden="true" style="--z:' + z.toFixed(1) + '%"><i class="' + (v < 0 ? 'neg' : 'pos') + '" style="width:' + (Math.abs(v) < .05 ? 0 : Math.max(2, w)).toFixed(1) + '%"></i></i>'; };
+function ledger55(sg, like, sampled) {
+  const vs = PARTS.map(p => sg[p] || 0), hi = Math.max(0, ...vs), lo = Math.min(0, ...vs), pad = Math.max(0, 1.5 - (hi - lo));
+  return '<div class="g55-ledger"><p class="g55-cols" aria-hidden="true"><span></span><span></span><span>Gained</span><span>Plays like</span></p>' + PARTS.map(p =>
+    '<button type="button" data-go="stats/gained/' + p + '" aria-label="' + PART_WORDS[p] + ', ' + val55(sg[p]) + ' a round, plays like ' + (like[p] === '–' ? 'not known yet' : like[p]) + '"><b>' + TAB55[p] + '</b>' + bar55(sg[p] || 0, lo - pad / 2, hi + pad / 2) + '<strong>' + val55(sg[p]) + '</strong><em>' + like[p] + '</em>' + icon('chevron') + '</button>').join('') + '</div>';
+}
+function rounds55(list, picked) {
+  if (list.length < 2) return '';
+  const sel = list.find(r => r.id === picked) || list.at(-1), top = Math.max(...list.map(r => Math.abs(r.total)), 1), any = list.some(r => r.total < 0), all = list.every(r => r.total < 0);
+  return '<section class="g55-rounds"><div class="g55-row-head"><h2>Round by round</h2><span>' + dayText(sel.date) + ' <b>' + val55(sel.total) + '</b></span></div>' +
+    '<div class="g55-chart' + (any ? all ? ' down' : ' both' : '') + '">' + list.map(r => '<button type="button" data-pick-sg-round="' + r.id + '" aria-pressed="' + (r === sel) + '" aria-label="' + dayText(r.date) + ', ' + val55(r.total) + '"><i style="' + (r.total >= 0 ? 'bottom:var(--zero);height:calc(var(--up) * ' + (r.total / top).toFixed(3) + ')' : 'top:calc(100% - var(--zero));height:calc(var(--dn) * ' + (-r.total / top).toFixed(3) + ')') + '"></i></button>').join('') + '</div>' +
+    '<dl class="g55-split">' + PARTS.map(p => '<div><dt>' + TAB55[p] + '</dt><dd>' + val55(sel[p]) + '</dd></div>').join('') + '</dl></section>';
+}
+const refs55 = ref => '<div class="seg g55-refs" role="group" aria-label="Compare with">' + Object.entries(YARDSTICKS).map(([k, v]) => '<button type="button" data-ref="' + k + '" aria-pressed="' + (k === ref) + '">' + v.name + '</button>').join('') + '</div>';
+const table55 = (heads, rows) => '<table class="g55-table"><thead><tr>' + heads.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr><th scope="row">' + esc(r[0]) + '</th>' + r.slice(1).map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
 export function renderGained(root, ctx, opts = {}) {
-  const {book, range, ref, part, sample, unit = 'yd'} = ctx;
+  const {book, range, ref, part, sample, unit = 'yd'} = ctx, entries = book.entries();
   root.dataset.page = 'gained';
-  const s = statsFor(book.entries(), ctx), y = YARDSTICKS[ref], label = trustLabel(s.sgCount);
-  const shortBench = ref === 'h18' ? 'Handicap 18' : ref === 'scratch' ? 'Scratch' : 'Tour pro';
-  const coverage = s.sg ? rangeText[range] + ' · ' + plural(s.sg.holes, 'hole') + ' · ' + label : 'No rounds to count yet';
-  let body;
-  if (!s.sg) body = '<section class="card"><p class="muted">Shots gained and lost needs a saved round with nine holes tracked from tee to cup, with putts.</p></section>';
-  else {
-    const shots = part ? s.sgContributors.flatMap(r => Object.values(r.holes).flatMap(f => part === 'putting' ? (f.parts ? [{hole: f.number, sg: f.parts.putting, text: plural(f.putts, 'putt'), date: r.date}] : []) : f.shots.filter(x => x.cat === part && x.sg !== null && f.parts).map(x => ({hole: f.number, sg: x.sg, text: (x.club || 'Shot ' + (x.index + 1)) + (x.yards != null ? ' · ' + yardsIn(x.yards, unit) + ' ' + unit : '') + (x.penalty ? ' · penalty' : ''), dropMissing: !!x.dropMissing, date: r.date})))).sort((a, b) => a.sg - b.sg).slice(0, 8) : [];
-    // 42.0.8 (item 1): a shot with no recorded drop keeps its value and says so, here as on the replay.
-    const list = part ? '<section class="card rg-shots-card"><div class="card-head"><h2>' + PART_WORDS[part] + ' · lowest results</h2><button type="button" class="link" data-go="stats/gained">Close</button></div>' + (shots.length ? '<ul class="shot-list">' + shots.map(x => '<li><span><b>' + ordinal(x.hole) + '</b> ' + esc(x.text) + (x.dropMissing ? '<small class="rg-drop-note" data-drop-missing>' + esc(DROP_MISSING_WORDS) + '</small>' : '') + '<small>' + dayText(x.date) + '</small></span><em class="' + (x.sg >= 0 ? 'pos' : 'neg') + '">' + signed(x.sg) + '</em></li>').join('') + '</ul>' : '<p class="muted">No shots to show.</p>') + '</section>' : '';
-    const err = 3.5 / Math.sqrt(Math.max(1, s.sgCount)), noDrop = missingDropCount(s.sgContributors);
-    const scopeKey = (sample ? 'sample:' : 'player:') + range + ':' + ref;
-    body = list +
-      '<section class="card rg-sg-card"><div class="card-head"><h2>By part of the game</h2><span class="muted small">Give or take ' + one(err) + '</span></div>' +
-      sgDialsGrid(s.sg, {err, worstPart: s.worstPart, open: true}) +
-      '<p class="muted small rg-sg-note">' + label + ': the soft arc shows give or take ' + one(err) + '. Tap a part to see its shots.</p>' +
-      // 42.0.8 (item 1): counted shots whose next shot was played with no recorded drop (valued from where it was played).
-      (noDrop ? '<p class="muted small rg-sg-note rg-drop-line" data-drop-missing-count="' + noDrop + '">' + (noDrop === 1 ? '1 shot has' : noDrop + ' shots have') + ' no recorded drop</p>' : '') + '</section>' +
-      '<section class="card rg-rbr-card"><div class="card-head"><h2>Round by round</h2><span class="muted small">Tap a round</span></div>' +
-      rbrTimeline(s.sgRounds, scopeKey, y.name) + '</section>';
+  const s = statsFor(entries, ctx), back = part ? subBar('stats/gained', 'Shots gained', PART_WORDS[part]) : subBar('stats', sample ? 'Sample stats' : 'Stats', 'Shots gained');
+  const page = body => { root.innerHTML = '<div class="page stats-page g55">' + back + (sample ? sampleSource() : '') + '<div class="page-body">' + body + '</div></div>'; statsControls(root, ctx); };
+  if (!s.sg) return page('<h1 class="g55-h1">No rounds to count yet</h1><p class="g55-sub">Shots gained needs a saved round with nine holes tracked from tee to cup, putts included.</p>');
+  const like = likeFor(entries, ctx, s, ref), err = 3.5 / Math.sqrt(Math.max(1, s.sgCount)), per = 18 / s.sg.holes, held = !!puttNote(s.puttFacts);
+  const hero = (v, l, words) => '<div class="g55-pair"><p><b>' + val55(v) + '</b><span>' + words + '</span></p><p><b>' + l + '</b><span>handicap it<br>plays like</span></p></div>';
+  if (!part) {
+    const scopeKey = (sample ? 'sample:' : 'player:') + range + ':' + ref, noDrop = missingDropCount(s.sgContributors);
+    return page(refs55(ref) + hero(s.sg.total, like.total, 'shots a round<br>against ' + vs55[ref]) + ledger55(s.sg, like) +
+      '<p class="g55-note">' + plural(s.sgCount, 'round') + ', ' + plural(s.sg.holes, 'hole') + '. Give or take ' + one(err) + ' in each part.' + (held ? ' Few holes have a first-putt length, so putting and approach are rough.' : '') + (noDrop ? ' ' + plural(noDrop, 'shot') + (noDrop === 1 ? ' has' : ' have') + ' no drop saved.' : '') + '</p>' +
+      rounds55(s.sgRounds, pickedSgRound.get(scopeKey)) + '<button type="button" class="g55-more" data-go="stats/how"><span>How these numbers work</span>' + icon('chevron') + '</button>');
   }
-  // Keep the skill benchmark distinct from the user-selectable whole-game comparison.
-  const profile = part && s.sg ? computePlayLike(book.entries(), {range, clubTotal:ctx.clubTotal, handicap:ctx.handicap || handicapFor, unit}) : null;
-  const skill = profile?.rows.find(r => r.part===part && r.ready && Number.isFinite(r.sgOwnPerRound));
-  const summary = skill ? '<div class="skill-context"><strong>'+esc(PART_WORDS[part])+' · '+signed(skill.sgOwnPerRound)+'</strong><span>Strokes per 18 vs handicap '+handicapText(profile.ownHcp)+'</span></div>' : '';
-  const heroVisual = s.sg
-    ? '<div class="rg-hero-wrap">' + sgHeroArcSvg(s.sg.total, shortBench, plural(s.sgCount, 'round')) + '</div>' +
-      '<p class="rg-hero-meta">' + esc(coverage) + (y.modelled ? ' · Estimate' : '') + '</p>'
-    : '<p class="lead"><b class="serif lead-num">—</b><span>No rounds to count yet</span></p><p class="band-strong">Not enough tracked holes yet</p>';
-  root.innerHTML = '<div class="page stats-page gained-page">' + subBar('stats', 'Stats', 'Shots gained and lost') +
-    summary + '<header class="band rg-sg-band">' + (summary ? '<p class="rg-hero-meta">Whole game · Choose a comparison</p>' : '') +
-    '<div class="seg seg-band" role="group" aria-label="Yardstick">' + Object.entries(YARDSTICKS).map(([k, v]) => '<button type="button" data-ref="' + k + '" aria-pressed="' + (k === ref) + '">' + v.name + '</button>').join('') + '</div>' +
-    heroVisual + '</header>' + (sample ? sampleSource() : '') + '<div class="page-body">' + body +
-    '<p class="foot-links"><button type="button" class="link" data-go="stats/how">How these numbers work</button><span class="muted small">Scratch and Handicap 18 are modelled guides</span></p></div></div>';
-  const history = root.querySelector('.rbr-scroll');
-  if (history) history.scrollLeft = opts.preserveScroll != null ? opts.preserveScroll : history.scrollWidth;
-  statsControls(root, ctx);
+  // One part: where it is won and lost, then the shots behind it.
+  const contributors = s.sgContributors, tabs = '<div class="g55-tabs" role="group" aria-label="Part of the game">' + PARTS.map(p => '<button type="button" data-tab55="' + p + '" aria-pressed="' + (p === part) + '">' + TAB55[p] + '</button>').join('') + '</div>';
+  let table;
+  if (part === 'putting') { const t = puttTable(contributors, unit), rows = t.rows.filter(q => q.n);
+    table = rows.length ? table55(['First putt', 'Greens', 'Putts', 'Gained'], rows.map(q => [q.words, q.n, (q.putts / q.n).toFixed(2), val55(q.sg * per)])) : '';
+    if (t.known < t.holes) table += '<p class="g55-note">' + t.known + ' of ' + plural(t.holes, 'hole') + (t.known === 1 ? ' has' : ' have') + ' a first-putt length. Tick or slide the length when you enter your putts and this table fills in.</p>';
+    const makes = puttMakes(contributors, unit).filter(q => q.n);
+    if (makes.reduce((n, q) => n + q.leaves, 0) >= 8) table += '<h2 class="g55-h2">Every putt</h2>' + table55(['Length', 'Putts', 'Holed', 'Miss leaves'], makes.map(q => [q.words, q.n, Math.round(q.holed / q.n * 100) + '%', q.left === null ? '—' : unit === 'm' ? one(q.left * .3048).replace('.0', '') + ' m' : Math.round(q.left) + ' ft'])); }
+  else { const rows = shotTable(contributors, part, unit); table = table55(part === 'driving' ? ['Club', 'Shots', 'Fairways', 'Gained'] : ['From', 'Shots', 'Greens', 'Gained'], rows.map(q => [q.words, q.n, q.on, val55(q.sg * per)])); }
+  const shots = contributors.flatMap(r => Object.values(r.holes).flatMap(f => !f.parts ? [] : part === 'putting' ? [{hole: f.number, sg: f.parts.putting, text: plural(f.putts, 'putt') + (f.firstPutt && f.firstPutt.source !== 'middle' ? ' from ' + (unit === 'm' ? one(f.firstPutt.feet * .3048).replace('.0', '') + ' m' : Math.round(f.firstPutt.feet) + ' ft') : ''), date: r.date, id: r.id}]
+    : f.shots.filter(x => x.cat === part && x.sg !== null).map(x => ({hole: f.number, sg: x.sg, text: (x.club ? clubName(x.club) : 'Shot') + (part === 'driving' ? (Number.isFinite(x.yards) ? ', ' + yardsIn(x.yards, unit) + ' ' + unit : '') : Number.isFinite(x.from) ? ' from ' + yardsIn(x.from, unit) + ' ' + unit : ''), date: r.date, id: r.id, note: x.penalty ? ', penalty' : ''})))).sort((a, b) => a.sg - b.sg);
+  const list = (title, rows) => rows.length ? '<section class="g55-shots"><h2>' + title + '</h2>' + rows.map(x => '<button type="button" data-go="' + holePath(ctx, x.id, x.hole) + '"><b>' + ordinal(x.hole) + '</b><span>' + esc(x.text) + '<small>' + dayText(x.date) + (x.note || '') + '</small></span><strong>' + val55(x.sg) + '</strong>' + icon('chevron') + '</button>').join('') + '</section>' : '';
+  page(tabs + hero(s.sg[part], like[part], 'shots a round<br>against ' + vs55[ref]) + table + (part === 'approach' ? '<button type="button" class="g55-more" data-go="stats/approach"><span>How close you hit it</span>' + icon('chevron') + '</button>' : '') +
+    list('Cost you most', shots.filter(x => x.sg < -.05).slice(0, 5)) + list('Your best', shots.filter(x => x.sg > .05).slice(-3).reverse()));
+}
+// The Stats page's two doors: what to find, and where he stands.
+function gainCard55(d) {
+  if (!d.finds.length) return d.need && d.rounds ? '<button type="button" class="card g55-door" data-go="stats/gain-zone"><span><b>Gain Zone</b><small>' + plural(d.need, 'more tracked round') + ' to see where you can save shots</small></span>' + icon('chevron') + '</button>' : '';
+  return '<button type="button" class="card g55-door" data-go="stats/gain-zone"><strong>' + one(d.total) + '</strong><span><b>shots to find a round</b><small>' + esc(d.finds[0].title) + '</small></span>' + icon('chevron') + '</button>';
 }
 
 // Approach by distance: seven bands, per shot, with greens hit and the clubs used. Facts only, never advice.
@@ -696,7 +604,7 @@ export function renderApproach(root, ctx) {
       (far && far !== top && far.shots ? ' From ' + bandName(far).toLowerCase() + ' ' + unit + ' you hit ' + far.greens + ' in ' + far.shots + '.' : '') : '';
     // 42.0.7 (item 9): with no approach shots tracked yet, the page says what fills it before the empty bands.
     const empty = total ? '' : '<section class="card ap-empty"><h2>No approach shots yet</h2><p>This page fills in when you track your shots: one tap for each shot as you play. Choose “Track my shots too” in Make it yours.</p></section>';
-    root.innerHTML = '<div class="page stats-page approach-page">' + subBar('stats', 'Stats', 'Approach shots') + (sample ? sampleSource() : '') + '<div class="page-body ap-body">' +
+    root.innerHTML = '<div class="page stats-page approach-page">' + subBar('stats/gained/approach', 'Approach shots', '') + (sample ? sampleSource() : '') + '<div class="page-body ap-body">' +
       '<h1 class="ap-title">How close you hit it</h1>' + empty +
       '<section class="card ap-card"><p class="ap-cols" aria-hidden="true"><span>From</span><span>Greens hit</span></p><div class="ap-list">' + list.map(b => {
         const share = b.greenShare === null ? 0 : b.greenShare * 100;
@@ -707,7 +615,7 @@ export function renderApproach(root, ctx) {
           '<small class="ap-left">' + (b.shots ? (Number.isFinite(b.leftYd) ? 'Misses leave about ' + yardsIn(b.leftYd, unit) + ' ' + unit : b.greens === b.shots ? 'Every one on the green' : 'Nothing left to measure') : 'No shots from here yet') + '</small></button>';
       }).join('') + '</div></section>' +
       (said ? '<p class="ap-said">' + esc(said) + '</p>' : '') +
-      '<p class="ap-foot">From ' + esc(window) + ' · ' + plural(total, 'approach shot') + '. Distance is to the middle of the green.</p></div></div>';
+      '<p class="ap-foot">From ' + esc(window) + ' · ' + plural(total, 'shot') + ' to the green, chips included. Distance is to the middle of the green.</p></div></div>';
   }
   statsControls(root, ctx);
 }
@@ -723,9 +631,9 @@ export function renderHow(root, ctx) {
   root.innerHTML = '<div class="page stats-page how-page">' + subBar('stats', 'Stats', 'How these numbers work') + (ctx.sample ? sampleSource() : '') +
     '<div class="page-body how-cards">' +
     '<section class="card how-card"><h2>Shots gained or lost</h2>' +
-      '<p>Each shot is compared with what a golfer of the chosen handicap would take from the same spot.</p>' +
+      '<p>Each shot is compared with what a golfer of the chosen handicap would take from the same spot. A ball stuck behind trees costs the shot that put it there.</p>' +
       '<div class="how-ex"><span><b>' + distEx + '</b> <small>(2.9)</small> to <b>' + puttEx + '</b> <small>(1.6)</small></span><span class="rg-net-pill pos">+0.3</span></div>' +
-      '<p class="muted small how-note"><b>Tour pro</b> uses published Tour averages. <b>Scratch</b> and <b>Handicap 18</b> are modelled guides.</p></section>' +
+      '<p class="muted small how-note"><b>Tour pro</b> uses published Tour averages. <b>Scratch</b> and <b>Handicap 18</b> are modelled so that 18 holes add up to Roscommon’s own course ratings.</p></section>' +
     '<section class="card how-card"><h2>The four parts of your game</h2>' +
       '<div class="how-parts">' +
         '<div class="how-part"><i class="how-dot p-drv" aria-hidden="true"></i><div><b>Tee shots</b><small>On par 4s and par 5s</small></div></div>' +
@@ -743,7 +651,7 @@ export function renderHow(root, ctx) {
     '<section class="card how-card"><h2>How it plays, and the caddie</h2>' +
       '<div class="how-dl">' +
         '<div><b>Plays</b><p>The distance after slope, wind and air temperature, against carries measured at 25 °C. Off in competitions.</p></div>' +
-        '<div><b>Tee and approach plans</b><p>Uses where your shots usually finish, scored with the app’s Handicap 18 model, to find the target that costs the fewest strokes and the best miss. Off in competitions.</p></div>' +
+        '<div><b>Tee and approach plans</b><p>Uses where your shots usually finish, scored with the app’s Handicap 18 model, to find the target that costs the fewest strokes and the best miss. Off the tee it starts with Driver and steps down when your pattern does not fit the gap. Off in competitions.</p></div>' +
       '</div></section>' +
     '</div></div>';
   statsControls(root, ctx);

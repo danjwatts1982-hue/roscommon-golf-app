@@ -2,16 +2,16 @@
 // overlaid with the golfer's own last 20 tracked tee shots.
 // 42.0.9: the area is called "Where shots gain strokes" on every screen (item 3), and its grid is valued by the tee planner's
 // own finish rule (item 2). Always hidden in Competition mode.
-import {esc, icon, plural, yardsIn} from './ui.js?v=ux-r451246';
-import {HOLES, distanceYards, lieAt, onGreen} from './map.js?v=ux-r451246';
-import {expected, holeFacts, YARDSTICKS} from './facts.js?v=ux-r451246';
-import {isClubHoleEligible, shotFinish, puttStartForDistance, roundCardHole} from './round.js?v=ux-r451246';
-import {DAY} from './map-palette.js?v=ux-r451246';
-import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451246';
-import {holeMiniSvg} from './round-story.js?v=ux-r451246';
-import {TEE_COLORS, teeName, holeInfo, teesForCard, defaultTeeForCard} from './tee-cards.js?v=ux-r451246';
-import {finishRule, boundaries} from './teeplan.js?v=ux-r451246';
-import {groundState, groundComplete, whenGroundComplete} from './wind.js?v=ux-r451246';
+import {esc, icon, one, ordinal, plural, yardsIn} from './ui.js?v=ux-r451260r1';
+import {HOLES, distanceYards, fairwayLine, lieAt, onGreen} from './map.js?v=ux-r451260r1';
+import {expected, holeFacts, roundFacts, handicapFor, planningBenchmark, YARDSTICKS} from './facts.js?v=ux-r451260r1';
+import {isClubHoleEligible, shotFinish, puttStartForDistance, roundCardHole} from './round.js?v=ux-r451260r1';
+import {DAY} from './map-palette.js?v=ux-r451260r1';
+import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451260r1';
+import {TEE_COLORS, teeName, holeInfo, defaultTeeForCard} from './tee-cards.js?v=ux-r451260r1';
+import {finishRule, boundaries} from './teeplan.js?v=ux-r451260r1';
+import {survey} from './elite-sample.js?v=ux-r451260r1';
+import {groundState, groundComplete, whenGroundComplete} from './wind.js?v=ux-r451260r1';
 
 export const MIN_GAIN_ZONE_SHOTS = 10;
 // 42.0.9 (item 3): the area's one name, on the Stats page and the hole screen.
@@ -393,15 +393,6 @@ function tipWords(c, a, par) {
     default: return 'Shots ' + LOST + ' finished all around ' + AREA + '. Aim for the widest part of it.';
   }
 }
-// "10 lost · All 10 on your aim" / "3 lost · 2 short · 1 left" (42.0.9: "10 outside ...", where outside meant lost strokes)
-function outsideWords(a) {
-  if (!a.outside) return ['None lost', 'Every shot gained or broke even'];
-  const sides = sideList(a.restSides), single = !a.outOnAim && SIDES.filter(k => a.restSides[k] > 0).length === 1;
-  const parts = [a.outOnAim ? (a.outOnAim === a.outside ? 'All ' + a.outOnAim + ' on your aim' : a.outOnAim + ' on your aim') : '',
-    ...(single && a.outside > 1 ? ['All ' + SIDES.find(k => a.restSides[k] > 0)] : sides)];
-  return [a.outside + ' lost', parts.filter(Boolean).join(' · ')];
-}
-const supNote = n => !n ? '' : ' ' + (n === 1 ? '1 of them had its club changed' : n + ' of them had their club changed') + ' after the Caddie’s aim was saved, so that aim does not count.';
 const aimDistance = u => u === 'm' ? '9 m (' + ON_AIM_YD + ' yd)' : ON_AIM_YD + ' yd';
 // The hole screen's bar (app.js): the same counts and advice as the Stats page, in the same words.
 export function gainBarHtml(gz, unit = 'yd') {
@@ -451,17 +442,6 @@ export function teeGainZone(entries, holeNum, tee, opts = {}) {
   const t = teeAdvice(entries, holeNum, TEE_COLORS.includes(tee) ? tee : 'white', opts);
   return {...t.advice, shots: all.shots, allShots: all.shots.length, count: t.valued, unlocked: t.firm, tee: t.tee, measured: t.measured, estimated: t.estimated,
     tip: t.tip, aimCheck: t.check, areaName: GAIN_AREA_NAME};
-}
-// One plain line per tee: "3 shots · 3 short", from that tee's measured shots (computeGainZone()'s own counts). 42.0.9: shots
-// that finished on their aim outside the area are counted as that, never as short, long, left or right.
-function teeLine(t, par) {
-  if (!t.measured) return t.estimated ? plural(t.estimated, 'estimated shot') + ', not counted' : 'No tee shots yet';
-  const z = t.advice, a = t.check;
-  const greens = par === 3 && z.inZone && z.shots.filter(s => s.gained).every(s => s.lie === 'green');
-  const bits = [plural(t.measured, 'shot'), z.inZone ? z.inZone + (greens ? ' on the green' : ' gained or broke even') : '',
-    a.outOnAim ? a.outOnAim + ' on your aim, lost strokes' : '', ...sideList(a.restSides),
-    t.notValued ? t.notValued + ' not valued' : ''];
-  return bits.filter(Boolean).join(' · ') + (t.estimated ? ' · ' + t.estimated + ' estimated, not counted' : '');
 }
 // The tee shown: the one in the address (app.js may pass it), else the one picked on this page while the app is open, else
 // the tee of the round in play, else the tees chosen on Home (app.js may pass them), else the tee of the latest round, else
@@ -530,16 +510,6 @@ export function drawGainZoneCanvas(ctx, h, proj, gz) {
   ctx.restore();
 }
 
-// 42.0.9 (item 3): the page is named after its area, "Where shots gain strokes" (was "Safest target"): the area is the app's
-// estimate of where a tee shot gains strokes against the benchmark chosen in Stats, not a target and not a promise of safety.
-const pageHead = (sample) => '<div class="sub-bar"><button type="button" class="back dark" data-go="stats">' + icon('left') + (sample ? 'Sample stats' : 'Stats') + '</button><b>' + GAIN_AREA_NAME + '</b></div>';
-// What the area is, in plain words (computeGainZone()'s zoneDesc keeps its own words for Stats).
-const estimateWords = (from, ref) => 'the app’s estimate of where a tee shot from ' + from + ' gains strokes against ' + (YARDSTICKS[ref]?.short || 'an 18 handicap') + '.';
-const areaDesc = (par, from, ref) => (par === 3 ? 'On this par 3 the area is mostly the green: ' : 'The shaded area is ') + estimateWords(from, ref);
-// The aim saved with a shot, drawn as a small ring with four ticks (the card's ink). data-aim-mark: for the checks.
-const aimMark = (x, y) => '<g class="gz-aim-mark" data-aim-mark="true" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5.2"/>' +
-  '<path d="M' + (x - 8).toFixed(1) + ' ' + y.toFixed(1) + 'H' + (x - 2.6).toFixed(1) + 'M' + (x + 2.6).toFixed(1) + ' ' + y.toFixed(1) + 'H' + (x + 8).toFixed(1) +
-  'M' + x.toFixed(1) + ' ' + (y - 8).toFixed(1) + 'V' + (y - 2.6).toFixed(1) + 'M' + x.toFixed(1) + ' ' + (y + 2.6).toFixed(1) + 'V' + (y + 8).toFixed(1) + '"/></g>';
 // Standalone Gain Zone viewer in Stats (and Jamie's 20 test rounds)
 // Only shots with a saved, matching pre-shot prediction are eligible.
 // Mapped results can be corrected later. Separate manual placements from GPS pairs.
@@ -583,179 +553,377 @@ function forecastPanel(entries, holeNum, tee) {
     }).join('')+'<p class="gz-basis">Average forecast for up to 20 recent Casual tee shots per group. Only matching clubs with mapped finishes count. Missing finishes can skew results.</p></details>';
 }
 
-export function renderGainZonePage(root, ctx) {
-  const {book, hole = 6, ref = 'h18', unit = 'yd', sample = false, locked = false, longestClubs = [], go, onExitSample} = ctx;
-  const u = unit === 'm' ? 'm' : 'yd';
-  const holeNum = HOLE_NUMBERS.includes(Number(hole)) ? Number(hole) : 6;
-  root.dataset.page = 'gain-zone';
+// ---- 45.12.55: Gain Zone. One page that finds the golfer's shots, and one page a hole that shows them. ----
+// What he can save at Roscommon without changing his swing: his own tee clubs against each other on a hole, penalties that repeat,
+// and the parts of the game where he is behind his own handicap. It replaces three pages that named three different problems.
+// Every saving is per 18 holes and held back for small samples: m shots count for m/(m+3) of what they show for a tee club, and
+// n/(n+15) for a part of the game. A tee club counts only when the difference is at least twice its own standard error.
+export const FIND_ROUNDS = 3;
+const mean = a => a.length ? a.reduce((t, v) => t + v, 0) / a.length : 0;
+const varOf = a => { const m = mean(a); return a.length > 1 ? a.reduce((t, v) => t + (v - m) ** 2, 0) / (a.length - 1) : 1; };
+const median = a => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+const r1 = v => Math.round(v * 10) / 10;
+const WEDGES = {PW:'Pitching wedge', GW:'Gap wedge', SW:'Sand wedge', LW:'Lob wedge', AW:'Approach wedge'};
+export const clubName = k => /^\d+i$/i.test(k) ? parseInt(k, 10) + '-iron' : /^\d+w$/i.test(k) ? parseInt(k, 10) + '-wood' : /^\d+h$/i.test(k) ? parseInt(k, 10) + '-hybrid' : /^dr$/i.test(k) ? 'Driver' : WEDGES[k] || (/^\d+°$/.test(k) ? k + ' wedge' : String(k));
+const PUTT_BANDS = [[0, 5], [5, 15], [15, 30], [30, 999]], SHOT_BANDS = [[0, 60], [60, 105], [105, 150], [150, 200], [200, 9999]];
+export const bandWords = ([lo, hi], unit) => { const u = unit === 'm' ? 'metres' : 'yards', f = v => yardsIn(v, unit); return !lo ? 'Inside ' + f(hi) + ' ' + u : hi > 999 ? 'Over ' + f(lo) + ' ' + u : f(lo) + ' to ' + f(hi) + ' ' + u; };
+export const puttWords = ([lo, hi], unit) => { const m = unit === 'm', f = v => m ? one(v * .3048).replace('.0', '') : v, u = m ? 'metres' : 'feet'; return !lo ? 'Inside ' + f(hi) + ' ' + u : hi > 200 ? 'Over ' + f(lo) + ' ' + u : f(lo) + ' to ' + f(hi) + ' ' + u; };
 
-  const sampleBanner = sample
-    ? '<div class="sample-stats-source"><span>Sample rounds · Read-only</span><button type="button" class="link" data-exit-sample>My stats</button></div>'
-    : '';
-
-  if (locked) {
-    root.innerHTML = '<div class="page stats-page gz-page">' + pageHead(sample) +
-      '<div class="page-body"><section class="card cd-locked"><h2>Off in competitions</h2>' +
-      '<p class="muted">This page is tee-shot advice, so it is off while a competition round is in play.</p></section></div></div>';
-    root.onclick = e => { const b = e.target.closest('button'); if (b?.dataset.go) go(b.dataset.go); };
-    return;
+// The rounds the page rests on: finished course rounds with nine holes tracked from tee to cup, newest last, in the range Stats shows.
+export function gainRounds(entries, {range = '20', clubTotal = () => null, handicap = handicapFor, tee = null} = {}) {
+  const done = (entries || []).filter(e => e?.finishedAt && (!e.source || e.source === 'course') && (!tee || (e.state?.tee || 'white') === tee))
+    .sort((a, b) => Date.parse(a.finishedAt) - Date.parse(b.finishedAt)).slice(range === 'all' ? 0 : -Number(range));
+  const plain = done.map(e => roundFacts(e, 'h18', clubTotal, handicap(e))), hcps = plain.map(r => r.hcp).filter(Number.isInteger);
+  const own = hcps.length ? Math.round(mean(hcps)) : 18, ref = planningBenchmark(own);
+  const rounds = (ref === 'h18' ? plain : done.map(e => roundFacts(e, ref, clubTotal, handicap(e)))).filter(r => r.sg && r.sg.holes >= 9);
+  return {rounds, ref, own, hasOwn: hcps.length > 0};
+}
+// How far each club really goes for him, from his tee shots first: only used to put the clubs in order.
+function clubOrder(rounds) {
+  const len = new Map();
+  for (const r of rounds) for (const f of Object.values(r.holes)) for (const s of f.shots) if (s.club && s.yards && !s.penalty) { if (!len.has(s.club)) len.set(s.club, []); len.get(s.club).push(s.yards); }
+  return new Map([...len].map(([k, v]) => [k, median(v)]));
+}
+// One hole's tee shots: what each club led to, and whether longer or shorter has clearly been better.
+export function holeTees(rounds, number, order = clubOrder(rounds)) {
+  const par = HOLES[number].par, rows = [];
+  for (const r of rounds) {
+    const f = r.holes[number], s = f?.shots[0], shot = r.state.holes[number]?.shots?.[0];
+    if (!s || s.lie !== 'tee' || !shot || !isClubHoleEligible(r.state.holes[number])) continue;
+    const next = r.state.holes[number].shots[1], end = shotFinish(shot, next, puttStartForDistance(number, r.state.holes[number].puttStart));
+    if (!validPt(end)) continue;
+    const wet = s.penalty > 0 || !!next?.drop || s.endLie === 'water', on = !wet && (par === 3 ? s.endLie === 'green' || s.endLie === 'hole' : f.fairway === true);
+    rows.push({club: s.club || null, value: s.sg === null ? null : -s.sg, gross: f.gross, end, wet, on, short: par === 3 && !on && s.yards < distanceYards(number, shot.pos, HOLES[number].green) - 6, unpaid: s.endLie === 'water' && !s.penalty && !next?.drop, date: r.date, id: r.id});
   }
-  const holePills = HOLE_NUMBERS.map(n =>
-    '<button type="button" class="gz-hpill' + (n === holeNum ? ' on' : '') + '" data-gz-hole="' + n + '" aria-pressed="' + (n === holeNum) + '">' + n + '</button>'
-  ).join('');
-  // 42.0.9 (item 2, B's D2): the area rests on the hole's ground heights (the planner's rule asks whether trees stand between a
-  // finish and the green), so it is worked out once they are complete, never from half-loaded ground: the same area before and
-  // after a reload. Until then (a moment, the first time a hole is opened) the page says so.
-  if (!groundComplete(holeNum) && !ctx.groundWaited) {
-    root.innerHTML = '<div class="page stats-page gz-page">' + pageHead(sample) + sampleBanner +
-      '<div class="page-body gz-body"><section class="gz-map-card"><p class="gz-working" role="status" data-gz-waiting="' + holeNum + '">Working out where shots gain strokes on hole ' + holeNum + '…</p></section></div></div>';
-    root.onclick = e => { const b = e.target.closest('button'); if (b?.dataset.go) go(b.dataset.go); else if (b?.hasAttribute('data-exit-sample')) onExitSample?.(); };
-    whenGroundComplete(holeNum).then(() => {
-      if (root.dataset.page === 'gain-zone' && root.querySelector('[data-gz-waiting="' + holeNum + '"]')) renderGainZonePage(root, {...ctx, groundWaited: true});
-    });
-    return;
+  const known = rows.filter(x => x.club && x.value !== null), names = [...new Set(known.map(x => x.club))].sort((a, b) => (order.get(b) || 0) - (order.get(a) || 0));
+  const clubs = names.map(k => { const g = known.filter(x => x.club === k); return {club: k, n: g.length, on: g.filter(x => x.on).length, wet: g.filter(x => x.wet).length, gross: mean(g.map(x => x.gross).filter(Number.isFinite)), value: mean(g.map(x => x.value))}; });
+  let split = null;
+  for (let k = 1; k < names.length; k++) {
+    const long = known.filter(x => names.indexOf(x.club) < k), short = known.filter(x => names.indexOf(x.club) >= k);
+    if (long.length < 3 || short.length < 3) continue;
+    const a = long.map(x => x.value), b = short.map(x => x.value), d = mean(b) - mean(a), se = Math.sqrt(varOf(a) / a.length + varOf(b) / b.length) || .01, m = Math.min(a.length, b.length);
+    const [good, bad] = d > 0 ? [long, short] : [short, long], save = bad.length / known.length * Math.abs(d) * m / (m + 3);
+    if (Math.abs(d) / se < 2 || Math.abs(d) < .25 || split && save <= split.save) continue;
+    const side = (list, longer) => { const g = clubs.filter(c => list.some(x => x.club === c.club)), n = list.length, edge = longer ? g.at(-1) : g[0];
+      return {label: g.length === 1 ? clubName(edge.club) : clubName(edge.club) + (longer ? ' or longer' : ' or shorter'), n, on: list.filter(x => x.on).length, wet: list.filter(x => x.wet).length, short: list.filter(x => x.short).length, gross: mean(list.map(x => x.gross).filter(Number.isFinite)), top: ((longer ? [...g].reverse() : g).find(c => c.n > 1) || [...g].sort((x, y) => y.n - x.n)[0]).club}; };
+    split = {save, up: d > 0, good: side(good, d > 0), bad: side(bad, d < 0)};
   }
+  return {number, par, rows, clubs, split, unpaid: rows.filter(x => x.unpaid)};
+}
+// Which side of the fairway's middle line a finish is on.
+function sideOf(number, p) {
+  const h = HOLES[number], line = fairwayLine(number), xy = q => [q.x * h.widthM, q.y * h.heightM], [px, py] = xy(p);
+  let best = Infinity, side = 0;
+  for (let i = 1; i < line.length; i++) {
+    const [ax, ay] = xy(line[i - 1]), [bx, by] = xy(line[i]), dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)));
+    const d = Math.hypot(px - ax - t * dx, py - ay - t * dy);
+    if (d < best) { best = d; side = Math.sign(dx * (py - ay) - dy * (px - ax)); }
+  }
+  return side > 0 ? 'right' : 'left';
+}
+const theHoles = list => list.length === 1 ? 'the ' + ordinal(list[0]) : 'the ' + list.slice(0, -1).map(ordinal).join(', ') + ' and ' + ordinal(list.at(-1));
+export function findShots(entries, opts = {}) {
+  const {rounds, ref, own, hasOwn} = gainRounds(entries, opts), N = rounds.length, unit = opts.unit || 'yd';
+  const base = {rounds: N, ref, own, hasOwn, practice: null, byArea: {}, need: Math.max(0, FIND_ROUNDS - N), finds: [], total: 0, holes: []};
+  if (!N) return base;
+  const order = clubOrder(rounds), tees = HOLE_NUMBERS.map(n => holeTees(rounds, n, order)), finds = [], add = f => { if (f.save >= .1) finds.push(f); };
+  // The course strip: each hole's average against what his handicap makes there.
+  base.holes = HOLE_NUMBERS.map(n => { const g = rounds.map(r => r.holes[n]).filter(f => f.gross !== null); return {n, count: g.length, gain: g.length ? mean(g.map(f => f.sg)) : null}; });
+  if (base.need) return base;
+  // Tee clubs. Two or more par 3s that say the same thing are one habit, so they are one find.
+  const clear = tees.filter(t => t.split), threes = clear.filter(t => t.par === 3);
+  for (const up of [true, false]) {
+    const g = threes.filter(t => t.split.up === up).sort((a, b) => b.split.save - a.split.save);
+    if (g.length > 1) { const rows = g.flatMap(t => t.rows), off = up ? rows.filter(x => x.short).length : rows.filter(x => !x.on).length, holes = g.map(t => t.number);
+      add({kind: 'tee', save: g.reduce((t, x) => t + x.split.save, 0), title: up ? 'Take more club on the par 3s' : 'Take less club on the par 3s', line: up ? off + ' of ' + rows.length + ' came up short' + (holes.length < 3 ? ' on ' + theHoles([...holes].sort((a, b) => a - b)) : '') : off + ' of ' + rows.length + ' missed the green', hole: holes[0], holes, part: 'approach', path: 'stats/gain-zone/' + holes[0]}); }
+    else for (const t of g) add(clubFind(t));
+  }
+  for (const t of clear.filter(t => t.par > 3)) add(clubFind(t));
+  // Penalties off the tee that repeat: worth the half of them a different line or club would save.
+  const pens = tees.filter(t => t.par > 3 && t.rows.filter(x => x.wet && x.value !== null).length > 1);
+  if (pens.length) {
+    const n = pens.reduce((t, x) => t + x.rows.filter(r => r.wet).length, 0), cost = mean(pens.map(x => mean(x.rows.filter(r => r.wet && r.value !== null).map(r => r.value)) - mean(x.rows.filter(r => !r.wet && r.value !== null).map(r => r.value))));
+    const holes = pens.sort((a, b) => b.rows.filter(r => r.wet).length - a.rows.filter(r => r.wet).length).map(x => x.number);
+    add({kind: 'penalty', save: n / N * Math.max(0, cost) / 2, title: 'Halve your tee penalties', line: plural(n, 'penalty', 'penalties') + ' in ' + plural(N, 'round') + ' on ' + theHoles([...holes].sort((a, b) => a - b)), hole: holes[0], holes, part: 'driving', path: 'stats/gain-zone/' + holes[0]});
+  }
+  // Putting: three-putts, or the length where he falls furthest behind his handicap. One find, whichever is worth more.
+  const putt = puttTable(rounds, unit), three = rounds.flatMap(r => Object.values(r.holes)).filter(f => f.putts >= 3), P = [];
+  if (three.length >= 3) { const h = mostCommon(three.map(f => f.number)); P.push({id: 'three-putt', kind: 'putting', save: three.length / N / 2, title: 'Halve your three-putts', line: three.length + ' in ' + plural(N, 'round') + leaveWords(three, unit), hole: h, part: 'putting', path: 'stats/gained/putting'}); }
+  if (putt.known * 2 >= putt.holes) for (const b of putt.rows) if (b.n >= 10 && b.sg < 0) P.push({id: 'putt:' + b.b.join('-'), kind: 'putting', save: -b.sg / N * b.n / (b.n + 15), title: 'Putts ' + b.words.replace(/^Inside|^Over/, w => w.toLowerCase()).replace(/^(\d)/, 'from $1'), line: b.putts + ' putts on ' + plural(b.n, 'green'), hole: b.hole, part: 'putting', path: 'stats/gained/putting'});
+  if (P.length) { P.sort((a, b) => b.save - a.save); if (P[0].save >= .1) base.byArea.putting = P[0]; add(P[0]); }
+  // Approach shots (never the tee shot on a par 3, which is above) and the short game, against his own handicap.
+  const ap = shotTable(rounds, 'approach', unit).filter(b => b.key !== 'par3' && b.n >= 12 && b.sg < 0).sort((a, b) => a.sg - b.sg)[0];
+  if (ap) add(base.byArea.approach = {id: 'approach:' + SHOT_BANDS[ap.key].join('-'), kind: 'approach', save: -ap.sg / N * ap.n / (ap.n + 15), title: 'Approaches ' + ap.words.replace(/^Inside|^Over/, w => w.toLowerCase()).replace(/^(\d)/, 'from $1'), line: ap.on + ' of ' + ap.n + ' hit the green', hole: ap.hole, part: 'approach', path: 'stats/gained/approach'});
+  const sh = shotTable(rounds, 'short', unit).reduce((t, b) => ({n: t.n + b.n, sg: t.sg + b.sg, left: [...t.left, ...b.left], hole: b.n > t.top ? b.hole : t.hole, top: Math.max(t.top, b.n)}), {n: 0, sg: 0, left: [], hole: 1, top: 0});
+  if (sh.n >= 12 && sh.sg < 0) add(base.byArea.short = {id: 'short', kind: 'short', save: -sh.sg / N * sh.n / (sh.n + 15), title: 'Finish closer around the green', line: sh.left.length >= 5 ? 'Typical putt left: ' + feetWords(median(sh.left), unit) : plural(sh.n, 'chip and pitch', 'chips and pitches'), hole: sh.hole, part: 'short', path: 'stats/gained/short'});
+  // Tee shots with one club. The range can work on it, but on the course a different club or line is the bigger saving, so it never leads.
+  const dr = shotTable(rounds, 'driving', unit).filter(b => b.key !== '?' && b.n >= 12 && b.sg < 0).sort((a, b) => a.sg - b.sg)[0];
+  if (dr) base.byArea.driving = {id: 'tee:' + dr.key, kind: 'driving', save: -dr.sg / N * dr.n / (dr.n + 15), part: 'driving'};
+  finds.sort((a, b) => b.save - a.save);
+  // The first find a range session can fix. A club or a line is chosen on the course, so those stay with the Caddie.
+  base.practice = finds.find(f => ['putting', 'approach', 'short'].includes(f.kind)) || null;
+  base.finds = finds.slice(0, 3).map(f => ({...f, save: r1(f.save)}));
+  base.total = r1(base.finds.reduce((t, f) => t + f.save, 0));
+  return base;
+}
+// ---- 45.12.60: one job to practise ----
+// A job is a thing he can count: three-putts, putts from a length, approaches from a distance, up and downs, fairways with one club.
+// Improve, Home and the round he just played all name the same one. Counting it needs nothing but the saved rounds.
+export const JOB_AREAS = ['putting', 'approach', 'short', 'driving'];
+const jobParts = id => { const at = id.indexOf(':'); return at < 0 ? [id, ''] : [id.slice(0, at), id.slice(at + 1)]; };
+export const jobArea = id => ({'three-putt': 'putting', putt: 'putting', approach: 'approach', short: 'short', tee: 'driving'})[jobParts(id)[0]] || null;
+const lowerFirst = w => w.replace(/^Inside|^Over/, x => x.toLowerCase()).replace(/^(\d)/, 'from $1');
+export function jobWords(id, unit = 'yd') {
+  const [kind, arg] = jobParts(id), band = arg.split('-').map(Number);
+  if (kind === 'three-putt') return {title: 'Halve your three-putts', short: 'Three-putts', one: 'three-putt', bad: true, legend: 'Three-putts in each round.'};
+  if (kind === 'putt') return {title: 'Putts ' + lowerFirst(puttWords(band, unit)), short: 'Putts ' + lowerFirst(puttWords(band, unit)), did: 'holed', legend: 'Filled dots went in first time.'};
+  if (kind === 'approach') return {title: 'Approaches ' + lowerFirst(bandWords(band, unit)), short: 'Approaches ' + lowerFirst(bandWords(band, unit)), did: 'hit the green', legend: 'Filled dots hit the green.'};
+  if (kind === 'short') return {title: 'Finish closer around the green', short: 'Around the green', did: 'up and down', legend: 'Filled dots were up and down.'};
+  const club = arg ? clubName(arg).replace(/^Driver$/, 'driver') : '';
+  return {title: 'Hit more fairways' + (club ? ' with your ' + club : ''), short: club ? 'Fairways with your ' + club : 'Fairways', did: 'on the fairway', legend: 'Filled dots found the fairway.'};
+}
+// One hole's tries at the job: [{hit, sg}]. For three-putts a hit is a three-putt, the thing to have fewer of.
+function jobTries(id, f) {
+  const [kind, arg] = jobParts(id), [lo, hi] = arg.split('-').map(Number), out = [];
+  if (kind === 'three-putt') { if (f.putts !== null && !f.pickedUp) out.push({hit: f.putts >= 3, sg: null}); return out; }
+  if (!f.parts) return out;
+  if (kind === 'putt') { if (f.putts && f.firstPutt && f.firstPutt.source !== 'middle' && f.firstPutt.feet >= lo && f.firstPutt.feet < hi) out.push({hit: f.putts === 1, sg: f.parts.putting}); return out; }
+  if (kind === 'tee') { const s = f.shots[0]; if (s && s.lie === 'tee' && f.par > 3 && f.fairway !== null && (!arg || s.club === arg)) out.push({hit: f.fairway === true, sg: s.sg}); return out; }
+  if (kind === 'short') {
+    // Up and down: in the hole within two strokes of the first shot from close in.
+    const i = f.shots.findIndex(s => s.cat === 'short');
+    if (i >= 0) { const left = f.shots.slice(i), n = left.length + left.reduce((t, s) => t + (Number(s.penalty) || 0), 0) + f.putts; out.push({hit: n <= 2, sg: null}); }
+    return out;
+  }
+  for (const s of f.shots) if (s.cat === 'approach' && s.sg !== null && !(s.lie === 'tee' && f.par === 3) && s.from >= lo && s.from < hi) out.push({hit: s.endLie === 'green' || s.endLie === 'hole', sg: s.sg});
+  return out;
+}
+export function jobInRound(id, facts) {
+  const holes = Object.values(facts.holes || {}), tries = holes.flatMap(f => jobTries(id, f).map(t => ({...t, hole: f.number})));
+  // Three-putts need putts on nine holes. Everything else needs nine holes tracked from tee to cup, as Shots gained does.
+  if (id === 'three-putt' ? tries.length < 9 : !(facts.sg && facts.sg.holes >= 9)) return null;
+  return {id: facts.id, date: facts.date, startedAt: facts.entry?.startedAt || facts.date, hit: tries.filter(t => t.hit).length, of: tries.length, tries};
+}
+export function jobRounds(id, entries, {clubTotal = () => null, handicap = handicapFor} = {}) {
+  return (entries || []).filter(e => e?.finishedAt && (!e.source || e.source === 'course')).sort((a, b) => Date.parse(a.finishedAt) - Date.parse(b.finishedAt))
+    .map(e => { const r = jobInRound(id, roundFacts(e, 'h18', clubTotal, handicap(e))); return r && {...r, startedAt: e.startedAt || e.finishedAt}; }).filter(Boolean);
+}
+const sumOf = (rows, k) => rows.reduce((t, r) => t + r[k], 0);
+export const jobRate = (id, rows) => rows.length ? id === 'three-putt' ? sumOf(rows, 'hit') / rows.length : sumOf(rows, 'of') ? sumOf(rows, 'hit') / sumOf(rows, 'of') : null : null;
+// The goal. Three-putts: half as many. The rest: what it takes to save the shots Gain Zone found, from what a hit and a miss have cost him,
+// kept between 5 and 15 in every hundred so it is always a stretch and never a fantasy.
+export function jobGoal(id, rows, save = null) {
+  const rate = jobRate(id, rows);
+  if (rate === null) return null;
+  if (id === 'three-putt') return rate / 2;
+  const tries = rows.flatMap(r => r.tries), side = hit => tries.filter(t => t.hit === hit && t.sg !== null).map(t => t.sg);
+  const gap = side(true).length >= 3 && side(false).length >= 3 ? Math.max(.3, mean(side(true)) - mean(side(false))) : 1;
+  const extra = save ? save * rows.length / gap / Math.max(1, tries.length) : .1;
+  return Math.min(.95, rate + Math.min(.15, Math.max(.05, extra)));
+}
+// What each area offers: Gain Zone's own find where there is one, otherwise the plain version of it.
+export function practiceJobs(entries, opts = {}) {
+  const found = findShots(entries, opts), rounds = gainRounds(entries, opts).rounds;
+  const most = shotTable(rounds, 'approach', opts.unit).filter(b => typeof b.key === 'number').sort((a, b) => b.n - a.n)[0], tee = shotTable(rounds, 'driving', opts.unit).filter(b => b.key !== '?').sort((a, b) => b.n - a.n)[0];
+  const plain = {putting: 'three-putt', approach: 'approach:' + SHOT_BANDS[most ? most.key : 2].join('-'), short: 'short', driving: 'tee:' + (tee ? tee.key : '')};
+  const jobs = JOB_AREAS.map(area => ({area, id: found.byArea[area]?.id || plain[area], save: found.byArea[area]?.save || null})).sort((a, b) => (b.save || 0) - (a.save || 0));
+  return {jobs, need: found.need, first: found.practice ? jobs.find(j => j.id === found.practice.id) || null : null};
+}
+// Three-putts come from first putts that finish too far away, or from short ones missed. Which, from the putts he has recorded.
+export function threePuttCause(entries, {clubTotal = () => null, handicap = handicapFor} = {}) {
+  const holes = (entries || []).filter(e => e?.finishedAt && (!e.source || e.source === 'course')).slice(-20).flatMap(e => Object.values(roundFacts(e, 'h18', clubTotal, handicap(e)).holes)).filter(f => f.putts >= 3);
+  const left = holes.map(f => f.puttsFt?.[1]).filter(Number.isFinite), first = holes.filter(f => f.firstPutt && f.firstPutt.source !== 'middle').map(f => f.firstPutt.feet);
+  return left.length >= 3 ? (median(left) >= 5 ? 'long' : 'short') : first.length >= 3 && median(first) < 15 ? 'short' : 'long';
+}
+const leaveWords = (holes, unit) => { const left = holes.map(f => f.puttsFt?.[1]).filter(Number.isFinite); return left.length >= 3 ? ', first putts finished ' + feetWords(median(left), unit) + ' away' : ''; };
+const feetWords = (ft, unit) => unit === 'm' ? one(ft * .3048).replace('.0', '') + ' metres' : Math.round(ft) + ' feet';
+const mostCommon = list => { const c = new Map(); for (const x of list) c.set(x, (c.get(x) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 1; };
+const clubFind = t => ({kind: 'tee', save: t.split.save, title: (t.split.up ? 'Take the ' : 'Drop to the ') + clubName(t.split.good.top).replace(/^Driver$/, 'driver') + ' on the ' + ordinal(t.number), line: t.split.good.on + ' of ' + t.split.good.n + (t.par === 3 ? ' on the green' : ' on the fairway') + ', against ' + t.split.bad.on + ' of ' + t.split.bad.n, hole: t.number, holes: [t.number], part: t.par === 3 ? 'approach' : 'driving', path: 'stats/gain-zone/' + t.number});
+// Shots gained by distance (approach), by lie (around the green), by club (off the tee) and by length (putting): one table each.
+export function puttTable(rounds, unit = 'yd') {
+  const rows = PUTT_BANDS.map(b => ({words: puttWords(b, unit), b, n: 0, sg: 0, putts: 0, ones: 0, where: []}));
+  let holes = 0, known = 0;
+  for (const r of rounds) for (const f of Object.values(r.holes)) {
+    if (!f.parts || !f.putts) continue;
+    holes++;
+    if (!f.firstPutt || f.firstPutt.source === 'middle') continue;
+    known++;
+    const q = rows.find(x => f.firstPutt.feet >= x.b[0] && f.firstPutt.feet < x.b[1]);
+    q.n++; q.sg += f.parts.putting; q.putts += f.putts; if (f.putts === 1) q.ones++; if (f.parts.putting < 0) q.where.push(f.number);
+  }
+  return {holes, known, rows: rows.map(q => ({...q, hole: mostCommon(q.where)}))};
+}
+// Every putt with a known length: how many went in, and how far away the misses finished. "3+ m" and "10+ ft" from older rounds are open-ended.
+const MAKE_BANDS = [[0, 3], [3, 6], [6, 10], [10, 20], [20, 999]];
+const openEnded = (feet, i) => [[29.5, 30], [9.8, 10], [6.6, 6]][i]?.includes(feet) || false;
+export function puttMakes(rounds, unit = 'yd') {
+  const rows = MAKE_BANDS.map(b => ({words: puttWords(b, unit), b, n: 0, holed: 0, left: []}));
+  for (const r of rounds) for (const f of Object.values(r.holes)) (f.puttsFt || []).forEach((feet, i) => {
+    if (feet === null || (i || f.firstPutt?.source === 'preset') && openEnded(feet, i)) return;
+    const q = rows.find(x => feet >= x.b[0] && feet < x.b[1]), left = f.puttsFt[i + 1];
+    q.n++;
+    if (i === f.putts - 1) q.holed++;
+    else if (left != null) q.left.push(left);
+  });
+  return rows.map(({left, ...q}) => ({...q, leaves: left.length, left: left.length ? median(left) : null}));
+}
+export function shotTable(rounds, part, unit = 'yd') {
+  const keyed = new Map(), put = (key, words, sort) => { if (!keyed.has(key)) keyed.set(key, {key, words, sort, n: 0, sg: 0, on: 0, left: [], where: []}); return keyed.get(key); };
+  for (const r of rounds) for (const f of Object.values(r.holes)) if (f.parts) f.shots.forEach((s, i) => {
+    if (s.cat !== part || s.sg === null) return;
+    const par3 = s.lie === 'tee' && f.par === 3, band = SHOT_BANDS.findIndex(b => s.from >= b[0] && s.from < b[1]);
+    const q = part === 'driving' ? put(s.club || '?', s.club ? clubName(s.club) : 'No club saved', s.club ? 0 : 1) : part === 'short' ? put(s.lie, {rough: 'From the rough', fairway: 'From short grass', sand: 'From sand', recovery: 'Recovery'}[s.lie] || 'Other', 0)
+      : par3 ? put('par3', 'Par 3 tee shots', 9) : put(band, bandWords(SHOT_BANDS[band], unit), band);
+    q.n++; q.sg += s.sg;
+    if (part === 'driving' ? f.fairway === true : s.endLie === 'green' || s.endLie === 'hole') q.on++;
+    if (i === f.shots.length - 1 && f.firstPutt) q.left.push(f.firstPutt.feet);
+    if (s.sg < 0) q.where.push(f.number);
+  });
+  return [...keyed.values()].map(q => ({...q, hole: mostCommon(q.where)})).sort((a, b) => a.sort - b.sort || b.n - a.n);
+}
 
-  const entries = book.entries();
-  const gz = computeGainZone(entries, holeNum, {ref, longestClubs});   // every tee shot, from every tee: the dots on the map
-  const ev = teeShotEvidence(entries, holeNum);   // the same tee shots, shot for shot (42.0.1): estimated ones wear a dashed ring
-  const aims = teeShotAims(entries, holeNum);     // 42.0.9: and the aim saved with each, shot for shot
-  // 42.0.7 (item 11): the advice is for one tee, from that tee's measured tee shots only (teeAdvice). The tees listed are the
-  // golfer's card's (men Blue, White, Green; women Green, Red), any other tee with shots here, and the tee shown.
-  const card = cardOf(ctx, entries);
-  const tee = teeShownFor(ctx, entries, card);
-  const byTee = Object.fromEntries(TEE_COLORS.map(t => [t, teeAdvice(entries, holeNum, t, {ref, longestClubs})]));
-  const tees = TEE_COLORS.filter(t => teesForCard(card).includes(t) || t === tee || byTee[t].count > 0);
-  const courseEvidence = HOLE_NUMBERS.map(n => teeShotEvidence(entries, n)).reduce((a,e) => ({measured:a.measured+e.measured, estimated:a.estimated+e.estimated}), {measured:0, estimated:0});
-  const mine = byTee[tee], advice = mine.advice, firm = mine.firm, check = mine.check;
-  // The gold area is the one from the tee shown: where shots gain strokes once its advice is firm, a benchmark until then.
-  const pic = advice;
-  const aimPoints = [];
-  for (const a of aims) if (a.aim && !aimPoints.some(p => samePoint(p, a.aim))) aimPoints.push(a.aim);
-  const svgOverlay = ({px, py}) => {
-    const cellsSvg = '<g fill="#e8bf4d" fill-opacity="0.5">' + pic.cells.map(c => {
-      const x1 = px({x: c.x - c.w / 2, y: c.y - c.h / 2});
-      const y1 = py({x: c.x - c.w / 2, y: c.y - c.h / 2});
-      const x2 = px({x: c.x + c.w / 2, y: c.y + c.h / 2});
-      const y2 = py({x: c.x + c.w / 2, y: c.y + c.h / 2});
-      return '<rect x="' + (Math.min(x1, x2) - 0.5).toFixed(1) + '" y="' + (Math.min(y1, y2) - 0.5).toFixed(1) +
-        '" width="' + (Math.abs(x2 - x1) + 1.0).toFixed(1) + '" height="' + (Math.abs(y2 - y1) + 1.0).toFixed(1) + '"/>';
-    }).join('') + '</g>';
-    // 42.0.9 (item 3): each aim saved with a tee shot here, once, under the dots (data-aim-mark: for the checks).
-    const aimsSvg = aimPoints.map(p => aimMark(px(p), py(p))).join('');
-    // 42.0.1: an estimated finish wears a dashed ring (dashed = estimated, tokens.md), on any surface.
-    // 42.0.8 (item 1): a shot with no recorded drop wears a square frame; a shot that cannot be valued is a hollow ring with a
-    // slash, neither gained nor lost. Both drawn in the card's ink (currentColor), so the tokens decide the colour.
-    const dotsSvg = gz.shots.map((s, i) => {
-      const x = px(s.end), y = py(s.end), sx = x.toFixed(1), sy = y.toFixed(1);
-      // data-shot / data-drop-missing / data-aim: what the dot says, for the checks (d.r308-1, d.r309-3), not for styling.
-      const aim = aims[i]?.aim ? (aims[i].onAim ? 'on' : 'off') : 'none';
-      return '<g class="gz-dot" data-shot="' + (s.sg === null ? 'not-valued' : s.gained ? 'gained' : 'lost') + '"' + (s.dropMissing ? ' data-drop-missing="true"' : '') + ' data-aim="' + aim + '">' +
-        (s.dropMissing ? '<rect class="gz-nodrop-mark" x="' + (x - 6.5).toFixed(1) + '" y="' + (y - 6.5).toFixed(1) + '" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.2"/>' : '') +
-        (s.sg === null
-        ? '<g class="gz-nv-mark" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="' + sx + '" cy="' + sy + '" r="3.8"/><path d="M' + (x - 2.9).toFixed(1) + ' ' + (y + 2.9).toFixed(1) + 'L' + (x + 2.9).toFixed(1) + ' ' + (y - 2.9).toFixed(1) + '"/></g>'
-        : s.gained
-        ? '<circle cx="' + sx + '" cy="' + sy + '" r="4.2" fill="#00566e" stroke="#fffdf6" stroke-width="1.4"/>'
-        : '<circle cx="' + sx + '" cy="' + sy + '" r="3.8" fill="#fffdf6" stroke="#943509" stroke-width="2"/>') +
-        (ev.flags[i] ? '<circle class="gz-est-ring" cx="' + sx + '" cy="' + sy + '" r="7" fill="none" stroke="#14281f" stroke-width="1.3" stroke-dasharray="2.2 1.8"/>' : '') + '</g>';
-    }).join('');
-    return cellsSvg + aimsSvg + dotsSvg;
+// ---- the painted hole, with the ground that gains on his handicap lit ----
+const zoneMemo = new Map();
+function zoneValues(number, tee, ref, map, w, h, step) {
+  const key = [number, tee, ref, w, h, map.k, map.x, map.y].join('|');
+  if (zoneMemo.has(key)) return zoneMemo.get(key);
+  const hole = HOLES[number], from = teeReference(number, tee)?.point || hole.tee, yards = distanceYards(number, from, hole.green), start = expected('tee', yards, ref);
+  const rule = finishRule(number, {fromLie: 'tee', fromYards: yards, ref}), cols = Math.ceil(w / step) + 1, rows = Math.ceil(h / step) + 1, raw = new Float32Array(cols * rows), near = hole.par === 3 ? 40 : 120;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    // Past the edge of the hole's own map the value fades away from the edge, so the gold rounds off and is never cut straight.
+    const p = map.back([c * step, r * step]), q = {x: Math.max(.002, Math.min(.998, p.x)), y: Math.max(.002, Math.min(.998, p.y))}, out = p.x === q.x && p.y === q.y ? 0 : distanceYards(number, p, q);
+    raw[r * cols + c] = out > 45 || distanceYards(number, from, q) < near ? -1 : Math.max(-1, start - 1 - rule(q).strokes - out * .07);
+  }
+  // A light blur, so the edge reads as ground and not as squares.
+  const out = new Float32Array(raw.length), K = [[0, 0, 4], [1, 0, 2], [-1, 0, 2], [0, 1, 2], [0, -1, 2], [1, 1, 1], [1, -1, 1], [-1, 1, 1], [-1, -1, 1]];
+  let from2 = raw, to = out;
+  for (let pass = 0; pass < 2; pass++) {
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { let t = 0, k = 0; for (const [x, y, q] of K) { const rr = r + y, cc = c + x; if (rr < 0 || cc < 0 || rr >= rows || cc >= cols) continue; t += from2[rr * cols + cc] * q; k += q; } to[r * cols + c] = t / k; }
+    [from2, to] = [to, from2];
+  }
+  const value = {z: from2, cols, rows, step};
+  if (zoneMemo.size > 24) zoneMemo.delete(zoneMemo.keys().next().value);
+  zoneMemo.set(key, value);
+  return value;
+}
+function paintZone(canvas, {z, cols, rows, step}, w, h) {
+  const k = Math.min(3, globalThis.devicePixelRatio || 1), ctx = canvas.getContext('2d');
+  canvas.width = Math.round(w * k); canvas.height = Math.round(h * k);
+  const small = document.createElement('canvas'), sc = small.getContext('2d'), im = sc.createImageData(cols, rows);
+  small.width = cols; small.height = rows;
+  for (let i = 0; i < z.length; i++) { const v = z[i], t = v >= 0 ? Math.min(1, v) : Math.min(1, -v / .3); im.data.set(v >= 0 ? [255, 214, 120, 255 * (.12 + .4 * t)] : [4, 12, 9, 255 * .5 * t], i * 4); }
+  sc.putImageData(im, 0, 0);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.drawImage(small, -step / 2, -step / 2, cols * step, rows * step);
+  const line = (level, colour, width) => {
+    ctx.beginPath();
+    for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
+      const a = z[r * cols + c], b = z[r * cols + c + 1], d = z[(r + 1) * cols + c + 1], e = z[(r + 1) * cols + c], pts = [];
+      const cut = (p, q, x1, y1, x2, y2) => { if ((p - level) * (q - level) < 0) { const t = (level - p) / (q - p); pts.push([(x1 + (x2 - x1) * t) * step, (y1 + (y2 - y1) * t) * step]); } };
+      cut(a, b, c, r, c + 1, r); cut(b, d, c + 1, r, c + 1, r + 1); cut(e, d, c, r + 1, c + 1, r + 1); cut(a, e, c, r, c, r + 1);
+      for (let i = 0; i + 1 < pts.length; i += 2) { ctx.moveTo(...pts[i]); ctx.lineTo(...pts[i + 1]); }
+    }
+    ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.stroke();
   };
+  line(0, '#ffe6a6', 1.8); line(.5, '#fff3cf88', .8); line(1, '#fff3cf77', .8);
+}
+function drawHole(el, number, tee, ref, rows, pin) {
+  const w = el.clientWidth, h = el.clientHeight, s = survey(number), hole = HOLES[number], from = teeReference(number, tee)?.point || hole.tee;
+  if (!w || !h) return;
+  const pts = [from, hole.green, ...rows.map(r => r.end)].map(s.toMap).filter(Boolean), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.min((w - 90) / Math.max(1, x1 - x0), (h - 112) / Math.max(1, y1 - y0), 1.5);
+  const x = w / 2 - k * (x0 + x1) / 2, y = h / 2 + 18 - k * (y0 + y1) / 2, at = p => { const q = s.toMap(p); return [x + q[0] * k, y + q[1] * k]; };
+  const map = {k: +k.toFixed(4), x: Math.round(x), y: Math.round(y), back: ([px, py]) => s.fromMap([(px - x) / k, (py - y) / k])};
+  Object.assign(el.querySelector('img:not(.under)').style, {left: x + 'px', top: y + 'px', width: 1600 * k + 'px', height: 1600 * k + 'px'});
+  const f = v => v.toFixed(1), [tx, ty] = at(from), [gx, gy] = at(pin || hole.green);
+  const dots = [...rows].sort((a, b) => a.on - b.on).map(r => { const [px, py] = at(r.end); return r.wet
+    ? '<g transform="translate(' + f(px) + ' ' + f(py) + ')"><circle r="7" fill="#fffef2" stroke="#b6371f" stroke-width="2"/><path d="M-3-3 3 3M3-3-3 3" stroke="#b6371f" stroke-width="2.2" stroke-linecap="round"/></g>'
+    : '<circle cx="' + f(px) + '" cy="' + f(py) + '" r="6.2" fill="' + (r.on ? '#1563af' : '#fffef2') + '" stroke="' + (r.on ? '#fffef2' : '#10231a') + '" stroke-width="2"/>'; }).join('');
+  el.querySelector('svg').innerHTML = '<path d="M' + f(tx) + ' ' + f(ty) + 'L' + f(gx) + ' ' + f(gy) + '" stroke="#fffef2" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round" opacity=".7"/>' +
+    '<path d="M' + f(gx) + ' ' + f(gy) + 'v-30" stroke="#10231a" stroke-width="4"/><path d="M' + f(gx) + ' ' + f(gy) + 'v-30" stroke="#fffef2" stroke-width="2"/><path d="M' + f(gx + 1) + ' ' + f(gy - 30) + 'l17 5-17 7z" fill="#e8402a"/>' + dots +
+    '<circle cx="' + f(tx) + '" cy="' + f(ty) + '" r="11" fill="#fffef2" stroke="#10231a" stroke-width="1.5"/><text x="' + f(tx) + '" y="' + f(ty + 5) + '" text-anchor="middle" font-size="14" font-weight="750" fill="#10231a">' + teeName(tee)[0] + '</text>';
+  // The picture first; the lit ground a moment later, so the page never waits for it.
+  const paint = () => { if (el.isConnected) paintZone(el.querySelector('canvas'), zoneValues(number, tee, ref, map, w, h, 4), w, h); };
+  globalThis.requestAnimationFrame ? requestAnimationFrame(() => setTimeout(paint, 0)) : paint();
+}
+// A small square of the painted hole round its green, `wide` metres across.
+const thumb = (number, wide = 110) => {
+  const s = survey(number), h = HOLES[number], g = s.green, perMetre = (s.toMap({x: h.green.x + 1, y: h.green.y})[0] - g[0]) / h.widthM, k = 64 / (wide * perMetre);
+  return '<i class="g55-thumb" aria-hidden="true" style="background-image:url(' + s.art + ');background-size:' + f0(1600 * k) + 'px;background-position:' + f0(32 - g[0] * k) + 'px ' + f0(32 - g[1] * k) + 'px"></i>';
+};
+const f0 = v => v.toFixed(0);
+export const courseStrip = (holes, marked = []) => {
+  const top = Math.max(.4, ...holes.map(x => Math.abs(x.gain || 0)));
+  return '<div class="g55-strip" role="group" aria-label="Each hole against your handicap">' + holes.map(x => { const v = x.gain || 0, pct = Math.min(100, Math.abs(v) / top * 100);
+    return '<button type="button" data-go="stats/gain-zone/' + x.n + '" class="' + (marked.includes(x.n) ? 'on' : '') + '" aria-label="Hole ' + x.n + ', ' + (x.gain === null ? 'no score yet' : Math.abs(v) < .05 ? 'level' : one(Math.abs(v)) + (v > 0 ? ' better' : ' worse') + ' than your handicap') + '"><span><i style="height:' + (v > 0 ? pct : 0).toFixed(0) + '%"></i></span><span><i style="height:' + (v < 0 ? pct : 0).toFixed(0) + '%"></i></span><b>' + x.n + '</b></button>'; }).join('') + '</div>';
+};
+export const findRow = f => '<button type="button" class="g55-find" data-go="' + f.path + '">' + thumb(f.hole) + '<span><b>' + esc(f.title) + '</b><small>' + esc(f.line) + '</small></span><strong>' + one(f.save) + '</strong>' + icon('chevron') + '</button>';
+const sampleNote = '<div class="sample-stats-source"><span>Sample rounds · Read-only</span><button type="button" class="link" data-exit-sample>My stats</button></div>';
+const bar55 = (path, label, title) => '<div class="sub-bar"><button type="button" class="back dark" data-go="' + path + '" aria-label="Back to ' + label + '">' + icon('left') + label + '</button><b>' + title + '</b></div>';
 
-  // 42.0.9 (item 3): the area and the aim, judged separately. "0 of 10 in the area where shots gain strokes", what finished
-  // outside it ("10 outside · All 10 on your aim"; a shot on its aim is never "short" or a miss), and "10 of 10 finished within
-  // 10 yd of your aim" (shots with no aim saved are compared with nothing). data-*: the counts, for the checks.
-  const [outBig, outSmall] = outsideWords(check);
-  const tilesOf = z => '<div class="gz-tiles" data-in-area="' + z.inZone + '" data-valued="' + z.count + '" data-on-aim="' + check.onAim + '" data-aimed="' + check.aimed + '" data-outside-on-aim="' + check.outOnAim + '">' +
-      '<div class="gz-tile"><b>' + z.inZone + ' of ' + z.count + '</b><small>gained or broke even</small></div>' +
-      '<div class="gz-tile"><b>' + esc(outBig) + '</b><small>' + esc(outSmall) + '</small></div>' +
-      (check.aimed ? '<div class="gz-tile gz-tile-aim"><b>' + check.onAim + ' of ' + check.aimed + '</b><small>finished within ' + aimDistance(u) + ' of your aim</small></div>' : '') +
-    '</div>' +
-    // 42.0.10 (item 1): a shot whose club was changed after the Caddie's aim was saved says so, rather than "no aim was saved".
-    (!check.aimed && check.superseded === check.noAim ? '<p class="gz-basis gz-noaim">The club of ' + (check.noAim === 1 ? 'this shot' : 'these shots') + ' was changed after the Caddie’s aim was saved, so that aim does not count and ' + (check.noAim === 1 ? 'it is' : 'they are') + ' not compared with an aim.</p>'
-      : !check.aimed ? '<p class="gz-basis gz-noaim">No aim was saved with these shots, so they are not compared with an aim.' + supNote(check.superseded) + '</p>'
-      : check.noAim ? '<p class="gz-basis gz-noaim">' + (check.noAim === 1 ? '1 shot had no aim saved, so it is' : check.noAim + ' shots had no aim saved, so they are') + ' not compared with an aim.' + supNote(check.superseded) + '</p>' : '');
-  const name = teeName(tee), from = 'the ' + name + ' tees';
-  const lengthOf = t => { const info = holeInfo(holeNum, t, card); const v = u === 'm' ? info.metres : info.yards; return Number.isFinite(v) ? v : null; };
-  // 42.0.7: one row per tee, the reviewer's table: "White · 178 yd | 3 shots · 3 short | 7 more for advice". A row is the
-  // choice of tee; its advice (or its benchmark) is the card below.
-  const teeRows = '<section class="card gz-tees-card" aria-labelledby="gzTeesTitle"><h2 class="gz-tees-title" id="gzTeesTitle">Advice from each tee</h2>' +
-    '<div class="gz-tees" role="radiogroup" aria-labelledby="gzTeesTitle">' + tees.map(t => {
-      const a = byTee[t], len = lengthOf(t);
-      return '<button type="button" role="radio" class="gz-tee" data-gz-tee="' + t + '" aria-checked="' + (t === tee) + '">' +
-        '<span class="tee-disc tee-disc-' + t + ' gz-tee-disc" aria-hidden="true">' + teeName(t)[0] + '</span>' +
-        '<span class="gz-tee-words"><b>' + teeName(t) + (len ? ' · ' + len + ' ' + u : '') + '</b><span>' + esc(teeLine(a, gz.par)) + '</span></span>' +
-        '<span class="gz-tee-more">' + (a.firm ? 'Advice ready' : a.more + ' more for advice') + '</span></button>';
-    }).join('') + '</div><p class="gz-tees-note">The map keeps the dots from every tee. Your club distances are shared by all tees.</p></section>';
-  // 42.0.2 (review 2, fix 3) and 42.0.7: the advice says what it is based on: the measured tee shots from this tee only.
-  const basis = '<p class="gz-basis">Based on the last <b>' + plural(advice.count, 'measured tee shot') + '</b> from ' + esc(from) + '.' +
-    (mine.estimated ? ' ' + (mine.estimated === 1 ? 'The estimated one is' : 'The ' + mine.estimated + ' estimated ones are') + ' on the map but not in this advice.' : '') +
-    (mine.notValued ? ' ' + (mine.notValued === 1 ? 'The one not valued is' : 'The ' + mine.notValued + ' not valued are') + ' on the map but not in this advice.' : '') + '</p>';
-  // 42.0.8 (item 1): every tee shot on the map has the value the rest of the app gives it (facts.js holeFacts). What is
-  // missing stays visible: shots with no recorded drop, and shots that cannot be valued.
-  const noDrop = gz.shots.filter(s => s.dropMissing).length, notValued = gz.shots.filter(s => s.sg === null).length;
-  const legendSvg = inner => '<svg class="gz-leg-mark" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' + inner + '</svg>';
-  const missingLines = (noDrop ? '<p class="muted small gz-nodrop">' + (noDrop === 1 ? '1 tee shot has no recorded drop' : noDrop + ' tee shots have no recorded drop') +
-      ' · valued from where the next shot was played.</p>' : '') +
-    (notValued ? '<p class="muted small gz-notvalued">' + (notValued === 1 ? '1 tee shot is not valued' : notValued + ' tee shots are not valued') +
-      ': no next shot or putts were recorded. ' + (notValued === 1 ? 'It is' : 'They are') + ' on the map, not in the counts or the advice.</p>' : '');
-  const elsewhere = tees.filter(t => t !== tee && byTee[t].firm).map(teeName);
-  const statSection = firm
-    ? '<section class="card gz-summary-card">' +
-      '<h2 class="serif">Your tee shots from ' + esc(from) + '</h2>' +
-      // 42.0.10 (item 4): the count is each shot's recorded result, the shading the app's model: say that they differ.
-      '<p class="muted small">' + esc(areaDesc(gz.par, from, ref)) + ' “Gained or broke even” is each shot’s recorded result, so a dot can sit outside the shading and still count.' +
-        (check.aimed ? ' Each shot is also measured from the aim saved with it.' : '') + '</p>' +
-      basis +
-      tilesOf(advice) +
-      '<div class="gz-tip-box" data-advice="' + mine.tipKind + '">' + esc(mine.tip) + '</div>' +
-      '</section>'
-    : '<section class="card gz-summary-card gz-bench">' +
-      '<h2 class="serif">No advice from ' + esc(from) + ' yet</h2>' +
-      '<p class="muted small">The shaded area is a benchmark, not your advice: ' + esc(estimateWords(from, ref)) + '</p>' +
-      '<div class="gz-wait"><b>' + mine.valued + ' of ' + MIN_GAIN_ZONE_SHOTS + ' qualifying measured shots</b><progress class="gz-unlock-progress" max="' + MIN_GAIN_ZONE_SHOTS + '" value="' + mine.valued + '" aria-label="Personal advice progress"></progress>' + (mine.valued && Number.isFinite(advice?.inZone) ? '<span>' + advice.inZone + ' of ' + mine.valued + ' gained or broke even · early observation, not advice.</span>' : '') + '<b>' + esc(name + ' · ' + plural(mine.measured, 'measured tee shot')) + '</b><span>Track ' + mine.more + ' more from ' + esc(from) +
-        ' for your own advice. It needs ' + MIN_GAIN_ZONE_SHOTS + ' measured here.' + (mine.estimated ? ' ' + plural(mine.estimated, 'estimated shot') + ' from these tees ' + (mine.estimated === 1 ? 'is' : 'are') + ' on the map but not counted.' : '') +
-        (mine.notValued ? ' ' + plural(mine.notValued, 'measured shot') + ' from these tees ' + (mine.notValued === 1 ? 'is' : 'are') + ' not valued, so not counted.' : '') + '</span></div>' +
-      (elsewhere.length ? '<p class="gz-basis">Your advice from the ' + esc(elsewhere.join(' and ')) + ' tees is ready. Choose that tee above.</p>' : '') +
-      '</section>';
-
-  root.innerHTML = '<div class="page stats-page gz-page">' + pageHead(sample) +
-    sampleBanner +
-    '<div class="page-body gz-body">' +
-      '<div class="gz-hstrip" role="group" aria-label="Choose hole">' + holePills + '</div>' +
-      '<section class="gz-map-card">' +
-        '<div class="gz-map-head"><div><b>Hole ' + holeNum + '</b><small>Par ' + gz.par + ' · Index ' + gz.index + '</small></div>' +
-        // 42.0.7: the length of the hole from the tee shown, as the card gives it (the same number as its row below).
-        (lengthOf(tee) ? '<div class="gz-map-dist"><b>' + lengthOf(tee) + '</b><small>' + u + ' · ' + esc(name) + ' tees</small></div></div>'
-          : '<div class="gz-map-dist"><b>' + yardsIn(pic.teeYards, u) + '</b><small>' + u + ' to centre</small></div></div>') +
-        '<div class="gz-svg-wrap">' + holeMiniSvg(holeNum, {extraOverlay: svgOverlay}) + '</div>' +
-        '<div class="gz-legend"><span><i class="gz-leg-zone"></i>' + (firm ? GAIN_SHADE_NAME : GAIN_SHADE_NAME + ' (benchmark)') + '</span><span><i class="gz-leg-in"></i>Gained</span><span><i class="gz-leg-out"></i>Lost</span>' + (ev.estimated ? '<span><i class="gz-leg-est"></i>Estimated</span>' : '') +
-          (aimPoints.length ? '<span>' + legendSvg('<g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="4"/><path d="M0.5 8H4M12 8H15.5M8 0.5V4M8 12V15.5"/></g>') + 'Your aim</span>' : '') +
-          (notValued ? '<span>' + legendSvg('<circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.4 11.6L11.6 4.4" stroke="currentColor" stroke-width="1.6"/>') + 'Not valued</span>' : '') +
-          (noDrop ? '<span>' + legendSvg('<rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="3" fill="currentColor"/>') + 'No drop recorded</span>' : '') +
-          '<span class="gz-leg-n">' + (gz.shots.length ? 'Last ' + plural(gz.shots.length, 'tee shot') + (ev.estimated ? ', ' + ev.estimated + ' estimated' : '') : 'No tee shots yet') + '</span></div>' +
-        missingLines +
-      '</section>' +
-      teeRows +
-      statSection +
-      '<section class="card gz-summary-card"><h2>Across the course</h2><p class="muted">' + courseEvidence.measured + ' measured and ' + courseEvidence.estimated + ' estimated recent tee shots across 18 holes.</p>' + (!sample ? '<button type="button" class="btn btn-line wide" data-go="improve">Improve my game</button>' : '') + '</section>' +
-      (sample ? "" : forecastPanel(entries, holeNum, tee)) +
-    '</div></div>';
-
-  const path = (n, t) => 'stats/gain-zone/' + n + '/' + t;
-  root.onclick = e => {
+export function renderGainZonePage(root, ctx) {
+  const {locked = false, sample = false, hole = null, go, onExitSample} = ctx;
+  const wire = () => { root.onclick = e => {
     const b = e.target.closest('button'); if (!b || !root.contains(b)) return;
     if (b.hasAttribute('data-exit-sample')) onExitSample?.();
-    else if (b.dataset.gzTee && TEE_COLORS.includes(b.dataset.gzTee)) {
-      // A view only: drawn again in place, where the golfer is on the page (the address keeps its hole; a hole chosen next
-      // carries this tee in its address).
-      pickedTee = b.dataset.gzTee;
-      const y = root.scrollTop, wy = globalThis.scrollY || 0;
-      renderGainZonePage(root, {...ctx, tee: pickedTee});
-      root.scrollTop = y; if (wy) globalThis.scrollTo?.(0, wy);
-      root.querySelector('[data-gz-tee="' + pickedTee + '"]')?.focus({preventScroll: true});
-    }
-    else if (b.dataset.gzHole) go(path(b.dataset.gzHole, tee), {replace: true});
+    else if (b.dataset.tee55) { pickedTee = b.dataset.tee55; const y = root.scrollTop; renderGainZonePage(root, {...ctx, tee: pickedTee}); root.scrollTop = y; }
+    else if (b.dataset.hole55) go('stats/gain-zone/' + b.dataset.hole55, {replace: true});
     else if (b.dataset.go) go(b.dataset.go);
-  };
+  }; };
+  root.dataset.page = 'gain-zone';
+  if (locked) {
+    root.innerHTML = '<div class="page stats-page g55">' + bar55('stats', 'Stats', 'Gain Zone') + '<div class="page-body"><h1 class="g55-h1">Off in competitions</h1><p class="g55-sub">Gain Zone gives club advice, so it waits until your competition round is saved.</p></div></div>';
+    return wire();
+  }
+  return HOLE_NUMBERS.includes(hole) ? holePage(root, ctx, wire) : findPage(root, ctx, wire);
+}
+function findPage(root, ctx, wire) {
+  const {book, sample, unit = 'yd'} = ctx, d = findShots(book.entries(), ctx), marked = d.finds.flatMap(f => f.holes || []);
+  const strip = d.rounds ? '<section class="g55-course">' + courseStrip(d.holes, marked) + '<p class="g55-note">Each hole against ' + (d.hasOwn ? 'your handicap, ' + d.own : 'an 18 handicap') + '. Tap one to see your tee shots.</p></section>' : '';
+  let top;
+  if (d.need) top = '<h1 class="g55-h1">' + (d.rounds ? plural(d.need, 'more round') + ' to go' : 'Find your shots') + '</h1><p class="g55-sub">Track ' + (d.rounds ? plural(d.need, 'more round') : FIND_ROUNDS + ' rounds') + ' from tee to cup and Gain Zone shows where you can save shots at Roscommon.</p>' +
+    '<progress class="g55-progress" max="' + FIND_ROUNDS + '" value="' + d.rounds + '" aria-label="Rounds tracked">' + d.rounds + ' of ' + FIND_ROUNDS + '</progress>' + (sample ? '' : '<button type="button" class="btn btn-line wide" data-go="sample-stats/gain-zone">See a sample</button>');
+  else if (!d.finds.length) top = '<h1 class="g55-h1">No clear leak</h1><p class="g55-sub">Nothing in your last ' + plural(d.rounds, 'round') + ' stands out from luck. Keep tracking and this page will say when something does.</p>';
+  else top = '<div class="g55-hero"><b>' + one(d.total) + '</b><p>shots to find<span>a round at Roscommon</span></p></div>';
+  root.innerHTML = '<div class="page stats-page g55">' + bar55('stats', sample ? 'Sample stats' : 'Stats', 'Gain Zone') + (sample ? sampleNote : '') + '<div class="page-body">' + top + strip +
+    (d.finds.length ? '<section class="g55-finds" aria-label="Your biggest savings">' + d.finds.map(findRow).join('') + '</section><p class="g55-note">From your last ' + plural(d.rounds, 'round') + '. A saving based on only a few shots is marked down.</p>' : '') + '</div></div>';
+  wire();
+}
+function holePage(root, ctx, wire) {
+  const {book, sample, unit = 'yd', hole: n, pick} = ctx, u = unit === 'm' ? 'm' : 'yd', entries = book.entries(), card = cardOf(ctx, entries), par = HOLES[n].par;
+  const tee = teeShownFor(ctx, entries, card), data = gainRounds(entries, {...ctx, tee}), all = gainRounds(entries, ctx).rounds, t = holeTees(data.rounds, n, clubOrder(all)), s = t.split;
+  const tees = TEE_COLORS.filter(c => c === tee || entries.some(e => e.finishedAt && e.source !== 'practice' && (e.state?.tee || 'white') === c));
+  const info = holeInfo(n, tee, card), length = u === 'm' ? info.metres : info.yards, target = par === 3 ? 'on the green' : 'on the fairway';
+  const gross = data.rounds.map(r => r.holes[n].gross).filter(v => v !== null), prev = n === 1 ? 18 : n - 1, next = n === 18 ? 1 : n + 1;
+  const last = [...t.rows].at(-1), advice = pick?.(n, tee) || null;
+  const side = (x, on) => '<div class="g55-side' + (on ? ' on' : '') + '"><b>' + esc(x.label) + '</b><p><strong>' + one(x.gross) + '</strong> average</p><small>' + (x.wet >= x.n / 2 ? x.wet + ' of ' + x.n + (t.rows.some(r => r.wet && lieAt(n, r.end) === 'water') || par === 3 ? ' in the water' : ' penalties') : x.on + ' of ' + x.n + ' ' + target) + '</small></div>';
+  let lead;
+  if (!t.rows.length) lead = '<h2>No tee shots yet</h2><p class="g55-sub">The gold ground is where a tee shot gains on ' + (data.hasOwn ? 'your handicap' : 'an 18 handicap') + '. Your own appear once a tracked round is saved.</p>';
+  else if (s) lead = '<div class="g55-lead"><h2>' + (s.up ? 'Take the ' : 'Drop to the ') + esc(clubName(s.good.top).replace(/^Driver$/, 'driver')) + '</h2><p><b>' + one(Math.max(.1, s.save)) + '</b> a round</p></div><div class="g55-sides">' + (s.up ? side(s.good, true) + side(s.bad) : side(s.bad) + side(s.good, true)) + '</div>';
+  else {
+    // No club clearly better: say what is known, most useful first.
+    const miss = t.rows.filter(r => !r.on), right = par > 3 ? miss.filter(r => sideOf(n, r.end) === 'right').length : 0, lean = Math.max(right, miss.length - right), way = right > miss.length - right ? 'right' : 'left', top = [...t.clubs].sort((a, b) => b.n - a.n), avgText = gross.length ? 'You average ' + one(mean(gross)) + ' here.' : '';
+    if (par > 3 && miss.length >= 5 && miss.length * 2 >= t.rows.length && lean / miss.length >= .75) lead = '<h2>You miss ' + way + '</h2><p class="g55-sub">' + lean + ' of ' + t.rows.length + ' finished ' + way + ' of the fairway. ' + avgText + '</p>';
+    else if (t.rows.length < 6) lead = '<h2>Early days here</h2><p class="g55-sub">' + plural(6 - t.rows.length, 'more tee shot') + ' and Gain Zone can start to compare your clubs. ' + avgText + '</p>';
+    else if ((top[1]?.n || 0) < 3) lead = '<h2>One club so far</h2><p class="g55-sub">You nearly always hit ' + esc(clubName(top[0]?.club || 'the same club')).replace(/^Driver$/, 'driver') + ' here. Three shots with another club would show which is better. ' + avgText + '</p>';
+    else lead = '<h2>No club stands out</h2><p class="g55-sub">Your clubs finish about as well as each other here. ' + avgText + '</p>';
+  }
+  const agree = !advice ? '' : s && advice === s.good.top ? 'The Caddie picks it too.' : 'The Caddie picks ' + clubName(advice).replace(/^Driver$/, 'driver') + ' here.';
+  const facts = [t.rows.length && s ? plural(t.rows.length, 'tee shot') + (t.rows.length < 20 ? ', so an early read' : '') + '.' : '', agree].filter(Boolean).join(' ');
+  root.innerHTML = '<div class="page stats-page g55 g55-hole">' + bar55('stats/gain-zone', 'Gain Zone', '') + (sample ? sampleNote : '') +
+    '<div class="g55-nav"><button type="button" data-hole55="' + prev + '" aria-label="Hole ' + prev + '">' + icon('left') + '</button><p><b>Hole ' + n + '</b><span>Par ' + par + (Number.isFinite(length) ? ', ' + length + ' ' + u : '') + ', ' + teeName(tee) + ' tees</span></p><button type="button" data-hole55="' + next + '" aria-label="Hole ' + next + '">' + icon('chevron') + '</button></div>' +
+    '<figure class="g55-map" role="img" aria-label="Hole ' + n + ' with ' + plural(t.rows.length, 'tee shot') + '. Gold ground gains on your handicap."><img class="under" alt="" src="' + survey(n).art + '"><img alt="" src="' + survey(n).art + '"><canvas></canvas><svg aria-hidden="true"></svg><figcaption>© OSM · GSI / OPW</figcaption></figure>' +
+    '<p class="g55-key"><span><i class="z"></i>Gains</span>' + (t.rows.some(r => r.on) ? '<span><i class="on"></i>' + (par === 3 ? 'Green' : 'Fairway') + '</span>' : '') + (t.rows.some(r => !r.on && !r.wet) ? '<span><i class="off"></i>Missed</span>' : '') + (t.rows.some(r => r.wet) ? '<span><i class="wet"></i>Penalty</span>' : '') + '</p>' +
+    '<div class="page-body">' + lead + (facts ? '<p class="g55-note">' + esc(facts) + '</p>' : '') +
+    (t.unpaid.length ? '<p class="g55-warn">' + plural(t.unpaid.length, 'ball') + ' in the water ' + (t.unpaid.length === 1 ? 'has' : 'have') + ' no penalty saved, so your score there may be too low.' + (sample ? '' : ' <button type="button" class="link" data-go="round/' + t.unpaid.at(-1).id + '">Check that round</button>') + '</p>' : '') +
+    (t.clubs.length > 1 || t.clubs.length && !s ? '<table class="g55-table"><thead><tr><th scope="col">Club</th><th scope="col">Shots</th><th scope="col">' + (par === 3 ? 'Greens' : 'Fairways') + '</th><th scope="col">Average</th></tr></thead><tbody>' + t.clubs.map(c => '<tr><th scope="row">' + esc(clubName(c.club)) + '</th><td>' + c.n + '</td><td>' + c.on + '</td><td>' + (c.gross ? one(c.gross) : '–') + '</td></tr>').join('') + '</tbody></table>' : '') +
+    (tees.length > 1 ? '<div class="seg g55-tees" role="group" aria-label="Tees">' + tees.map(c => '<button type="button" data-tee55="' + c + '" aria-pressed="' + (c === tee) + '">' + teeName(c) + '</button>').join('') + '</div>' : '') +
+    (last && !sample ? '<button type="button" class="g55-more" data-go="elite/player/replay/' + n + '//' + encodeURIComponent(last.id) + '"><span>Replay your last round here</span>' + icon('chevron') + '</button>' : '') +
+    (sample ? '' : forecastPanel(entries, n, tee)) + '</div></div>';
+  wire();
+  const el = root.querySelector('.g55-map'), draw = () => drawHole(el, n, tee, data.ref, t.rows, null);
+  draw();
+  if (!groundComplete(n)) whenGroundComplete(n).then(() => { if (el.isConnected) { zoneMemo.clear(); draw(); } });
+  if (globalThis.ResizeObserver) { let w = el.clientWidth; new ResizeObserver(() => { if (el.isConnected && el.clientWidth !== w) { w = el.clientWidth; draw(); } }).observe(el); }
 }

@@ -1,4 +1,4 @@
-import {drawFirstHole} from './first-hole-art.js?v=ux-r451246';
+import {drawFirstHole} from './first-hole-art.js?v=ux-r451260r1';
 
 // The first-hole illustration looks from the white tee towards the centre of the green.
 const COVER_BEARING = 145.9216;

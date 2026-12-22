@@ -1,8 +1,8 @@
-import {dayText, esc, icon, plural, yardsIn} from './ui.js?v=ux-r451246';
-import {finishPatterns, REFERENCE_SHOT_WEIGHT} from './iron-pattern-data.js?v=ux-r451246';
-import {clubComparison} from './iron-compare.js?v=ux-r451246';
-import {bagTabsHtml} from './bagview.js?v=ux-r451246';
-import {clubText} from './fix-sheet.js?v=ux-r451246';
+import {dayText, esc, icon, plural, yardsIn} from './ui.js?v=ux-r451260r1';
+import {finishPatterns, EVEN_SHOTS} from './iron-pattern-data.js?v=ux-r451260r1';
+import {clubComparison} from './iron-compare.js?v=ux-r451260r1';
+import {bagTabsHtml} from './bagview.js?v=ux-r451260r1';
+import {clubText} from './fix-sheet.js?v=ux-r451260r1';
 
 const distance = (value, unit) => Number.isFinite(value) ? yardsIn(value, unit) + ' ' + unit : '—';
 const isMapped = point => Number.isFinite(point.side) && Number.isFinite(point.forward);
@@ -199,7 +199,7 @@ function distanceCard(club, unit, locked) {
     (!locked&&Number.isFinite(carry)&&Number.isFinite(club.playingTotal)&&club.playingTotal<carry?'<p class="bc-check">The estimate is below saved carry. It uses '+(hasCourse?'historical finishes, including shorter shots that pass the full-shot cutoff':'the reference total')+'. Saved carry is a separate first-landing distance. Check your units and the conditions.</p>':'')+
     '<details><summary>How distances are calculated</summary>'+
     '<p>Carry ends where the ball first lands. The tracked total is the median distance from start to finish, including roll, for full shots in these rounds.</p>'+
-    (blended?'<p>The reference total has the weight of '+REFERENCE_SHOT_WEIGHT+' tracked full shots. Other round filters may give a different estimate.</p>':'')+
+    (blended?'<p>Your course shots and '+source+' count the same at '+EVEN_SHOTS+' full shots. From about 10, your course shots count for more. Other round filters may give a different estimate.</p>':'')+
     (source==='TrackMan'?'<p>TrackMan values come from the original session. Editing your saved carry leaves them unchanged.</p>':'')+
     '</details></section>';
 }
@@ -394,7 +394,7 @@ export function renderClubPattern(root, ctx) {
   const backAction=ctx.backToGap||ctx.backToClub;
   const returnButton=backAction?'<button type="button" class="ip-return" data-ip-return>'+icon('left')+(ctx.backToGap?'Back to gaps':'Back to club')+'</button>':'';
   const practice=inBag&&!ctx.example&&!locked&&club&&(club.points.length||club.shortPoints.length||club.putting?.holes)?
-    '<button type="button" class="btn btn-gold wide ip-practice" data-go="elite/player/path">Practice priorities '+icon('arrowRight')+'</button>':'';
+    '<button type="button" class="btn btn-gold wide ip-practice" data-go="improve">What to work on '+icon('arrowRight')+'</button>':'';
   const back = ctx.example?'<div class="sub-bar"><button class="back dark" data-go="bag">'+icon('left')+' Bag</button><b>Sample · 7-iron</b></div>':inBag ? bagTabsHtml('accuracy') : '<div class="sub-bar ip-nav"><button type="button" class="back dark" data-go-stats>' +
     icon('left') + (sample ? 'Sample stats' : 'Stats') + '</button>' +
     (sample ? '<button type="button" class="link" data-my-stats>My stats</button>' : '') + '</div>';

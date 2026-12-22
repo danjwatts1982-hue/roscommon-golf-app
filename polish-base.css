@@ -3,18 +3,18 @@
    press feedback and the tee disc. The rules for the tee disc are the only ones that set a size. */
 
 /* Older family names pointed at Hanken Grotesk so legacy rules and canvas calls never fetch retired font files. */
-@font-face { font-family:"DM Sans"; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
-@font-face { font-family:DM; font-weight:400; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
-@font-face { font-family:DM; font-weight:600; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
-@font-face { font-family:DM; font-weight:700; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
-@font-face { font-family:Instrument; font-weight:400; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
-@font-face { font-family:Instrument; font-weight:401 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
-@font-face { font-family:"Instrument Serif"; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
-@font-face { font-family:"Gelasio"; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
-@font-face { font-family:Fraunces; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
-@font-face { font-family:Figures; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
-@font-face { font-family:Body; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
-@font-face { font-family:"Atkinson Hyperlegible Next"; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451246) format("woff2"); }
+@font-face { font-family:"DM Sans"; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
+@font-face { font-family:DM; font-weight:400; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
+@font-face { font-family:DM; font-weight:600; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
+@font-face { font-family:DM; font-weight:700; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
+@font-face { font-family:Instrument; font-weight:400; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
+@font-face { font-family:Instrument; font-weight:401 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
+@font-face { font-family:"Instrument Serif"; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
+@font-face { font-family:"Gelasio"; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
+@font-face { font-family:Fraunces; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
+@font-face { font-family:Figures; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
+@font-face { font-family:Body; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
+@font-face { font-family:"Atkinson Hyperlegible Next"; font-weight:100 900; font-display:swap; src:url(fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451260r1) format("woff2"); }
 
 :root { --rg-focus:var(--ink); --rg-focus-gap:var(--raised); }
 html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }

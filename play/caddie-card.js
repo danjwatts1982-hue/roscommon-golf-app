@@ -111,6 +111,8 @@ export function distanceBasisText(basis) {
 const KEPT = {
   longer: 'within {m} the app keeps the longer club',
   penalty: 'within {m} the app keeps the club with fewer penalty shots',
+  driver: 'when it is this close the app takes Driver, if it has the room',
+  fits: 'when it is this close the app takes the longest club that fits the gap',
   shown: 'within {m} the app keeps the answer it already showed',
   yours: 'you chose this club'
 };

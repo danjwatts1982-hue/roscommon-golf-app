@@ -1,10 +1,10 @@
-import {isPuttBound} from './story-facts.js?v=ux-r451246';
-import {holeFacts,expected} from './facts.js?v=ux-r451246';
-import {shotEvidence,shotFinish,puttStartForDistance,roundCardHole,createRound} from './round.js?v=ux-r451246';
-import {HOLES,lieAt,onGreen,planAtlasSpec} from './map.js?v=ux-r451246';
-import {playsLike} from './wind.js?v=ux-r451246';
-import {ensureSurveyGround} from './survey-ground.js?v=ux-r451246';
-import {esc} from './ui.js?v=ux-r451246';
+import {isPuttBound} from './story-facts.js?v=ux-r451260r1';
+import {holeFacts,expected} from './facts.js?v=ux-r451260r1';
+import {shotEvidence,shotFinish,puttStartForDistance,roundCardHole,createRound} from './round.js?v=ux-r451260r1';
+import {HOLES,lieAt,onGreen,planAtlasSpec} from './map.js?v=ux-r451260r1';
+import {playsLike} from './wind.js?v=ux-r451260r1';
+import {ensureSurveyGround} from './survey-ground.js?v=ux-r451260r1';
+import {esc} from './ui.js?v=ux-r451260r1';
 
 const num=Number.isFinite, signed=(x,d=0)=>!num(x)?'—':(x>0?'+':'')+x.toFixed(d);
 function sg(x){return '<b class="'+(x>0?'gain':x<0?'loss':'')+'">'+signed(x,2)+'</b>'}
@@ -146,9 +146,9 @@ function green(n,h,v){
  const caption=pin===hole.green?'Green centre':'Recorded pin'
  return svg+'<rect x="25" y="291" width="150" height="28" rx="14" fill="'+dark+'"/><text x="100" y="310" text-anchor="middle" fill="'+ink+'" font-size="15" font-weight="700">'+caption+'</text></svg>'
 }
-export function openReview20({book,number,unit,clubTotal,locked,refresh,tools}){
+export function openReview20({book,number,start=0,unit,clubTotal,locked,refresh,tools}){
  const round=book.round,id=book.current?.id
- let n=number,index=0,ref='scratch',analysis=true,compare=true,rows,snapshot,pending,stack=[],generation=0
+ let n=number,index=start,ref='scratch',analysis=true,compare=true,rows,snapshot,pending,stack=[],generation=0
  const current=()=>book.current?.id===id&&book.isEditing&&book.current?.source==='course'&&round.state.tracking&&!locked()
  if(!current()||document.getElementById('sr20'))return
  const dlg=document.createElement('dialog')
@@ -182,7 +182,7 @@ export function openReview20({book,number,unit,clubTotal,locked,refresh,tools}){
    const ev=v.ev,w=ev?.weather,a=v.adj
    const detail=isP?'<small>'+(num(v.start)?v.measured?'Measured':'Estimated':'Putt')+' start</small><strong>'+length(v)+'</strong><small>'+(v.leave===0&&!f.pickedUp&&result.ok?'Holed':v.leave?'Left '+putt(v.leave,v.leaveBound):'Leave unknown')+'</small>':
    '<small>Actual total</small><strong>'+length(v)+'</strong>'+(analysis?'<small>Neutral total · est.</small><strong class="neutral">'+fmt(v.neutral)+'</strong>':'')
-   body+='<div class="srhero"><div>'+(isP?green(n,h,v):courseMap(n,rows,v,analysis&&compare,fmt,false))+'</div><div aria-live="polite"><small>Shot '+(index+1)+' of '+rows.length+'</small><h2>'+esc(v.club)+'</h2>'+(analysis?sg(v.sg)+' SG':'')+detail+btn('edit',isP?'Edit putt':'Edit shot')+'</div></div>'+
+   body+='<div class="srhero"><div>'+(isP?green(n,h,v):courseMap(n,rows,v,analysis&&compare,fmt,false))+'</div><div aria-live="polite"><small>Shot '+(index+1)+' of '+rows.length+'</small><h2>'+esc(v.club)+'</h2>'+(analysis?sg(v.sg)+' SG':'')+detail+btn('edit',isP?'Edit putts':'Edit shot')+'</div></div>'+
     '<div class="srline">'+btn('prev','‹ Prev',index?'':'disabled')+(analysis&&num(v.neutral)?btn('compare','Compare','aria-pressed="'+compare+'"'):'')+btn('next','Next ›',index<rows.length-1?'':'disabled')+'</div>'
    if(analysis){
     if(!isP){
@@ -206,21 +206,19 @@ export function openReview20({book,number,unit,clubTotal,locked,refresh,tools}){
   if(book.hasUnsavedChanges||!round.storageAvailable)$('[role=status]').textContent='Storage unavailable. Changes may not survive reload.'
  }
  function edit(){
-  const v=rows[index],isP=v.j!=null,h=round.hole(n)
-  if(isP&&(v.j>=6||h.pickedUp)){launch('green');return}
-  if(!isP&&(!v.q||v.penalty||v.dropped)){launch('log');return}
-  const metric=unit==='m',scale=metric?.3048:1
-  const value=num(v.start)&&!v.bound?+(v.start*scale).toFixed(1):''
+  // 45.12.59: putts are changed in one place, with the same questions as on the green.
+  if(rows[index].j!=null){launch('green');return}
+  const v=rows[index],h=round.hole(n)
+  if(!v.q||v.penalty||v.dropped){launch('log');return}
+  const metric=unit==='m'
   pending={}
   dlg.innerHTML='<header>'+btn('back','Cancel')+'<b>Shot '+(index+1)+' · '+esc(v.club)+'</b>'+btn('save','Save','disabled')+'</header><section>'+
-    (isP?'<label>'+(v.j?'Estimated start':'Measured start')+' ('+(metric?'m':'ft')+') <input type="number" step="0.1" inputmode="decimal" value="'+value+'" required></label><p>Use Green Studio for putt count, presets and pin placement.</p>':
-    '<p>Drag the gold finish or tap the map. A manually moved finish is excluded from neutral estimates.</p><div class="srpad"></div><div class="srline">'+btn('up','↑ 1 '+unit)+btn('down','↓ 1 '+unit)+btn('left','← 1 '+unit)+btn('right','→ 1 '+unit)+'</div>')+
-    '<div class="srpreview" aria-live="polite">Adjust the position or distance to preview changes.</div><div class="srline">'+btn('log','Shot log')+btn('green','Green Studio')+'</div></section>'
+    ('<p>Drag the gold finish or tap the map. A manually moved finish is excluded from neutral estimates.</p><div class="srpad"></div><div class="srline">'+btn('up','↑ 1 '+unit)+btn('down','↓ 1 '+unit)+btn('left','← 1 '+unit)+btn('right','→ 1 '+unit)+'</div>')+
+    '<div class="srpreview" aria-live="polite">Move the finish to preview changes.</div><div class="srline">'+btn('log','Shot log')+btn('green','Green Studio')+'</div></section>'
   dlg.scrollTop=0
-  if(isP)art.clear()
   let q=v.q
   const pad=$('.srpad')
-  const frame=!isP&&courseFrame(HOLES[n],rows,true)
+  const frame=courseFrame(HOLES[n],rows,true)
   const paint=()=>{
    const copy=rows.slice();copy[index]={...v,q}
    const overlay=pad.querySelector('svg>g')
@@ -233,12 +231,7 @@ export function openReview20({book,number,unit,clubTotal,locked,refresh,tools}){
    const state=round.state,trial=createRound({storage:null,initialRound:{...state,hole:n},lieAt})
    const error=t=>{$('.srpreview').textContent=t;pending={};$('[data-do=save]').disabled=true}
    let apply
-   if(isP){
-    const val=Math.round($('input').valueAsNumber/scale*10)/10
-    if(!num(val)||val<(v.j?.5:1)||val>99)return error('Enter a valid distance up to '+putt(99)+'.')
-    const trail=[...(h.puttDistancesFt||[])];while(trail.length<=v.j)trail.push(null);trail[v.j]=val
-    apply=t=>t.saveGreen({puttDistancesFt:trail,...(!v.j?{firstPuttFt:val}:{})})
-   }else{
+   {
     q=pos;paint()
     if(q.x<0||q.y<0||q.x>1||q.y>1||lieAt(n,q)==='water')return error('Select a playable finish.')
     const next=h.shots[index+1],linked=next&&!next.drop&&!h.shots[index].separateFrom&&Math.hypot(next.pos.x-v.q.x,next.pos.y-v.q.y)<.00001
@@ -247,14 +240,13 @@ export function openReview20({book,number,unit,clubTotal,locked,refresh,tools}){
    }
    apply(trial)
    const changed=reviewData(trial.state,n,ref,clubTotal).rows
-   if(!isP&&(changed[index]?.yards<1||changed[index+1]?.yards===0))return error('Move the finish away from the start.')
+   if((changed[index]?.yards<1||changed[index+1]?.yards===0))return error('Move the finish away from the start.')
    const lines=changed.map((s,i)=>{let a=rows[i];if(!a||i!==index&&a.sg===s.sg&&length(a)===length(s)&&a.neutral===s.neutral)return ''
     return '<p><b>'+(i+1)+' · '+esc(s.club)+'</b> '+length(a)+' → '+length(s)+(analysis?'<br>SG '+sg(a.sg)+' → '+sg(s.sg):'')+'</p>'}).join('')
    $('.srpreview').innerHTML=lines+(changed[index]?.bound?'<p>This preset is a minimum distance. Individual SG is withheld.</p>':'')
    pending={apply};$('[data-do=save]').disabled=false
   }
-  if(isP)$('input').oninput=()=>update()
-  else{
+  {
    paint()
    const move=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(pad.firstElementChild.getScreenCTM().inverse());update(frame.point(p))}
    pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);move(e)}
@@ -262,7 +254,7 @@ export function openReview20({book,number,unit,clubTotal,locked,refresh,tools}){
    for(const [k,x,y] of [['up',0,-1],['down',0,1],['left',-1,0],['right',1,0]])$('[data-do='+k+']').onclick=()=>update({x:q.x+x*(metric?1:.9144)/HOLES[n].widthM,y:q.y+y*(metric?1:.9144)/HOLES[n].heightM})
   }
  }
- function launch(k){dlg.close();tools(k,n)}
+ function launch(k){dlg.close();tools(k,n,index)}
  dlg.onchange=e=>{
   if(!fresh())return
   const key=e.target.dataset.do

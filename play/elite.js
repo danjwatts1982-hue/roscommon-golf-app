@@ -1,11 +1,9 @@
-import {icon,esc} from './ui.js?v=ux-r451246';
+import {icon,esc} from './ui.js?v=ux-r451260r1';
 const pages = {
- complete:['Round complete','rounds',()=>import('./elite-complete.js?v=ux-r451246')],
- replay:['Round replay','shots',()=>import('./elite-map.js?v=ux-r451246')],
- gain:['Gain Zone','gps',()=>import('./elite-map.js?v=ux-r451246')],
- club:['Club profile','bag',()=>import('./elite-club.js?v=ux-r451246')],
- path:['Path to scratch','flagstick',()=>import('./elite-practice.js?v=ux-r451246')],
- week:['Weekly report','stats',()=>import('./elite-practice.js?v=ux-r451246')]
+ complete:['Round complete','rounds',()=>import('./elite-complete.js?v=ux-r451260r1')],
+ replay:['Round replay','shots',()=>import('./elite-map.js?v=ux-r451260r1')],
+ gain:['Gain Zone','gps',()=>import('./elite-map.js?v=ux-r451260r1')],
+ club:['Club profile','bag',()=>import('./elite-club.js?v=ux-r451260r1')]
 };
 export const steps=Object.keys(pages);
 const encode=encodeURIComponent;
@@ -23,17 +21,22 @@ export function clearElite(){leave?.();leave=null}
 export function renderElite(root,parts,base){
  clearElite();
  const demo=base.standalone||parts[1]==='demo';
+ // 45.12.60: Path to scratch and the Weekly report became one page, Improve.
+ if(!demo&&['path','week'].includes(parts[2])){base.navigate('improve',{replace:true});return}
  const screen=demo&&parts[2]==='baglist'?'baglist':parts[2]==='menu'?'menu':steps.includes(parts[2])?parts[2]:'complete';
  let hole=Math.max(1,Math.min(18,parseInt(parts[3],10)||(demo?4:1)));
  const club=decode(parts[4])||'7i',id=decode(parts[5]);
  const entries=demo?[]:base.entries.filter(e=>e.finishedAt).sort((a,b)=>Date.parse(a.finishedAt)-Date.parse(b.finishedAt));
  const entry=id?entries.find(e=>e.id===id):entries.at(-1);
+ if(screen==='gain'&&!demo){base.navigate('stats/gain-zone/'+hole,{replace:true});return}
  const controller=new AbortController();
  const {signal}=controller;
  let cleanup;
  leave=()=>{controller.abort();if(typeof cleanup==='function')cleanup()};
  const go=(target,options={})=>{
   if(signal.aborted)return;
+  // 45.12.55: one Gain Zone, in Stats. The sample tour keeps its own.
+  if(target==='gain'&&!demo){base.navigate('stats/gain-zone/'+(options.hole||hole));return}
   if(steps.includes(target)||target==='menu'||demo&&target==='baglist'){
    base.navigate(eliteRoute(target,{hole,club,id:entry?.id,...options},demo));
   }else base.navigate(target);
@@ -49,16 +52,12 @@ export function renderElite(root,parts,base){
  root.querySelector('[data-back]').onclick=back;
  root.querySelector('[data-menu]').onclick=()=>screen==='menu'?base.navigate('home'):go('menu');
  if(screen==='menu'){
-  body.innerHTML='<p class="e-muted">'+(demo?'Sample round · Roscommon Golf Club. Practice here stays separate from your player record.':'Your saved rounds and practice on this device.')+'</p><div class="e-card e-links">'+steps.map(key=>'<button data-screen="'+key+'">'+icon(pages[key][1])+pages[key][0]+icon('right')+'</button>').join('')+'</div>'+
-    (demo?'<button class="e-secondary" data-reset>Reset sample practice</button>':'<button class="e-secondary" data-classic>View scorecard &amp; edit round</button>');
+  body.innerHTML='<p class="e-muted">'+(demo?'Sample round · Roscommon Golf Club.':'Your saved rounds on this device.')+'</p><div class="e-card e-links">'+steps.map(key=>'<button data-screen="'+key+'">'+icon(pages[key][1])+pages[key][0]+icon('right')+'</button>').join('')+'</div>'+
+    (demo?'':'<button class="e-secondary" data-classic>View scorecard &amp; edit round</button>');
   body.onclick=e=>{
    const b=e.target.closest('button');
    if(b?.dataset.screen)go(demo&&b.dataset.screen==='club'?'baglist':b.dataset.screen);
    if(b?.hasAttribute('data-classic'))classic();
-   if(b?.hasAttribute('data-reset')){
-    if(!window.confirm('Reset all sample practice sessions? Your own rounds and practice will stay unchanged.'))return;
-    try{demoStore.removeItem('roscommon.elite.practice.v1');b.textContent='Sample practice reset';b.disabled=true}catch{b.textContent='Storage unavailable'}
-   }
   };
   return;
  }

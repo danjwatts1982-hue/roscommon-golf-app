@@ -2,17 +2,18 @@
 // (J7-2), the replay of one hole (J11-2) and "Against your usual". Release 3 (package C) rewrote the first and added
 // the story; every number shown is read from roundFacts() and the release 3 helpers (story-facts.js, facts.js
 // againstHandicap, honours.js), never computed again here.
-import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451246';
-import {roundFacts, story, pointsStory, expected, YARDSTICKS, PART_NAMES, PART_WORDS, againstHandicap, storyHandicap} from './facts.js?v=ux-r451246';
-import {HOLES, distanceYards, lieAt} from './map.js?v=ux-r451246';
-import {roundProgress} from './rounds-book.js?v=ux-r451246';
-import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451246';
-import {compass} from './wind.js?v=ux-r451246';
-import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451246';
-import {holeWord} from './course.js?v=ux-r451246';
-import {headlineFor, holeOfDay, shareSpecFor, shotLineFor as storyShotLine, roundChecks, firstPuttWords, DROP_MISSING_WORDS, NOT_VALUED_WORDS, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451246';
-import {personalMilestones, honoursFor} from './honours.js?v=ux-r451246';
-import {clubText} from './fix-sheet.js?v=ux-r451246';
+import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451260r1';
+import {roundFacts, story, pointsStory, expected, YARDSTICKS, PART_NAMES, PART_WORDS, againstHandicap, storyHandicap} from './facts.js?v=ux-r451260r1';
+import {HOLES, distanceYards, lieAt} from './map.js?v=ux-r451260r1';
+import {roundProgress} from './rounds-book.js?v=ux-r451260r1';
+import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451260r1';
+import {compass} from './wind.js?v=ux-r451260r1';
+import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451260r1';
+import {holeWord} from './course.js?v=ux-r451260r1';
+import {headlineFor, holeOfDay, shareSpecFor, shotLineFor as storyShotLine, roundChecks, firstPuttWords, DROP_MISSING_WORDS, NOT_VALUED_WORDS, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451260r1';
+import {honoursFor} from './honours.js?v=ux-r451260r1';
+import {competitionTotals, marked} from './roundviews.js?v=ux-r451260r1';
+import {clubText} from './fix-sheet.js?v=ux-r451260r1';
 
 const PARTS = ['driving', 'approach', 'short', 'putting'];
 
@@ -283,92 +284,6 @@ export function holeMiniSvg(holeNum, {shots = [], puttStart = null, pin = null, 
     '</svg>';
 }
 
-// One thing to practise from today's round (J6-4). The buckets and the way one is chosen are unchanged from 41.0.0;
-// release 3 only changes the words (no "SG"), names the holes it came from and adds one fixed drill per bucket.
-// Returns {id, title, text, holes: [{hole, fact}], drill, note} or null.
-const DRILLS = {
-  putting: 'Ten putts from ten paces, aiming to finish inside a putter length.',
-  wedges: 'Ten balls with one wedge at one flag: count how many finish on the green, and how many long or short.',
-  pitch: 'Ten pitches to one flag from three different distances: count how many finish within ten paces.',
-  mid: 'Ten balls with one mid iron at one target: count how many reach it and how many finish short.',
-  long: 'Ten long shots at a target as wide as a green: count how many would have stayed safe.',
-  short: 'Ten chips from around a practice green: count how many finish inside a putter length.',
-  tee: 'Ten drives at a gap as wide as a fairway: count how many would have stayed in play.'
-};
-const PART_DRILL = {driving: 'tee', approach: 'mid', short: 'short', putting: 'putting'};
-const listHoles = holes => holes.length === 1 ? 'the ' + ordinal(holes[0]) : 'the ' + holes.slice(0, -1).map(ordinal).join(', ') + ' and ' + ordinal(holes.at(-1));
-function onePracticeItem(f, unit = 'yd', against = 'an 18 handicap') {
-  const u = unit === 'm' ? 'm' : 'yd';
-  const buckets = [
-    {id: 'wedges', title: 'Full wedges from ' + yardsIn(105, u) + ' to ' + yardsIn(135, u) + ' ' + u,
-      match: s => s.cat === 'approach' && Number.isFinite(s.from) && s.from >= 100 && s.from <= 135},
-    // 42.0.8 (item 2): an approach now starts more than 30 yd from the green's EDGE, so it can be inside 50 yd of the middle;
-    // 'pitch' takes every approach inside 100 yd (identical on 42.0.7's categories, where an approach was always beyond 50 yd).
-    {id: 'pitch', title: 'Wedges inside ' + yardsIn(100, u) + ' ' + u,
-      match: s => s.cat === 'approach' && Number.isFinite(s.from) && s.from < 100},
-    {id: 'mid', title: 'Mid irons from ' + yardsIn(135, u) + ' to ' + yardsIn(165, u) + ' ' + u,
-      match: s => s.cat === 'approach' && Number.isFinite(s.from) && s.from > 135 && s.from <= 165},
-    {id: 'long', title: 'Long approaches over ' + yardsIn(165, u) + ' ' + u,
-      match: s => s.cat === 'approach' && Number.isFinite(s.from) && s.from > 165},
-    {id: 'short', title: 'Around the green',
-      match: s => s.cat === 'short'},
-    {id: 'tee', title: 'Tee shots on par 4s and par 5s',
-      match: s => s.cat === 'driving'}
-  ];
-
-  const allShots = Object.values(f.holes).flatMap(h => h.shots.filter(s => s.sg !== null).map(s => ({...s, hole: h.number})));
-  let worstBucket = null;
-  for (const b of buckets) {
-    const list = allShots.filter(b.match);
-    if (list.length < 2) continue;
-    const losing = list.filter(s => s.sg < -0.05);
-    const sum = list.reduce((t, s) => t + s.sg, 0);
-    const lossSum = losing.reduce((t, s) => t + s.sg, 0);
-    const score = sum < -0.15 ? sum : (losing.length >= 2 && lossSum <= -0.5 ? lossSum : null);
-    if (score !== null && (!worstBucket || score < worstBucket.score)) {
-      const targetList = sum < -0.15 ? list : losing;
-      const holes = [...new Set(targetList.map(s => s.hole))].sort((a, c) => a - c);
-      const shortCount = targetList.filter(s => s.short).length;
-      worstBucket = {...b, list: targetList, sum: score, score, holes, shortCount};
-    }
-  }
-  const shots = n => n === 1 ? 'a shot' : one(n) + ' shots';
-  const putSg = f.sg ? f.sg.putting : null;
-  if (putSg !== null && putSg < -0.5 && (!worstBucket || putSg < worstBucket.sum)) {
-    const threePutts = Object.values(f.holes).filter(h => h.putts >= 3).map(h => h.number);
-    return {
-      id: 'putting', title: 'Putting from a distance',
-      text: 'Your putts gave back ' + shots(Math.abs(putSg)) + ' today against ' + against +
-        (threePutts.length ? ', with ' + (threePutts.length === 1 ? 'three putts on ' : 'three putts or more on ') + listHoles(threePutts) : '') + '.',
-      holes: threePutts.slice(0, 4).map(n => ({hole: n, fact: plural(f.holes[n].putts, 'putt')})),
-      drill: DRILLS.putting, note: unit === 'm' ? 'A putter length is about 90 cm.' : 'A putter length is about 3 feet.'
-    };
-  }
-  if (worstBucket) {
-    const pattern = worstBucket.shortCount >= Math.ceil(worstBucket.list.length * 0.5)
-      ? ' ' + worstBucket.shortCount + ' of the ' + worstBucket.list.length + ' finished short of the green.'
-      : '';
-    const byHole = new Map();
-    for (const s of worstBucket.list) if (!byHole.has(s.hole)) byHole.set(s.hole, s);
-    return {
-      id: worstBucket.id, title: worstBucket.title,
-      text: 'These shots gave back ' + shots(Math.abs(worstBucket.sum)) + ' today against ' + against + ', on ' + listHoles(worstBucket.holes) + '.' + pattern,
-      holes: [...byHole.values()].slice(0, 4).map(s => ({hole: s.hole, fact: s.club ? clubText(s.club) : 'Shot ' + (s.index + 1)})),
-      drill: DRILLS[worstBucket.id], note: ''
-    };
-  }
-  if (f.sg) {
-    const worstPart = PARTS.reduce((m, p) => f.sg[p] < f.sg[m] ? p : m, PARTS[0]);
-    const v = f.sg[worstPart];
-    return {
-      id: 'steady', title: PART_WORDS[worstPart],
-      text: 'No big leak today. ' + PART_WORDS[worstPart] + (v < -0.05 ? ' gave back the most, ' + shots(Math.abs(v)) + ' against ' + against + '.' : ' was the quietest part of a steady round.'),
-      holes: [], drill: DRILLS[PART_DRILL[worstPart]], note: ''
-    };
-  }
-  return null;
-}
-
 // Weather-adjusted score estimate when the round has recorded wind/temp
 function weatherScoreEstimate(entry, f) {
   // A single final forecast cannot stand in for a changing round.
@@ -460,17 +375,6 @@ const onPutts = (pair, n, hcp) => { const a = pair.scratch.holes[n]?.parts, b = 
 // part, through the same againstHandicap() as the shots card, Hole by hole and the replay, so the practice card says and uses
 // the same comparison. f: the 18-handicap facts (returned as they are for 18). Only the strokes gained change; the score,
 // points and handicap are never touched.
-function factsAgainst(f, pair, hcp) {
-  if (!pair || !Number.isFinite(hcp) || hcp === 18) return f;
-  const holes = {};
-  for (const [n, h] of Object.entries(f.holes)) {
-    const a = pair.scratch.holes[n], b = pair.h18.holes[n];
-    holes[n] = {...h, shots: h.shots.map((x, i) => ({...x, sg: x.sg == null ? null : onShot(pair, n, i, hcp)})),
-      parts: h.parts && a?.parts && b?.parts ? Object.fromEntries(PARTS.map(p => [p, againstHandicap(a.parts[p], b.parts[p], hcp)])) : h.parts};
-  }
-  const r = againstHandicap(pair.scratch, pair.h18, hcp);
-  return {...f, holes, sg: f.sg && r ? {...f.sg, ...r.parts, total: r.total} : f.sg};
-}
 
 // Scorecard marks for the story: strokes as on the card; a points round shows points in the same shapes
 // (J13-5: a ring for 3 points, two rings for 4 or more, plain 2, a box for 1, two boxes for none, a dashed box "PU").
@@ -513,9 +417,9 @@ function storyFacts(ctx, entry, f) {
     headline = {title: st?.sentence || 'No scores on this round yet.', sub: '', qualifier: '', rule: 5};
   }
   const pairAll = f.tracking ? factsPair(entry, clubTotal) : null, pair = pairAll && f.sg && f.sg.holes >= 9 ? pairAll : null;
-  // 42.0.7 (item 16): the practice card compares with the benchmark chosen on the shots card (42.0.6: always 18).
   const ref = chosenRef(f, entry.id);
-  const practice = f.tracking ? onePracticeItem(factsAgainst(f, pairAll, ref.hcp), unit, ref.words) : null;
+  // 45.12.60: one job across the whole app. The round says how that job went, never a second thing to practise.
+  const practice = ctx.jobRound?.(f) || null;
   // One hole needs one recap. Keep the map, score, putts and share action together.
   if (hod && f.scored === 1 && !f.pickedUp)
     return {all, earlier, headline, hod, pair, practice, ref, cards:['hole', 'share']};
@@ -545,8 +449,7 @@ function bindCommonClicks(root, ctx, id, extra = null) {
     else if (b.hasAttribute('data-edit')) ctx.onEdit?.(id);
     else if (b.hasAttribute('data-hcp')) ctx.onHandicap?.(id);
     else if (b.hasAttribute('data-fullcard')) ctx.onFullCard?.(id, b);
-    else if (b.hasAttribute('data-readback')) ctx.onReadBack?.(id, b);
-    else if (b.dataset.replayHole) ctx.go('round/' + id + '/replay/' + b.dataset.replayHole + (ctx.fromSummary?'/saved':''));
+    else if (b.dataset.replayHole) ctx.go('round/' + id + '/replay/' + b.dataset.replayHole + (ctx.replayFrom ? '/' + ctx.replayFrom : ''));
   };
 }
 
@@ -573,101 +476,63 @@ function clublessShots(entry) {
   for (const h of Object.values(entry.state.holes || {})) for (const s of h?.shots || []) if (!s.club) n++;
   return n;
 }
-// Recognise only the scores on this card, in playing order. A blank, a pick-up
-// or a score other than par ends a run, including at a shotgun start.
-function savedAchievement(f) {
-  let run = 0, longest = 0, birdies = 0;
-  for (const n of f.order) {
-    const h = f.holes[n];
-    const scored = h && !h.pickedUp && Number.isInteger(h.gross) && Number.isInteger(h.par);
-    run = scored && h.gross === h.par ? run + 1 : 0;
-    longest = Math.max(longest, run);
-    if (scored && h.gross > 1 && h.gross === h.par - 1) birdies++;
-  }
-  const text = birdies > 1 ? birdies + ' birdies in ' + f.scored + ' scored holes'
-    : longest >= 3 ? longest + ' pars in a row' : '';
-  return text ? '<p class="sty-saved-achievement">' + xicon('trophy') + esc(text) + '</p>' : '';
-}
 
-// Describe the recorded finish, never an estimated putt length or a guessed club.
-// A response to an earlier score must be on the very next hole in play order.
-function savedMoment(f, pick, unit) {
-  const h = f.holes[pick.hole], raw = f.state.holes[pick.hole];
-  const previous = f.holes[f.order[f.order.indexOf(pick.hole) - 1]];
-  const last = h.shots.at(-1);
-  const tracked = f.tracking && !h.mismatch && !h.stretch && !!last;
-  const reliable = tracked && !last.dropped && !last.approx && !last.reviewDistance &&
-    !last.dropMissing && last.penalty === 0;
-  const reachedGreen = reliable && last.endLie === 'green' && h.putts > 0 && raw.puttStart &&
-    Number.isFinite(last.yards) && last.yards > 0;
-  const recovery = reachedGreen && pick.toPar <= 0 && (last.lie === 'rough' || last.lie === 'sand');
-  const details = ['Par ' + h.par, plural(h.gross, 'stroke')];
-  if (Number.isInteger(h.putts)) details.push(plural(h.putts, 'putt'));
-  let label = 'On your card';
-  if (recovery) {
-    label = last.lie === 'rough' ? 'From rough to green' : 'From bunker to green';
-    const distance = yardsIn(last.yards, unit);
-    if (last.clubSource === 'confirmed' && last.club && distance > 0) {
-      details.splice(0, 2, clubText(last.club), distance + ' ' + unit);
+
+
+
+// 45.12.58: the round looked back on in one place. A hole with tracked shots opens its replay; the rest only show the score.
+const NINES = [[1, 2, 3, 4, 5, 6, 7, 8, 9], [10, 11, 12, 13, 14, 15, 16, 17, 18]];
+function roundHoles(f, id, justSaved) {
+  const played = n => f.holes[n]?.gross != null || f.holes[n]?.pickedUp, replays = n => !!f.holes[n]?.shots?.length;
+  const nines = NINES.filter(list => list.some(n => played(n) || replays(n)));
+  if (!nines.length) return '';
+  const any = nines.some(list => list.some(replays));
+  const cell = n => {
+    const h = f.holes[n] || {}, score = h.gross != null ? marked(h.gross, h.par) : h.pickedUp ? '<i class="gm gm-par">PU</i>' : '<i class="gm gm-par">–</i>';
+    return replays(n)
+      ? '<button type="button" data-go="round/' + esc(id) + '/replay/' + n + (justSaved ? '/saved' : '/round') + '" aria-label="Replay the ' + ordinal(n) + (h.gross != null ? ', ' + h.gross : '') + '"><small>' + n + '</small>' + score + '</button>'
+      : '<span><small>' + n + '</small>' + score + '</span>';
+  };
+  return '<section class="r58-holes"><h2>' + (any ? 'Replay a hole' : 'Hole by hole') + '</h2>' +
+    nines.map(list => '<div class="r58-nine">' + list.map(cell).join('') + '</div>').join('') + '</section>';
+}
+function roundLine(f, useScores) {
+  const item = (big, words) => '<span><b>' + big + '</b> ' + words + '</span>', out = [];
+  if (useScores) {
+    const by = Object.values(f.holes).filter(h => h.gross != null && h.par != null).map(h => h.gross - h.par);
+    for (const [test, one, many] of [[v => v <= -2, 'eagle', 'eagles'], [v => v === -1, 'birdie', 'birdies'], [v => v === 0, 'par', 'pars'], [v => v === 1, 'bogey', 'bogeys'], [v => v >= 2, 'double+', 'double+']]) {
+      const n = by.filter(test).length;
+      if (n) out.push(item(n, n === 1 ? one : many));
     }
-  } else if (pick.toPar <= 0 && previous && !previous.pickedUp && !previous.mismatch &&
-      Number.isInteger(previous.gross) && Number.isInteger(previous.par) && previous.gross > previous.par) {
-    const over = previous.gross - previous.par;
-    label = 'After ' + (over <= 3 ? 'a ' + scoreName(previous.gross, previous.par).toLowerCase() : over + ' over par') +
-      ' on the ' + ordinal(previous.number);
-  } else if (pick.toPar <= 0 && f.scored > 1) {
-    label = 'Hole of the day';
+  } else {
+    if (f.fairways.of) out.push(item(f.fairways.hit + '/' + f.fairways.of, 'fairways'));
+    if (f.greens.of) out.push(item(f.greens.hit + '/' + f.greens.of, 'greens'));
   }
-  return {label, details, replay:tracked};
+  if (f.putts != null && f.puttHoles) out.push(item(f.putts, (f.putts === 1 ? 'putt' : 'putts') + (f.puttHoles < f.scored ? ' on ' + plural(f.puttHoles, 'hole') : '')));
+  return out.length ? '<p class="r58-line">' + out.join('') + '</p>' : '';
 }
-
-// Reuse the story's selection, including its points logic and tie-breaks.
-function savedHolePreview(ctx, entry, f) {
-  if (!entry.finishedAt || !f.scored) return '';
-  let pick;
-  try {
-    pick = holeOfDay(f, beforeRound(phoneRounds(ctx.book), entry), {clubTotal:ctx.clubTotal, unit:unitWord(ctx.unit)});
-  } catch { return ''; }
-  if (!pick || !Number.isInteger(pick.hole) || pick.hole < 1 || pick.hole > 18) return '';
-  const h = f.holes[pick.hole];
-  if (h.pickedUp || !Number.isInteger(h.gross) || !Number.isInteger(h.par)) return '';
-  const points = pick.kind === 'points' && Number.isInteger(pick.points);
-  const result = points ? plural(pick.points, 'point') : pick.name;
-  const {label, details, replay} = savedMoment(f, pick, unitWord(ctx.unit));
-  return '<section class="sty-saved-hole">' +
-    '<img src="covers/hole-' + String(pick.hole).padStart(2, '0') + '.webp" width="82" height="82" alt="">' +
-    '<div><span>' + esc(label) + '</span>' +
-    '<h2>' + esc(result + ' on the ' + ordinal(pick.hole)) + '</h2>' +
-    '<p>' + esc(details.join(' · ')) + '</p></div>' +
-    (replay ? '<button type="button" class="sty-highlight-replay" data-go="round/' + esc(entry.id) + '/replay/' + pick.hole + '/saved" aria-label="Replay the ' + ordinal(pick.hole) + '"><span>Replay</span></button>' : '') + '</section>';
-}
-
-// Keep the first view short. The golfer can expand the comparison in place.
-function milestonePanel(f, comparison) {
-  const {count, rows} = comparison;
-  const top = rows.find(row => row.status === 'new') ||
-    rows.find(row => row.status === 'tied' && row.value > 0);
-  const title = !count ? 'Your first full 18 on these tees'
-    : !top ? 'How this round compares'
-    : (top.status === 'new' ? 'New best' : 'Best matched') + ' · ' +
-      (top === rows[0] ? top.value + ' strokes' : top.value + ' ' + (top === rows[1] ? 'bogey-free in a row' : top.label.toLowerCase()));
-  const scope = teeText(f.state) + ' · ' + (f.card === 'women' ? 'Women’s' : 'Men’s') + ' card';
-  const note = count ? 'Compared with ' + count + ' earlier full ' + (count === 1 ? 'round' : 'rounds') + ' on this phone.'
-    : 'This sets your baseline on this phone. Your next full round on these tees and card will be compared here.';
-  return '<details class="sty-milestones"><summary>' + esc(title) + '</summary>' +
-    '<p>' + esc(scope) + '</p><p>' + esc(note) + '</p>' +
-    '<table aria-label="Personal milestones"><thead><tr><th>Measure</th><th>This round</th>' +
-    (count ? '<th>Previous best</th>' : '') + '</tr></thead><tbody>' +
-    rows.map(row => '<tr><th scope="row">' + row.label + '</th><td>' + row.value +
-      (row.status === 'new' ? '<small>New best</small>' : row.status === 'tied' && row.value > 0 ? '<small>Matched</small>' : '') +
-      '</td>' + (count ? '<td>' + row.best + '</td>' : '') + '</tr>').join('') + '</tbody></table></details>';
+function roundRows(ctx, entry, f) {
+  const id = esc(entry.id), row = (attr, title, words) => '<button type="button" ' + attr + '><b>' + title + '</b><span>' + words + '</span>' + icon('chevron') + '</button>';
+  let gained = '', story = '';
+  if (f.sg) {
+    // The same yardstick and holes as the page it opens.
+    const pair = factsPair(entry, ctx.clubTotal), ref = chosenRef(f, entry.id), vals = NINES.flat().map(n => onHole(pair, n, ref.hcp)).filter(v => v !== null);
+    if (vals.length) gained = row('data-go="round/' + id + '/holes"', 'Shots gained', signed(vals.reduce((t, v) => t + v, 0)) + ' against ' + esc(ref.words));
+  }
+  if (f.scored || f.pickedUp) story = row('data-go="round/' + id + '/story/1"', 'Round story', esc(String(storyFacts(ctx, entry, f).headline?.title || '').replace(/[.]$/, '')));
+  const keep = row('data-more aria-expanded="false" aria-controls="styMore"', ctx.onDelete && !ctx.justSaved ? 'Backup or delete' : 'Backup', '').replace('<span></span>', '');
+  return '<div class="r58-rows">' + gained + story + (ctx.justSaved ? row('data-round-backup', 'Back up this round', '').replace('<span></span>', '') : keep) + '</div>' +
+    (ctx.justSaved ? '' : '<div class="sty-more-list" id="styMore" hidden><button type="button" class="btn btn-line" data-round-backup>Backup</button>' +
+      (f.rated && f.hcp === null ? '<button type="button" class="btn btn-line" data-hcp>Add a handicap for points</button>' : '') +
+      (ctx.onDelete ? '<button type="button" class="btn btn-line" data-round-delete>Delete saved round</button>' : '') + '</div>');
 }
 
 function renderRoundComplete(root, ctx, entry, f) {
   const {id, justSaved, unit = 'yd'} = ctx;
   if (justSaved) STORY_FROM.set(id, 'saved'); else if (!STORY_FROM.has(id)) STORY_FROM.set(id, 'round');
   const date = dayText(entry.finishedAt || entry.startedAt);
-  const compSaved = !!entry.finishedAt && !ctx.sample && entry.state?.mode === 'distances';
+  const savedRound = !!entry.finishedAt && !ctx.sample;
+  const competition = entry.state?.mode === 'distances';
   // A round with a pick-up has no full gross total: it leads with its points when it has them, and its strokes are
   // always said with their scope ("99 strokes on 17 holes"), as the 41.0.0 page did, so old rounds show what they showed.
   const pickUp = f.pickedUp > 0;
@@ -683,37 +548,17 @@ function renderRoundComplete(root, ctx, entry, f) {
   const tee = f.tee || 'white';
   const kind = kindText(entry);
   const need = entry.finishedAt ? roundChecks(entry, {facts: f}) : [];
-  const comparison = !ctx.sample && !need.length && entry.finishedAt
-    ? personalMilestones(f, phoneRounds(ctx.book), ctx.clubTotal) : null;
-  const achievement = comparison ? milestonePanel(f, comparison)
-    : justSaved && entry.finishedAt && !need.length ? savedAchievement(f) : '';
-  const splitParts = [];
-  if (f.out.scored === 9 && !f.out.pickedUp) splitParts.push('Out ' + f.out.gross);
-  if (f.in.scored === 9 && !f.in.pickedUp) splitParts.push('In ' + f.in.gross);
-  if (showGross && !pickUp && f.toPar != null) splitParts.push(f.toPar === 0 ? 'Level par' : toPar(f.toPar) + ' to par');
-  else if (pickUp) splitParts.push(plural(f.pickedUp, 'pick-up'));
-  const compMetaParts = [
-    teeText(entry.state),
-    f.hcp !== null && f.rated ? 'Playing ' + handicapText(f.hcp) : null,
-    'Competition'
-  ].filter(Boolean);
-  const compScoreTiles = [];
-  if (showGross) compScoreTiles.push('<div class="sty-comp-tile is-lead"><small>Gross</small><b>' + esc(String(f.total)) + '</b></div>');
-  if (f.rated && f.points !== null) compScoreTiles.push('<div class="sty-comp-tile' + (!showGross ? ' is-lead' : '') + '"><small>Points</small><b>' + esc(String(f.points)) + '</b></div>');
-  if (showGross && !pickUp && f.net !== null) compScoreTiles.push('<div class="sty-comp-tile"><small>Net</small><b>' + esc(String(f.net)) + '</b></div>');
-  const compHead = '<section class="card sty-done-card sty-comp-head">' +
-    '<p class="sty-comp-meta">' + esc(compMetaParts.join(' · ')) + '</p>' +
-    '<p class="sty-comp-saved">' + icon('check') + (justSaved ? 'Round saved' : 'Saved · ' + esc(date)) + '</p>' +
-    (compScoreTiles.length
-      ? '<div class="sty-comp-scores sty-comp-scores-' + compScoreTiles.length + '">' + compScoreTiles.join('') + '</div>'
-      : '<p class="sty-big" aria-label="' + esc((big + ' ' + bigLabel).trim()) + '">' + big + (bigLabel ? '<small>' + esc(bigLabel) + '</small>' : '') + '</p>') +
-    (splitParts.length ? '<p class="sty-comp-splits">' + esc(splitParts.join(' · ')) + '</p>' : '') +
-    achievement + '</section>';
-  const head = compSaved ? compHead : '<section class="card sty-done-card">' +
+  const compHead = savedRound ? '<section class="card sty-done-card sty-comp-head">' +
+    '<p class="sty-comp-saved">' + icon('check') + 'Saved on this phone</p>' +
+    competitionTotals(f) +
+    '<div class="sty-comp-meta"><span>' + (competition ? 'Competition' : 'Casual') +
+    (f.rated && f.hcp !== null ? ' · Playing ' + esc(handicapText(f.hcp)) : '') +
+    '</span><span>' + esc(teeText(entry.state)) + '</span></div></section>' : '';
+  const head = savedRound ? compHead : '<section class="card sty-done-card">' +
     (ctx.sample ? sampleBadge(ctx) : entry.finishedAt ? '<span class="chip chip-blue sty-saved">' + icon('check') + 'Saved on this phone</span>' : '') +
     '<p class="sty-big" aria-label="' + esc((big + ' ' + bigLabel).trim()) + '">' + big + (bigLabel ? '<small>' + esc(bigLabel) + '</small>' : '') + '</p>' +
     '<p class="sty-done-line">' + line + (line ? '<span class="sty-sep" aria-hidden="true"> · </span>' : '') + '<span class="sty-tee"><i class="tee-disc tee-disc-' + esc(tee) + '" aria-hidden="true"></i>' + esc(teeText(entry.state)) + '</span></p>' +
-    '<p class="sty-done-meta">' + esc(date + ' · ' + (/^(Casual|Competition)$/.test(kind) ? kind + ' round' : kind)) + (f.hcp !== null && f.rated ? ' · <span style="white-space:nowrap">Playing handicap ' + esc(handicapText(f.hcp)) + '</span>' : '') + '</p>' + achievement + '</section>';
+    '<p class="sty-done-meta">' + esc(date + ' · ' + (/^(Casual|Competition)$/.test(kind) ? kind + ' round' : kind)) + (f.hcp !== null && f.rated ? ' · <span style="white-space:nowrap">Playing handicap ' + esc(handicapText(f.hcp)) + '</span>' : '') + '</p></section>';
   const tile = (n, of, label) => '<div class="sty-count"><b>' + n + (of ? '<small> of ' + of + '</small>' : '') + '</b><span>' + label + '</span></div>';
   // If most scored holes have no green or putt record, lead with actual scores.
   const useScores = f.scored > 0 && !f.fairways.of && Math.max(f.greens.of, f.puttHoles) < f.scored / 2;
@@ -737,7 +582,6 @@ function renderRoundComplete(root, ctx, entry, f) {
     ? '<p class="sty-done-meta">' + plural(f.putts, 'putt') + ' recorded on ' + f.puttHoles + ' of ' + plural(f.scored, 'hole') + ' scored.</p>' : '';
   const columns = counts.length === 4 ? 2 : Math.min(3, counts.length);
   const countsHtml = counts.length ? '<div class="sty-counts sty-counts-' + columns + '">' + counts.join('') + '</div>' + coverage : '';
-  const highlight = justSaved && !need.length ? savedHolePreview(ctx, entry, f) : '';
   const checkHtml = need.length ? '<section class="card sty-check"><p class="sty-eyebrow">' + (need.length === 1 ? 'One hole to check' : plural(need.length, 'hole') + ' to check') + '</p>' +
     need.slice(0, 2).map(c => { const w = checkWords(c, unit); return '<div class="sty-check-row"><div><p class="sty-check-text">' + esc(w.text) + '</p>' + (w.sub ? '<p class="sty-check-sub">' + esc(w.sub) + '</p>' : '') + '</div>' +
       '<button type="button" class="btn btn-line sty-fix" data-review-hole="' + c.hole + '" aria-label="Fix the ' + ordinal(c.hole) + '">Fix</button></div>'; }).join('') +
@@ -745,48 +589,37 @@ function renderRoundComplete(root, ctx, entry, f) {
   const clubless = clublessShots(entry);
   const clubsHtml = clubless ? '<section class="card sty-clubs"><p><b>' + (clubless === 1 ? 'One shot has no club' : clubless + ' shots have no club') + '</b><span>Add the clubs you remember. Your score does not change.</span></p>' +
     '<button type="button" class="btn btn-line" data-go="round/' + esc(id) + '/clubs">Add your clubs</button></section>' : '';
-  const compMarkerBlock = compSaved && (f.scored || f.pickedUp)
-    ? '<div class="sty-comp-marker">' +
-        '<button type="button" class="btn btn-gold wide sty-readback-btn" data-readback>Read back to marker' + icon('chevron') + '</button>' +
-        '<button type="button" class="btn btn-line wide sty-fullcard-btn" data-fullcard>Full card' + icon('chevron') + '</button>' +
-        '<p class="sty-personal-note">Personal record only</p>' +
-      '</div>'
-    : '';
+  const compActions = savedRound ? '<div class="sty-comp-actions">' +
+    (competition ? '<p class="sty-personal-note">Personal copy only. No score sent to the club.</p>' : '') +
+    (justSaved ? '<button type="button" class="btn btn-gold wide" data-go="home">Done</button>' : '') +
+    '<button type="button" class="btn ' + (justSaved ? 'btn-line' : 'btn-gold') +
+    ' wide" data-fullcard>View scorecard' + icon('chevron') + '</button></div>' : '';
   const storyBtn = f.scored || f.pickedUp
-    ? '<button type="button" class="btn ' + (compSaved ? 'btn-line' : 'btn-gold') + ' wide sty-story-btn" data-go="round/' + esc(id) + '/story/1">' + xicon('book') + 'See your round story</button>'
+    ? '<button type="button" class="btn ' + (savedRound ? 'btn-line' : 'btn-gold') + ' wide sty-story-btn" data-go="round/' + esc(id) + '/story/1">' + xicon('book') + 'See your round story</button>'
     : '';
-  const fullCardBtn = !ctx.sample && !justSaved && entry.finishedAt && !compSaved ? '<button type="button" class="btn btn-line wide" data-fullcard>Full scorecard</button>' : '';
   const hbh = !justSaved && f.sg ? '<button type="button" class="btn btn-line wide" data-go="round/' + esc(id) + '/holes">Shots gained and lost, hole by hole</button>' : '';
   const more = !ctx.sample && !justSaved && entry.finishedAt ? '<div class="sty-more"><button type="button" class="sty-more-btn" data-more aria-expanded="false" aria-controls="styMore">More<span aria-hidden="true">Show</span></button><div class="sty-more-list" id="styMore" hidden>' +
     (f.rated && f.hcp === null ? '<button type="button" class="btn btn-line" data-hcp>Add a handicap for points</button>' : '') +
     '<button type="button" class="btn btn-line" data-round-backup>Backup</button>' +
     (ctx.onDelete ? '<button type="button" class="btn btn-ink" data-round-delete>' + icon('close') + 'Delete saved round</button>' : '') + '</div></div>' : '';
-  const bar = compSaved && justSaved
-    ? renderSubBar('rounds', 'Rounds', '', '<button type="button" class="sub-edit" data-edit>' + icon('edit') + 'Edit</button>')
-    : justSaved
+  const bar = !savedRound && justSaved
       ? '<div class="sub-bar sty-bar"><img class="sty-crest" src="icons/crest.webp" alt="" width="40" height="46"><span class="sty-bar-words"><small>Roscommon Golf Club</small><b>' + (f.allAccounted ? 'Round complete' : 'Round saved') + '</b></span></div>'
       : renderSubBar('rounds', ctx.sample ? 'Sample stats' : 'Rounds', date, entry.finishedAt && !ctx.sample ? '<button type="button" class="sub-edit" data-edit>' + icon('edit') + 'Edit</button>' : '');
   const highlightsBtn = entry.finishedAt && ctx.competitionLocked === false
     ? '<button type="button" class="btn btn-line wide" data-go="elite/player/complete/1/7i/' + esc(encodeURIComponent(id)) + '">Round highlights' + (Object.values(f.holes).some(h=>h.shots?.some(s=>s.yards!=null)) ? ' &amp; replay' : '') + '</button>'
     : '';
-  const compFooter = compSaved && justSaved
-    ? '<div class="pair sty-comp-foot"><button type="button" class="btn btn-line" data-round-backup>Backup</button><button type="button" class="btn btn-line" data-go="home">Done</button></div>'
-    : (justSaved ? '<button type="button" class="btn btn-line wide" data-go="home">Done</button>' : '');
-  const bodyHtml = compSaved
-    ? head + checkHtml + compMarkerBlock +
-      (countsHtml || highlight ? '<h2 class="sty-analysis-h">Round analysis</h2>' + countsHtml + highlight : '') +
-      clubsHtml +
-      '<div class="sty-actions">' + highlightsBtn + storyBtn + hbh + compFooter + '</div>' + more
+  const bodyHtml = savedRound
+    ? head + compActions + checkHtml + clubsHtml + roundHoles(f, id, justSaved) + roundLine(f, useScores) + roundRows(ctx, entry, f)
     : (justSaved ? '' : '<h1 class="sty-page-title">' + esc(ctx.sample ? 'Sample round' : entry.finishedAt ? 'Your round' : 'Round in play') + '</h1>') +
-      head + highlight + countsHtml + checkHtml + clubsHtml +
-      '<div class="sty-actions">' + highlightsBtn + storyBtn + fullCardBtn + hbh + (justSaved ? '<button type="button" class="btn btn-line wide" data-go="home">Done</button>' : '') + '</div>' + more;
-  root.innerHTML = '<div class="page round-page sty-page sty-done' + (justSaved ? ' round-just-saved' : '') + (compSaved ? ' sty-comp-done' : '') + '">' + bar +
+      head + countsHtml + checkHtml + clubsHtml +
+      '<div class="sty-actions">' + highlightsBtn + storyBtn + hbh + (justSaved ? '<button type="button" class="btn btn-line wide" data-go="home">Done</button>' : '') + '</div>' + more;
+  root.innerHTML = '<div class="page round-page sty-page sty-done' + (justSaved ? ' round-just-saved' : '') + (savedRound ? ' sty-comp-done' : '') + '">' + bar +
     '<div class="page-body sty-body">' + bodyHtml + '</div></div>';
   bindCommonClicks(root, ctx, id, b => {
     if (!b.hasAttribute('data-more')) return false;
     const open = b.getAttribute('aria-expanded') !== 'true', list = root.querySelector('#styMore');
     b.setAttribute('aria-expanded', String(open));
-    b.querySelector('span').textContent = open ? 'Hide' : 'Show';
+    const word = b.querySelector('span'); if (word) word.textContent = open ? 'Hide' : 'Show';
     if (list) list.hidden = !open;
     if (open) list?.scrollIntoView?.({block: 'nearest'});
     return true;
@@ -845,7 +678,7 @@ function cardShots(f, sf, id) {
   const strokes = r.strokes;
   return '<h1 class="sty-title">Where your shots went</h1><p class="sty-lead">' + esc(lead) + '</p>' +
     '<div class="sty-parts">' + rows + '<p class="sty-axis" aria-hidden="true"><span>' + xicon('west') + 'Worse</span><span>Better' + xicon('east') + '</span></p></div>' +
-    '<p class="sty-inall"><b>In all · ' + strokes + ' against ' + expectedScore + '</b> ' + deltaHtml(r.total) + '</p>' +
+    '<p class="sty-inall"><b>In all, ' + strokes + ' against about ' + expectedScore + '</b> ' + deltaHtml(r.total) + '</p>' +
     '<p class="sty-sentence">' + esc(sentence) + '</p>' +
     '<p class="sty-label">Compare with</p>' + refSeg(f, id) +
     '<button type="button" class="link sty-usual" data-go="round/' + esc(id) + '/usual">Compare with your usual</button>';
@@ -873,14 +706,12 @@ function cardHole(entry, f, sf) {
     '<p class="sty-hod-line"><span class="sty-mark">' + markHtml + '</span><b>' + esc(line) + '</b></p>' +
     (hod.shotLine ? '<p class="sty-hod-shots">' + esc(hod.shotLine) + '</p>' : '');
 }
-function cardPractise(f, sf, unit, id) {
+function cardPractise(sf, sample) {
   const p = sf.practice;
-  const tiles = p.holes.length ? '<ul class="sty-prac-holes">' + p.holes.map(h => '<li><b>' + ordinal(h.hole) + '</b><span>' + esc(h.fact) + '</span></li>').join('') + '</ul>' : '';
-  return '<h1 class="sty-title">One thing to practise</h1>' +
-    '<section class="card sty-prac"><h2>' + esc(p.title) + '</h2><p>' + esc(p.text) + '</p>' + tiles + '</section>' +
-    '<section class="sty-drill"><p class="sty-eyebrow">' + xicon('target') + 'Try this</p><p class="sty-drill-text">' + esc(p.drill) + '</p>' + (p.note ? '<p class="sty-drill-note">' + esc(p.note) + '</p>' : '') + '</section>' +
-    // 42.0.7 (item 16): the comparison stays in sight, the same choice as the shots card (it never changes points or handicap)
-    '<p class="sty-label">Compared with ' + esc(sf.ref.words) + '</p>' + refSeg(f, id);
+  return '<h1 class="sty-title">' + (p.pinned ? 'Your job' : 'One thing to practise') + '</h1>' +
+    '<section class="card sty-prac"><h2>' + esc(p.title) + '</h2><p>' + esc(p.text) + '</p></section>' +
+    '<section class="sty-drill"><p class="sty-eyebrow">' + xicon('target') + 'Try this</p><p class="sty-drill-text">' + esc(p.drill) + '</p></section>' +
+    (sample ? '' : '<button type="button" class="btn btn-line wide" data-go="improve">Open Improve</button>');
 }
 // Card 5: the share card. The picture is made on the phone when the card opens (share-card.js), so the tap can hand it
 // to the share sheet inside the gesture (iOS asks for that). Nothing is uploaded. "Name on the card" is view only (D11).
@@ -925,7 +756,7 @@ async function prepareShare(root, ctx, entry, f, sf) {
   const prevUrl = st.url; st.url = null;
   try {
     if (!spec) throw new Error('no hole of the day');
-    const mod = await import('./share-card.js?v=ux-r451246');
+    const mod = await import('./share-card.js?v=ux-r451260r1');
     const blob = await mod.makeShareCard(spec);
     if (st.key !== key) { if (prevUrl) URL.revokeObjectURL(prevUrl); return; }
     if (!blob || !blob.size) throw new Error('empty picture');
@@ -956,7 +787,7 @@ function renderStoryCard(root, ctx, entry, f, k) {
   if (kind === 'headline') body = cardHeadline(f, sf);
   else if (kind === 'shots') body = cardShots(f, sf, id);
   else if (kind === 'hole') body = cardHole(entry, f, sf);
-  else if (kind === 'practise') body = cardPractise(f, sf, ctx.unit, id);
+  else if (kind === 'practise') body = cardPractise(sf, ctx.sample);
   else body = cardShare(ctx, entry, f, sf);
   const dots = '<span class="sty-dots" aria-hidden="true">' + sf.cards.map((_, i) => '<i' + (i + 1 === at ? ' class="on"' : i + 1 < at ? ' class="done"' : '') + '></i>').join('') + '</span>';
   const pager = '<p class="sty-pager">' + dots + '<span>' + at + ' of ' + n + '</span></p>';
@@ -987,7 +818,7 @@ function renderStoryCard(root, ctx, entry, f, k) {
       const day = new Date(entry.finishedAt || entry.startedAt);
       const file = 'roscommon-round-' + (Number.isNaN(day.getTime()) ? 'card' : day.toISOString().slice(0, 10)) + '.png';
       // called inside the tap, with the picture already made
-      import('./share-card.js?v=ux-r451246').then(mod => mod.shareCard(s.blob, file)).then(result => {
+      import('./share-card.js?v=ux-r451260r1').then(mod => mod.shareCard(s.blob, file)).then(result => {
         s.status = result === 'shared' || result === 'saved' ? result : s.status;
         const line = root.querySelector('.sty-share-status');
         if (line) line.textContent = result === 'shared' ? 'Shared.' : result === 'saved' ? 'Saved as a picture on this phone.' : '';
@@ -1173,7 +1004,7 @@ function renderHoleShotReplay(root, ctx, entry, f, holeNum) {
   const metaBits = ['Par ' + h.par, h.index ? 'Index ' + h.index : ''].filter(Boolean).join(' · ');
   const scoreMark = h.gross !== null ? mark(h.gross, h.par) : '<i class="gm gm-par">' + (h.pickedUp ? 'PU' : '–') + '</i>';
   root.innerHTML = '<div class="page round-page rs-page sty-page sty-replay">' +
-    renderSubBar('round/' + id + (ctx.fromSummary?'/saved':'/holes'), ctx.fromSummary?'Summary':'Hole by hole', 'The ' + ordinal(holeNum), nav) +
+    renderSubBar('round/' + id + ({saved:'/saved', round:''}[ctx.replayFrom] ?? '/holes'), ctx.replayFrom ? 'Round' : 'Hole by hole', 'The ' + ordinal(holeNum), nav) +
     '<div class="page-body sty-body">' + sampleBadge(ctx) +
       '<div class="sty-rp-head"><h1 class="sty-page-title">' + esc(holeTitle(holeNum)) + '</h1><span class="sty-rp-meta">' + esc(metaBits) + '</span><span class="sty-mark" aria-label="' + esc(h.gross !== null ? 'Score ' + h.gross + ', ' + scoreName(h.gross, h.par) : h.pickedUp ? 'Picked up' : 'No score') + '">' + scoreMark + '</span></div>' +
       (h.shots.length || h.putts ? '<p class="sty-rp-against">Against ' + esc(ref.words) + '</p>' : '') +
@@ -1243,9 +1074,9 @@ function renderAgainstUsual(root, ctx, entry, f, others) {
     ? '<div class="rs-db-axis" aria-hidden="true"><span style="left:0%">' + lo + '</span><span style="left:' + zeroPct + '%">Level</span><span style="left:100%">+' + hi + '</span></div>'
     : '';
 
-  const practice = f.tracking ? onePracticeItem(factsAgainst(f, factsPair(entry, clubTotal), ref.hcp), unit, ref.words) : null;
+  const practice = ctx.jobRound?.(f) || null;
   const practiceCard = practice
-    ? '<section class="card rs-practice-card"><small class="rs-eyebrow">One thing to practise · from today’s round</small>' +
+    ? '<section class="card rs-practice-card"><small class="rs-eyebrow">' + (practice.pinned ? 'Your job' : 'One thing to practise') + '</small>' +
       '<h2>' + esc(practice.title) + '</h2><p>' + esc(practice.text) + '</p>' +
       '<button type="button" class="link rs-trend-link" data-go="stats/play-like">See your 20-round game profile' + icon('chevron') + '</button></section>'
     : '';

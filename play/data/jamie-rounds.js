@@ -1811,25 +1811,33 @@ const scorecards = [
   },
 ];
 
+// First-putt lengths in feet for one, two and three putts. The playtest recorded where the last shot finished, not the putt.
+const demoPutts = [[4, 6, 3, 8, 5, 2, 11, 4, 7, 3, 5], [14, 22, 9, 27, 18, 12, 24, 16, 20, 11, 31, 15, 19, 8, 25, 17], [38, 29, 44, 33, 41, 26]];
 function makeRound(card, index) {
   const id = 'jamie-' + String(index + 1).padStart(2, '0');
   const holes = {};
   card.holes.forEach((hole, holeIndex) => {
     const number = holeIndex + 1;
+    // 45.12.55: a ball in the water costs its penalty stroke here too, and the next shot is played from the drop.
+    const wet = shotIndex => hole.shots[shotIndex + 1]?.lie === 'water' && !hole.shots[shotIndex].penalty;
+    const drops = hole.shots.filter((shot, i) => wet(i)).length;
     const shots = hole.shots.map((shot, shotIndex) => ({
       id: id + '-' + number + '-' + (shotIndex + 1),
       pos: shotIndex === 0 ? tees[holeIndex] : hole.shots[shotIndex - 1].end,
       end: shot.end,
-      lie: shot.lie,
+      lie: shotIndex && wet(shotIndex - 1) ? 'rough' : shot.lie,
+      ...(shotIndex && wet(shotIndex - 1) ? {drop: true} : {}),
       club: shot.club,
       clubSource: 'confirmed',
-      penalty: shot.penalty ?? 0
+      penalty: shot.penalty ?? (wet(shotIndex) ? 1 : 0)
     }));
     holes[number] = {
       shots,
-      gross: hole.gross,
+      gross: hole.gross + drops,
       putts: hole.putts,
       puttStart: shots.at(-1).end,
+      // 45.12.55: the demo saves a first-putt length on every hole, as a golfer who taps it on the putts sheet does.
+      ...(hole.putts ? {firstPuttFt: (([a, b, c]) => (hole.putts === 1 ? a : hole.putts === 2 ? b : c))(demoPutts).at((index * 7 + holeIndex * 3) % (hole.putts === 1 ? 11 : hole.putts === 2 ? 16 : 6))} : {}),
       ...(number === 1 ? {greenPin: firstGreenPin} : {})
     };
   });

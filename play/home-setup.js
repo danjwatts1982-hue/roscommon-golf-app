@@ -1,14 +1,14 @@
 // The Home setup choices are drafts until the golfer picks a tee/hole or saves.
-import {esc, icon, openSheet, ordinal, plural} from './ui.js?v=ux-r451246';
-import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451246';
-import {TEE_COLORS, teeName, teeTotal, scoringCard, defaultCardForTee, resolveRoundCard, teeChoices, teeOffCardNote} from './tee-cards.js?v=ux-r451246';
+import {esc, icon, openSheet, ordinal, plural} from './ui.js?v=ux-r451260r1';
+import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451260r1';
+import {TEE_COLORS, teeName, teeTotal, scoringCard, defaultCardForTee, resolveRoundCard, teeChoices, teeOffCardNote} from './tee-cards.js?v=ux-r451260r1';
 
-import {calculateHandicap, formatIndex, parseIndex, teeRating} from './whs.js?v=ux-r451246';
+import {calculateHandicap, formatIndex, parseIndex, teeRating} from './whs.js?v=ux-r451260r1';
 
 const TITLES = {tees: 'Pick your tees', scorecard: 'Scorecard for this round', 'start-hole': 'Starting hole', 'round-setup': 'Your round', handicap: 'Handicap'};
 const ROUND_TYPES = [
   ['casual', 'Casual', 'Caddie and plays-like on.'],
-  ['competition', 'Competition mode', 'Competition or handicap round.']
+  ['competition', 'Competition mode', 'Flat distances · Save on this phone. Submit through your club.']
 ];
 
 function choice(mark, title, detail, action, value, selected, trailing = '') {
@@ -370,7 +370,7 @@ function openHandicapSheet(ctx) {
   function answerBlock() {
     const r = rating(), calc = result(), par = r?.par ?? scoringCard(state.card).pars.reduce((t, p) => t + p, 0);
     const where = 'From the ' + teeName(state.tee) + ' tees you';
-    if (state.method === 'index' && !r) return '<div class="hc-answer hc-answer-none"><p class="hc-answer-lead">No rating</p><p class="hc-hint">The ' + esc(teeName(state.tee)) + ' tees have no rating on the ' + esc(CARD_NAMES[state.card]) + '. Choose ' + (state.card === 'women' ? 'Green or Red' : 'another tee') + ' to see your shots.</p></div>';
+    if (state.method === 'index' && !r) return '<div class="hc-answer hc-answer-none"><p class="hc-answer-lead">No rating</p><p class="hc-hint">The ' + esc(teeName(state.tee)) + ' tees have no rating on the ' + esc(CARD_NAMES[state.card]) + '. Choose ' + (state.card === 'women' ? 'Green or Red' : 'another tee') + ' to see your shots, or enter a playing handicap.</p><button type="button" class="btn btn-line" data-act="use-manual">Set playing handicap</button></div>';
     if (!calc) return '<div class="hc-answer hc-answer-none"><p class="hc-answer-lead">' + where + ' get</p><p class="hc-hint">Add your Handicap Index to see how many shots.</p></div>';
     const n = calc.playing, words = shotsWord(n).split(' ');
     const other = state.method === 'index' && state.card === 'women' ? calculateHandicap(index(), teeRating(state.tee, 'men'), allowance) : null;

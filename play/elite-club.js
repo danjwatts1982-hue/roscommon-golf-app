@@ -1,10 +1,10 @@
 // Saved course data only. Share the Bag's confirmation and full-swing filters.
-import {clubPatterns} from './iron-pattern-data.js?v=ux-r451246';
-import {roundFacts} from './facts.js?v=ux-r451246';
-import {onGreen,distanceYards} from './map.js?v=ux-r451246';
-import {shotFinish} from './round.js?v=ux-r451246';
-import {esc,icon,plural,yardsIn} from './ui.js?v=ux-r451246';
-import {demoCard} from './elite-sample.js?v=ux-r451246';
+import {clubPatterns} from './iron-pattern-data.js?v=ux-r451260r1';
+import {roundFacts} from './facts.js?v=ux-r451260r1';
+import {onGreen,distanceYards} from './map.js?v=ux-r451260r1';
+import {shotFinish} from './round.js?v=ux-r451260r1';
+import {esc,icon,plural,yardsIn} from './ui.js?v=ux-r451260r1';
+import {demoCard} from './elite-sample.js?v=ux-r451260r1';
 
 // A fictional practice history, kept separate from the selected round.
 // The original 7-iron sample has 25 approaches and five lay-ups in its last 30.
@@ -217,7 +217,7 @@ export function render(root,ctx) {
       '<small class="e-muted ec-legend" aria-live="polite">'+note+'</small>'+
       (count?'<details class="ec-detail"><summary>How to read this</summary><small class="e-muted ec-legend">Each dot shows a finish relative to its target. The side counts include misses only. '+(sample?'The shaded '+(sample.tee?'fairway':'green')+' is illustrative. The selected round is separate from this history.'+(other?' '+plural(other,'lay-up')+' excluded from the pattern.':''):'Hit status comes from each hole’s mapped green.')+'</small></details>':'')+'</section>'
       :'<section class="e-card"><h2>No full swings yet</h2><p class="e-muted ec-legend">Confirm this club and mark where the ball finished during a round. Save the round to see distance and accuracy here.</p></section>')+
-      '<button type="button" class="e-primary ec-next" data-ec-practice>See practice priorities '+icon('arrowRight')+'</button>';
+      (sample?'':'<button type="button" class="e-primary ec-next" data-ec-practice>What to work on '+icon('arrowRight')+'</button>');
   }
   paint(30);
   root.onchange = e=>{
@@ -226,7 +226,7 @@ export function render(root,ctx) {
   root.onclick = e=>{
     const button=e.target.closest('button');
     if (!button || !root.contains(button)) return;
-    if(button.hasAttribute('data-ec-practice'))ctx.go('path',sample?{club:sample.name}:{});
+    if(button.hasAttribute('data-ec-practice'))ctx.go('improve');
     else if(button.hasAttribute('data-ec-range')){
       paint(Number(button.dataset.ecRange));
       root.querySelector('[data-ec-range][aria-pressed=true]').focus({preventScroll:true});

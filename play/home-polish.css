@@ -69,7 +69,7 @@
   :root[data-text] #app :is(.ch-cta,.rs2-start) { font-size:calc(18px * var(--key-size) / var(--text-zoom,1)); }
 }
 
-/* === Release 45.12.46 — Unified Ready to play (Fix 1 & Fix 2 + Emerald-Gold Night pills) === */
+/* === Release 45.12.47 — Unified Ready to play (Fix 1 & Fix 2 + Emerald-Gold Night pills) === */
 #app .rs2-type-wrap, #app .rs2-style-wrap { display:flex; flex-direction:column; gap:8px; }
 #app .rs2-kicker { font:600 15px/1.25 var(--font-ui); color:var(--ink2); padding-left:2px; }
 #app .rs2-seg { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
@@ -128,7 +128,7 @@
   #app .rs2-seg.rs2-seg-3 button { font-size:14px; padding:8px 3px; }
 }
 
-/* === Release 45.12.46 — J1-2 Unified Pre-Tee + J2-1/J2-2 Clubhouse Home === */
+/* === Release 45.12.47 — J1-2 Unified Pre-Tee + J2-1/J2-2 Clubhouse Home === */
 /* J1-2 First-Run single-screen Ready to play (B2: sticky Tee off, semantic blue offline pill) */
 #app .fr-page-unified {
   display:flex; flex-direction:column; min-height:100dvh; padding-bottom:0; gap:0;
@@ -401,7 +401,7 @@ body[data-route="settings"] #app #roundRow button {
   min-height:38px; padding:0 12px 0 15px; border-radius:999px; font-size:14.5px; font-weight:650;
 }
 
-/* === Release 45.12.46 — Competition Design Review (01 Before Play & 02 Comp Sheet) === */
+/* === Release 45.12.47 — Competition Design Review (01 Before Play & 02 Comp Sheet) === */
 #app .rs2-caddie-card { margin-top:2px; }
 #app .rs2-scoring-card { padding:0; overflow:hidden; }
 #app .rs2-score-head {
@@ -475,3 +475,77 @@ body[data-route="settings"] #app #roundRow button {
 .sheet-layer .cmp-forecast-box b { font:650 14.5px/1.25 var(--font-ui); color:#45df9b; }
 :root:is([data-look="daylight"],[data-look="sun"]) .sheet-layer .cmp-forecast-box b { color:#0f6b47; }
 .sheet-layer .cmp-forecast-box span { font:450 14px/1.35 var(--font-ui); color:var(--ink2); }
+
+/* The footer gets its own row, so the final setting always scrolls clear. */
+#app .fr-page.fr-page-unified{height:100dvh;min-height:0;box-sizing:border-box;padding-top:max(8px,env(safe-area-inset-top));overflow:hidden}
+#app .fr-page-unified .fr-scroll-body{min-height:0;overflow-y:auto;gap:8px;overscroll-behavior:contain;scroll-padding-bottom:16px}
+#app .fr-page-unified .fr-scroll-body>*{flex-shrink:0}
+#app .fr-page-unified .fr-foot-sticky{position:static;flex:none;padding-top:7px;gap:2px;background:var(--page);border-top:1px solid var(--edge)}
+#app .fr-page-unified .fr-foot-hint{font-weight:620;font-size:14px}
+#app .fr-page-unified .fr-go{font-size:clamp(16px,4.7vw,19px);white-space:normal;line-height:1.15}
+#app .fr-page-unified .fr-link{align-self:stretch;text-align:left;min-height:44px;margin:0;padding:7px 10px}
+#app button.fr-pill{min-height:42px;font-size:14px;cursor:pointer}
+#app .rs2-bar:has(.fr-pill){display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;height:auto;padding-block:6px}
+#app .rs2-bar h1{flex:1;font-size:clamp(17px,5vw,22px)}
+#app .rs2-bar .fr-pill{margin-left:auto;max-width:44%;white-space:normal;padding-inline:9px}
+.offline-info{display:grid;gap:16px;padding:8px 0;color:var(--ink);font:500 17px/1.45 var(--font-ui)}
+.offline-info h2,.offline-info p{margin:0 0 8px}
+.offline-info .offline-line{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--edge);padding-block:14px}
+.offline-info progress{width:100%;accent-color:var(--gold)}
+.offline-info button[hidden]{display:none}
+
+#app .fr-style-hint{margin:0 2px;color:var(--ink2);font:500 14px/1.26 var(--font-ui)}
+#app .fr-group.fr-style-group{gap:7px}
+#app .fr-top .fr-pill{min-height:44px}
+#app .fr-page-unified .fr-skip-btn{min-height:44px;min-width:44px}
+
+/* #pageRoot scales with the chosen text size. Leave exactly one visible screen
+   for setup so the settings list scrolls while Start remains reachable. */
+:root[data-text] #app #pageRoot .fr-page.fr-page-unified {
+  height:calc(100dvh / var(--text-zoom, 1));
+}
+@media (max-width:600px) {
+  :root[data-text] #app #pageRoot .rs2-page {
+    height:calc(100dvh / var(--text-zoom, 1));
+  }
+}
+
+/* 45.12.50: the screen choice before the first tee. */
+#app .fr-look-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; padding:5px 8px 5px 15px; margin-top:10px; }
+
+/* One screen for the decisions needed at the tee. Longer settings scroll separately from Start. */
+#app #pageRoot .fr-page-unified .fr-name-card { padding:3px 4px 3px 12px; }
+#app #pageRoot .fr-page-unified .fr-name-input { min-height:44px; padding:6px 9px; }
+#app #pageRoot .fr-page-unified .fr-name-input::placeholder { color:var(--ink2); opacity:1; font-weight:500; }
+#app #pageRoot .fr-page-unified .fr-locked { margin:0; padding:3px 5px; font-size:14px; line-height:1.28; }
+#app #pageRoot .fr-page-unified .fr-ready-unified .fr-u-lbl { flex:0 1 auto; overflow-wrap:anywhere; }
+#app #pageRoot .fr-page-unified .fr-u-row { min-height:50px; padding:6px 12px; gap:6px; }
+#app #pageRoot .fr-page-unified .fr-look-row, #app #pageRoot .rs2-look-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px; padding:6px 10px; }
+#app #pageRoot .rs2-look-row .rs2-unit-seg, #app #pageRoot .fr-look-row .rs2-unit-seg { display:grid; grid-template-columns:repeat(3,minmax(45px,1fr)); flex:0 1 184px; }
+#app #pageRoot .rs2-look-row .rs2-unit-seg button, #app #pageRoot .fr-look-row .rs2-unit-seg button { min-width:0; min-height:44px; padding:3px; font-size:14px; }
+#app #pageRoot .rs2-foot .fr-foot-hint {margin-bottom:5px}
+#app #pageRoot .fr-page-unified .fr-foot-sticky { padding-top:6px; padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+#app #pageRoot .fr-page-unified .fr-go { min-height:54px; margin-top:1px; }
+#app #pageRoot .fr-page-unified .fr-foot-hint { line-height:1.22; }
+@media (max-height:730px) {
+  #app #pageRoot .fr-page-unified .fr-scroll-body { gap:6px; padding-bottom:6px; }
+  #app #pageRoot .fr-page-unified .fr-top { margin:0; }
+  #app #pageRoot .fr-page-unified .fr-title { font-size:24px; margin:0; }
+  #app #pageRoot .fr-page-unified :is(.fr-style-group,.fr-mode) { margin:0; gap:4px; }
+  #app #pageRoot .fr-page-unified .fr-u-row { min-height:48px; padding:4px 10px; }
+  #app #pageRoot .fr-page-unified .rs2-settings-toggle { min-height:52px; padding:6px 10px; }
+  #app #pageRoot .fr-page-unified .rs2-seg button { min-height:44px; }
+}
+#app #pageRoot .fr-page-unified .fr-ready-unified { margin-top:1px; }
+#app #pageRoot .fr-page-unified .rs2-settings-panel :is(.rs2-gps-note,.rs2-amber-note), #app #pageRoot .rs2-page .rs2-settings-panel :is(.rs2-gps-note,.rs2-amber-note) {margin:5px 10px 9px;}
+#app #pageRoot .fr-page-unified .fr-scroll-body { scroll-padding-bottom:6px; }
+@media (max-height:730px) {
+  #app #pageRoot .fr-page-unified .rs2-caddie-card .rs2-toggle-row { min-height:54px; padding:6px 10px; }
+  #app #pageRoot .fr-page-unified .rs2-caddie-card .rs2-copy small {font-size:13px;}
+  #app #pageRoot .fr-page-unified .fr-link { padding-block:4px; }
+}
+#app #pageRoot .fr-page-unified > .fr-scroll-body { margin-bottom:0; }
+#app #pageRoot .fr-page-unified .fr-look-row {margin-top:0;}
+@media (max-height:730px) {
+  #app #pageRoot .fr-page-unified .fr-scroll-body { gap:5px; padding-bottom:3px; }
+}

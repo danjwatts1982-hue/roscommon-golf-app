@@ -13,12 +13,13 @@
 // 42.0.1 (review 03, fix 5): Ready to play offers Casual round | Competition, as Home's start card does, and "Tee off on the
 // 1st" starts the round in the mode chosen. The choice is drawn only when the app can honour it (ctx.setRoundType).
 // ctx.askLocation / ctx.location are not used: no round exists yet, so the browser is asked directly here.
-import {comfortChoicesHtml, COMFORT_LEVELS} from './comfort.js?v=ux-r451246';
-import {esc, icon, ordinal, sheetOpen} from './ui.js?v=ux-r451246';
-import {defaultTeeForCard, holeInfo, scoringCard, teeChoices, teeName, teeOffCardNote, TEE_COLORS} from './tee-cards.js?v=ux-r451246';
-import {holeWord, teeReference} from './course.js?v=ux-r451246';
-import {formatIndex, validIndex} from './whs.js?v=ux-r451246';
-import {handicapText} from './round-card.js?v=ux-r451246';
+import {readLook, setLook} from './looks.js?v=ux-r451260r1';
+import {comfortChoicesHtml, COMFORT_LEVELS} from './comfort.js?v=ux-r451260r1';
+import {esc, icon, ordinal, sheetOpen, openSheet} from './ui.js?v=ux-r451260r1';
+import {defaultTeeForCard, holeInfo, scoringCard, teeChoices, teeName, teeOffCardNote, TEE_COLORS} from './tee-cards.js?v=ux-r451260r1';
+import {holeWord, teeReference} from './course.js?v=ux-r451260r1';
+import {formatIndex, validIndex} from './whs.js?v=ux-r451260r1';
+import {handicapText} from './round-card.js?v=ux-r451260r1';
 
 export const FIRST_RUN_STEPS = ['ready'];
 // One-shot, per tab (sessionStorage), device level: {v:1, player, step, level, tee, askName, gps}
@@ -74,7 +75,7 @@ const alert = '<span class="fr-tick fr-tick-warn" aria-hidden="true"><svg class=
 const disc = tee => '<span class="tee-disc tee-disc-' + tee + ' fr-disc">' + teeName(tee)[0] + '</span>';
 const cardName = card => card === 'women' ? 'Women’s card' : 'Men’s card';
 // Read ctx the way app.js builds it, with the plain names as a fallback.
-const ctxCard = ctx => (ctx.card ?? ctx.profile?.preferredCard) === 'women' ? 'women' : 'men';
+const ctxCard = ctx => (ctx.card ?? ctx.setup?.card ?? ctx.profile?.preferredCard) === 'women' ? 'women' : 'men';
 const ctxTee = ctx => ctx.tee ?? ctx.setup?.tee;
 const ctxStart = ctx => ctx.startHole ?? ctx.setup?.startHole;
 const ctxCarries = ctx => typeof ctx.hasCarries === 'function' ? !!ctx.hasCarries() : !!ctx.hasCarries;
@@ -182,34 +183,82 @@ function batteryRow(b) {
     : row('battery', '', 'Battery ' + b.level + '%', 'Charge it if you can', alert);
 }
 
-function offlinePill({state, maps} = {}) {
-  switch (state) {
-    case 'ready': return '<span class="fr-pill is-ready" data-slot="offline-pill">' + icon('check') + '<span>18 holes saved offline</span></span>';
-    case 'partial': return '<button type="button" class="fr-pill" data-slot="offline-pill" data-fr="offline-retry">' + (maps || 0) + '/18 maps · Retry</button>';
-    case 'waiting': return '<span class="fr-pill" data-slot="offline-pill">Update ready</span>';
-    case 'retrying': return '<span class="fr-pill" data-slot="offline-pill">Checking offline…</span>';
-    case 'unavailable':
-    case 'unverified':
-    case 'full': return '<button type="button" class="fr-pill" data-slot="offline-pill" data-fr="offline-retry">Offline check</button>';
-    default: return '<span class="fr-pill is-ready" data-slot="offline-pill">' + icon('check') + '<span>18 holes saved offline</span></span>';
+// The shell and each map are checked by the actual service workers. The
+// initial state is deliberately neutral, even on a previously cached visit.
+export const offlinePill = () => '<button type="button" class="fr-pill" data-slot="offline-pill" aria-haspopup="dialog">Checking offline…</button>';
+export function watchOffline(page) {
+  const button = page.querySelector('[data-slot="offline-pill"]');
+  if (!button) return;
+  let latest = {state:'checking'}, panel, timer, token = 0;
+  function paint(status) {
+    latest = status;
+    const {state,maps} = status;
+    const ready = state === 'ready' && maps === 18;
+    const count = Number.isInteger(maps) ? maps + ' of 18' : 'Checking…';
+    const labels = {checking:'Checking offline…', retrying:'Checking offline…', waiting:'Update waiting',
+      saving:Number.isInteger(maps) ? 'Saving · ' + count : 'Saving course…', partial:count + ' maps · Retry', full:'Storage full', unavailable:'Offline unavailable', unverified:'Offline check'};
+    const label = ready ? '18 holes ready offline' : labels[state] || 'Check offline';
+    button.classList.toggle('is-ready', ready);
+    button.innerHTML = (ready ? icon('check') : '') + '<span>' + esc(label) + '</span>';
+    if (!panel?.body.isConnected) return;
+    const note = {full:'Free up space on this phone, then retry. Keep this site’s data to protect your rounds.',
+      waiting:'After your round, close all Roscommon tabs and reopen with signal to finish the update.',
+      partial:'Some maps are missing. Reconnect and retry to finish saving the course.',
+      unavailable:'Use a browser with offline storage and a secure connection.',
+      unverified:'The offline copy could not be verified. Check your connection and retry.'};
+    const saving = ['checking','saving','retrying'].includes(state);
+    const core = ready || state === 'partial' ? 'Ready' : status.core ? 'Downloaded' : saving ? 'Checking…' : 'Unconfirmed';
+    panel.body.querySelector('[data-check]').innerHTML =
+      '<p>' + (ready ? 'The scorecard and all 18 hole maps are available offline.' : note[state] || 'Stay connected until the course is ready. You can play while it downloads.') + '</p>' +
+      '<div class="offline-line">Scorecard <b>' + core + '</b></div>' +
+      '<div class="offline-line">Hole maps <b>' + count + '</b></div>' +
+      '<progress max="18" ' + (Number.isInteger(maps) ? 'value="' + maps + '"' : '') + ' aria-label="Hole maps saved"></progress>';
+    panel.body.querySelector('[data-act="retry"]').hidden = ready || saving || state === 'waiting' || !window.roscommonOffline;
   }
+  async function check(retry = false, started = Date.now()) {
+    if (!button.isConnected) return;
+    clearTimeout(timer);
+    const my = ++token;
+    if (retry) paint({state:'retrying'});
+    let result;
+    try { result = await window.roscommonOffline?.(retry); } catch { result = {state:'unverified'}; }
+    if (!button.isConnected || token !== my) return;
+    if (result?.state === 'saving') {
+      if (Date.now() - started < 90000) timer = setTimeout(() => check(false, started), 1200);
+      else result = {state:'unverified'};
+    }
+    paint(result || {state:'unavailable'});
+  }
+  button.onclick = () => {
+    panel = openSheet({name:'offline-status',label:'Offline access',scrim:true,textScale:true,
+      html:'<div class="offline-info"><h2>Offline access</h2><div data-check aria-live="polite"></div>' +
+        '<button type="button" class="btn btn-line wide" data-act="retry" hidden>Retry download</button>' +
+        '<button type="button" class="btn btn-gold wide" data-act="done">Done</button></div>',
+      onClick(act, b, sheet) { if (act === 'retry') check(true); else sheet.close('done'); }});
+    paint(latest);
+    if (latest.state !== 'retrying') check();
+  };
+  check();
 }
-
 const modeHelper = type => type === 'competition'
-  ? '<p class="rs2-comp-note fr-locked">' + icon('lock') + '<span>Counts for handicap. Tracking only, no Caddie or plays-like.</span></p>'
-  : '<p class="fr-mode-helper">Practice round · Caddie, plays-like &amp; full tracking.</p>';
+  ? '<p class="rs2-comp-note fr-locked"><span>Flat distances only. Caddie and plays-like are off.</span></p>'
+  : '';
 function modeChoice(type) {
   return '<div class="fr-group fr-mode">' +
     '<div class="rs2-seg fr-types" role="group" aria-label="Round type">' +
       ROUND_TYPES.map(([id, words]) => '<button type="button" class="ph-type" data-fr="type" data-id="' + id + '" aria-pressed="' + (id === type) + '">' +
-        (id === 'competition' ? icon('lock') : '') + '<span>' + words + '</span></button>').join('') +
+        (id === 'competition' && type === id ? icon('lock') : '') + '<span>' + words + '</span></button>').join('') +
     '</div>' + modeHelper(type) + '</div>';
 }
 function readyHandicapRow(ctx, tee, comp) {
   const s = ctx.setup || {};
-  let value = comp ? 'Add to count' : 'Optional · Add';
+  let value = comp ? 'Add for points' : 'Add (optional)';
   let highlight = comp;
-  if (validIndex(s.handicapIndex)) {
+  if (s.needsHandicapConfirm) {
+    value = 'Check handicap';
+  } else if (s.handicapRating === null && s.handicap == null) {
+    value = 'No rating · Set manually';
+  } else if (validIndex(s.handicapIndex)) {
     value = formatIndex(s.handicapIndex) + (s.handicap != null ? ' · Playing ' + handicapText(s.handicap) : '');
     highlight = false;
   } else if (s.handicap != null) {
@@ -217,7 +266,7 @@ function readyHandicapRow(ctx, tee, comp) {
     highlight = false;
   }
   return '<button type="button" class="fr-u-row" data-row="handicap" data-fr="handicap">' +
-    '<span class="fr-u-lbl">Handicap Index</span>' +
+    '<span class="fr-u-lbl">' + (s.handicapMethod === 'manual' || !s.handicapRating ? 'Handicap' : 'Handicap Index') + '</span>' +
     '<span class="fr-u-val' + (highlight ? ' is-accent' : '') + '">' + esc(value) + '<span class="rs2-chev" aria-hidden="true">' + icon('chevron') + '</span></span></button>';
 }
 let frSettingsOpen = false;
@@ -228,9 +277,9 @@ function readyStep(ctx, flag) {
   const startInfo = holeInfo(start, tee, card);
   const carries = ctxCarries(ctx);
   const type = readyType(ctx, flag), comp = type === 'competition';
-  const rawLevel = COMFORT_LEVELS.includes(flag.level) ? flag.level : (ctx.comfort || 'caddie');
+  const rawLevel = COMFORT_LEVELS.includes(flag.level) ? flag.level : ctx.setup?.tracking === false ? 'score' : ctx.comfort === 'caddie' ? 'caddie' : 'shots';
   const tracking = rawLevel !== 'score';
-  const caddieOn = typeof flag.caddie === 'boolean' ? flag.caddie : rawLevel === 'caddie';
+  const caddieOn = flag.caddie ?? (ctx.comfort === 'caddie');
   const unit = ctx.unit === 'yd' ? 'yd' : 'm';
   const canGps = !!globalThis.navigator?.geolocation && globalThis.isSecureContext !== false;
   const gpsOn = canGps && flag.gps !== false;
@@ -239,9 +288,8 @@ function readyStep(ctx, flag) {
   const draftName = typeof flag.draftName === 'string' ? flag.draftName : (ctx.profile?.name && ctx.profile.name !== 'Golfer' ? ctx.profile.name : '');
   const nameCard = showName
     ? '<div class="fr-name-card">' +
-        '<label class="fr-name-lbl" for="frNameInput">Who’s playing?</label>' +
-        '<input id="frNameInput" class="fr-name-input" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" placeholder="e.g. Dan" value="' + esc(draftName) + '">' +
-        '<button type="button" class="fr-skip-btn" data-fr="skip-name">Skip</button>' +
+        '<label class="fr-name-lbl" for="frNameInput">Guest</label>' +
+        '<input id="frNameInput" class="fr-name-input" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" aria-label="Player name (optional)" placeholder="Add name (optional)" value="' + esc(draftName) + '">' +
       '</div><p class="fr-name-err" role="alert" hidden></p>'
     : '';
   const styleChoices = '<div class="fr-group fr-style-group">' +
@@ -260,26 +308,22 @@ function readyStep(ctx, flag) {
       : '') +
     '</div>';
   const distances = !comp && caddieOn && !carries
-    ? '<button type="button" class="rs2-carries-link fr-link" data-fr="carries">Starts with sample carries · <b>Set my distances now ›</b></button>' : '';
-  const settingsSummary = 'Hole ' + start + ' · ' + (unit === 'm' ? 'Metres' : 'Yards') + ' · ' + (canGps ? (gpsOn ? 'GPS on' : 'GPS off') : 'GPS unavailable');
+    ? '<button type="button" class="rs2-carries-link fr-link" data-fr="carries">Sample bag · <b>Set my distances ›</b></button>' : '';
+  const settingsSummary = 'Hole ' + start + ' · ' + (unit === 'm' ? 'Metres' : 'Yards') + ' · ' + (canGps ? (gpsOn ? 'GPS with permission' : 'GPS off') : 'GPS unavailable');
   const exceptionNote = !gpsOn && canGps
     ? '<p class="rs2-gps-note">GPS is off. Check the tee marker and place your ball on the map.</p>'
     : estimate?.tag === 'estimated'
-      ? '<p class="rs2-amber-note"><b>Estimated tee.</b> ' + esc(teeName(tee)) + ' tee positions are estimated; adjust on the tee if moved.</p>'
+      ? '<p class="rs2-amber-note">Estimated tee · Check today’s marker on the map.</p>'
       : '';
-  const s = ctx.setup || {};
   const footHint = comp
-    ? (s.handicap != null
-      ? '<p class="fr-foot-hint">Playing handicap ' + esc(handicapText(s.handicap)) + ' · ' + esc(teeName(tee)) + ' tees</p>'
-      : '<p class="fr-foot-hint">Playing handicap shows here once your index is in</p>')
-    : '';
+    ? '<p class="fr-foot-hint">Personal copy on this phone.<br>Submit your score through the club.</p>' : '';
   return '<div class="fr-scroll-body">' +
     '<div class="fr-top fr-top-unified">' +
       '<button type="button" class="btn btn-quiet btn-sm fr-back" data-fr="back">' + icon('left') + 'Back</button>' +
       offlinePill() +
     '</div>' +
     '<h1 class="fr-title" tabindex="-1">Ready to play</h1>' +
-    '<p class="fr-sub">Set up once — saved for next time.</p>' +
+
     nameCard +
     (offersType(ctx) ? modeChoice(type) : '') +
     styleChoices +
@@ -308,18 +352,22 @@ function readyStep(ctx, flag) {
         '<button type="button" class="fr-u-row fr-u-gps" role="switch" aria-checked="' + String(gpsOn) + '" data-fr="toggle-gps"' + (canGps ? '' : ' disabled') + '>' +
           '<span class="fr-u-lbl">Live GPS</span>' +
           '<span class="fr-u-val">' +
-            '<i class="fr-gps-dot' + (gpsOn ? ' is-on' : '') + '" aria-hidden="true"></i>' +
-            '<span>' + (canGps ? (gpsOn ? 'On' : 'Off') : 'Unavailable') + '</span>' +
+            '<i class="fr-gps-dot" aria-hidden="true"></i>' +
+            '<span>' + (canGps ? (gpsOn ? 'Ask on start' : 'Off') : 'Unavailable') + '</span>' +
             '<span class="rs2-sw" aria-hidden="true"><i></i></span>' +
           '</span></button>' +
+    '<div class="fr-look-row fr-u-row" role="group" aria-labelledby="frLookLabel"><span class="fr-u-lbl" id="frLookLabel">Screen</span>' +
+      '<div class="rs2-unit-seg fr-look-seg">' +
+        [['dusk', 'Night'], ['daylight', 'Day'], ['sun', 'Sun']].map(([id, words]) => '<button type="button" data-fr="look" data-id="' + id + '" aria-pressed="' + (id === readLook()) + '">' + words + '</button>').join('') +
+      '</div></div>' +
+        exceptionNote +
       '</div>' +
     '</section>' +
-    exceptionNote +
     distances +
   '</div>' +
   '<div class="fr-foot-sticky">' +
     footHint +
-    '<button type="button" class="btn btn-gold fr-go" data-fr="teeoff">' + icon('flag') + 'Tee off on the ' + ordinal(start) + '</button>' +
+    '<button type="button" class="btn btn-gold fr-go" data-fr="teeoff">' + (ctx.setup?.needsHandicapConfirm ? 'Check handicap' : icon('flag') + 'Start ' + (comp ? 'Competition' : 'Casual') + ' · Hole ' + start) + '</button>' +
   '</div>';
 }
 
@@ -329,40 +377,18 @@ export function renderFirstRun(root, _step, ctx = {}) {
   if (!root) return;
   const ticket = ++drawn;
   const name = 'ready';
-  const flag = readFirstRun() || {};
-  if (flag.step !== name) writeFirstRun({step:name});
+  const flag = readFirstRun(ctx.profile?.id) || {player:ctx.profile?.id};
+  if (flag.step !== name) { clearFirstRun(); writeFirstRun({...flag, step:name}); }
   locListeners = new Set();
+  const previousTop = root.querySelector('.fr-scroll-body')?.scrollTop || 0;
+  if (root.dataset.page !== 'setup') frSettingsOpen = false;
   root.dataset.page = 'setup';
   root.innerHTML = '<section class="fr-page fr-page-unified" data-step="ready" aria-label="Ready to play">' +
     readyStep(ctx, flag) + '</section>';
   const page = root.firstElementChild;
+  page.querySelector('.fr-scroll-body').scrollTop = previousTop;
   const current = () => ticket === drawn && page.isConnected;
-  const swap = (key, html) => {
-    const old = page.querySelector('[data-row="' + key + '"], [data-slot="' + key + '"]');
-    if (!old) return;
-    if (!html) { old.replaceWith(Object.assign(document.createElement('div'), {className:'fr-row-slot'})); return; }
-    const t = document.createElement('template'); t.innerHTML = html; old.replaceWith(t.content);
-  };
-
-  let offlineCheck = 0;
-  async function checkOffline(retry = false, started = Date.now()) {
-    if (!current()) return;
-    const token = ++offlineCheck;
-    if (retry) swap('offline-pill', offlinePill({state:'retrying'}));
-    let status;
-    try { status = await window.roscommonOffline?.(retry); }
-    catch { status = {state:'unverified'}; }
-    if (!current() || token !== offlineCheck) return;
-    if (!status) status = {state:'unavailable'};
-    if (status.state === 'saving') {
-      if (Date.now() - started < 90000) setTimeout(() => {
-        if (token === offlineCheck) checkOffline(false, started);
-      }, 1500);
-      else status = {state:'unverified'};
-    }
-    swap('offline-pill', offlinePill(status));
-  }
-  checkOffline();
+  watchOffline(page);
 
   const nameInput = page.querySelector('#frNameInput');
   const nameErr = page.querySelector('.fr-name-err');
@@ -393,45 +419,44 @@ export function renderFirstRun(root, _step, ctx = {}) {
     nameInput.addEventListener('keydown', e => {
       if (e.key === 'Enter') { e.preventDefault(); nameInput.blur(); }
     });
-    nameInput.addEventListener('blur', () => { commitDraftName(); });
+    // Focus changes never commit a profile.
   }
 
   page.onclick = async event => {
     const b = event.target.closest('[data-fr]');
     if (!b || !page.contains(b)) return;
     const act = b.dataset.fr, id = b.dataset.id;
-    if (act === 'offline-retry') { checkOffline(true); return; }
-    if (act === 'skip-name') {
-      writeFirstRun({askName:false, draftName:''});
-      renderFirstRun(root, name, ctx);
-      return;
-    }
+    if (page.dataset.starting) return;
     if (act === 'type' && offersType(ctx) && ROUND_TYPES.some(([k]) => k === id)) {
       writeFirstRun({type:id});
       ctx.setRoundType(id);
-      renderFirstRun(root, name, {...ctx, setup:{...(ctx.setup || {}), type:id, typeChosen:id}});
+      renderFirstRun(root, name, {...ctx, setup:ctx.getSetup?.() || {...(ctx.setup || {}), type:id, typeChosen:id}});
     } else if (act === 'toggle-settings') {
       frSettingsOpen = !frSettingsOpen;
       renderFirstRun(root, name, ctx);
+      if (frSettingsOpen) root.querySelector('#frSettingsPanel')?.scrollIntoView({block:'nearest'});
+      else root.querySelector('.fr-scroll-body').scrollTop = 0;
+      root.querySelector('[data-fr="toggle-settings"]')?.focus({preventScroll:true});
     } else if (act === 'toggle-caddie') {
       const now = readFirstRun() || {};
-      const curLevel = COMFORT_LEVELS.includes(now.level) ? now.level : (ctx.comfort || 'caddie');
-      const curCaddie = typeof now.caddie === 'boolean' ? now.caddie : curLevel === 'caddie';
+      const curLevel = now.level ?? (ctx.setup?.tracking === false ? 'score' : 'shots');
+      const curCaddie = now.caddie ?? (ctx.comfort === 'caddie');
       const nextCaddie = !curCaddie;
       const nextLevel = curLevel === 'score' ? 'score' : (nextCaddie ? 'caddie' : 'shots');
       writeFirstRun({caddie: nextCaddie, level: nextLevel});
-      if (curLevel !== 'score') ctx.setPlayStyle?.(nextLevel);
       renderFirstRun(root, name, {...ctx, comfort: nextLevel});
     } else if (act === 'play-style' && ['score', 'shots', 'track', 'caddie'].includes(id)) {
       const now = readFirstRun() || {};
       const curCaddie = typeof now.caddie === 'boolean' ? now.caddie : (ctx.comfort || 'caddie') === 'caddie';
       const level = id === 'score' ? 'score' : (id === 'caddie' ? 'caddie' : (curCaddie ? 'caddie' : 'shots'));
-      writeFirstRun({level});
-      ctx.setPlayStyle?.(level);
+      writeFirstRun({level, caddie:curCaddie});
       renderFirstRun(root, name, {...ctx, comfort:level});
     } else if (act === 'unit' && (id === 'm' || id === 'yd')) {
       ctx.setUnit?.(id);
       renderFirstRun(root, name, {...ctx, unit:id});
+    } else if (act === 'look' && ['dusk', 'daylight', 'sun'].includes(id)) {
+      setLook(id);
+      renderFirstRun(root, name, ctx);
     } else if (act === 'toggle-gps') {
       const now = readFirstRun() || {};
       const nextGps = now.gps === false;
@@ -457,18 +482,18 @@ export function renderFirstRun(root, _step, ctx = {}) {
       });
       watch.observe(document.body, {childList:true});
     } else if (act === 'teeoff') {
+      if (ctx.setup?.needsHandicapConfirm) { ctx.openHandicap?.(); return; }
+      page.dataset.starting = 'true';
       const ok = await commitDraftName();
-      if (!ok) { nameInput?.focus(); return; }
+      if (!ok || !current()) { delete page.dataset.starting; nameInput?.focus(); return; }
       if (!ctxCarries(ctx)) ctx.useTypicalBag?.();
       const now = readFirstRun() || {};
       const type = offersType(ctx) ? readyType(ctx, now) : null;
-      const rawLevel = COMFORT_LEVELS.includes(now.level) ? now.level : (ctx.comfort || 'caddie');
-      const caddiePref = typeof now.caddie === 'boolean' ? now.caddie : rawLevel === 'caddie';
-      const style = rawLevel === 'score' ? 'score' : (type !== 'competition' && caddiePref ? 'caddie' : 'shots');
-      ctx.setPlayStyle?.(style);
       if (type) ctx.setRoundType(type);
+      const tracking = now.level ? now.level !== 'score' : ctx.setup?.tracking !== false;
+      ctx.setPlayStyle?.(tracking, now.caddie ?? (ctx.comfort === 'caddie'), type);
       clearFirstRun();
-      const arg = {...(type ? {type} : {}), ...(now.gps === false ? {gps:false} : {})};
+      const arg = {type, gps:now.gps !== false};
       if (Object.keys(arg).length) ctx.teeOff?.(arg); else ctx.teeOff?.();
     }
   };
