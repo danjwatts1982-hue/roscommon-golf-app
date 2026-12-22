@@ -3,7 +3,7 @@
   if (!('serviceWorker' in navigator) || !window.isSecureContext ||
       new URLSearchParams(location.search).get('walk') === '1') return;
   const root = new URL('./', document.currentScript.src);
-  const build = 'ux-r451246';
+  const build = 'ux-r451260r1';
   const sw = navigator.serviceWorker;
   const scripts = ['sw.js','play/sw.js'];
   let full = false;
@@ -96,14 +96,16 @@
   registrations.then(watchUpdates);
   window.roscommonShowUpdatePrompt = () => registrations.then(regs => { updateDismissed = false; showUpdateBanner(regs, true); });
   // Ask the active worker, never an installing cache that happens to exist.
-  function ask(reg, retry) {
-    if (!reg?.active || reg.active.state !== 'activated') return Promise.resolve(null);
+  function ask(reg, retry, progress=false) {
+    // An installing worker can report progress, never readiness.
+    const worker = progress ? reg?.installing : reg?.active;
+    if (!worker || (!progress && worker.state !== 'activated')) return Promise.resolve(null);
     return new Promise(resolve => {
       const channel = new MessageChannel();
       const finish = result => { clearTimeout(timer); channel.port1.close(); resolve(result); };
-      const timer = setTimeout(() => finish(null), retry ? 45000 : 2500);
+      const timer = setTimeout(() => finish(null), progress ? 950 : retry ? 45000 : 2500);
       channel.port1.onmessage = event => finish(event.data);
-      try { reg.active.postMessage({type:'roscommon:offline', retry}, [channel.port2]); }
+      try { worker.postMessage({type:'roscommon:offline', retry}, [channel.port2]); }
       catch { finish(null); }
     });
   }
@@ -114,13 +116,17 @@
       registrations = Promise.all(scripts.map(register));
     }
     const regs = await registrations;
-    if (regs.some(reg => !reg)) return {state:full ? 'full' : 'unavailable'};
+    if (regs.some(reg => !reg)) return {state:full ? 'full' : 'unverified'};
     if (retry) await Promise.all(regs.map(reg =>
       reg.installing || reg.waiting ? null : reg.update().catch(() => {})));
     const [home, play] = await Promise.all(regs.map((reg,i) => ask(reg, retry && i === 1)));
     if (full) return {state:'full'};
     if (regs.some(reg => reg.waiting)) return {state:'waiting'};
-    if (regs.some(reg => reg.installing || reg.active?.state === 'activating')) return {state:'saving'};
+    if (regs.some(reg => reg.installing || reg.active?.state === 'activating')) {
+      const current = regs[1].installing ? await ask(regs[1],false,true) : play;
+      return {state:'saving', maps:current?.build === build ? current.maps : undefined,
+        core:!!(home?.core && home.build === build && current?.core && current.build === build)};
+    }
     if (![home,play].every(result => result?.core && result.build === build)) return {state:'unverified'};
     return {state:play.maps === play.total && play.total === 18 ? 'ready' : 'partial', maps:play.maps};
   };

@@ -1,4 +1,4 @@
-import {esc, icon, plural, yardsIn} from './ui.js?v=ux-r451246';
+import {esc, icon, plural, yardsIn} from './ui.js?v=ux-r451260r1';
 
 export function gapModeToggle(mode = 'carry', {locked=false}={}) {
   if(locked)return '<p class="pg-locked">Saved carries only. Playing estimates return after this competition round.</p>';

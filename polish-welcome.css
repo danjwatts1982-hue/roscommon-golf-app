@@ -405,7 +405,7 @@ dialog#sheet:not([open]) { pointer-events:none; }
   #glance[data-text] .wl-front .wl-card .actions .btn.gold { font-size:calc(18px * var(--key-size) / var(--text-zoom,1)); }
 }
 
-/* === Release 45.12.46 (J1-1) — Clean Guest Front Door === */
+/* === Release 45.12.47 (J1-1) — Clean Guest Front Door === */
 #glance .wl-guest-door > .hero {
   min-height:clamp(250px, 37svh, 350px);
 }
@@ -615,7 +615,7 @@ dialog#sheet:not([open]) { pointer-events:none; }
   margin:0;
 }
 
-/* === Release 45.12.46 — C + B1 Hybrid Visitor Welcome (Full-bleed course + centred crest + quiet B1 utility) === */
+/* === Release 45.12.47 — C + B1 Hybrid Visitor Welcome (Full-bleed course + centred crest + quiet B1 utility) === */
 #glance body.is-welcome-hybrid {
   background:#070e0b;
   min-height:100dvh;
@@ -937,3 +937,45 @@ dialog#sheet:not([open]) { pointer-events:none; }
     box-shadow:0 0 60px rgba(0, 0, 0, .55);
   }
 }
+
+/* Guest and shared-phone entry — calm borderless header on the hybrid canvas */
+#glance body.is-welcome-hybrid #account{padding:0 10px;min-height:44px;max-width:min(70vw,240px);font:600 15px/1.2 var(--font-ui);border-radius:999px;color:rgba(245,242,232,.94);background:transparent;border:none;box-shadow:none;text-shadow:0 1px 6px rgba(0,0,0,.78)}
+#glance body.is-welcome-hybrid #account>svg:first-child{display:none}
+#glance .wl-h-trust{line-height:1.4;color:#d6e5db;font-size:13.5px}
+#glance .wl-h-cta{overflow-wrap:anywhere;white-space:normal;height:auto;padding-block:12px}
+#glance .wl-choices h2{margin:0;font:750 24px/1.15 var(--font-ui);letter-spacing:-.3px}
+#glance .wl-choices .dialog-top{align-items:center;margin-bottom:12px}
+#glance .wl-choices .btn{width:100%;margin:10px 0 0;min-height:52px}
+#glance .wl-choices p.note{font-size:15px;line-height:1.38;color:var(--rg-ink-2);margin:10px 0 14px}
+#glance .wl-player{background:var(--rg-well);border:1px solid var(--rg-edge);border-radius:14px;padding:13px 15px;display:flex;align-items:center;text-align:left;justify-content:space-between;font:600 17px/1.25 var(--font-ui);color:var(--rg-ink);width:100%;overflow-wrap:anywhere;gap:8px}
+#glance .wl-choices>.wl-player{background:#e8c981;color:#17220b}
+#glance .wl-player small{font-size:14px;margin-top:5px;display:block;font-weight:545}
+#glance .wl-players{display:grid;gap:8px;margin:6px 0 15px}
+#glance .wl-choices summary,#glance .wl-choices .wl-link{padding:14px 0;min-height:48px;color:var(--rg-ink);border-top:1px solid var(--rg-line);font:660 16px/1.3 var(--font-ui);text-align:left;width:100%;margin:0}
+#glance .wl-choices details[open]{margin-bottom:14px}
+#glance .wl-choices form{padding:0;margin:0;display:block}
+#glance .wl-choices .wl-skip{border:1px solid var(--rg-edge);border-radius:13px}
+#glance .wl-choices .field-error[hidden]{display:none}
+
+#glance #account span{max-width:min(65vw,18em)}
+#glance .wl-h-brand{padding-top:calc(64px + env(safe-area-inset-top,0px))}
+@media(max-height:700px){#glance .wl-h-brand{padding-top:calc(58px + env(safe-area-inset-top,0px))}#glance .wl-h-crest{width:37px}}
+
+#glance .sign-in.wl-choices .dialog-top{position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+#glance .sign-in.wl-choices .dialog-top h2{flex:1;min-width:0;min-height:44px;margin:0;font:740 clamp(20px,5.6vw,24px)/1.16 var(--font-ui);text-align:left}
+#glance .sign-in.wl-choices .dialog-top .close{flex:0 0 auto;position:static}
+#glance .sign-in.wl-choices .wl-player{color:var(--ink);background:var(--raised);border:1px solid var(--edge)}
+#glance .sign-in.wl-choices>.wl-player{color:#17220b;background:#e8c981}
+#glance .sign-in.wl-choices .wl-player>span:first-child{min-width:0;overflow-wrap:anywhere}
+#glance .sign-in.wl-choices details>summary,#glance .sign-in.wl-choices .wl-link{color:var(--ink)}
+#glance .sign-in.wl-choices .note{color:var(--ink2)}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   45.12.51: one look for the chosen option, everywhere a golfer picks one of several.
+   Night: green fill, gold edge. Day and Sun: solid dark fill, for reading outdoors.
+   Solid gold is the main action and violet is the Caddie; neither ever means "chosen". Add new pickers to this list.
+   --------------------------------------------------------------------------------------------------------------- */
+#glance:not([data-look="daylight"]):not([data-look="sun"]) :is(.units button[aria-pressed="true"],.guide-tee-bar button[aria-pressed="true"],.score-tee[aria-pressed="true"],.review-tabs button[aria-pressed="true"],.wl-size[aria-pressed="true"]) { background:#134c3a!important; color:#f8f5e8!important; border-color:transparent!important; box-shadow:inset 0 0 0 1.5px #e4c780!important; }
+#glance:is([data-look="daylight"],[data-look="sun"]) :is(.units button[aria-pressed="true"],.guide-tee-bar button[aria-pressed="true"],.score-tee[aria-pressed="true"],.review-tabs button[aria-pressed="true"],.wl-size[aria-pressed="true"]) { background:var(--ink)!important; color:var(--paper)!important; border-color:var(--ink)!important; box-shadow:none!important; }
+:is(#glance:not([data-look="daylight"]):not([data-look="sun"]),#glance:is([data-look="daylight"],[data-look="sun"])) :is(.units button[aria-pressed="true"],.guide-tee-bar button[aria-pressed="true"],.score-tee[aria-pressed="true"],.review-tabs button[aria-pressed="true"],.wl-size[aria-pressed="true"]) :is(b,small,strong,em) { color:inherit!important; }
+#glance :is(.units button[aria-pressed="true"],.guide-tee-bar button[aria-pressed="true"],.score-tee[aria-pressed="true"],.review-tabs button[aria-pressed="true"],.wl-size[aria-pressed="true"])::before { background:none!important; }

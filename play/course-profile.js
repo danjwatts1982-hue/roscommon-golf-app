@@ -1,6 +1,6 @@
-import {roundFacts} from './facts.js?v=ux-r451246';
-import {sampleBagCarries} from './bag.js?v=ux-r451246';
-import {clubPatterns, MIN_SPREAD_SHOTS, SPREAD_PRIOR_WEIGHT} from './iron-pattern-data.js?v=ux-r451246';
+import {roundFacts} from './facts.js?v=ux-r451260r1';
+import {sampleBagCarries} from './bag.js?v=ux-r451260r1';
+import {clubPatterns, courseShare, MIN_SPREAD_SHOTS, SPREAD_PRIOR_WEIGHT} from './iron-pattern-data.js?v=ux-r451260r1';
 
 const Z80 = 1.2816;
 
@@ -35,8 +35,7 @@ function applyLearnedCourseProfile(club, pattern) {
   const out = {...club, playingTotalYd:pattern.playingTotal, courseShotCount:pattern.eligibleCount};
   if (pattern.spreadReady && Number.isFinite(pattern.courseDepthHalfYd) && Number.isFinite(pattern.courseSide8in10Yd)) {
     const hasTrackMan = !!club.carry8in10 && club.side8in10 != null && club.spreadOwn !== false;
-    const priorWeight = hasTrackMan ? 15 : SPREAD_PRIOR_WEIGHT;
-    const w = pattern.eligibleCount / (pattern.eligibleCount + priorWeight);
+    const w = hasTrackMan ? courseShare(pattern.eligibleCount) : pattern.eligibleCount / (pattern.eligibleCount + SPREAD_PRIOR_WEIGHT);
     const refLen = club.carryYd || pattern.playingTotal || 150;
     const priorDepthHalf = hasTrackMan ? (club.carry8in10[1] - club.carry8in10[0]) / 2 : refLen * .06 * Z80;
     const priorSide = hasTrackMan ? club.side8in10 : refLen * .09;

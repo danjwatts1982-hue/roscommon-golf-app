@@ -1,7 +1,7 @@
 // "You play like…" — translates each part of your game into an equivalent handicap
 // using the app's existing scratch-to-18 strokes-gained yardsticks.
-import {esc, icon, one, plural, yardsIn} from './ui.js?v=ux-r451246';
-import {roundFacts, handicapFor, againstHandicap, AROUND_GREEN_YARDS} from './facts.js?v=ux-r451246';
+import {esc, icon, one, plural, yardsIn} from './ui.js?v=ux-r451260r1';
+import {roundFacts, handicapFor, againstHandicap, AROUND_GREEN_YARDS} from './facts.js?v=ux-r451260r1';
 
 const SCALE_MIN = 0;
 const SCALE_MAX = 30;
@@ -110,7 +110,9 @@ export function computePlayLike(entries, {range = '20', clubTotal = () => null, 
   });
 
   const qualified = rows.filter(r => r.ready && r.sgOwnPerRound !== null);
-  const leak = qualified.length ? qualified.reduce((m, r) => r.sgOwnPerRound < m.sgOwnPerRound ? r : m) : null;
+  // 45.12.53: putting is held back while most first putts are guessed from the middle of the green (facts.js puttEvidence).
+  const rankable = middlePutts * 2 > (acc.at(-1).count || 0) ? qualified.filter(r => !r.isPutting) : qualified;
+  const leak = rankable.length ? rankable.reduce((m, r) => r.sgOwnPerRound < m.sgOwnPerRound ? r : m) : null;
   const best = qualified.length ? qualified.reduce((m, r) => r.sgOwnPerRound > m.sgOwnPerRound ? r : m) : null;
 
   return {

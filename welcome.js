@@ -1,20 +1,20 @@
-import {mapCredits} from './map-credits.js?v=ux-r451246';
-import {teeTotal} from './play/tee-cards.js?v=ux-r451246';
-import {holes, guideScorecard} from './course-guide.js?v=ux-r451246';
-import {mountHoleGuide} from './guest-viewer.js?v=ux-r451246';
-import {createSponsorBoard} from './sponsor-board.js?v=ux-r451246';
-import {roundProgress} from './play/rounds-book.js?v=ux-r451246';
-import {icon as tileIcon} from './play/ui.js?v=ux-r451246';
-import {ordinal} from './play/course.js?v=ux-r451246';
-import {activePlayer, BAG_KEY, BOOK_KEY, listSavedPlayers, MEMBER_KEY, playerStorage, PREFS_KEY, PROFILE_KEY, readPlayerProfile, signInPlayer, withProfileChange} from './play/player-store.js?v=ux-r451246';
-import {deviceStorage} from './play/device-storage.js?v=ux-r451246';
-import {readTextSize, setTextSize, zoomSupported} from './play/looks.js?v=ux-r451246';
-const device = deviceStorage();
+import {mapCredits} from './map-credits.js?v=ux-r451260r1';
+import {teeTotal} from './play/tee-cards.js?v=ux-r451260r1';
+import {holes, guideScorecard} from './course-guide.js?v=ux-r451260r1';
+import {mountHoleGuide} from './guest-viewer.js?v=ux-r451260r1';
+import {createSponsorBoard} from './sponsor-board.js?v=ux-r451260r1';
+import {roundProgress} from './play/rounds-book.js?v=ux-r451260r1';
+import {icon as tileIcon} from './play/ui.js?v=ux-r451260r1';
+import {ordinal} from './play/course.js?v=ux-r451260r1';
+import {activePlayer, BAG_KEY, BOOK_KEY, listSavedPlayers, MEMBER_KEY, playerStorage, PREFS_KEY, PROFILE_KEY, readPlayerProfile, signInPlayer, withProfileChange} from './play/player-store.js?v=ux-r451260r1';
+import {deviceStorage} from './play/device-storage.js?v=ux-r451260r1';
+import {readTextSize, setTextSize, zoomSupported} from './play/looks.js?v=ux-r451260r1';
+let device = deviceStorage();
 let profile = activePlayer(device);
 const playerData = () => playerStorage(device, profile.id);
-function activeWelcomeRound() {
+function activeWelcomeRound(owner = profile) {
   try {
-    const book = JSON.parse(playerData()?.getItem(BOOK_KEY) || 'null');
+    const book = JSON.parse(playerStorage(device, owner.id)?.getItem(BOOK_KEY) || 'null');
     const active = book?.rounds.find(r => r.id === book.activeId && !r.finishedAt);
     return active && (active.startedExplicitly || roundProgress(active.state).hasProgress) ? active : null;
   } catch { return null; }
@@ -26,13 +26,15 @@ function enterTracker(start = false) {
   const dest = new URL('play/round.html', location.href);
   if (start && !active) {
     dest.searchParams.set('start', String(roundEntryHole));
-    dest.searchParams.set('tee', currentHash().startsWith('hole-') ? selectedTee : readSetting('tee','white'));
+    const fromGuide = currentHash().startsWith('hole-');
+    dest.searchParams.set('tee', fromGuide ? selectedTee : readSetting('tee','white'));
+    if (fromGuide) dest.searchParams.set('card', guideCards()(selectedTee).id);
   }
   dest.hash = active ? 'play' : start ? 'round-setup' : 'home';
   location.assign(dest);
 }
-import './first-hole-motion.js?v=ux-r451246';
-import {fetchCourseWeather, isCurrent, refreshInterval} from './course-weather.js?v=ux-r451246';
+import './first-hole-motion.js?v=ux-r451260r1';
+import {fetchCourseWeather, isCurrent, refreshInterval} from './course-weather.js?v=ux-r451260r1';
 
 const content = document.querySelector('#content');
 const dialog = document.querySelector('#sheet');
@@ -78,25 +80,35 @@ function signIn(name) {
   unit = readSetting('unit',unit);
   storeSetting('unit',unit);
 }
-// Start goes straight to setup for a returning golfer; a round in play resumes on its hole.
-// Brand-new visitors (no saved profiles yet) go straight into the single-screen Ready to play setup (J1-2).
+// Allocate under the same lock as profile creation. An unnamed visitor must
+// never inherit a previous player's scores or an existing 'Golfer' account.
+function guestName() {
+  const taken = new Set(listSavedPlayers(device).map(p => p.name.toLowerCase()));
+  let i = 1;
+  while (taken.has('guest ' + i)) i++;
+  return 'Guest ' + i;
+}
+let entering = false;
 async function openPlayer(start = false) {
   if (!profile.id) {
     if (start && !listSavedPlayers(device).length) {
-      try {
-        await withProfileChange(() => signIn('Golfer'));
-        try { sessionStorage.setItem(FIRST_RUN_KEY, JSON.stringify({v:1, player:profile.id, step:'ready', askName:true})); } catch {}
-        const dest = new URL('play/round.html', location.href);
-        if (roundEntryHole !== 1) dest.searchParams.set('start', String(roundEntryHole));
-        dest.hash = 'setup/ready';
-        location.assign(dest);
-        return;
-      } catch { /* fall back to sign-in sheet if storage fails */ }
+      gateIntent = 'round';
+      return enterAs(null);
     }
     showGate(start ? 'round' : 'account');
     return;
   }
   storeSetting('unit',unit);
+  if (start && !hasActiveRound()) {
+    // Back from a first setup should reopen that same form for this player.
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(FIRST_RUN_KEY));
+      if (draft?.player === profile.id) {
+        location.assign('play/round.html?start=' + roundEntryHole + '#setup/ready');
+        return;
+      }
+    } catch {}
+  }
   if (start || hasActiveRound()) enterTracker(start);
   else location.assign('play/round.html#home');
 }
@@ -277,17 +289,17 @@ function showWelcome() {
   document.body.classList.add('is-welcome-hybrid');
   const activeRound = activeWelcomeRound(), playingHole = activeRound?.state?.hole;
   const startLabel = activeRound
-    ? (Number.isInteger(playingHole) && playingHole >= 1 && playingHole <= 18 ? 'Resume on the ' + ordinal(playingHole) : 'Resume round')
+    ? (Number.isInteger(playingHole) && playingHole >= 1 && playingHole <= 18 ? 'Resume ' + esc(profile.name) + ' · Hole ' + playingHole : 'Resume round')
     : 'Play a round today';
   const startAction = '<button type="button" class="btn gold wl-h-cta" data-round="1">' + startLabel + '</button>';
   const modeName = activeRound?.state?.mode === 'distances' ? 'Competition' : 'Casual';
   const scoreMode = activeRound?.state?.tracking ? 'Shot tracking' : 'Score only';
   const statusPill = activeRound
-    ? '<p class="wl-h-status">' + esc(modeName + ' round in play · ' + scoreMode) + '</p>'
+    ? '<p class="wl-h-status">' + esc(modeName + ' · ' + capitalise(activeRound.state.tee || 'white') + ' tees · ' + scoreMode) + '</p>'
     : '';
   const exploreAction = '<button type="button" class="wl-h-explore" data-guide aria-label="Explore all 18 holes' + (profile.id ? '' : ', no sign-in required') + '">' +
     '<span class="wl-h-explore-l">' + icon('map') + '<span>Explore all 18 holes</span></span>' +
-    (profile.id ? '<span class="wl-h-explore-r" aria-hidden="true">›</span>' : '<span class="wl-h-explore-tag">no sign-in</span>') +
+    '<span class="wl-h-explore-r" aria-hidden="true">›</span>' +
     '</button>';
   const clubhouseLink = profile.id
     ? '<button type="button" class="wl-h-home-link" data-tracker>Open Clubhouse Home ›</button>'
@@ -308,8 +320,8 @@ function showWelcome() {
       '</header>' +
       '<div class="wl-h-spacer" aria-hidden="true"></div>' +
       '<div class="wl-h-bottom">' +
-        '<div class="wl-h-actions">' + startAction + exploreAction + clubhouseLink + '</div>' +
-        '<p class="wl-h-trust">Free GPS distances · works offline once loaded</p>' +
+        '<div class="wl-h-actions">' + startAction + (activeRound ? '<button type="button" class="wl-h-explore" data-guest>Play as a new guest</button>' : '') + exploreAction + clubhouseLink + '</div>' +
+        '<p class="wl-h-trust">Free GPS · Offline after download · Saved on this phone</p>' +
         '<footer class="wl-h-footer" aria-label="Site utilities">' +
           textSizeBtn +
           '<a class="wl-h-foot-item" href="play/privacy.html">Privacy</a>' +
@@ -376,7 +388,7 @@ function showRestore() {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      const {readPlayerBackup} = await import('./play/player-backup.js?v=ux-r451246');
+      const {readPlayerBackup} = await import('./play/player-backup.js?v=ux-r451260r1');
       const backup = readPlayerBackup(await file.text());
       if (!backup.personal) throw new Error('This is an older copy that can hold several golfers. Sign in first, then use Copy or restore rounds in your profile.');
       restoreDraft = {backup, summary:backupSummary(backup)};
@@ -393,7 +405,7 @@ async function restoreFromCopy() {
   const button = content.querySelector('[data-restore-go]');
   if (button) button.disabled = true;
   try {
-    const {restorePlayerBackup} = await import('./play/player-backup.js?v=ux-r451246');
+    const {restorePlayerBackup} = await import('./play/player-backup.js?v=ux-r451260r1');
     await withProfileChange(() => signIn(d.backup.player.name));
     await restorePlayerBackup(d.backup, {device, storage:playerData(), owner:profile.id});
     // Home's one-shot "Restored: ..." line (J12-10); app.js reads and removes this key.
@@ -457,8 +469,9 @@ function renderPage() {
   holeViewer?.destroy();
   holeViewer=null;
   if(dialog.open) dialog.close();
-  account.querySelector('span').textContent = profile.id ? firstName(profile.name) : 'Sign in';
-  account.setAttribute('aria-label', profile.id ? firstName(profile.name) + ', account options' : 'Sign in');
+  const hasSavedPlayers = listSavedPlayers(device).length > 0;
+  account.querySelector('span').textContent = profile.id ? profile.name : (hasSavedPlayers ? 'Players' : 'Sign in');
+  account.setAttribute('aria-label', profile.id ? profile.name + ', account options' : (hasSavedPlayers ? 'Players on this phone' : 'Sign in'));
   account.querySelector('.account-chevron').toggleAttribute('hidden', !profile.id);
   setAccountMenu(false);
   const holePage = /^hole-([1-9]|1[0-8])(?:\/(satellite|plan|3d|ground|sponsor)|\/tee\/(red|green|white|blue))?$/.exec(currentHash());
@@ -486,7 +499,8 @@ function renderPage() {
     if (profile.id) { openPlayer(start); return; }
     history.replaceState(null,'','#welcome');
     showWelcome();
-    showGate(start ? 'round' : 'account');
+    if (listSavedPlayers(device).length) showGate(start ? 'round' : 'account');
+    else if (start) openPlayer(true);
   }
   else showWelcome();
   window.scrollTo(0,0);
@@ -513,69 +527,78 @@ function openDialog(kind) {
   }
   dialog.querySelector('[data-close]')?.focus({preventScroll:true});
 }
-// J1-2: who is playing. Just a first name, or skip it for now (a profile named "Golfer", renamed later in the profile).
 function showGate(intent = 'account') {
   gateIntent = intent;
-  const saved = listSavedPlayers(device).slice(0, 6);
-  sheetBody.innerHTML = '<form class="sheet-content sign-in" data-sign-in novalidate><div class="dialog-top"><span class="round-icon">'+icon('user')+'</span>'+closeButton+'</div>'+
-    '<h2 id="dialogTitle"></h2>'+
-    '<label class="name-field">Your name<input name="player" type="text" placeholder="e.g. Dan" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" aria-describedby="signNote" required></label>'+
-    '<p class="field-error" role="alert" hidden>Add your name to continue, or skip it for now.</p>'+
-    '<p class="note" id="signNote">Just your name. Your rounds stay on this phone.</p>'+
-    '<button class="btn forest" type="submit">Continue</button>'+
-    '<button class="btn wl-skip" type="button" data-skip>Skip for now</button></form>';
+  const saved = listSavedPlayers(device);
   const destination = sections.find(([key]) => key === intent);
-  sheetBody.querySelector('h2').textContent = destination ? destination[1] : 'Who\u2019s playing today?';
-  if (destination) {
-    sheetBody.querySelector('#signNote').textContent = 'Choose a local profile for ' + destination[1] + '. Rounds are stored on this device.';
-    sheetBody.querySelector('[data-skip]').textContent = 'Use the Golfer profile';
-  }
-  if (saved.length) {
-    const wrap = document.createElement('div');
-    wrap.className = 'saved-players';
-    const lbl = document.createElement('p');
-    lbl.className = 'saved-players-label';
-    lbl.textContent = 'Or continue as';
-    const list = document.createElement('div');
-    list.className = 'saved-players-list';
-    for (const p of saved) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'saved-player-pill';
-      btn.dataset.pickPlayer = p.name;
-      btn.textContent = p.name;
-      list.append(btn);
-    }
-    wrap.append(lbl, list);
-    sheetBody.querySelector('form').append(wrap);
-  }
-  const restoreLink = document.createElement('button');
-  restoreLink.type = 'button';
-  restoreLink.className = 'wl-link';
-  restoreLink.dataset.restore = '';
-  restoreLink.textContent = 'Bring my rounds from another phone';
-  sheetBody.querySelector('form').append(restoreLink);
-  const input = sheetBody.querySelector('input');
-  input.value = '';
+  const players = saved.map(owner => {
+    const active = activeWelcomeRound(owner);
+    const st = active?.state;
+    const line = st ? (st.mode === 'distances' ? 'Competition' : 'Casual') +
+      ' · ' + capitalise(st.tee || 'white') + ' tees · Hole ' + st.hole : 'Saved on this phone';
+    const title = st ? 'Resume ' + owner.name + '’s round' : 'Continue as ' + owner.name;
+    return '<button type="button" class="wl-player" data-pick-player="' + esc(owner.name) + '">' +
+      '<span><b>' + esc(title) + '</b><small>' + esc(line) + '</small></span><span aria-hidden="true">→</span></button>';
+  });
+  const primary = players.shift() || '';
+  const choices = players.length ? '<div class="wl-players">' + players.join('') + '</div>' : '';
+  const form = '<form data-sign-in novalidate>' +
+    '<label class="name-field">Your name<input name="player" type="text" placeholder="e.g. Dan" maxlength="24" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" aria-describedby="signNote" required></label>' +
+    '<p class="field-error" role="alert" hidden>Enter a name or play as a new guest.</p>' +
+    '<button class="btn forest" type="submit">Continue</button></form>';
+  sheetBody.innerHTML = '<div class="sheet-content sign-in wl-choices">' +
+    '<div class="dialog-top"><h2 id="dialogTitle">' + esc(destination?.[1] || 'Players on this phone') + '</h2>' + closeButton + '</div>' +
+    primary + '<button class="btn ' + (primary ? 'wl-skip' : 'gold') + '" type="button" data-skip>＋ Play as a new guest</button>' +
+    '<p class="note">Start a blank card. Existing rounds stay saved.</p>' +
+    (primary ? '<details><summary>Switch or add a player</summary>' + choices + form + '</details>' : form) +
+    (!profile.id ? '<button type="button" class="wl-link" data-restore>Restore a backup</button>' : '') +
+    '<p class="note" id="signNote">Anyone using this browser can open these profiles. Back up your rounds to move phones.</p></div>';
   openDialog('gate');
-  input.focus({preventScroll:true});
 }
-// After a sign-in: a new golfer goes through first run (J1-3 to J1-4); a known one goes where he was going.
+function storageBlocked(value) {
+  sheetBody.innerHTML = '<div class="sheet-content sign-in wl-choices">' +
+    '<div class="dialog-top"><h2 id="dialogTitle">We can’t save a round yet</h2>' + closeButton + '</div>' +
+    '<p class="note" role="alert">Allow site storage in your browser or free up space on your phone, then try again.</p>' +
+    '<button type="button" class="btn gold" data-retry>Retry save</button>' +
+    '<button type="button" class="btn wl-skip" data-browse>Open course guide</button>' +
+    '<p class="note">Explore all 18 holes without scoring.</p></div>';
+  sheetBody.querySelector('[data-retry]').onclick = () => {
+    // Site permissions can change while this recovery screen is open.
+    device = deviceStorage();
+    profile = activePlayer(device);
+    enterAs(value);
+  };
+  openDialog('gate');
+}
+// A null name always requests a fresh guest. Named players keep their own book.
 async function enterAs(name) {
-  const known = new Set(listSavedPlayers(device).map(p => p.id));
-  await withProfileChange(() => signIn(name));
-  dialog.close();
-  if (sections.some(([key]) => key === gateIntent)) { playerSection(gateIntent); return; }
-  if (!known.has(profile.id) && !hasActiveRound()) {
-    try { sessionStorage.setItem(FIRST_RUN_KEY, JSON.stringify({v:1, player:profile.id, step:'ready', askName:profile.name === 'Golfer'})); } catch {}
-    const dest = new URL('play/round.html', location.href);
-    if (gateIntent === 'round' && roundEntryHole !== 1) dest.searchParams.set('start', String(roundEntryHole));
-    dest.hash = 'setup/ready';
-    location.assign(dest);
-    return;
+  if (entering) return;
+  entering = true;
+  try {
+    const isGuest = name === null;
+    const fresh = await withProfileChange(() => {
+      const known = new Set(listSavedPlayers(device).map(p => p.id));
+      signIn(isGuest ? guestName() : name);
+      return !known.has(profile.id);
+    });
+    if (dialog.open) dialog.close();
+    if (sections.some(([key]) => key === gateIntent)) { playerSection(gateIntent); return; }
+    if (fresh && !hasActiveRound()) {
+      try { sessionStorage.setItem(FIRST_RUN_KEY, JSON.stringify({v:1, player:profile.id, step:'ready', askName:isGuest, draftName:''})); } catch {}
+      const dest = new URL('play/round.html', location.href);
+      if (gateIntent === 'round' && (roundEntryHole !== 1 || currentHash().startsWith('hole-'))) {
+        dest.searchParams.set('start',String(roundEntryHole));
+        dest.searchParams.set('tee',selectedTee);
+        dest.searchParams.set('card',guideCards()(selectedTee).id);
+      }
+      dest.hash = 'setup/ready';
+      location.assign(dest);
+    } else if (gateIntent === 'round' || hasActiveRound()) enterTracker(gateIntent === 'round');
+    else location.assign('play/round.html#home');
+  } catch {
+    entering = false;
+    storageBlocked(name);
   }
-  if (gateIntent === 'round' || hasActiveRound()) enterTracker(gateIntent === 'round');
-  else location.assign('play/round.html#home');
 }
 function showSponsorBoard(number) {
   const hole=holes[number-1];
@@ -613,7 +636,7 @@ async function openFlight(number) {
     status.textContent = message;
   }
   try {
-    const {mountFlyover} = await import('./flyover.js?v=ux-r451246');
+    const {mountFlyover} = await import('./flyover.js?v=ux-r451260r1');
     if (!current()) return;
     flight = mountFlyover(stage, {
       holeNumber:number,
@@ -678,6 +701,7 @@ content.addEventListener('click', event => {
     const demo = content.querySelector('#wlDemo');
     if (demo) { demo.open = !demo.open; if (demo.open) demo.scrollIntoView({behavior:'smooth', block:'nearest'}); }
   }
+  else if (button.hasAttribute('data-guest')) { gateIntent='round'; roundEntryHole=1; enterAs(null); }
   else if (button.hasAttribute('data-round')) startRound(Number(button.dataset.round));
   else if (button.hasAttribute('data-guide')) {
     const currentHole = /^hole-(\d+)/.exec(currentHash());
@@ -690,21 +714,10 @@ dialog.addEventListener('click', event => {
   if (button?.hasAttribute('data-text-size')) chooseTextSize(button);
   else if (event.target===dialog || button?.hasAttribute('data-close')) dialog.close();
   else if (button?.hasAttribute('data-play')) flightPlaying ? flight?.stop() : flight?.play();
-  else if (button?.hasAttribute('data-skip')) {
-    enterAs('Golfer').catch(() => {
-      const error = sheetBody.querySelector('.field-error');
-      if (error) { error.textContent = 'Your browser could not save this local profile. Check that site storage is available and try again.'; error.hidden = false; }
-    });
-  }
+  else if (button?.hasAttribute('data-skip')) enterAs(null);
+  else if (button?.hasAttribute('data-browse')) { dialog.close(); navigate('guide'); }
   else if (button?.hasAttribute('data-restore')) { dialog.close(); navigate('restore'); }
-  else if (button?.hasAttribute('data-pick-player')) {
-    const form = sheetBody.querySelector('[data-sign-in]');
-    const input = form?.elements?.player;
-    if (input) {
-      input.value = button.dataset.pickPlayer || '';
-      form.requestSubmit();
-    }
-  }
+  else if (button?.hasAttribute('data-pick-player')) enterAs(button.dataset.pickPlayer);
 });
 dialog.addEventListener('submit', async event => {
   if (!event.target.matches('[data-sign-in]')) return;
@@ -716,11 +729,7 @@ dialog.addEventListener('submit', async event => {
     input.focus();
     return;
   }
-  try { await enterAs(name); } catch {
-    const error = event.target.querySelector('.field-error');
-    error.textContent = 'Your browser could not save this local profile. Check that site storage is available and try again.';
-    error.hidden = false;
-  }
+  await enterAs(name);
 });
 dialog.addEventListener('close',()=>{
   flightTicket++;
@@ -751,6 +760,7 @@ account.addEventListener('click', () => {
   if (profile.id) setAccountMenu(accountMenu.hidden);
   else showGate('account');
 });
+document.querySelector('#switchPlayer').addEventListener('click', () => { setAccountMenu(false); showGate('round'); });
 signOut.addEventListener('click', () => {
   storeSetting('member', '');
   try { sessionStorage.removeItem('qr-welcome-member'); } catch { /* Older sessions may have no storage. */ }
@@ -784,11 +794,11 @@ window.addEventListener('storage', event => {
 document.querySelector('#brand').addEventListener('click',()=>navigate('welcome'));
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 window.addEventListener('hashchange',renderPage);
-// Returning signed-in golfers landing on the bare root URL go straight into Clubhouse Home (or their active round),
+// Returning signed-in golfers landing on the bare root URL go straight into Clubhouse Home when no round is active,
 // while explicit #welcome, #guide, #hole-N, or ?walk=1 / ?stay=welcome visits stay on the public Welcome experience.
 const searchParams = new URLSearchParams(location.search);
-if (profile.id && !location.hash && searchParams.get('walk') !== '1' && searchParams.get('stay') !== 'welcome') {
-  location.replace(new URL(hasActiveRound() ? 'play/round.html#play' : 'play/round.html#home', location.href).href);
+if (profile.id && !hasActiveRound() && !location.hash && searchParams.get('walk') !== '1' && searchParams.get('stay') !== 'welcome') {
+  location.replace(new URL('play/round.html#home', location.href).href);
 } else {
   renderPage();
 }

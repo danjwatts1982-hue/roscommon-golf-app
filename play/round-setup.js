@@ -1,9 +1,11 @@
-// Unified Ready to play setup screen (Release 45.12.46 — Competition Design Review 01).
-import {teeReference} from './course.js?v=ux-r451246';
-import {esc, icon, ordinal} from './ui.js?v=ux-r451246';
-import {defaultCardForTee, scoringCard, teeName, teeOffCardNote} from './tee-cards.js?v=ux-r451246';
-import {formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451246';
-import {handicapText} from './round-card.js?v=ux-r451246';
+import {readLook, setLook} from './looks.js?v=ux-r451260r1';
+import {offlinePill, watchOffline} from './first-run.js?v=ux-r451260r1';
+// Unified Ready to play setup screen (Release 45.12.47 — Competition Design Review 01).
+import {teeReference} from './course.js?v=ux-r451260r1';
+import {esc, icon, ordinal} from './ui.js?v=ux-r451260r1';
+import {defaultCardForTee, scoringCard, teeName, teeOffCardNote} from './tee-cards.js?v=ux-r451260r1';
+import {formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451260r1';
+import {handicapText} from './round-card.js?v=ux-r451260r1';
 
 let settingsExpanded = false;
 
@@ -23,7 +25,7 @@ function handicapParts(setup) {
   if (hasIndex) {
     return {value: '—', detail: 'Index ' + formatIndex(setup.handicapIndex) + ' · Check tees', action: 'Edit', warn: false};
   }
-  return {value: '—', detail: setup.type === 'competition' ? 'Add for handicap scoring' : 'Optional for points', action: 'Add', warn: false};
+  return {value: '—', detail: 'Optional for points', action: 'Add', warn: false};
 }
 
 function rowButton(ic, label, value, act) {
@@ -61,7 +63,7 @@ export function renderRoundSetup(root, ctx) {
   const scroll = root.scrollTop;
   const optionsScroll = root.querySelector('.rs2-body')?.scrollTop ?? 0;
 
-  const settingsSummary = 'Hole ' + hole + ' · ' + (unit === 'm' ? 'Metres' : 'Yards') + ' · ' + (gpsOn ? 'GPS on' : 'GPS off');
+  const settingsSummary = 'Hole ' + hole + ' · ' + (unit === 'm' ? 'Metres' : 'Yards') + ' · ' + (gpsOn ? 'GPS with permission' : 'GPS off');
   const ratingLine = rating
     ? 'Course rating ' + rating.courseRating.toFixed(1) + ' · Slope ' + rating.slopeRating
     : 'No verified course rating for this card';
@@ -75,15 +77,15 @@ export function renderRoundSetup(root, ctx) {
   root.innerHTML = '<div class="rs2-page">' +
     '<header class="rs2-bar">' +
       '<button type="button" class="rs2-back" data-rs="back" aria-label="Back to Home">' + icon('left') + '</button>' +
-      '<h1>Ready to play</h1>' +
+      '<h1>Ready to play</h1>' + offlinePill() +
     '</header>' +
     '<div class="rs2-body">' +
       '<div class="rs2-type-wrap">' +
         '<div class="rs2-seg" role="group" aria-label="Round type">' +
           '<button type="button" data-rs="type" data-val="casual" aria-pressed="' + String(!comp) + '">Casual</button>' +
-          '<button type="button" data-rs="type" data-val="competition" aria-pressed="' + String(comp) + '">' + icon('lock') + '<span>Competition</span></button>' +
+          '<button type="button" data-rs="type" data-val="competition" aria-pressed="' + String(comp) + '">' + (comp ? icon('lock') : '') + '<span>Competition</span></button>' +
         '</div>' +
-        (comp ? '<p class="rs2-comp-note">' + icon('lock') + '<span>Caddie and plays-like off in Competition.</span></p>' : '') +
+        (comp ? '<p class="rs2-comp-note">' + icon('lock') + '<span>Flat distances only. Caddie and plays-like are off.</span></p>' : '') +
       '</div>' +
       '<div class="rs2-style-wrap">' +
         '<span class="rs2-kicker" id="rsStyleLbl">Play style</span>' +
@@ -96,7 +98,7 @@ export function renderRoundSetup(root, ctx) {
               toggleRow('caddie', 'Caddie', caddieOn ? 'Club advice and plays-like on.' : 'Off · Flat distances only.', 'toggle-caddie', caddieOn) +
             '</div>' +
             (caddieOn && !personalCarries
-              ? '<button type="button" class="rs2-carries-link" data-rs="set-carries">Starts with sample carries · <b>Set my club distances ›</b></button>' : '')
+              ? '<button type="button" class="rs2-carries-link" data-rs="set-carries">Sample bag · <b>Set my distances ›</b></button>' : '')
           : '') +
       '</div>' +
       '<section class="rs2-card rs2-scoring-card" aria-label="Course and handicap">' +
@@ -135,17 +137,23 @@ export function renderRoundSetup(root, ctx) {
             '</div>' +
           '</div>' +
           toggleRow('gps', 'Live GPS', gpsOn ? 'Uses your location with permission.' : 'Off · Place your ball on the map.', 'toggle-gps', gpsOn) +
+          '<div class="rs2-row rs2-look-row" role="group" aria-label="Screen theme"><span class="rs2-lbl">Screen</span>' +
+            '<div class="rs2-unit-seg">' +
+              [['dusk','Night'], ['daylight','Day'], ['sun','Sun']].map(([id, label]) => '<button type="button" data-rs="look" data-val="' + id + '" aria-pressed="' + (readLook() === id) + '">' + label + '</button>').join('') +
+            '</div></div>' +
+          exceptionNote +
         '</div>' +
       '</section>' +
-      exceptionNote +
     '</div>' +
     '<div class="rs2-foot">' +
+      (comp ? '<p class="fr-foot-hint">Personal copy on this phone.<br>Submit your score through the club.</p>' : '') +
       '<button type="button" class="rs2-start" data-rs="start">' +
         (setup.needsHandicapConfirm ? '' : icon('flag')) +
-        (setup.needsHandicapConfirm ? 'Check handicap' : 'Tee off on the ' + ordinal(hole)) + '</button>' +
+        (setup.needsHandicapConfirm ? 'Check handicap' : 'Start ' + (comp ? 'Competition' : 'Casual') + ' · Hole ' + hole) + '</button>' +
     '</div>' +
   '</div>';
 
+  watchOffline(root);
   root.querySelector('.rs2-body').scrollTop = optionsScroll;
   if (prior) {
     root.scrollTop = scroll;
@@ -156,9 +164,16 @@ export function renderRoundSetup(root, ctx) {
   root.onclick = event => {
     const b = event.target.closest('[data-rs]');
     if (!b || !root.contains(b)) return;
+    if (b.dataset.rs === 'look') {
+      setLook(b.dataset.val);
+      renderRoundSetup(root, ctx);
+      return;
+    }
     if (b.dataset.rs === 'toggle-settings') {
       settingsExpanded = !settingsExpanded;
       renderRoundSetup(root, ctx);
+      if (settingsExpanded) root.querySelector('#rs2SettingsPanel')?.scrollIntoView({block:'nearest'});
+      else root.querySelector('.rs2-body').scrollTop = 0;
       return;
     }
     ctx.on(b.dataset.rs, b.dataset.val);

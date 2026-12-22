@@ -1,9 +1,10 @@
 // The Bag pages: the list of clubs, the gapping chart, one club's pattern, and the plain yardage card.
-import {esc, icon, openSheet, closeSheet, yardsIn, plural} from './ui.js?v=ux-r451246';
-import {loadSeedFile, BAG_GROUPS, carryGaps} from './bag.js?v=ux-r451246';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451246';
-import {clubText} from './fix-sheet.js?v=ux-r451246';
-import {isClubShotEligible, shotFinish, puttStartForDistance} from './round.js?v=ux-r451246';
+import {plannedTotalYd} from './teeplan.js?v=ux-r451260r1';
+import {esc, icon, openSheet, closeSheet, yardsIn, plural} from './ui.js?v=ux-r451260r1';
+import {loadSeedFile, BAG_GROUPS, carryGaps} from './bag.js?v=ux-r451260r1';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451260r1';
+import {clubText} from './fix-sheet.js?v=ux-r451260r1';
+import {isClubShotEligible, shotFinish, puttStartForDistance} from './round.js?v=ux-r451260r1';
 
 const SOURCE = {trackman: 'TrackMan', typed: 'My carry'};
 const GROUP_RANK = Object.fromEntries(BAG_GROUPS.map((g, i) => [g, i]));
@@ -68,8 +69,8 @@ export async function primeSeed() {
 
 // ---- Release 3 (J7-3): the Bag's three tabs. Distances = #bag, Wind = #bag/wind (old #bag/distances), Accuracy = #bag/accuracy. ----
 export const BAG_TABS = [['distances', 'Distances', 'bag'], ['wind', 'Wind', 'bag/distances'], ['accuracy', 'Accuracy', 'bag/accuracy']];
-export function bagTabsHtml(current) {
-  return '<header class="page-head bg-head"><h1 class="serif">Your bag</h1></header><div class="seg bg-tabs" role="group" aria-label="Bag view">' +
+export function bagTabsHtml(current, edit = '') {
+  return '<header class="page-head bg-head"><h1 class="serif">Your bag</h1>' + (edit ? '<button type="button" class="b58-edit" data-go="bag/edit">' + edit + '</button>' : '') + '</header><div class="seg bg-tabs" role="group" aria-label="Bag view">' +
     BAG_TABS.map(([k, words, path]) => '<button type="button" data-bag-tab="' + path + '" aria-pressed="' + (k === current) + '">' + words + '</button>').join('') + '</div>';
 }
 const SOURCE_WORDS = {trackman: 'TrackMan', typed: 'you typed', sample: 'typical'};
@@ -186,17 +187,18 @@ function distancesBody(ctx, carryClubs, putters, info) {
   // 42.0.2 (fix 4): the "+N shots" badge counts only the added shots that are now in the club's distances.
   const added = note ? addedShots(note, ctx.entries, ctx.patterns) : [];
   const gained = new Map(); for (const a of added) if (a.status === 'counted') gained.set(a.club, (gained.get(a.club) || 0) + 1);
+  const planned = new Map((ctx.carries || []).map(c => [c.name, plannedTotalYd(c)]).filter(([, v]) => Number.isFinite(v)));
   const rows = bagOrder(carryClubs).map(c => {
     const p = pat.get(c.name), n = p?.eligibleCount ?? tracked?.get(c.name)?.length ?? 0;
     const total = n >= 3 && Number.isFinite(p?.courseMedian) ? p.courseMedian : null;
     const carry = Number.isFinite(c.carryYd) ? c.carryYd : sampleCarry.get(c.name) ?? null;
     const src = Number.isFinite(c.carryYd) ? SOURCE_WORDS[c.source] || '' : carry != null ? 'typical' : '';
-    return {c, n, total, carry, src};
+    // 45.12.50: one number per club, the one the Caddie plans with (teeplan.js plannedTotalYd). A competition round shows
+    // only what was measured or saved.
+    const plan = ctx.competitionLocked ? null : planned.get(c.name) ?? null;
+    return {c, n, total, carry, src, plan, use: plan ?? total ?? carry};
   });
   const shown = rows.filter(r => r.total != null || r.carry != null), empty = rows.filter(r => r.total == null && r.carry == null);
-  const max = Math.max(1, ...shown.map(r => Math.max(r.total ?? 0, r.carry ?? 0)));
-  const pct = v => Math.max(0, Math.min(100, 100 * v / max)).toFixed(1);
-  const shots = rows.reduce((t, r) => t + r.n, 0);
   // J7-3 "Biggest gap in the irons". 42.0.1 (review, fix 6): worked out on CARRY for every club, never a measured total for
   // one club against a carry for the next, and between the same neighbours the comparison behind "See" shows (Gaps between
   // clubs, Carry gaps: every club with a carry, longest first, in the bag's own order where two are level). The widest step
@@ -206,32 +208,22 @@ function distancesBody(ctx, carryClubs, putters, info) {
   const ironish = r => ['Hybrids', 'Irons'].includes(r.c.group);
   const gap = byCarry.slice(1).map((to, i) => ({from: byCarry[i], to, step: u(byCarry[i].carry) - u(to.carry)}))
     .filter(g => ironish(g.from) && ironish(g.to)).sort((a, b) => b.step - a.step)[0];
+  // 45.12.58: one line a club. What the distance is worked out from is on the club's own page, one tap away.
+  const tracks = rows.some(r => r.n);
   const row = r => {
-    const plus = gained.get(r.c.name);
-    const detail = r.n ? plural(r.n, 'shot') : 'No shots';
-    const source = r.src === 'you typed' ? 'Saved' : r.src === 'typical' ? 'Sample' : r.src;
-    const value = v => v == null ? '—' : u(v) + ' ' + unit;
-    return '<button type="button" class="bg-row bg-measure" data-club="' + esc(r.c.id) + '">' +
-      '<span class="bg-name"><b>' + esc(longName(r.c)) + '</b><small>' + detail + '</small></span>' +
-      '<span class="bg-stat bg-finish"><b>' + value(r.total) + '</b><small>Total</small></span>' +
-      '<span class="bg-stat"><b>' + value(r.carry) + '</b><small>Carry</small></span>' +
-      '<span class="bg-bars" aria-hidden="true">' + (r.total != null ? '<i class="bg-total" style="width:' + pct(r.total) + '%"></i>' : '') + (r.carry != null ? '<i class="bg-carry" style="width:' + pct(r.carry) + '%"></i>' : '') +
-        (plus ? '<em class="bg-plus">+' + plural(plus, 'shot') + '</em>' : '') + '</span>' +
-      (source ? '<small class="bg-source">' + esc(source) + ' carry</small>' : '') + '</button>';
+    const plus = gained.get(r.c.name), value = r.use == null ? '—' : u(r.use) + ' ' + unit;
+    return '<button type="button" class="b58-row" data-club="' + esc(r.c.id) + '"><b>' + esc(longName(r.c)) + '</b>' +
+      '<span>' + (plus ? '<em class="bg-plus">+' + plural(plus, 'shot') + '</em>' : r.n ? plural(r.n, 'shot') : tracks ? 'No shots' : '') + '</span><strong>' + value + '</strong></button>';
   };
   const draft = ctx.pendingCarries;
-  const actions = '<div class="bg-tools"><button type="button" data-go="bag/edit">' + icon('edit') + (draft ? 'Review edits' : 'Edit carries') + '</button>' +
-    '<button type="button" data-go="bag/gapping">'+icon('stats')+'Gapping</button></div>';
   return (note ? clubsNoteHtml(note, ctx.entries, added) : clublessRow(ctx.entries)) +
     (draft ? '<p class="bg-foot" role="status">' + draft + (draft===1?' unsaved carry':' unsaved carries') + ' in this tab. The list shows saved values.</p>' : '') +
-    actions +
     (sample ? '<p class="bg-sample">These are sample carries. Add your own distances or track shots.</p>' : '') +
-    (gap && gap.step >= 1 ? '<div class="bg-gap"><span><b>Largest iron or hybrid carry gap</b><br>' + esc(longName(gap.from.c)) + ' to ' + esc(longName(gap.to.c).replace(/^./, ch => ch.toLowerCase())) + '</span><strong>' + gap.step + ' ' + unit + '</strong></div>' : '') +
-    (shown.length ? '<p class="bg-readout"><b>Total</b> includes roll and shows the median of at least 3 full shots. <b>Carry</b> is the distance to first landing.</p>' +
-      '<div class="bg-list">' + shown.map(row).join('') + '</div>' : '<div class="card empty"><b>Start with one carry</b><p class="muted">Choose a club and enter how far it flies before it bounces. You can also track shots during a round.</p></div>') +
+    (shown.length ? '<div class="b58-list">' + shown.map(row).join('') + '</div>' : '<div class="card empty"><b>Start with one carry</b><p class="muted">Choose a club and enter how far it flies before it bounces. You can also track shots during a round.</p></div>') +
     (empty.length || putters.length ? '<div class="bg-more">' + empty.map(r => '<button type="button" class="bg-more-row" data-edit="' + esc(r.c.id) + '"><b>' + esc(longName(r.c)) + '</b><span>Add a carry</span></button>').join('') +
       putters.map(c => '<button type="button" class="bg-more-row" data-go="bag/accuracy/' + esc(encodeURIComponent(c.name)) + '"><b>' + esc(longName(c)) + '</b><span>Putting</span></button>').join('') + '</div>' : '') +
-    '<p class="bg-foot">' + (shots ? 'From ' + plural(shots, 'tracked shot') + ' on the course, on this phone. ' : 'No tracked shots yet. ') + '</p>';
+    (shown.length > 1 ? '<button type="button" class="b58-row b58-gap" data-go="bag/gapping"><b>Gaps between clubs</b><span>' + (gap && gap.step >= 1 ? 'Largest ' + gap.step + ' ' + unit + ', ' + esc(longName(gap.from.c).replace(/^./, ch => ch.toLowerCase())) + ' to ' + esc(longName(gap.to.c).replace(/^./, ch => ch.toLowerCase())) : '') + '</span>' + icon('chevron') + '</button>' : '') +
+    (shown.length ? '<p class="bg-foot">' + (ctx.competitionLocked ? 'Your median total from 3 or more full shots, or your carry until then.' : 'The distance the Caddie plans with. Tap a club to see how it is worked out.') + '</p>' : '');
 }
 
 // One golfer, one tab. A saved change supersedes an older draft for that club.
@@ -292,7 +284,7 @@ export function renderBag(root, ctx) {
   const u = v => yardsIn(v, unit);
   const head = view === 'gapping'
     ? '<div class="sub-bar"><button type="button" class="back dark" data-go="bag" aria-label="Back to Your bag">' + icon('left') + 'Your bag</button><b>Gaps between clubs</b></div>'
-    : bagTabsHtml('distances');
+    : bagTabsHtml('distances', view === 'clubs' ? (draft.edits.size ? 'Review edits' : 'Edit') : '');
   let body;
   if (view === 'gapping') {
     const mode = ctx.gapMode === 'playing' ? 'playing' : 'carry';

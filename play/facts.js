@@ -1,11 +1,12 @@
 // What a round adds up to: totals, holes that need a look, fairways, greens and strokes gained.
 // Every screen that shows a round reads it from here, so the numbers agree everywhere.
-import {HOLES, distanceYards, lieAt, onGreen, yardsToGreenEdge} from './map.js?v=ux-r451246';
-import {isClubShotEligible, cleanFirstPuttFt, holeAudit, puttStartForDistance, shotFinish} from './round.js?v=ux-r451246';
-import {roundProgress, playOrder, holeDone, holeStatus} from './rounds-book.js?v=ux-r451246';
-import {HOLE_NUMBERS, ordinal, teeReference} from './course.js?v=ux-r451246';
+import {HOLES, distanceYards, inGorse, lieAt, onGreen, yardsToGreenEdge} from './map.js?v=ux-r451260r1';
+import {firstCanopyContact, beneathCrown} from './tree-clearance.js?v=ux-r451260r1';
+import {isClubShotEligible, cleanFirstPuttFt, holeAudit, puttStartForDistance, shotFinish} from './round.js?v=ux-r451260r1';
+import {roundProgress, playOrder, holeDone, holeStatus} from './rounds-book.js?v=ux-r451260r1';
+import {HOLE_NUMBERS, ordinal, teeReference} from './course.js?v=ux-r451260r1';
 
-import {canScoreCard, roundCardHole, validPlayingHandicap} from './round-card.js?v=ux-r451246';
+import {canScoreCard, roundCardHole, validPlayingHandicap} from './round-card.js?v=ux-r451260r1';
 
 // ---- Strokes gained yardsticks. Tour figures follow the published averages; the other two are modelled from them. ----
 const T = {
@@ -23,7 +24,10 @@ function look(table, v) {
   }
   return table.at(-1)[1];
 }
-export const YARDSTICKS = {tour: {name: 'Tour pro', short: 'a Tour pro', share: 0, modelled: false}, scratch: {name: 'Scratch', short: 'a scratch golfer', share: .15, modelled: true}, h18: {name: 'Handicap 18', short: 'an 18 handicap', share: 1, modelled: true}};
+export const YARDSTICKS = {tour: {name: 'Tour pro', short: 'a Tour pro', share: 0, modelled: false}, scratch: {name: 'Scratch', short: 'a scratch golfer', share: .15, modelled: true}, h18: {name: 'Handicap 18', short: 'an 18 handicap', share: 1.17, modelled: true}};
+// 45.12.55: the handicap yardsticks add up to the club's own ratings. At a share of 1 the 18 handicap went round the White tees
+// in 88.3; by the rating (71.4, slope 127) an 18 index plays to 91.6. At 1.17 all three men's tees agree within .3 of a shot at
+// 6, 12 and 18, and Scratch stays on the course rating.
 // The planning model is an interpolation, not a measured personal strokes-gained yardstick.
 export function planningBenchmark(hcp) {
   if (hcp == null || !Number.isFinite(hcp)) return 'h18';
@@ -34,7 +38,7 @@ const tableFor = lie => lie === 'tee' ? 'tee' : lie === 'sand' ? 'sand' : lie ==
 // Expected strokes to hole out. Off the green the distance is in yards; on it, in feet.
 export function expected(lie, distance, ref = 'h18') {
   const match = /^hcp-([1-9]|1[0-7])$/.exec(ref);
-  const share = match ? .15 + .85 * Number(match[1]) / 18 : (YARDSTICKS[ref] || YARDSTICKS.h18).share;
+  const share = match ? .15 + 1.02 * Number(match[1]) / 18 : (YARDSTICKS[ref] || YARDSTICKS.h18).share;
   if (lie === 'green') return look(T.green, Math.max(1, distance)) + share * Math.min(.45, .05 + .006 * distance);
   const key = tableFor(lie), extra = .3 + .0022 * distance + (key === 'rough' ? .05 : key === 'sand' ? .25 : key === 'recovery' ? .1 : 0);
   return look(T[key], Math.max(3, distance)) + share * extra;
@@ -57,10 +61,35 @@ export const PART_WORDS = {driving: 'Tee shots', approach: 'Approach shots', sho
 // penalty shot whose next shot has a recorded position and lie is not flagged: that is its relief spot.) out.firstPutt = {feet, source} (display only): the first putt this hole's putting value uses,
 // source 'measured' (holes[n].firstPuttFt) > 'pin' (putt start to a placed pin) > 'paces' > 'middle' (putt start to the
 // middle of the green); null when there is none.
+// 45.12.55: ONE verdict on where a ball finished. A ball on open ground with trees between it and the green, under a crown or in
+// gorse plays as a recovery, as the Caddie has always planned it. The shot that put it there now carries that cost, instead of the
+// approach that had to escape. Trees more than 150 yards ahead are flown on a later shot, so they do not count. Flat ground is
+// used on purpose: heights load later, and a saved round must read the same before and after.
+const flatHoles = new Map(), spotMemo = new Map();
+function flatHole(number) {
+  if (!flatHoles.has(number)) {
+    const h = HOLES[number], hole = {widthM: h.widthM, heightM: h.heightM};
+    flatHoles.set(number, {hole, crowns: (h.trees || []).filter(t => t.radiusAlong > 0 && t.radiusRight > 0)
+      .map(tree => ({tree, ground: 0, rx: tree.radiusRight / h.widthM, ry: tree.radiusAlong / h.heightM}))});
+  }
+  return flatHoles.get(number);
+}
+export function playingLie(number, p, lie) {
+  if (!p || !['rough', 'fairway'].includes(lie)) return lie;
+  const key = number + '|' + p.x + '|' + p.y;
+  let stuck = spotMemo.get(key);
+  if (stuck === undefined) {
+    const {hole, crowns} = flatHole(number), hit = firstCanopyContact(hole, crowns, p, HOLES[number].green, .20);
+    stuck = inGorse(number, p) || beneathCrown(crowns, p) || !!hit && distanceYards(number, p, hit.point) <= 150;
+    if (spotMemo.size > 4000) spotMemo.clear();
+    spotMemo.set(key, stuck);
+  }
+  return stuck ? 'recovery' : lie;
+}
 export function holeFacts(number, h, ref = 'h18', clubTotal = () => null, cardHole = null) {
   const hole = HOLES[number], par = cardHole ? cardHole.par : hole.par, audit = holeAudit(h);
   const shots = [], out = {number, par, gross: Number.isInteger(h?.gross) ? h.gross : null, putts: Number.isInteger(h?.putts) ? h.putts : null,
-    pickedUp: h?.pickedUp === true, done: holeDone(h), mismatch: audit.mismatch, tracked: audit.tracked, shots, parts: null, sg: null, stretch: null, fairway: null, green: null, firstPutt: null};
+    pickedUp: h?.pickedUp === true, done: holeDone(h), mismatch: audit.mismatch, tracked: audit.tracked, shots, parts: null, sg: null, stretch: null, fairway: null, green: null, firstPutt: null, puttsFt: null};
   const list = Array.isArray(h?.shots) ? h.shots : [];
   if (out.gross !== null) {
     const fromTee = cardHole && list[0]?.lie === 'tee' ? list[0].pos : null;
@@ -82,6 +111,8 @@ export function holeFacts(number, h, ref = 'h18', clubTotal = () => null, cardHo
     else if (puttStart) { firstFeet = Math.max(2, distanceYards(number, puttStart, hole.green) * 3); firstSource = 'middle'; }
   }
   if (firstFeet !== null) out.firstPutt = {feet: firstFeet, source: firstSource};
+  // 45.12.59: how long each putt was, where he said so. The first one is left out while it is only a guess to the middle of the green.
+  if (out.putts > 0) out.puttsFt = Array.from({length: Math.min(out.putts, 6)}, (_, i) => i ? h.puttDistancesFt?.[i] ?? null : firstSource === 'middle' ? null : firstFeet);
   let complete = list.length > 0 && out.putts !== null && !audit.mismatch && out.gross !== null;
   list.forEach((s, i) => {
     const next = list[i + 1], end = shotFinish(s, next, puttStart), last = !next;
@@ -89,10 +120,10 @@ export function holeFacts(number, h, ref = 'h18', clubTotal = () => null, cardHo
     const lie = i === 0 && s.lie === 'tee' ? 'tee' : (s.lie === 'tee' ? 'fairway' : s.lie);
     const cat = lie === 'tee' && par >= 4 ? 'driving' : (yardsToGreenEdge(number, s.pos) ?? from) <= AROUND_GREEN_YARDS ? 'short' : 'approach';
     let after = null, endLie = null;
-    if (next) { endLie = next.lie; after = endLie === 'green' ? expected('green', distanceYards(number, next.pos, hole.green) * 3, ref) : expected(next.lie === 'tee' ? 'fairway' : next.lie, distanceYards(number, next.pos, hole.green), ref); }
+    if (next) { endLie = next.lie; after = endLie === 'green' ? expected('green', distanceYards(number, next.pos, hole.green) * 3, ref) : expected(playingLie(number, next.pos, next.lie === 'tee' ? 'fairway' : next.lie), distanceYards(number, next.pos, hole.green), ref); }
     else if (out.putts === 0) { endLie = 'hole'; after = 0; }
     else if (firstFeet !== null) { endLie = 'green'; after = expected('green', firstFeet, ref); }
-    const sg = after === null ? null : expected(lie, lie === 'green' ? from * 3 : from, ref) - after - 1 - (Number(s.penalty) || 0);
+    const sg = after === null ? null : expected(i ? playingLie(number, s.pos, lie) : lie, lie === 'green' ? from * 3 : from, ref) - after - 1 - (Number(s.penalty) || 0);
     if (sg === null) complete = false;
     // A shot far longer than the club can go is probably a missed tap, not a great strike.
     const limit = clubTotal(s.club);
@@ -250,6 +281,15 @@ const scoreName = (gross, par) => ({'-3': 'Albatross', '-2': 'Eagle', '-1': 'Bir
 export function trustLabel(rounds) { return rounds <= 0 ? 'No rounds' : rounds === 1 ? 'One round' : rounds < 5 ? rounds + ' rounds' : rounds < 10 ? 'Early read' : rounds < 20 ? 'Solid' : 'Trend-ready'; }
 const mean = a => a.length ? a.reduce((t, v) => t + v, 0) / a.length : null;
 
+// 45.12.53: putting is only named as the part to work on when at least half the holes have a real first-putt length. Without
+// one, the length is a guess from the middle of the green, and approach and putting share the error.
+export function puttEvidence(rounds) {
+  const holes = rounds.flatMap(r => Object.values(r.holes).filter(h => h.parts));
+  const known = holes.filter(h => h.putts === 0 || (h.firstPutt && h.firstPutt.source !== 'middle')).length;
+  return {holes: holes.length, known, ranked: holes.length > 0 && known * 2 >= holes.length};
+}
+export const puttNote = e => e && e.holes && !e.ranked ? 'Putting isn’t ranked yet. ' + (e.known || 'None') + ' of ' + e.holes + ' holes ' + (e.known === 1 ? 'has' : 'have') + ' a first-putt length.' : '';
+
 // Everything the Stats pages show. Only finished rounds count; a round in play stays out.
 export function statsFor(entries, {range = '5', ref = 'h18', clubTotal = () => null, fullShot = () => true, handicap = handicapFor} = {}) {
   const finished = entries.filter(e => e.finishedAt).sort((a, b) => new Date(a.finishedAt) - new Date(b.finishedAt));
@@ -266,7 +306,8 @@ export function statsFor(entries, {range = '5', ref = 'h18', clubTotal = () => n
     sg.holes = sgContributors.reduce((t, r) => t + r.sg.holes, 0);
     sg.strokes = sgContributors.reduce((t, r) => t + r.sg.strokes, 0);
   }
-  const worstPart = sg ? PARTS.reduce((m, p) => sg[p] < sg[m] ? p : m) : null;
+  const puttFacts = puttEvidence(sgContributors);
+  const worstPart = sg ? (puttFacts.ranked ? PARTS : PARTS.filter(p => p !== 'putting')).reduce((m, p) => sg[p] < sg[m] ? p : m) : null;
   const approach = shown.flatMap(r => Object.values(r.holes).flatMap(f => f.shots.filter(s => s.cat === 'approach' && s.short !== null && s.endLie !== 'green' && s.endLie !== 'hole')));
   const shortShare = approach.length >= 6 ? approach.filter(s => s.short).length / approach.length : null;
   // Shots tracked on the course with each club: full swings only, no penalty, club confirmed.
@@ -286,7 +327,7 @@ export function statsFor(entries, {range = '5', ref = 'h18', clubTotal = () => n
   return {pool, shown, full, pickupRounds: pickupRounds.length, avgPoints, bestPoints, pointRoundCount: pointCards.length, beforeCount: fullBefore.length, usingPractice, rounds: shown.length, allRounds: pool.length, avgScore, avgBefore, betterBy: avgScore !== null && avgBefore !== null ? avgBefore - avgScore : null,
     best: full.length ? Math.min(...full.map(r => r.total)) : null,
     trend: full.map((r, i) => ({id: r.id, total: r.total, date: r.date, number: firstFullNumber + i})), latest: pool.at(-1) || null,
-    sg, sgRounds, sgContributors, sgCount: sgRounds.length, worstPart, shortShare,
+    sg, sgRounds, sgContributors, sgCount: sgRounds.length, worstPart, puttFacts, shortShare,
     fairways: mean(withTiles.filter(r => r.fairways.of >= 7).map(r => r.fairways.hit * 14 / r.fairways.of)), greens: mean(withTiles.filter(r => r.greens.of >= 9).map(r => r.greens.hit * 18 / r.greens.of)),
     putts: mean(withTiles.filter(r => r.puttHoles >= 15).map(r => r.putts * 18 / r.puttHoles)),
     recordedPutts: recordedPuttSummary.putts, recordedPuttHoles: recordedPuttSummary.puttHoles, tracked,

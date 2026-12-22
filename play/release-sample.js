@@ -1,11 +1,11 @@
 // Demo-only entry point. The normal scorebook, player store and bag own everything
 // after this first launch, including any edits and additional rounds.
-import {signInPlayer, updatePlayer, activePlayer, listSavedPlayers, playerStorage, PROFILE_KEY, BOOK_KEY, BAG_KEY, PREFS_KEY} from './player-store.js?v=ux-r451246';
-import {snapshotCard} from './round-card.js?v=ux-r451246';
-import {createBag, loadSeedFile} from './bag.js?v=ux-r451246';
-import {comfortPrefs} from './comfort.js?v=ux-r451246';
-import {jamieRounds} from './data/jamie-rounds.js?v=ux-r451246';
-import {memoryStorage} from './device-storage.js?v=ux-r451246';
+import {signInPlayer, updatePlayer, activePlayer, listSavedPlayers, playerStorage, PROFILE_KEY, BOOK_KEY, BAG_KEY, PREFS_KEY} from './player-store.js?v=ux-r451260r1';
+import {snapshotCard} from './round-card.js?v=ux-r451260r1';
+import {createBag, loadSeedFile} from './bag.js?v=ux-r451260r1';
+import {comfortPrefs} from './comfort.js?v=ux-r451260r1';
+import {jamieRounds} from './data/jamie-rounds.js?v=ux-r451260r1';
+import {memoryStorage} from './device-storage.js?v=ux-r451260r1';
 
 export function sampleBook() {
   const recent = [...jamieRounds].sort((a,b) => Date.parse(a.finishedAt)-Date.parse(b.finishedAt)).slice(-10);
@@ -48,9 +48,9 @@ export function installPlayer(raw, file) {
   }
   return true;
 }
-import {createRoundBook} from './rounds-book.js?v=ux-r451246';
-import {teeReference} from './course.js?v=ux-r451246';
-import {deviceStorage, testCase, clubhouseTrial, approachTrial, trialStart, trailTrial, routeTest} from './device-storage.js?v=ux-r451246';
+import {createRoundBook} from './rounds-book.js?v=ux-r451260r1';
+import {teeReference} from './course.js?v=ux-r451260r1';
+import {deviceStorage, testCase, clubhouseTrial, approachTrial, trialStart, trailTrial, routeTest} from './device-storage.js?v=ux-r451260r1';
 // The two shot-history examples use the ordinary shot and penalty records.
 // A replay has no known original landing. A marked drop starts a separate leg.
 function startTrail(book,store,kind) {
@@ -110,7 +110,7 @@ export async function beginTest() {
     history.replaceState(null,'','#play');
   }
   if (!activePlayer(raw).id) {
-    const file=await fetch('./data/bag-seed.json?v=ux-r451246').then(r=>r.json()).catch(()=>null);
+    const file=await fetch('./data/bag-seed.json?v=ux-r451260r1').then(r=>r.json()).catch(()=>null);
     installPlayer(raw,file);
   }
   const id=activePlayer(raw).id;

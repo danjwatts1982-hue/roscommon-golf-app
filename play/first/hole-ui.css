@@ -1,4 +1,4 @@
-/* Roscommon Hole UI · Unified Shadow DOM Stylesheet (Release 45.12.46) */
+/* Roscommon Hole UI · Unified Shadow DOM Stylesheet (Release 45.12.47) */
 :host{display:block;width:100%;height:100%;box-sizing:border-box;color-scheme:light}
 .hole-body{width:100%;height:100%;min-height:100%;box-sizing:border-box}
 /* === course.css === */
@@ -399,7 +399,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
  .comparing #close{display:flex!important}
 }
 @media(min-width:570px){
- .hole-body{background-color:#0a3027;background-image:url('contour.svg?v=ux-r451246'),radial-gradient(ellipse at 70% 8%,#22523e 0%,#0a3027 67%);background-size:cover;background-position:center}
+ .hole-body{background-color:#0a3027;background-image:url('contour.svg?v=ux-r451260r1'),radial-gradient(ellipse at 70% 8%,#22523e 0%,#0a3027 67%);background-size:cover;background-position:center}
  .shell{width:min(95vw,1180px);height:min(98dvh,996px);display:flex;flex-direction:column;align-items:center;justify-content:center}
  main#box{width:403px;flex:none;border-radius:23px;height:min(calc(100dvh - 26px),886px);box-shadow:0 2px 1px #0001,0 10px 55px #041e194f}
  #sheet.sheetMap{margin:auto;border-radius:21px}
@@ -1461,9 +1461,9 @@ footer .off44{opacity:.45;cursor:default}
 .qs-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,calc(6vw - 15px),8px)}
 @media(max-width:350px){.qs-tile:is(button) :is(small,span){font-size:13.5px}}
 .qs-tile{flex-direction:column;min-height:68px;border-radius:12px;background:var(--cream);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--grey);gap:0;padding:4px 2px}
-.qs-tile.is-net-par:not([aria-pressed=true]){background:#134c3a;color:#f5f2e8;box-shadow:inset 0 0 0 1.5px #e4c780}
+/* 45.12.50: net par is an underline, never a fill. Only the chosen score is filled. */
+.qs-tile.is-net-par:not([aria-pressed=true]) small{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .qs-tile.is-net-par:not([aria-pressed=true]) small{color:#e4c780}
-:host(:is([data-look="daylight"],[data-look="sun"])) .qs-tile.is-net-par:not([aria-pressed=true]){background:#e6f4ec;color:#0f2d23;box-shadow:inset 0 0 0 2px #134c3a}
 :host(:is([data-look="daylight"],[data-look="sun"])) .qs-tile.is-net-par:not([aria-pressed=true]) small{color:#0f5239}
 .qs-tile b{font-size:26px;line-height:1.05;font-weight:800}
 .qs-tile small,.qs-tile span{font-size:14px;font-weight:700;line-height:1.2}
@@ -2168,14 +2168,16 @@ footer .off44{opacity:.45;cursor:default}
 /* Views bottom sheet (mobile portrait) */
 #box:not(.desk) #stage.menuOpen #viewMenu {
   display:flex; flex-direction:column; inset:auto 0 0 0; width:100%; max-width:none;
-  max-height:calc(100% - 12px); overflow-y:auto; padding:14px 16px 18px; gap:0;
+  /* 45.12.50: stop below the floating distance bar, so the title and Done are always in reach. */
+  max-height:calc(100% - 86px - env(safe-area-inset-top,0px)); overflow-y:auto; overscroll-behavior:contain; padding:0 16px 18px; gap:0;
   background:var(--ground); color:var(--ink); border:0; border-top:1px solid var(--line);
   border-radius:24px 24px 0 0; box-shadow:0 -10px 36px #00000066; z-index:8;
 }
 :host(:is([data-look="daylight"],[data-look="sun"])) #box:not(.desk) #stage.menuOpen #viewMenu {
   box-shadow:0 -10px 32px #0f2d232c;
 }
-.vmHead45 { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 2px 10px; }
+#box:not(.desk) #stage.menuOpen #viewMenu > * { flex:none; }
+.vmHead45 { position:sticky; top:0; z-index:2; flex:none; background:var(--ground); padding-top:10px!important; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 2px 10px; }
 .vmHead45 b { font:600 22px/1.15 var(--font-ui); letter-spacing:-.02em; color:var(--ink); }
 #box #viewMenu .vmDone45 {
   flex:none; min-width:48px; height:48px; min-height:48px; padding:0 4px; border:0; border-radius:8px;
@@ -2904,7 +2906,7 @@ footer .off44{opacity:.45;cursor:default}
 #box:not(.desk) #roundTools:has(> .approaches) .edit43 svg {display:none}
 #box:not(.desk) #roundTools .approaches button {min-height:48px}
 
-/* === Release 45.12.46 — Green Studio Heritage Upgrade (Competition & Casual) === */
+/* === Release 45.12.47 — Green Studio Heritage Upgrade (Competition & Casual) === */
 #box.greenBook:is(.bkLive89,.bkDiscovery89) :is(#bookMap,#bookHead) .bkGroup button[aria-pressed=true] {
   background:var(--bk-active);
   color:var(--bk-active-ink);
@@ -2992,3 +2994,261 @@ footer .off44{opacity:.45;cursor:default}
  .hole-body #sheet #content .shot-actions button.stroke433 {gap:6px;padding-inline:6px}
  .hole-body #sheet #content .shot-actions .shot-fix {flex-basis:54px}
 }
+
+/* Score only: reserve exactly the same space for draft, saved and undo states. */
+.qs-panel .qs-head{align-items:center;min-height:44px;flex-wrap:nowrap;gap:4px}
+.qs-panel .qs-shots-meta{white-space:normal;text-align:right;line-height:1.15;max-width:49%}
+.qs-panel .qs-tile{position:relative}
+.qs-panel .qs-tile[aria-pressed=true]:not(.qs-other){background:#134c3a!important;color:#f7f9f7!important;box-shadow:inset 0 0 0 2px #e4c780!important}
+.qs-panel .qs-tile[aria-pressed=true]:not(.qs-other) small{color:#e4c780!important}
+.qs-panel .qs-tile[aria-pressed=true]:not(.qs-other)::after{content:'✓';position:absolute;top:3px;right:4px;font:900 12px/1 var(--font-ui);color:#e4c780}
+.qs-panel .qs-save{display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.15;gap:2px;height:58px;min-height:58px;padding:2px 6px}
+.qs-panel .qs-save small{font-size:14px;line-height:1.15;font-weight:650;color:inherit}
+.qs-panel .qs-save:disabled,#app #playPage .qs-panel .qs-save:disabled{background:var(--cream,transparent);color:var(--ink);box-shadow:none;border:1px solid var(--grey,#74867d);opacity:1;font-size:15px;font-weight:650}
+.qs-panel .qs-undo{display:flex;justify-content:center;align-items:center;font:700 14px/1.1 var(--font-ui);min-height:44px;border-radius:10px;padding:4px 8px;letter-spacing:-.25px;color:var(--ink);background:var(--cream,transparent);border:1px solid var(--grey,#74867d)}
+.qs-panel .qs-undo:focus-visible,.qs-panel .qs-save:focus-visible,.qs-panel .qs-tile:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+#box.await432 #roundTools .pending48{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:3px 8px}
+#box.await432 #roundTools .pending48 .tracked432{font-size:16px;justify-content:flex-start}
+#box.await432 #roundTools .pending48 button{min-height:44px;border-radius:10px;border:1px solid var(--grey);font-size:15px;justify-content:center;color:var(--ink);text-decoration:none}
+#box.await432 #roundTools .pending48 .back432{justify-self:end;padding-inline:18px}
+@media(min-width:420px){#box.await432 #roundTools .pending48{grid-template-columns:1fr auto auto auto;gap:5px}}
+@media(max-height:700px){#box.essentials44 .qs-panel{gap:4px}#box.essentials44 .qsPlace44{margin-top:5px}#box.essentials44 .qsPlace44 button{min-height:44px}}
+
+#box.await432 #roundTools .pending48 button.pick432{max-width:none;min-width:0}
+#box.putting48 :is(#landHint44,#roundTools,#mapChips,#expand,#green,#landing,#placeTee,#mode,#windCue,#track,#back,#tray,footer){visibility:hidden!important}
+#box.putting48 header .yds>*{visibility:hidden!important}
+#box.putting48 header .yds{position:relative}
+#box.putting48 header .yds:after{content:'On the green';position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);font:730 17px/1.2 var(--font-ui)}
+#box.putting48.flat48 header .yds:after{content:'On the green · Comp';font-size:clamp(14px,4vw,17px)}
+
+#box.essentials44 :is(#words44,#plan44){display:none!important}
+#box.essentials44 #roundTools .qsPlace44{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.2}
+#box.essentials44 #roundTools .qsPlace44 .line44{flex:0 0 auto;min-width:94px;min-height:48px}
+#box.essentials44 #roundTools .qsPlace44 .scoreAdvice48{display:flex;flex-direction:column;align-items:flex-start;text-align:left;justify-content:center;flex:1 1 0;padding:2px 0;gap:2px;max-width:none;min-height:48px;color:var(--ink);background:none;border:none;box-shadow:none;font:560 15px/1.16 var(--font-ui);text-decoration:none}
+#box.essentials44 #roundTools .qsPlace44 .scoreAdvice48 b{font-weight:770;color:var(--violet)}
+#box.essentials44 #roundTools .qsPlace44 .scoreAdvice48 small{color:var(--ink2);font:500 14px/1.16 var(--font-ui)}
+@media(max-height:700px){
+ #box.essentials44 #roundTools:not([hidden]){padding:4px 10px 6px}
+ #box.essentials44 #roundTools .qsPlace44 .scoreAdvice48{font-size:14px}
+ #box.essentials44 #roundTools .qsPlace44 .line44{font-size:15px;min-width:88px;min-height:48px}
+ #box.essentials44 #rail{gap:4px}
+ #box.essentials44 #rail button{min-height:48px;height:48px;width:62px;gap:1px}
+ #box.essentials44 #stage.lowRail44 #rail{flex-direction:column;width:62px;gap:4px}
+ #box.essentials44 #stage.lowRail44 #rail button{height:46px;min-height:46px;width:62px;gap:1px}
+ #box.essentials44 #stage.lowRail44 #rail button svg{height:17px}
+}
+@media(max-height:610px){
+ #box.essentials44 #stage.lowRail44 #rail{flex-direction:row;width:auto}
+ #box.essentials44 #stage.lowRail44 #rail button{width:56px}
+ #box.essentials44 #stage.lowRail44 #credits{bottom:59px}
+}
+#box.essentials44 #roundTools .qs-panel .qs-save{height:58px;min-height:58px;max-height:58px}
+@media(max-width:350px){#box.essentials44 .qsPlace44{font-size:14px}#box.essentials44 .qsPlace44 button{font-size:15px;min-height:44px}}
+
+/* Score-only already reserves a row for its receipt, including after reload. */
+#box.essentials44 #placeTee{bottom:8px;transition:none}
+@media(max-height:610px){
+ #box.essentials44 #stage.lowRail44 #rail{width:60px;flex-direction:column;gap:2px;bottom:5px}
+ #box.essentials44 #stage.lowRail44 #rail button{min-height:44px;height:44px;width:60px;font-size:13px;border-left:none}
+ #box.essentials44 #stage.lowRail44 #credits{bottom:6px}
+ #box.essentials44 #roundTools .qsPlace44 .scoreAdvice48{font-size:14px;gap:1px}
+ #box.essentials44 #roundTools .qs-undo{height:44px;min-height:44px}
+}
+#box.essentials44 #stage.tinyStage48 #rail{flex-direction:row;width:auto;gap:4px;bottom:5px}
+#box.essentials44 #stage.tinyStage48 #rail button{width:56px;min-height:44px;height:44px}
+#box.essentials44 #stage.tinyStage48 #credits{bottom:54px;left:8px;transform:none;right:auto}
+
+/* ---------------------------------------------------------------------------------------------------------------
+   45.12.51: one look for the chosen option, everywhere a golfer picks one of several.
+   Night: green fill, gold edge. Day and Sun: solid dark fill, for reading outdoors.
+   Solid gold is the main action and violet is the Caddie; neither ever means "chosen". Add new pickers to this list.
+   --------------------------------------------------------------------------------------------------------------- */
+:host(:not([data-look="daylight"]):not([data-look="sun"])) :is(#tabs button[aria-pressed="true"],.choiceRow button[aria-pressed="true"],.pickers button[aria-pressed="true"],.bag432 button[aria-pressed="true"],.missTabs button[aria-pressed="true"],.bkGroup button[aria-pressed="true"],.bkCards button[aria-pressed="true"],.approaches button[aria-pressed="true"],.reviewTabs [aria-pressed="true"],#viewMenu>button[aria-pressed="true"]) { background:#134c3a!important; color:#f8f5e8!important; border-color:transparent!important; box-shadow:inset 0 0 0 1.5px #e4c780!important; }
+:host(:is([data-look="daylight"],[data-look="sun"])) :is(#tabs button[aria-pressed="true"],.choiceRow button[aria-pressed="true"],.pickers button[aria-pressed="true"],.bag432 button[aria-pressed="true"],.missTabs button[aria-pressed="true"],.bkGroup button[aria-pressed="true"],.bkCards button[aria-pressed="true"],.approaches button[aria-pressed="true"],.reviewTabs [aria-pressed="true"],#viewMenu>button[aria-pressed="true"]) { background:var(--ink)!important; color:var(--surface)!important; border-color:var(--ink)!important; box-shadow:none!important; }
+:host :is(#tabs button[aria-pressed="true"],.choiceRow button[aria-pressed="true"],.pickers button[aria-pressed="true"],.bag432 button[aria-pressed="true"],.missTabs button[aria-pressed="true"],.bkGroup button[aria-pressed="true"],.bkCards button[aria-pressed="true"],.approaches button[aria-pressed="true"],.reviewTabs [aria-pressed="true"],#viewMenu>button[aria-pressed="true"]) :is(b,small,strong,em) { color:inherit!important; }
+:host :is(#tabs button[aria-pressed="true"],.choiceRow button[aria-pressed="true"],.pickers button[aria-pressed="true"],.bag432 button[aria-pressed="true"],.missTabs button[aria-pressed="true"],.bkGroup button[aria-pressed="true"],.bkCards button[aria-pressed="true"],.approaches button[aria-pressed="true"],.reviewTabs [aria-pressed="true"],#viewMenu>button[aria-pressed="true"]) svg { color:inherit!important; --icon-accent:currentColor!important; }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   45.12.52: the Caddie as one panel. Strip on the tee, plan over the map, every club on a sheet.
+   Green, amber and red say how the shot fits; violet is the Caddie; gold edge on green is the chosen club.
+   --------------------------------------------------------------------------------------------------------------- */
+:host { --fit52:#6fbf8b; --tight52:#f0953a; --wide52:#ee6f59; --tile52:#0b1411; --t52:1; }
+:host(:is([data-look="daylight"],[data-look="sun"])) { --fit52:#1e7046; --tight52:#9a4f00; --wide52:#a8231b; --tile52:#fbf9f1; }
+:host([data-text="large"]) { --t52:1.08; }
+:host([data-text="largest"]) { --t52:1.16; }
+.fit52 { width:56px; height:24px; flex:none; display:block; }
+.star52 { color:var(--violet); font-size:1.05em; line-height:1; }
+.c52 { font-style:normal; } .c52.fit { color:var(--fit52); } .c52.tight { color:var(--tight52); } .c52.wide { color:var(--wide52); }
+.glide52 { position:absolute; inset:0 auto auto 0; transform-origin:0 0; pointer-events:none; }
+#stage:has(.glide52) { overflow:hidden; }
+#stage:has(.glide52) :is(#terrain,#over) { transform-origin:0 0; }
+
+/* the strip */
+#box.quickTee88 #quickCaddie88 { padding:0; border-top:1.5px solid var(--violet); background:var(--ground); }
+:is(#quickCaddie88,.near54) .strip52 { width:100%; min-height:74px; padding:9px 12px 9px 16px; border-radius:0; display:grid; grid-template-columns:minmax(0,1fr) auto 22px; grid-template-rows:auto auto; gap:3px 12px; align-items:center; justify-content:stretch; text-align:left; white-space:nowrap; color:var(--ink); }
+.strip52 .s52a { display:flex; align-items:baseline; gap:8px; font:600 calc(17px*var(--t52))/1.1 var(--font-ui); min-width:0; }
+.strip52 .s52a b { font-size:calc(25px*var(--t52)); font-weight:680; letter-spacing:-.03em; }
+.strip52 .s52a .star52 { align-self:center; }
+.strip52 .s52l { grid-area:2/1; font:480 calc(15px*var(--t52))/1.25 var(--font-ui); color:var(--ink2); overflow:hidden; text-overflow:ellipsis; }
+.strip52 .s52w { grid-area:1/2; justify-self:end; display:flex; align-items:center; gap:8px; font:680 calc(17px*var(--t52))/1.1 var(--font-ui); }
+.strip52 .s52n { grid-area:2/2; justify-self:end; font:500 calc(14px*var(--t52))/1.2 var(--font-ui); color:var(--ink2); }
+.strip52 > svg { grid-area:1/3/3/4; color:var(--ink2); }
+#quickCaddie88 .teeLinks88.off52 { padding:0 12px; justify-content:center; gap:24px; }
+.reliability { margin-right:6px; }
+
+/* the plan */
+#box.planOpen52 #tray { display:block; position:relative; z-index:3; flex:none; max-height:min(64dvh,460px); overflow:auto; overscroll-behavior:contain; padding:0; border:0; border-radius:22px 22px 0 0; margin-top:-22px; background:var(--ground)!important; box-shadow:0 -12px 40px #0006; }
+#box.planOpen52 #tray > :not(#plan52,#landHint44) { display:none!important; }
+#box.planOpen52 #stage :is(#mapChips,#rail,#expand,#mapinfo,#placeTee,#viewMenu,#height44,#windCue,#tryRuler) { display:none!important; }
+#box.planOpen52 #credits { bottom:26px; }
+#plan52 { position:relative; padding:14px 16px 10px; display:grid; gap:11px; color:var(--ink); font-size:calc(15px*var(--t52)); touch-action:pan-x; }
+#plan52::before { content:""; position:absolute; top:6px; left:50%; width:36px; height:4px; margin-left:-18px; border-radius:4px; background:var(--edge); }
+#plan52 button,:is(#quickCaddie88,.near54) .strip52 { touch-action:pan-x; }
+@media (max-height:640px) { #plan52,#plan52 button { touch-action:pan-y; } }
+#plan52 button { font:600 calc(15px*var(--t52))/1.15 var(--font-ui); color:var(--ink); }
+.h52 { display:flex; align-items:center; gap:12px; min-height:46px; }
+.h52 h2 { font:680 calc(28px*var(--t52))/1 var(--font-ui); letter-spacing:-.035em; white-space:nowrap; }
+.who52 { display:grid; gap:3px; font-size:calc(14px*var(--t52)); line-height:1.1; white-space:nowrap; color:var(--ink2); }
+.who52 b { color:var(--violet); font-weight:620; display:flex; align-items:center; gap:4px; }
+#plan52 .num52 { margin-left:auto; min-height:44px; padding:0 4px; text-decoration:underline; text-underline-offset:5px; text-decoration-color:var(--edge); }
+#plan52 .x52 { width:44px; min-height:44px; padding:0; margin-right:-8px; }
+.v52 { min-height:42px; }
+.v52 b { display:block; font:700 calc(20px*var(--t52))/1.2 var(--font-ui); letter-spacing:-.02em; }
+.v52 span { font-weight:480; color:var(--ink2); }
+.c52s { display:flex; gap:8px; }
+#plan52 .c52s button { flex:1 1 0; min-width:0; min-height:68px; padding:0; border-radius:14px; background:var(--surface); display:grid; justify-items:center; align-content:center; gap:7px; font:640 calc(16px*var(--t52))/1.1 var(--font-ui); letter-spacing:-.02em; position:relative; box-shadow:inset 0 0 0 1px var(--line); }
+#plan52 .c52s .fit52 { background:var(--tile52); border-radius:6px; max-width:calc(100% - 8px); height:auto; }
+#plan52 .c52s .star52 { position:absolute; top:-9px; left:50%; margin-left:-10px; width:20px; height:20px; border-radius:20px; background:var(--ground); display:grid; place-items:center; font-size:15px; }
+:host(:not([data-look="daylight"]):not([data-look="sun"])) #plan52 .c52s button[aria-pressed="true"] { background:#134c3a; color:#f8f5e8; box-shadow:inset 0 0 0 2px #e4c780; }
+:host(:is([data-look="daylight"],[data-look="sun"])) #plan52 .c52s button[aria-pressed="true"] { background:var(--ink); color:var(--surface); box-shadow:none; }
+.a52 { display:grid; grid-template-columns:78px minmax(0,1fr) 78px; gap:8px; align-items:center; }
+#plan52 .a52 > button { min-height:48px; padding:0; border-radius:14px; background:var(--surface); box-shadow:inset 0 0 0 1px var(--line); gap:3px; }
+.a52 > div { min-height:48px; display:grid; align-content:center; justify-items:center; text-align:center; line-height:1.25; }
+.a52 b { font-weight:640; } .a52 span { font-size:calc(14px*var(--t52)); color:var(--ink2); }
+#plan52 .a52 .link52 { min-height:24px; margin:-2px 0 -4px; padding:2px 8px; font-weight:500; font-size:calc(14px*var(--t52)); text-decoration:underline; text-underline-offset:3px; white-space:normal; }
+.w52 { display:flex; align-items:center; gap:12px; min-height:46px; line-height:1.32; }
+.w52 p { flex:1; text-wrap:pretty; }
+#plan52 .use52 { flex:none; min-height:44px; padding:0 14px; border-radius:14px; color:var(--violet); box-shadow:inset 0 0 0 1.5px var(--violet); }
+@media (max-width:374px) { #plan52 { padding-inline:12px; } .c52s { gap:6px; } #plan52 .c52s button { font-size:calc(15px*var(--t52)); } }
+@media (max-height:720px) { #plan52 { gap:7px; padding-bottom:8px; } #plan52 .c52s button { min-height:58px; gap:4px; } .v52 { min-height:38px; } #box.planOpen52 #tray { max-height:66dvh; } }
+@media (max-height:600px) { #plan52 { gap:5px; padding-top:11px; } .h52 { min-height:40px; } .h52 h2 { font-size:calc(25px*var(--t52)); } .v52 { min-height:0; } #plan52 .c52s button { min-height:54px; } #box.planOpen52 #tray { max-height:68dvh; } }
+#box.planOpen52:not(.desk) #stage { min-height:150px; }
+
+/* every club */
+.n52 { font-size:15px; }
+.cap52,.key52 { display:flex; font-size:14px; color:var(--ink2); }
+.cap52 { justify-content:space-between; padding:0 0 8px; }
+.hole-body #sheet #content .n52 .r52 { width:100%; background:none; border:0; box-shadow:none; min-height:84px; padding:10px 0; border-radius:0; border-top:1px solid var(--line); display:grid; grid-template-columns:56px minmax(0,1fr) auto; gap:14px; align-items:center; text-align:left; white-space:normal; color:var(--ink); }
+.hole-body #sheet #content .n52 .r52:hover { box-shadow:none; }
+.hole-body #sheet #content .n52 .r52[aria-pressed="true"] { background:var(--raised); box-shadow:-15px 0 0 var(--raised),15px 0 0 var(--raised); }
+.hole-body #sheet #content .n52 .r52 b { font:660 17px/1.2 var(--font-ui); display:flex; gap:6px; align-items:center; }
+.hole-body #sheet #content .n52 .r52 small { display:flex; flex-wrap:wrap; gap:0 12px; font:480 14px/1.35 var(--font-ui); color:var(--ink2); }
+.hole-body #sheet #content .n52 .r52 strong { font:560 25px/1 var(--font-ui); letter-spacing:-.02em; }
+.p52 { display:inline-flex; gap:4px; margin:6px 0 5px; } .p52 i { width:11px; height:11px; border-radius:9px; background:var(--ink); font-style:normal; }
+.p52 i.r { background:none; box-shadow:inset 0 0 0 1.8px var(--ink); } .p52 i.x { background:none; color:var(--tight52); font:800 19px/10px var(--font-ui); text-align:center; }
+.key52 { align-items:center; flex-wrap:wrap; gap:6px; padding:12px 0; border-top:1px solid var(--line); } .key52 .p52 { margin:0 0 0 8px; } .key52 .p52:first-child { margin-left:0; }
+.odds52 { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:16px; border-radius:18px; background:var(--raised); }
+.odds52 b { display:block; font:560 26px/1.1 var(--font-ui); } .odds52 span { font-size:14px; color:var(--ink2); }
+.more52 { display:grid; margin:14px 0 6px; }
+.hole-body #sheet #content .more52 button { background:none; border:0; justify-content:flex-start; padding:0; min-height:48px; border-radius:0; border-top:1px solid var(--line); font-weight:600; text-align:left; }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   45.12.53: the shot editor reads in every look, and the weather and GPS chips step aside for its hint.
+   --------------------------------------------------------------------------------------------------------------- */
+#editTop .cardEdit:not(.alert) { background:var(--raised); color:var(--ink); border:1px solid var(--edge); }
+#editTop .editRow :is(.stepText,#editLie), #changeFields .fields span { color:var(--ink2); }
+#editTop .editRow .stepText b { color:var(--ink); }
+#box.editing #mapChips { display:none!important; }
+/* One shape for a chosen button: a rounded tile inside its frame, as in the clubhouse. */
+#box #viewMenu .vmUnitSeg45 { border-radius:16px; padding:4px; gap:4px; }
+#box #viewMenu .vmUnitSeg45 button { border-radius:12px; }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   45.12.54: the same Caddie strip and panel for every shot after the tee.
+   --------------------------------------------------------------------------------------------------------------- */
+#tray:has(.near54) { padding:0; }
+#box #roundTools:has(.near54) { display:block; margin:0; padding:0; border:0; border-top:1.5px solid var(--violet); background:var(--ground); }
+.near54 { width:100%; }
+#plan52 .c52s button small { font:560 calc(14px*var(--t52))/1.1 var(--font-ui); letter-spacing:0; color:var(--ink2); }
+#plan52 .c52s button[aria-pressed="true"] small { color:inherit; }
+.a54 { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; }
+.a54 b { font-weight:640; }
+#plan52 .a54 .link52 { min-height:44px; padding:0 2px; font-weight:560; font-size:calc(15px*var(--t52)); text-decoration:underline; text-underline-offset:5px; text-decoration-color:var(--edge); }
+.fit54 { width:56px; font:640 14px/1.15 var(--font-ui); text-align:center; }
+.hole-body #sheet #content .n54 p { margin:14px 0 0; }
+.strip52 .s52l.wide54 { grid-column:1/3; }
+@media (max-width:350px) { :is(#quickCaddie88,.near54) .strip52 .fit52 { width:44px; } .strip52 .s52a { gap:6px; } .strip52 .s52w { gap:6px; } #plan52 .c52s button { font-size:calc(14px*var(--t52)); padding-inline:4px; } }
+#plan52 > * { min-width:0; max-width:100%; }
+#plan52:has([data-do="near54-numbers"]) .v52 span { white-space:normal; }
+/* At the ball with live GPS: the strip, then one row for the shot just hit. */
+#box.await432 #roundTools:has(.last54) { display:block; }
+#box.await432 #roundTools .pending48.last54 { display:flex; gap:8px; padding:8px 12px; border-top:1px solid var(--edge); }
+#box.await432 #roundTools .last54 .tracked432 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+#box.await432 #roundTools .last54 button { flex:1 1 0; width:auto; min-width:0; padding:0 8px; background:var(--surface); border-color:var(--edge); white-space:nowrap; font-weight:600; }
+#box.await432 #roundTools .last54 .back432 { order:3; flex:0 0 auto; padding-inline:16px; }
+.badge54 { width:22px; height:22px; margin-right:7px; border-radius:22px; display:inline-grid; place-items:center; background:#1563af; color:#fffef2; font:700 14px/1 var(--font-ui); }
+.hole-body #box.await432:not(.desk):has(.last54) #tray { padding:0; }
+.hole-body #box.await432 #roundTools:has(.last54) { margin:0; padding:0; border:0; background:var(--ground); }
+.hole-body #box.await432 #roundTools:has(.near54) { border-top:1.5px solid var(--violet); }
+.hole-body #box.await432 #roundTools .last54 button:is(.pick432,.fix43,.back432) { border:1px solid var(--edge); background:var(--surface); color:var(--ink); }
+
+/* 45.12.57. The score choice is a draft. Only the centre button commits it. */
+#box #scoreDock[hidden] {display:none!important}
+#box #scoreDock:not([hidden]) {flex:1 1 0; min-width:0;display:flex}
+#box.essentials44:has(#scoreDock:not([hidden])) #roundTools:not([hidden]){
+ display:block;padding:4px 10px 8px; border-top:1px solid var(--line); margin:0;
+}
+#box.essentials44 #roundTools .qs-panel{display:flex;flex-direction:column;gap:6px;min-width:0}
+#box.essentials44 #roundTools .qs-head{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+#box.essentials44 #roundTools .qs-heading{min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:1px 9px;flex:1 1 0;line-height:1.15}
+#box.essentials44 #roundTools .qs-heading .qs-title {font-size:16px;line-height:1.18}
+#box.essentials44 #roundTools .qs-shots-meta {text-align:left;max-width:none;line-height:1.15;font-size:14px}
+#box.essentials44 #roundTools .qs-head .line44{min-height:44px;flex:0 0 auto;min-width:85px;padding:0 11px;font-size:15px;line-height:1.12}
+#box.essentials44 #roundTools .qs-undo{font-size:14px;min-height:44px;padding:2px 6px}
+#box.essentials44 #roundTools .qs-tile{min-height:56px;gap:2px}
+#box.essentials44 #roundTools .qsPlace44{margin:5px 0 0;min-height:27px}
+#box.essentials44 #roundTools .qsPlace44 .scoreAdvice48{display:flex;align-items:baseline;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;column-gap:9px;row-gap:1px;line-height:1.17;min-height:46px}
+#box.essentials44 #roundTools .qsPlace44 .scoreAdvice48 small{font-size:13.5px}
+#box.essentials44 footer:has(#scoreDock:not([hidden])){
+ display:flex;height:auto;min-height:0;gap:5px;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));align-items:center
+}
+#box.essentials44 footer:has(#scoreDock:not([hidden])) :is(#home,#card) {
+ display:flex;flex:0 0 clamp(52px,15vw,70px);flex-direction:column;gap:4px;min-width:0;height:52px;min-height:48px;line-height:1.12;
+ border:none;margin:0;padding:0;font:570 14px/1.1 var(--font-ui);opacity:1
+}
+#box.essentials44 footer #scoreDock .qs-save{
+ width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;
+ min-width:0;margin:0;border:0;border-radius:14px;height:auto;min-height:54px;padding:4px 3px;text-align:center;
+ font:750 clamp(16px,4.4vw,18px)/1.14 var(--font-ui);background:var(--gold);color:var(--on-gold);opacity:1;
+ box-shadow:none;white-space:normal;
+}
+#box.essentials44 footer #scoreDock .qs-save small{color:inherit;font:600 14px/1.12 var(--font-ui)}
+#box.essentials44 footer #scoreDock .qs-save:disabled{
+ background:var(--surface);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--edge);
+ font-weight:650;font-size:15px;cursor:default
+}
+#box.essentials44 footer #scoreDock .qs-save:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+@media(min-height:750px) and (min-width:355px){
+ #box.essentials44 #roundTools .qs-tile{min-height:62px}
+ #box.essentials44 footer #scoreDock .qs-save{min-height:58px}
+ #box.essentials44 #roundTools .qs-panel{gap:8px}
+}
+/* A received shot must never cover the Front yardage. Size the column to both lines. */
+#box:not(.editing):not(.desk):not(.greenBook) > header .row:has(.has-shots) {
+  display:grid;grid-template-columns:max-content;grid-template-rows:46px;justify-content:start;
+}
+#box:not(.editing):not(.desk):not(.greenBook) > header .row:has(.has-shots) #hole,
+#box:not(.editing):not(.desk):not(.greenBook) > header .row .holeFacts.has-shots {grid-area:1/1}
+#box:not(.editing):not(.desk):not(.greenBook) > header .row .holeFacts.has-shots {position:relative;align-self:end;}
+#box:not(.editing):not(.desk):not(.greenBook) > header .row .holeFacts.has-shots .holeShots {padding:2px 3px;margin:0;}
+@media(max-width:370px) {
+ #box:not(.editing):not(.desk):not(.greenBook) > header .row .holeFacts.has-shots .strokeIndex:before {display:none}
+}
+
+/* 45.12.58. Between two shots: one row for the shot just hit. With live GPS the centre of the bar is a line of words, not a button. */
+.hole-body #box.await432.walk58 footer #track { background:none; border:0; box-shadow:none; }
+.hole-body #box.await432.walk58 footer #track strong { font-size:16px; color:var(--on-dock); }
+.hole-body #box.await432.walk58 footer #track small { color:var(--on-dock); opacity:.82; }
+#box.await432 #roundTools .last54 + .linked43 { padding:0 12px 8px; }
+.badge54 { flex:none; }

@@ -1,15 +1,15 @@
-import {mapCredits} from '../map-credits.js?v=ux-r451246';
-// Option B Clubhouse Home (Release 45.12.46): full-bleed Roscommon hero, 6-tile clubhouse grid,
+import {mapCredits} from '../map-credits.js?v=ux-r451260r1';
+// Option B Clubhouse Home (Release 45.12.49): full-bleed Roscommon hero, 6-tile clubhouse grid,
 // in-progress resume card, "Your game" strip for players with rounds, and single gold Start/Resume CTA.
-import {esc, icon, dayText, ordinal, toPar, plural} from './ui.js?v=ux-r451246';
-import {roundProgress} from './rounds-book.js?v=ux-r451246';
-import {HOLE_NUMBERS, hasPlayViews} from './course.js?v=ux-r451246';
-import {HOLES} from './map.js?v=ux-r451246';
-import {holeInfo, teeName} from './tee-cards.js?v=ux-r451246';
-import {homeAtmosphere} from './home-atmosphere.js?v=ux-r451246';
-import {weatherAppearance} from './weather-icons.js?v=ux-r451246';
+import {esc, icon, dayText, ordinal, toPar, plural} from './ui.js?v=ux-r451260r1';
+import {roundProgress} from './rounds-book.js?v=ux-r451260r1';
+import {HOLE_NUMBERS, hasPlayViews} from './course.js?v=ux-r451260r1';
+import {HOLES} from './map.js?v=ux-r451260r1';
+import {holeInfo, teeName} from './tee-cards.js?v=ux-r451260r1';
+import {homeAtmosphere} from './home-atmosphere.js?v=ux-r451260r1';
+import {weatherAppearance} from './weather-icons.js?v=ux-r451260r1';
 
-export const VERSION = 'Roscommon Golf Club · Release 45.12.46 · All 18 holes';
+export const VERSION = 'Roscommon Golf Club · Release 45.12.60 · All 18 holes';
 
 // A small drawing of the hole from its own outlines: fairway, green, sand and water, and the line from the tee.
 export function holeThumb(n) {
@@ -192,7 +192,7 @@ export function renderHome(root, ctx) {
   const activeHoleInfo = playing ? holeInfo(coverHole, tee, card) : null;
   const thruPar = playing && done > 0 && !progress.pickedUp && Number.isFinite(progress.toPar)
     ? ' · ' + (progress.toPar === 0 ? 'E' : (progress.toPar > 0 ? '+' + progress.toPar : progress.toPar)) + ' thru ' + done : '';
-  const styleLabel = setup.tracking === false ? 'Score only' : (!compSetup && ctx.caddieOn ? 'Caddie' : 'Track shots');
+  const styleLabel = setup.tracking === false ? (!compSetup && ctx.caddieOn ? 'Score only + Caddie' : 'Score only') : (!compSetup && ctx.caddieOn ? 'Caddie' : 'Track shots');
   const heroMiddle = playing
     ? '<div class="ch-hero-status-row">' +
         '<span class="ch-play-badge' + (compPlaying ? ' is-comp' : '') + '">' +
@@ -236,8 +236,8 @@ export function renderHome(root, ctx) {
         (playing
           ? (done === 18 && !ctx.clubhouseTrial
              ? '<button type="button" class="ch-cta" data-home="card">Review scorecard</button>'
-             : '<button type="button" class="ch-cta" data-home="resume">Resume round · Hole ' + coverHole + ' →</button>')
-          : '<button type="button" class="ch-cta" data-home="start">Start round · Hole ' + coverHole + '</button>') +
+             : '<button type="button" class="ch-cta" data-home="resume">Resume ' + (compPlaying ? 'Competition' : type === 'practice' ? 'practice' : 'Casual') + ' · Hole ' + coverHole + ' →</button>')
+          : '<button type="button" class="ch-cta" data-home="start">Start ' + (compSetup ? 'Competition' : 'Casual') + ' · Hole ' + coverHole + '</button>') +
       '</div>' +
       (playing ? activeQuickRow(coverHole, progress, ctx.savedAt, ctx.clubhouseTrial) : '') +
       (playing ? '' : yourGameStrip(ctx.stats)) +

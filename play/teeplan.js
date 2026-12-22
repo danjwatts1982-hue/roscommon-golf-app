@@ -1,12 +1,13 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451246';
+import {deviceStorage} from './device-storage.js?v=ux-r451260r1';
 // The tee plan: for each club, where 10 drives finish, what is left, and which aim scores best.
 // It uses the golfer's own spread from the bag and the mapped shapes of the hole. Casual rounds only.
-import {HOLES, distanceYards, lieAt, inGorse, onGreen} from './map.js?v=ux-r451246';
-import {playLine, metresFromLine} from './golf-location.js?v=ux-r451246';
-import {expected} from './facts.js?v=ux-r451246';
-import {groundState} from './wind.js?v=ux-r451246';
+import {HOLES, distanceYards, lieAt, inGorse, onGreen} from './map.js?v=ux-r451260r1';
+import {playLine, metresFromLine} from './golf-location.js?v=ux-r451260r1';
+import {expected} from './facts.js?v=ux-r451260r1';
+import {shotRoom} from './decade-tee.js?v=ux-r451260r1';
+import {groundState} from './wind.js?v=ux-r451260r1';
 
-import {reviewedCrowns, beneathCrown, flightRise, firstCanopyContact, approachBlocked} from './tree-clearance.js?v=ux-r451246';
+import {reviewedCrowns, beneathCrown, flightRise, firstCanopyContact, approachBlocked} from './tree-clearance.js?v=ux-r451260r1';
 
 const YD = .9144, Z80 = 1.2816;
 export const plannedTotalYd = c => Number.isFinite(c.playingTotalYd) && c.playingTotalYd > 0
@@ -214,7 +215,9 @@ function aimPoints(number, h, from, metres, radial = false) {
     const point = offset(h, from, bearing, r, across);
     return radial ? offset(h, from, bearingOf(h, from, point), r) : point;
   };
-  return {left: at(lo), middle: at(mid), right: at(hi), widthYd: (hi - lo) / YD};
+  // 45.12.52: the middle of each half as well as its outer edge, so a line can move a little way from trouble.
+  const quarter = (hi - lo) / 4;
+  return {left: at(lo), left2: at(mid - quarter), middle: at(mid), right2: at(mid + quarter), right: at(hi), widthYd: (hi - lo) / YD};
 }
 function tenths(shares) {
   const keys = Object.keys(shares), raw = keys.map(k => shares[k] * 10), base = raw.map(Math.floor);
@@ -263,13 +266,47 @@ export function courseChoice(tied, fallback) {
   const established = p => Number.isSafeInteger(p.club.courseShotCount) && p.club.courseShotCount >= COURSE_MIN;
   // Keep the original penalty protection. Never give a more frequently
   // used club an extra bonus once both clubs have enough course results.
-  const backed = tied.filter(p => established(p) && p.penalty <= fallback.penalty);
+  // 45.12.54: half a ball in 100 is sampling noise, not a penalty risk.
+  const level = .005, backed = tied.filter(p => established(p) && p.penalty <= fallback.penalty + level);
   if (!backed.length) return {pick:fallback, rival:null};
   const pick = backed.reduce((a,b) => b.score < a.score ? b : a);
   const rival = !established(fallback) ? fallback :
-    tied.filter(p => !established(p) && p.score < pick.score && p.penalty <= pick.penalty)
+    tied.filter(p => !established(p) && p.score < pick.score && p.penalty <= pick.penalty + level)
         .sort((a,b) => a.score - b.score)[0];
   return {pick, rival:rival || null};
+}
+
+// 45.12.52: course strategy off the tee of a par 4 or 5. The app's expected score, worked out on the golfer's own pattern,
+// says what each club costs. These rules choose between clubs that cost about the same, and follow the published
+// course-management advice (Scott Fawcett): be aggressive off the tee, start with Driver, and club down only for a good reason.
+//   1. Start with Driver (or the longest club he knows). It must score within STRATEGY_MARGIN of the best club: 0.1, the
+//      smallest difference the app shows. If not, start with the next longest that does.
+//   2. Room (green, or 65 yards or more between the trouble): hit it.
+//   3. Tight (amber): still hit it, unless a shorter club that fits scores as well or better.
+//   4. Too wide, or 2 in 10 wet or out of bounds (red): step down to the longest club that fits, if it scores as well
+//      (within TIE_MARGIN; within STRATEGY_MARGIN where the gap pinches to PINCH_YD or less). The distance he gives up is
+//      already in that score.
+//   5. Nothing fits: the best estimated score decides, as before.
+// A club on few confirmed shots is a guess, so it never takes the place of a club he knows here.
+export const STRATEGY_MARGIN = .1, PINCH_YD = 40;
+const isDriver = c => c?.id === 'driver' || /^(driver|1w)$/i.test(String(c?.name || '').trim());
+export function strategyChoice(rows) {
+  const known = rows.filter(r => !distanceBasis(r.club)?.few), bag = known.length ? known : rows;
+  const low = Math.min(...rows.map(r => r.score));
+  const order = bag.slice().sort((a, b) => isDriver(b.club) - isDriver(a.club) || b.plan - a.plan);
+  const first = order.find(r => r.score <= low + STRATEGY_MARGIN);
+  if (!first?.room) return null;
+  if (first.room.verdict === 'green' || first.room.open) return first;
+  const tight = first.room.verdict === 'amber', most = first.score + (tight ? 0 : first.room.corridorWidthM <= PINCH_YD * YD ? STRATEGY_MARGIN : TIE_MARGIN);
+  const step = order.slice(order.indexOf(first) + 1).find(r => r.room?.verdict === 'green' && r.score <= most && r.score <= low + STRATEGY_MARGIN);
+  return step || (tight ? first : null);
+}
+// Each club's own best line: the lowest estimated score, unless a line within TIE_MARGIN of it keeps the pattern out of trouble.
+export function bestLine(tries) {
+  const middle = tries.find(t => t.key === 'middle') || tries[0];
+  const low = tries.reduce((m, t) => t.score < m.score - .004 ? t : m, middle);
+  if (!low.room || low.room.verdict === 'green') return low;
+  return tries.filter(t => t.room?.verdict === 'green' && t.score <= low.score + TIE_MARGIN).sort((a, b) => a.score - b.score)[0] || low;
 }
 
 // The explanation travels with the actual comparison, including through
@@ -305,14 +342,20 @@ export function teePlan({hole: number, from, carries, club: wanted, aim: wantedA
   const rows = candidates(carries).map(c => {
     const plan = plannedTotalYd(c), radial = c.playingTotalYd > 0;
     const points = aimPoints(number, h, from, (radial ? plan : Math.min(plan, holeYards)) * YD, true);
-    const tries = Object.entries(points).filter(([k]) => AIMS[k]).map(([key, point]) => ({key, point, ...evaluate(number, h, from, c, point, lines, holeYards, null, ref)}));
-    const best = tries.reduce((m, t) => t.score < m.score - .004 ? t : m, tries.find(t => t.key === 'middle') || tries[0]);
-    return {club: c, plan, tries, best, score:best.score, penalty:best.shares.water + best.shares.out, fairwayYd: points.widthYd ?? null};
+    const all = Object.entries(points).filter(([k]) => AIMS[k.replace('2', '')]).map(([k, point]) => {
+      const t = evaluate(number, h, from, c, point, lines, holeYards, null, ref), penalty = t.shares.water + t.shares.out;
+      return {key: k.replace('2', ''), point, ...t, penalty, room: shotRoom(number, from, point, Math.max(10, t.sc * Z80 * 1.4), penalty, lines)};
+    });
+    // One line for each half of the fairway: the better of its two points.
+    const tries = Object.keys(AIMS).map(key => all.filter(t => t.key === key)).filter(l => l.length).map(bestLine);
+    const best = bestLine(tries);
+    return {club: c, plan, tries, best, room: best.room, score:best.score, penalty:best.penalty, fairwayYd: points.widthYd ?? null};
   });
   const top = rows.reduce((m, r) => r.best.score < m.best.score ? r : m);
   // Candidates are longest first. Keep that fallback for a new bag.
   const tied = rows.filter(r => r.score <= top.score + TIE_MARGIN);
-  const {pick:natural, rival} = courseChoice(tied, tied[0] || top);
+  const strategy = strategyChoice(rows);
+  const {pick:natural, rival} = strategy ? {pick: strategy, rival: null} : courseChoice(tied, tied[0] || top);
   const manual = rows.find(r => r.club.name === wanted);
   const pick = manual || natural;
   const chosen = pick.tries.find(t => t.key === wantedAim) || pick.best;
@@ -323,11 +366,12 @@ export function teePlan({hole: number, from, carries, club: wanted, aim: wantedA
     const part = leaves < (shortest.playingTotalYd ?? shortest.carryYd) - 12;
     return {name: row.club.name, label: nameOf(row.club), tag: tagOf(row.club), shots: row.club.shots || 0, source: row.club.source, basis: distanceBasis(row.club), plan: Math.round(row.plan), carry: Math.round(row.club.carryYd), soft: row.club.totalSoftYd, firm: row.club.totalFirmYd,
       aim: t.key, aimLabel: AIMS[t.key], centre: t.point, score: t.score, tenths: tenths({fairway: t.shares.fairway + t.shares.green, rough: t.shares.rough, trees: t.shares.trees, ...(t.shares.gorse ? {gorse:t.shares.gorse} : {}), sand: t.shares.sand, water: t.shares.water, wide: t.shares.wide + t.shares.out}),
-      outShare: t.shares.out, blockedApproach: t.blockedApproach, leaves: Math.round(leaves), front: Math.round(distanceYards(number, t.point, h.front)), back: Math.round(distanceYards(number, t.point, h.back)),
+      outShare: t.shares.out, penalty: t.penalty, blockedApproach: t.blockedApproach, leaves: Math.round(leaves), front: Math.round(distanceYards(number, t.point, h.front)), back: Math.round(distanceYards(number, t.point, h.back)),
       then: leaves < 25 ? 'a chip' : nameOf(part ? shortest : next) + (part ? ', part swing' : ''), alongM: t.sa * Z80 * 1.4, acrossM: t.sc * Z80 * 1.4};
   };
   const main = detail(pick, chosen);
-  if (oval && pick.club.name === 'Driver' && pick.club.source === 'trackman') { main.acrossM = oval.sideEachWayYd * YD; main.alongM = (oval.carryFromToYd[1] - oval.carryFromToYd[0]) / 2 * YD; }
+  // Only while the range session is all there is: once shots on the course shape his spread, draw the spread that is scored.
+  if (oval && pick.club.name === 'Driver' && pick.club.source === 'trackman' && !['course', 'blended'].includes(pick.club.spreadSource)) { main.acrossM = oval.sideEachWayYd * YD; main.alongM = (oval.carryFromToYd[1] - oval.carryFromToYd[0]) / 2 * YD; }
   const others = rows.map(r => ({...detail(r, r.best), chosen: r === pick}));
   // Explain a course preference against the displaced club. In all other
   // cases keep the nearest close call and the provisional-pick alternative.
@@ -336,7 +380,7 @@ export function teePlan({hole: number, from, carries, club: wanted, aim: wantedA
   const byCourse = !manual && chosen === pick.best && rival && within.find(o => o.name === rival.club.name);
   const callOf = (o, supported) => o ? {...o, gap: Math.abs(o.score - main.score), ahead: o.score < main.score,
     ...(o === byCourse ? {coursePick:courseReason(pick.club)} : {}),
-    kept: o.score < main.score ? (manual || chosen !== pick.best ? 'yours' : o === byCourse ? 'course' :
+    kept: o.score < main.score ? (manual || chosen !== pick.best ? 'yours' : strategy ? (isDriver(pick.club) ? 'driver' : 'fits') : o === byCourse ? 'course' :
       pick !== tied[0] ? 'penalty' : 'longer') : null, supported, margin: TIE_MARGIN} : null;
   const nearest = within.slice().sort((a, b) => Math.abs(a.score - main.score) - Math.abs(b.score - main.score))[0];
   const close = callOf(byCourse || nearest, false);

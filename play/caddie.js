@@ -3,16 +3,16 @@
 // The rules, in our words: know your pattern; aim the pattern, not the ball; the middle of the safe strip;
 // the centre or the fat side of a green, the pin only when the pattern round it is safe; full swing, safe target;
 // lay up when it scores better.
-import {HOLES, distanceYards, greenEdgesOnLine, lieAt, onGreen} from './map.js?v=ux-r451246';
-import {playLine} from './golf-location.js?v=ux-r451246';
-import {expected, holeFacts} from './facts.js?v=ux-r451246';
-import {createRound, holeAudit, scoreAfterPuttEdit} from './round.js?v=ux-r451246';
-import {playsLike, crosswind, groundState} from './wind.js?v=ux-r451246';
-import {boundaries, offset, bearingOf, YD, Z80, plannedTotalYd, hazardOnRoll, missSet, finishRule, PLAN_MODEL, distanceBasis, TIE_MARGIN, teeShotAt, tenths, classify, courseChoice, courseReason} from './teeplan.js?v=ux-r451246';
-import {decadeFromPlan} from './decade-tee.js?v=ux-r451246';
+import {HOLES, distanceYards, greenEdgesOnLine, lieAt, onGreen} from './map.js?v=ux-r451260r1';
+import {playLine} from './golf-location.js?v=ux-r451260r1';
+import {expected, holeFacts} from './facts.js?v=ux-r451260r1';
+import {createRound, holeAudit, scoreAfterPuttEdit} from './round.js?v=ux-r451260r1';
+import {playsLike, crosswind, groundState} from './wind.js?v=ux-r451260r1';
+import {boundaries, offset, bearingOf, YD, Z80, plannedTotalYd, hazardOnRoll, missSet, finishRule, PLAN_MODEL, distanceBasis, TIE_MARGIN, STRATEGY_MARGIN, teeShotAt, tenths, classify, courseChoice, courseReason} from './teeplan.js?v=ux-r451260r1';
+import {decadeFromPlan} from './decade-tee.js?v=ux-r451260r1';
 
-import {reviewedCrowns, flightRise, firstCanopyContact, approachBlocked} from './tree-clearance.js?v=ux-r451246';
-import {clubWords, crosswindText, closeCallText, distanceBasisText} from './caddie-card.js?v=ux-r451246';
+import {reviewedCrowns, flightRise, firstCanopyContact, approachBlocked} from './tree-clearance.js?v=ux-r451260r1';
+import {clubWords, crosswindText, closeCallText, distanceBasisText} from './caddie-card.js?v=ux-r451260r1';
 
 const R80 = 1.794, TIE = TIE_MARGIN;
 // 42.0.7 (item 10): a shot is "between clubs" when it plays more than this many yards from the stock distance of both
@@ -185,6 +185,12 @@ function plans(ctx, clubs, k, wanted) {
     if (onGreen(number, target)) lines.push(target);
   }
   if (!lines.length) lines.push(goal);
+  // 45.12.52: a target sits at least 5% of the shot in from the side of the green (8 yards at 160): the published rule for
+  // picking a target. The pin itself is the target when it has that much room. Where the green is too narrow for that on both
+  // sides, its middle is. selectPlan keeps to these targets unless one of the others is worth more than STRATEGY_MARGIN.
+  const edge = goalM * .05, room = t => [-edge, edge].every(a => onGreen(number, offset(h, from, bearingOf(h, from, t), metres(h, from, t), a)));
+  const safe = new Set(lines.filter(room));
+  if (!safe.size) safe.add(lines[(lines.length - 1) >> 1]);
   for (const target of lines) {
     const bearing = bearingOf(h, from, target);
     const edges = greenEdgesOnLine(h.rings.green, from, target);
@@ -192,7 +198,7 @@ function plans(ctx, clubs, k, wanted) {
       const centreM = reach(c) * YD, centre = offset(h, from, bearing, centreM);
       const short = edges && centreM < metres(h, from, edges.front);
       const long = edges && centreM > metres(h, from, edges.back);
-      out.push({club:c, mode:'green', bearing, centreM, centre, short, long, ...simulate(ctx, c, bearing, centreM, carryM(c))});
+      out.push({club:c, mode:'green', safe:safe.has(target), bearing, centreM, centre, short, long, ...simulate(ctx, c, bearing, centreM, carryM(c))});
     }
   }
   // Short of the green: a lay-up, or the longest club when nothing gets there.
@@ -209,8 +215,10 @@ function plans(ctx, clubs, k, wanted) {
 // In a scoring tie, minimise penalties first, then use course evidence.
 // prefer {club, centre}: the answer already shown for this shot. While it is still within the tie it stays,
 // so the same ball never flips between two equal answers (Hole 12 first).
-function selectPlan(list, prefer = null, apartM = null) {
-  const low = Math.min(...list.map(p => p.score));
+function selectPlan(options, prefer = null, apartM = null) {
+  const lowest = l => Math.min(...l.map(p => p.score)), away = options.filter(p => p.safe !== false);
+  const list = away.length && lowest(away) <= lowest(options) + STRATEGY_MARGIN ? away : options;
+  const low = lowest(list);
   const tied = list.filter(p => p.score <= low + TIE);
   if (prefer?.club && prefer.centre && apartM) {
     // The pattern is sampled, so two near-equal aims trade places with a centimetre of GPS drift. The shown
@@ -218,7 +226,9 @@ function selectPlan(list, prefer = null, apartM = null) {
     const same = list.filter(p => p.score <= low + 3 * TIE && p.club?.name === prefer.club && p.centre && apartM(p.centre, prefer.centre) <= 6);
     if (same.length) return {pick:same.sort((a, b) => apartM(a.centre, prefer.centre) - apartM(b.centre, prefer.centre))[0], rival:null};
   }
-  tied.sort((a, b) => a.penalty - b.penalty || a.score - b.score);
+  // Penalties are compared to the nearest 1 in 100: one sampled ball in 240 in the water is not a reason to change club.
+  const wet = p => Math.round(p.penalty * 100);
+  tied.sort((a, b) => wet(a) - wet(b) || a.score - b.score);
   return courseChoice(tied, tied[0]);
 }
 const choose = list => selectPlan(list).pick;
@@ -424,7 +434,7 @@ export function caddie({hole: number, from, lie = 'fairway', carries = [], pin =
   return {kind:finish.kind, club:{name:best.club.name, label:nameOf(best.club), basis:provisional ? {...pickBasis, provisional: true} : pickBasis, ...(provisional ? {provisional: true} : {})},
     close, supportedClose, ...(offGreen ? {offGreen} : {}), aim:best.centre, centre:best.centre, aimText:finish.long,
     stopsYd:shown(realYd), realYd:Math.round(realYd), leaves, onGreen:best.mode === 'green' ? Math.round(best.shares.green * 10) : null,
-    greenPct, waterPct, sandPct, hazardPct, shortOfGreen:!!best.short || best.mode === 'strip',
+    greenPct, waterPct, sandPct, hazardPct, shares:{...best.shares}, shortOfGreen:!!best.short || best.mode === 'strip',
     penalty: best.penalty, score: best.score, k, leaveSd: best.sa / YD,
     alongM: best.sa * R80, acrossM: best.sc * R80, from, plays: brass, reasons: reasons.slice(0, 3), others, crosswind: cw, ...basis, ...(between ? {between} : {}),
     // 44.1 (item 1): every club's own best plan from here (the answer's first), as scored above: the new hole screen's tiles.
@@ -532,6 +542,59 @@ export function scoreAt({hole: number, from, lie = 'fairway', carries = [], pin 
   const ctx = {number, h, from, goal, ref, pinSet: !!pin, lines: boundaries(number), fromLie: lie === 'tee' ? 'tee' : 'fairway', toGreenYd: distanceYards(number, from, h.green)};
   return simulate(ctx, c, bearingOf(h, from, point), metres(h, from, point), c.carryYd * YD / (1 + k)).score;
 }
+// ---- 45.12.54: the shot after the tee, when trees stand between the ball and the green ----
+// Where the direct line first meets a tree, or null when it is clear.
+export function treeOnLine({hole: number, from, to, club = null}) {
+  const h = HOLES[number];
+  return h && from && to ? firstCanopyContact(h, reviewedCrowns(h), from, to, flightRise(club || {}))?.point || null : null;
+}
+// The way out: a low running shot to open ground, any direction, scored with the same finish rule and the same set of misses as
+// every other shot here. It is a first estimate: nobody has measured how a golfer chips out, so the spread is a fixed, cautious one.
+const LOW_RISE = .08, CHIP_STEPS = [14, 18, 23, 28, 34, 40, 47, 55, 64, 74];
+export function chipOut({hole: number, from, pin = null, ref = PLAN_MODEL}) {
+  const h = HOLES[number];
+  if (!h || !from) return null;
+  const goal = pin || h.green, crowns = reviewedCrowns(h), b0 = bearingOf(h, from, goal), misses = missSet(number), all = misses.length / 2;
+  const rule = finishRule(number, {goal, fromLie: 'recovery', fromYards: distanceYards(number, from, goal), crowns, ref});
+  const low = to => firstCanopyContact(h, crowns, from, to, LOW_RISE);
+  const run = (bearing, m, step) => {
+    const sa = Math.max(4, m * .16), sc = Math.max(3, m * .11);
+    let total = 0, good = 0, n = 0;
+    for (let i = 0; i < all; i += step, n++) {
+      const stop = offset(h, from, bearing, Math.max(2, m + misses[2 * i] * sa), misses[2 * i + 1] * sc);
+      const hit = low(stop) || hazardOnRoll(number, offset(h, from, bearing, m * .35, 0), stop), f = rule(stop, hit);
+      total += f.strokes;
+      if (!f.recovery && ['fairway', 'rough', 'green'].includes(f.kind)) good++;
+    }
+    return {score: 1 + total / n, safe: good / n};
+  };
+  const tries = [];
+  for (let turn = -150; turn <= 150; turn += 10) for (const m of CHIP_STEPS) {
+    const bearing = b0 + turn * Math.PI / 180, point = offset(h, from, bearing, m, 0), lie = lieAt(number, point);
+    if (!['fairway', 'rough'].includes(lie) || low(point) || approachBlocked(h, crowns, point, goal, lie)) continue;
+    tries.push({turn, m, bearing, point, lie, ...run(bearing, m, 10)});
+  }
+  if (!tries.length) return null;
+  // Fairway first: open rough is the answer only when it is worth more than the strategy margin.
+  tries.sort((a, b) => a.score + (a.lie === 'fairway' ? 0 : STRATEGY_MARGIN) - b.score - (b.lie === 'fairway' ? 0 : STRATEGY_MARGIN));
+  const best = tries.slice(0, 5).map(t => ({...t, ...run(t.bearing, t.m, 2)}))
+    .sort((a, b) => a.score + (a.lie === 'fairway' ? 0 : STRATEGY_MARGIN) - b.score - (b.lie === 'fairway' ? 0 : STRATEGY_MARGIN))[0];
+  return {point: best.point, metres: best.m, yards: best.m / YD, leaves: distanceYards(number, best.point, goal), lie: best.lie, score: best.score, safe: best.safe, turn: best.turn};
+}
+// How often this golfer is likely to hit the green, from the distance he has really played from. The pattern alone counts only
+// clean, full shots, so it promises too much. His own record from the same distance band counts, with an 18 handicap's rate
+// worth eight shots until he has more. Trees on the line come off it, and it never beats what his pattern allows.
+// The 18 handicap's rate is a smooth curve through published averages: about half the greens from 99 yards (Arccos: 92 yards
+// for a 20 index, 110 for a 15) and about 17% from 150 (Shot Scope and Golf.com: 20 to 22% for a 15 handicap).
+export function typicalGreens(yards, lie = 'fairway') {
+  return (lie === 'rough' ? .8 : lie === 'sand' ? .6 : 1) / (1 + Math.exp((yards - 99) * .031));
+}
+export function greenChance({yards, lie = 'fairway', shares = null, record = null}) {
+  const n = record?.shots || 0, typical = typicalGreens(yards, lie);
+  const own = ((record?.greens || 0) + 8 * typical) / (n + 8);
+  if (!shares) return own;
+  return Math.max(0, Math.min(shares.green, own * (1 - (shares.trees || 0) - (shares.out || 0))));
+}
 // Safe and avoid near the green, for a shot meant to reach it: aims across the green, 3 yards apart, with this club.
 export function greenZones({hole: number, from, carries = [], pin = null, wind = null, plays = false, club, ref = PLAN_MODEL}) {
   const h = HOLES[number], c = carries.find(x => x.name === club);
@@ -591,7 +654,7 @@ export function firstScreenEngine(ctx) {
     centre: r.centre, aimLabel: extra.aimLabel || r.aimLabel || r.aimText || 'Green', score: r.score, tenths: r.tenths || tenthsOf(sim.shares),
     plan: Number.isFinite(r.plan) ? r.plan : yardsTo(from, r.centre), leaves: Number.isFinite(r.leaves) ? r.leaves : yardsTo(r.centre, h.green),
     front: Number.isFinite(r.front) ? r.front : yardsTo(r.centre, h.front), back: Number.isFinite(r.back) ? r.back : yardsTo(r.centre, h.back),
-    then: r.then || (yardsTo(r.centre, goal) < 12 ? 'Putt' : 'Chip'), alongM: r.alongM, acrossM: r.acrossM, stops: sim.stops,
+    penalty: r.penalty ?? (sim.shares.water || 0) + (sim.shares.out || 0), then: r.then || (yardsTo(r.centre, goal) < 12 ? 'Putt' : 'Chip'), alongM: r.alongM, acrossM: r.acrossM, stops: sim.stops,
     ...clubFacts(club), ...crossOf(from, r.centre), ...extra});
   const roomOf = (from, plan, rows, name) => {
     const pickRows = rows.slice(0, 3);
