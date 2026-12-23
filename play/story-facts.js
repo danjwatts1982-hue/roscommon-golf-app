@@ -4,12 +4,12 @@
 // Truth (plan rule 1.4): the phone only knows the rounds kept on it. Every record names that scope: the qualifier
 // ("Of the 21 rounds on this phone") goes under any headline that claims one, and the short line for the Rounds
 // list carries "on this phone" itself. "This year" is the calendar year of the round, among rounds on this phone.
-import {story, pointsStory, roundFacts, holeFacts} from './facts.js?v=ux-r451268r1';
-import {recordRounds, firstsIn, roundFactsOf} from './honours.js?v=ux-r451268r1';
-import {HOLES} from './map.js?v=ux-r451268r1';
-import {puttStartForDistance, shotFinish, firstPuttMetres, roundCardHole} from './round.js?v=ux-r451268r1';
-import {ordinal, holeWord} from './course.js?v=ux-r451268r1';
-import {clubText} from './fix-sheet.js?v=ux-r451268r1';
+import {story, pointsStory, roundFacts, holeFacts} from './facts.js?v=ux-r451281r1';
+import {recordRounds, firstsIn, roundFactsOf} from './honours.js?v=ux-r451281r1';
+import {HOLES} from './map.js?v=ux-r451281r1';
+import {puttStartForDistance, shotFinish, firstPuttMetres, roundCardHole} from './round.js?v=ux-r451281r1';
+import {ordinal, holeWord} from './course.js?v=ux-r451281r1';
+import {clubText} from './fix-sheet.js?v=ux-r451281r1';
 
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const word = n => WORDS[n] ?? String(n);
@@ -21,15 +21,15 @@ export const scoreWord = (gross, par) => gross === 1 ? 'Hole in one' : NAMES[gro
 // 42.0.7 (item 15): the ONE list of round checks. Round complete, the Rounds list, the card, the saved hole's review sheet
 // and the End-round sheet read it (roundviews.js re-exports it), and the app opens a hole's review only for a hole on it, so
 // every warning has a Fix that opens the right control. A round in play: exactly roundFacts().need (nothing changes while
-// playing). A finished round adds a hole with tracked shots and a saved score but no putt count (Round complete named it
+// playing). Finishing and saved rounds add a hole with tracked shots and a saved score but no putt count (Round complete named it
 // since 42.0.0; the editor did not know it, so its Fix led back to the summary). Clubs left blank are not a check: they
 // wait on "Add your clubs". control: what Fix opens first ('putts', 'score' or 'shots'). facts: roundFacts(entry, 'h18',
 // clubTotal) when the caller has it. It lives here because the guide's worker already caches this module.
-export function roundChecks(entry, {clubTotal = () => null, facts = null} = {}) {
+export function roundChecks(entry, {clubTotal = () => null, facts = null, finishing = false} = {}) {
   if (!entry?.state?.holes) return [];
   const f = facts || roundFacts(entry, 'h18', clubTotal), order = f.order?.length ? f.order : Array.from({length: 18}, (_, i) => i + 1);
   const list = (f.need || []).map(c => ({...c, control: c.kind === 'noscore' ? 'score' : c.kind === 'stretch' ? 'shots' : 'putts'}));
-  if (entry.finishedAt && entry.state.tracking !== false) {
+  if ((finishing || entry.finishedAt) && entry.state.tracking !== false) {
     for (const n of order) {
       const h = entry.state.holes[n];
       if (!h || h.pickedUp === true || !Number.isInteger(h.gross) || Number.isInteger(h.putts) || !Array.isArray(h.shots) || !h.shots.length || list.some(c => c.hole === n)) continue;

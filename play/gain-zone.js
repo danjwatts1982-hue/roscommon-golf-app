@@ -2,16 +2,17 @@
 // overlaid with the golfer's own last 20 tracked tee shots.
 // 42.0.9: the area is called "Where shots gain strokes" on every screen (item 3), and its grid is valued by the tee planner's
 // own finish rule (item 2). Always hidden in Competition mode.
-import {esc, icon, one, ordinal, plural, yardsIn} from './ui.js?v=ux-r451268r1';
-import {HOLES, distanceYards, fairwayLine, lieAt, onGreen} from './map.js?v=ux-r451268r1';
-import {expected, holeFacts, roundFacts, handicapFor, planningBenchmark, YARDSTICKS} from './facts.js?v=ux-r451268r1';
-import {isClubHoleEligible, shotFinish, puttStartForDistance, roundCardHole} from './round.js?v=ux-r451268r1';
-import {DAY} from './map-palette.js?v=ux-r451268r1';
-import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451268r1';
-import {TEE_COLORS, teeName, holeInfo, defaultTeeForCard} from './tee-cards.js?v=ux-r451268r1';
-import {finishRule, boundaries} from './teeplan.js?v=ux-r451268r1';
-import {survey} from './elite-sample.js?v=ux-r451268r1';
-import {groundState, groundComplete, whenGroundComplete} from './wind.js?v=ux-r451268r1';
+import {esc, icon, one, ordinal, plural, yardsIn, dayText} from './ui.js?v=ux-r451281r1';
+import {eliteRoute} from './elite.js?v=ux-r451281r1';
+import {HOLES, distanceYards, fairwayLine, lieAt, onGreen} from './map.js?v=ux-r451281r1';
+import {expected, holeFacts, roundFacts, handicapFor, planningBenchmark, YARDSTICKS} from './facts.js?v=ux-r451281r1';
+import {isClubHoleEligible, shotFinish, puttStartForDistance, roundCardHole} from './round.js?v=ux-r451281r1';
+import {DAY} from './map-palette.js?v=ux-r451281r1';
+import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451281r1';
+import {TEE_COLORS, teeName, holeInfo, defaultTeeForCard} from './tee-cards.js?v=ux-r451281r1';
+import {finishRule, boundaries} from './teeplan.js?v=ux-r451281r1';
+import {survey} from './elite-sample.js?v=ux-r451281r1';
+import {groundState, groundComplete, whenGroundComplete} from './wind.js?v=ux-r451281r1';
 
 export const MIN_GAIN_ZONE_SHOTS = 10;
 // 42.0.9 (item 3): the area's one name, on the Stats page and the hole screen.
@@ -919,7 +920,7 @@ function holePage(root, ctx, wire) {
     (t.unpaid.length ? '<p class="g55-warn">' + plural(t.unpaid.length, 'ball') + ' in the water ' + (t.unpaid.length === 1 ? 'has' : 'have') + ' no penalty saved, so your score there may be too low.' + (sample ? '' : ' <button type="button" class="link" data-go="round/' + t.unpaid.at(-1).id + '">Check that round</button>') + '</p>' : '') +
     (t.clubs.length > 1 || t.clubs.length && !s ? '<table class="g55-table"><thead><tr><th scope="col">Club</th><th scope="col">Shots</th><th scope="col">' + (par === 3 ? 'Greens' : 'Fairways') + '</th><th scope="col">Average</th></tr></thead><tbody>' + t.clubs.map(c => '<tr><th scope="row">' + esc(clubName(c.club)) + '</th><td>' + c.n + '</td><td>' + c.on + '</td><td>' + (c.gross ? one(c.gross) : '–') + '</td></tr>').join('') + '</tbody></table>' : '') +
     (tees.length > 1 ? '<div class="seg g55-tees" role="group" aria-label="Tees">' + tees.map(c => '<button type="button" data-tee55="' + c + '" aria-pressed="' + (c === tee) + '">' + teeName(c) + '</button>').join('') + '</div>' : '') +
-    (last && !sample ? '<button type="button" class="g55-more" data-go="elite/player/replay/' + n + '//' + encodeURIComponent(last.id) + '"><span>Replay your last round here</span>' + icon('chevron') + '</button>' : '') +
+    (last?.id && !sample ? '<button type="button" class="g55-more" data-go="' + esc(eliteRoute('replay', {hole:n, id:last.id})) + '"><span>Replay this hole · ' + esc(dayText(last.date)) + '</span>' + icon('chevron') + '</button>' : '') +
     (sample ? '' : forecastPanel(entries, n, tee)) + '</div></div>';
   wire();
   const el = root.querySelector('.g55-map'), draw = () => drawHole(el, n, tee, data.ref, t.rows, null);

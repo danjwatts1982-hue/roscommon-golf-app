@@ -1,12 +1,12 @@
 // What a round adds up to: totals, holes that need a look, fairways, greens and strokes gained.
 // Every screen that shows a round reads it from here, so the numbers agree everywhere.
-import {HOLES, distanceYards, inGorse, lieAt, onGreen, yardsToGreenEdge} from './map.js?v=ux-r451268r1';
-import {firstCanopyContact, beneathCrown} from './tree-clearance.js?v=ux-r451268r1';
-import {isClubShotEligible, cleanFirstPuttFt, holeAudit, puttStartForDistance, shotFinish} from './round.js?v=ux-r451268r1';
-import {roundProgress, playOrder, holeDone, holeStatus} from './rounds-book.js?v=ux-r451268r1';
-import {HOLE_NUMBERS, ordinal, teeReference} from './course.js?v=ux-r451268r1';
+import {HOLES, distanceYards, inGorse, lieAt, onGreen, yardsToGreenEdge} from './map.js?v=ux-r451281r1';
+import {firstCanopyContact, beneathCrown} from './tree-clearance.js?v=ux-r451281r1';
+import {isClubShotEligible, cleanFirstPuttFt, holeAudit, puttStartForDistance, shotFinish} from './round.js?v=ux-r451281r1';
+import {roundProgress, playOrder, holeDone, holeStatus} from './rounds-book.js?v=ux-r451281r1';
+import {HOLE_NUMBERS, ordinal, teeReference} from './course.js?v=ux-r451281r1';
 
-import {canScoreCard, roundCardHole, validPlayingHandicap} from './round-card.js?v=ux-r451268r1';
+import {canScoreCard, roundCardHole, validPlayingHandicap} from './round-card.js?v=ux-r451281r1';
 
 // ---- Strokes gained yardsticks. Tour figures follow the published averages; the other two are modelled from them. ----
 const T = {

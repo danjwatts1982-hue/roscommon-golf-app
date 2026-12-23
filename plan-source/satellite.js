@@ -1,6 +1,6 @@
 // World Imagery / Google Map Tiles (512px Retina) use Web Mercator. Hole geometry uses survey metres forward
 // from the tee and to the right of play, as in the original course guide.
-import {CREDITS, tileSource, fetchBestSatelliteTile, getSatelliteStatus} from '../play/satellite-provider.js?v=ux-r451268r1';
+import {CREDITS, tileSource, fetchBestSatelliteTile, getSatelliteStatus} from '../play/satellite-provider.js?v=ux-r451281r1';
 const service = 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer';
 const credit = 'Imagery © Esri, Microsoft, Vantor';
 const creditUrl = 'https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9';

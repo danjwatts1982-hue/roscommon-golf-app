@@ -1,10 +1,10 @@
 // Saved course data only. Share the Bag's confirmation and full-swing filters.
-import {clubPatterns} from './iron-pattern-data.js?v=ux-r451268r1';
-import {roundFacts} from './facts.js?v=ux-r451268r1';
-import {onGreen,distanceYards} from './map.js?v=ux-r451268r1';
-import {shotFinish} from './round.js?v=ux-r451268r1';
-import {esc,icon,plural,yardsIn} from './ui.js?v=ux-r451268r1';
-import {demoCard} from './elite-sample.js?v=ux-r451268r1';
+import {clubPatterns} from './iron-pattern-data.js?v=ux-r451281r1';
+import {roundFacts} from './facts.js?v=ux-r451281r1';
+import {onGreen,distanceYards} from './map.js?v=ux-r451281r1';
+import {shotFinish} from './round.js?v=ux-r451281r1';
+import {esc,icon,plural,yardsIn} from './ui.js?v=ux-r451281r1';
+import {demoCard} from './elite-sample.js?v=ux-r451281r1';
 
 // A fictional practice history, kept separate from the selected round.
 // The original 7-iron sample has 25 approaches and five lay-ups in its last 30.

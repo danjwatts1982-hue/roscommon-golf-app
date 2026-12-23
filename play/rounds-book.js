@@ -1,13 +1,13 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451268r1';
-import {alignGreenLanding, createRound, holeAudit, recoverDeletedLanding} from './round.js?v=ux-r451268r1';
+import {deviceStorage} from './device-storage.js?v=ux-r451281r1';
+import {alignGreenLanding, createRound, holeAudit, recoverDeletedLanding} from './round.js?v=ux-r451281r1';
 
 const BOOK_KEY = 'roscommon.shot-tracking.rounds.v2';
 const LEGACY_KEY = 'roscommon.shot-tracking.prototype.v1';
 const SELECTION_KEY = 'roscommon.shot-tracking.review.v2';
 // Release 3 (D14): the last round thrown away, kept in one slot until the next round starts. Not in backups.
 export const THROWN_AWAY_KEY = 'roscommon.shot-tracking.thrown-away.v1';
-import {HOLE_NUMBERS as HOLES} from './course.js?v=ux-r451268r1';
-import {restoreCard, roundCardHole, snapshotCard, snapshotHandicap} from './round-card.js?v=ux-r451268r1';
+import {HOLE_NUMBERS as HOLES} from './course.js?v=ux-r451281r1';
+import {restoreCard, roundCardHole, snapshotCard, snapshotHandicap} from './round-card.js?v=ux-r451281r1';
 
 
 export function holeStatus(h) {
@@ -35,6 +35,12 @@ export function roundProgress(state) {
   return {...counts, shots, putts, gross, toPar: counts.scored && parKnown ? gross - par : null,
     hasProgress: counts.blank < HOLES.length, complete: counts.scored === HOLES.length,
     allAccounted: counts.scored + counts.pickedUp === HOLES.length, holes: HOLES.length};
+}
+
+// Check the live entry, never a saved card or the data in a sample report.
+export function competitionInPlay(entry) {
+  return entry?.state?.mode === 'distances' && !entry.finishedAt &&
+    (entry.startedExplicitly === true || roundProgress(entry.state).hasProgress);
 }
 
 export function holeCountText({scored, pickedUp, started, blank}) {
@@ -533,32 +539,39 @@ export function createRoundBook(options = {}) {
   // Edit the saved score on a scratch copy without inventing or
   // altering tracked shots, writes atomically via write() with cross-tab conflict protection, and
   // reports 'saved' | 'unchanged' | 'conflict' | 'changed' | 'failed'.
-  function editSavedScore(id, holeNum, gross) {
+  function editSavedScore(id, holeNum, gross, putts, {pickedUp = false} = {}) {
     const hNum = Number(holeNum), g = Number(gross);
-    if (holePreview || !HOLES.includes(hNum) || !Number.isInteger(g) || g < 1 || g > 20) return {status:'changed'};
+    if (holePreview || !HOLES.includes(hNum) || (pickedUp ? pickedUp !== true || gross !== null :
+        !Number.isInteger(g) || g < 1 || g > 20)) return {status:'changed'};
     read();
     const entry = byId(id);
     if (!entry || !entry.finishedAt || entry.id === snapshot.activeId) return {status:'changed'};
     if (!storage || corruptRaw !== null || dirty) return {status:saveFailureReason === 'conflict' ? 'conflict' : 'failed', reason:saveFailureReason || 'storage'};
     const currentHole = entry.state?.holes?.[hNum];
     if (!currentHole) return {status:'changed'};
-    if (!currentHole.pickedUp && currentHole.gross === g) return {status:'unchanged', entry};
-    let scratch = JSON.stringify({v:1, round:entry.state});
-    const engine = createRound({...options, storage:{getItem:() => scratch, setItem:(_key, value) => { scratch = value; }}});
-    engine.configure({hole:hNum});
-    const prevPutts = Number.isInteger(currentHole.putts) ? currentHole.putts : null;
-    // A quick gross correction must never silently reduce a recorded putt count.
-    if (prevPutts !== null && prevPutts >= g) return {status:'failed', reason:'putts'};
-    if (!engine.saveScore({gross:g})) return {status:'failed', reason:'invalid'};
+    // Omission keeps the entry. Null means unrecorded and zero means no putts.
+    const previous = currentHole.putts ?? null;
+    const count = putts === undefined ? previous : putts;
+    if (count !== null && (!Number.isInteger(count) || count < 0 || (pickedUp ? count > 19 : count >= g))) return {status:'failed', reason:'putts'};
+    if (count === previous && (pickedUp ? currentHole.pickedUp : !currentHole.pickedUp && currentHole.gross === g)) return {status:'unchanged', entry};
+    // Use the round engine's putt-distance rules on this hole without changing
+    // the playing hole, an existing review or any recorded strokes.
+    const engine = createRound({...options, storage:null, initialRound:entry.state, reviewHole:() => hNum});
+    const change = {putts:count === previous ? undefined : count};
+    if (!(pickedUp ? engine.pickUp(change) : engine.saveScore({...change, gross:g}))) return {status:'failed', reason:'invalid'};
     const updatedHole = engine.state.holes[hNum];
     const copy = JSON.parse(JSON.stringify(entry));
     const target = copy.state.holes[hNum];
     target.gross = updatedHole.gross;
     target.putts = updatedHole.putts;
     if (updatedHole.pickedUp) target.pickedUp = true; else delete target.pickedUp;
-    if (updatedHole.paces != null) target.paces = updatedHole.paces; else delete target.paces;
-    if (updatedHole.firstPuttFt != null) target.firstPuttFt = updatedHole.firstPuttFt; else delete target.firstPuttFt;
-    if (updatedHole.puttDistancesFt != null) target.puttDistancesFt = updatedHole.puttDistancesFt; else delete target.puttDistancesFt;
+    if (count !== previous) {
+      if (count === 0) target.puttStart = null;
+      for (const key of ['paces', 'firstPuttFt', 'puttDistancesFt']) {
+        if (updatedHole[key] != null) target[key] = updatedHole[key];
+        else delete target[key];
+      }
+    }
     const next = {...snapshot, rounds:snapshot.rounds.map(r => r === entry ? copy : r)};
     if (!write(next)) {
       // Only the isolated copy was edited. Keep the draft in the sheet and

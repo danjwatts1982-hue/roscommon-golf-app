@@ -109,12 +109,24 @@
 #glance .sheet-layer[data-sheet=card] .sheet-body:has(.cp-play-dock) {
   font-variant-numeric:tabular-nums;
   & .cp-controls-row { gap:6px; }
-  & .cp-controls-row button { min-height:44px; padding-inline:5px; white-space:normal; }
-  & .sc-view-toggle button { min-width:44px; }
+  & .cp-controls-row button { padding-inline:5px; }
   & .cp-controls-row button[aria-pressed=true] {
     color:var(--page); background:var(--ink); border-color:var(--ink); box-shadow:none;
   }
-  & .cp-row.cp-colhead { font-weight:650; background:var(--raised); color:var(--ink2); }
+  & .cp-table { overflow:clip; }
+  & .cp-row.cp-colhead {
+    position:sticky; top:var(--cp-head-height,0); z-index:2;
+    font-weight:650; background:var(--raised); color:var(--ink2); box-shadow:0 1px var(--line);
+  }
+  & .cp-pick-note {
+    display:flex; align-items:center; min-height:44px; margin:0 0 8px; padding:8px 14px;
+    background:color-mix(in srgb,#30a47a 18%,var(--paper)); color:var(--ink); font:600 16px/1.2 var(--font-ui);
+  }
+  & .cp-fix-result {
+    grid-column:1 / -1; display:flex; gap:8px; align-items:center; justify-content:space-between;
+    font:600 16px/1.2 var(--font-ui); color:var(--ink);
+  }
+  & .cp-fix-result .btn { flex:none; min-width:78px; min-height:44px; }
   & .cp-row.is-now {
     background:color-mix(in srgb,var(--gold) 10%,var(--paper)); border-radius:0;
     box-shadow:inset 4px 0 var(--sc-hcp);
@@ -142,6 +154,18 @@
   & .sc-tg-head th:has(button), & .sc-tg-score td:has(button) { padding-block:0; }
   & .sc-tg-score { background:var(--raised); }
   & .cp-play-dock { margin-top:auto; border-color:var(--edge); box-shadow:0 -6px 12px var(--page); }
+  /* Keep the same bottom row height for corrections, including on short phones. */
+  & .cp-play-dock.cp-with-fix:not(.cp-ready) {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.22fr);
+  }
+  & .cp-play-dock.cp-with-fix { column-gap:6px; container-type:inline-size; }
+  & .cp-play-dock.cp-with-fix > .btn {
+    min-width:0; padding:5px 3px; white-space:normal; text-wrap:balance;
+  }
+  & .cp-play-dock [data-act="grid"] { display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+  @container (max-width:380px) {
+    & .cp-play-dock [data-act="grid"] .ic { display:none; }
+  }
   & button:focus-visible { outline:3px solid var(--blue); outline-offset:-3px; }
 }
 /* Reserve at least 24px per hole in the nine-across grid on narrow phones. */
@@ -255,7 +279,17 @@
 #glance #app #pageRoot .sty-rp-sum {background:color-mix(in srgb,var(--raised) 90%,var(--fair));border-left-color:var(--fair);color:var(--ink)}
 
 #glance .sheet-layer[data-sheet=card] button.cp-editable {position:relative}
-#glance .sheet-layer[data-sheet=card] button.cp-editable::after {content:'›';position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--gold);font:700 20px/1 var(--font-ui);pointer-events:none}
+/* Keep the chevron on the score line when a correction adds a second line. */
+#glance .sheet-layer[data-sheet=card] button.cp-editable::after {
+ content:''; position:absolute; grid-row:1 / 2; top:50%; right:6px; pointer-events:none;
+ box-sizing:border-box; width:8px; height:8px; color:var(--gold);
+ border:solid currentColor; border-width:2.5px 2.5px 0 0;
+ transform:translateY(-50%) rotate(45deg);
+}
+#glance .sheet-layer[data-sheet=card] button.cp-editable.cp-with-chip > .cp-changed {justify-self:start}
+#glance:is([data-look=sun],[data-look=daylight]) .sheet-layer[data-sheet=card] button.cp-editable::after {
+ color:var(--gold-edge);
+}
 #glance .sheet-layer[data-sheet=card] .fx-banner.fx-earlier {padding:10px 14px;background:var(--raised);color:var(--ink);border:1px solid var(--line);font-size:max(16px,1rem)}
 #glance .sheet-layer[data-sheet=card] .sheet-body:has(.fx-dock) {display:flex;flex-direction:column;min-height:100%;padding-bottom:12px}
 #glance .sheet-layer[data-sheet=card] .sheet-body:has(.fx-dock)>* {flex-shrink:0}
@@ -289,3 +323,74 @@
 @media (max-height:690px) {
   #glance .sheet-layer[data-sheet=card] .fx-missing {padding:8px}
 }
+
+/* Finish review keeps the recorded strokes, proposed count and save action in view. */
+#glance .sheet-layer.as-page[data-sheet=finish-fix] {
+  bottom:0;
+  & .sheet {
+    display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;
+    padding:calc(12px + env(safe-area-inset-top,0px)) 12px 0;
+  }
+  & .sheet-body {
+    flex:auto;display:flex;flex-direction:column;gap:12px;width:100%;margin-inline:auto;max-width:560px;
+    padding:0 0 calc(8px + env(safe-area-inset-bottom,0px));color:var(--ink);
+  }
+  & .sheet-body > * {flex:none}
+  & .ff-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
+  & .ff-head .sheet-title {margin:0;font:700 23px/1.12 var(--font-ui)}
+  & .ff-head p {font:500 15px/1.25 var(--font-ui);margin:4px 0 0;color:var(--ink2)}
+  & .ff-info {
+    display:grid;gap:3px;padding:10px 12px;border-radius:12px;
+    font:500 15px/1.24 var(--font-ui);overflow-wrap:anywhere;
+  }
+  & .ff-info b {font-weight:700;font-size:17px}
+  & .ff-note {color:#ffe7af;background:#423318;border:1px solid #aa8640}
+  & .ff-preview {background:#123a2e;color:#eefbf5}
+  & .ff-choices {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  & .ff-choices b {grid-column:1/-1;font:650 17px/1.3 var(--font-ui)}
+  & :is(.ff-choices,.ff-step,.ff-alternatives) button {
+    display:grid;place-items:center;min-height:50px;min-width:0;padding:4px 2px;white-space:normal;
+    color:var(--ink);background:var(--raised);border:1.5px solid var(--edge);
+    border-radius:12px;font:700 22px/1.12 var(--font-ui);cursor:pointer;
+  }
+  & .ff-choices button[aria-pressed=true] {color:var(--page);background:var(--ink);border-color:var(--ink)}
+  & .ff-step {display:flex;align-items:center;justify-content:center;gap:12px}
+  & .ff-step button {width:48px;min-height:44px}
+  & .ff-step b {width:2.2em;text-align:center;font:700 22px/1 var(--font-ui)}
+  & .ff-alternatives {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+  & .ff-alternatives button {font-size:16px;padding:5px 8px;text-wrap:balance}
+  & .ff-alternatives small {font:500 14px/1.15 var(--font-ui);margin-top:3px}
+  & .ff-actions {display:grid;margin-top:auto;gap:5px}
+  & .ff-actions .btn {min-height:52px;font:700 17px/1.2 var(--font-ui);white-space:normal;padding:6px}
+  & .ff-back {min-height:44px;border:0;color:var(--ink);background:none;font:650 16px/1.1 var(--font-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  & button:focus-visible {outline:3px solid var(--blue);outline-offset:-3px}
+}
+#glance:is([data-look=sun],[data-look=daylight]) .sheet-layer[data-sheet=finish-fix] {
+  & .ff-note {background:#fff2d6;color:#4e2c00;border-color:#c69132}
+  & .ff-preview {background:#e8f2ec;color:#112f21}
+}
+#glance body:has(.sheet-layer[data-sheet=finish-fix]) #tabBar {visibility:hidden}
+@media (max-height:680px) {
+  #glance .sheet-layer[data-sheet=finish-fix] {
+    & .sheet-body {gap:8px}
+    & .ff-info {padding:8px 10px}
+    & .ff-choices button {min-height:48px}
+  }
+}
+
+/* Keep the club and lie readable when reviewing a missed shot on a phone. */
+@media (max-width:500px) {
+  #glance .ss-log .ss-log-actions {
+    gap:4px;padding-right:6px;
+    & button[data-ss=edit-shot] {
+      display:grid;grid-template-columns:32px minmax(0,1fr);
+      grid-template-areas:"number club" "edit distance";
+      gap:6px 8px;padding:10px 4px 12px 8px;
+    }
+    & .ss-shot-no {grid-area:number;justify-self:center}
+    & .ss-log-club {grid-area:club}
+    & .ss-log-edit {grid-area:edit;justify-self:center}
+    & .ss-log-distance {grid-area:distance;display:flex;flex-wrap:wrap;gap:2px 8px}
+  }
+}
+#glance .ss-dialog #undoBar.in-sheet {background:var(--ink);color:var(--on-ink)}

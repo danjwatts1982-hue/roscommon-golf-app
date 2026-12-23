@@ -1,8 +1,8 @@
-import {dayText, esc, icon, plural, yardsIn} from './ui.js?v=ux-r451268r1';
-import {finishPatterns, EVEN_SHOTS} from './iron-pattern-data.js?v=ux-r451268r1';
-import {clubComparison} from './iron-compare.js?v=ux-r451268r1';
-import {bagTabsHtml} from './bagview.js?v=ux-r451268r1';
-import {clubText} from './fix-sheet.js?v=ux-r451268r1';
+import {dayText, esc, icon, plural, yardsIn} from './ui.js?v=ux-r451281r1';
+import {finishPatterns, EVEN_SHOTS} from './iron-pattern-data.js?v=ux-r451281r1';
+import {clubComparison} from './iron-compare.js?v=ux-r451281r1';
+import {bagTabsHtml} from './bagview.js?v=ux-r451281r1';
+import {clubText} from './fix-sheet.js?v=ux-r451281r1';
 
 const distance = (value, unit) => Number.isFinite(value) ? yardsIn(value, unit) + ' ' + unit : '—';
 const isMapped = point => Number.isFinite(point.side) && Number.isFinite(point.forward);
@@ -138,9 +138,9 @@ function landingPlot(points, unit) {
 function clubRibbon(patterns, selected) {
   const pos = patterns.findIndex(c => c.name === selected);
   const step = (delta, label, arrow) => '<button type="button" aria-label="'+label+' club" data-pick-club="'+esc(patterns[(pos+delta+patterns.length)%patterns.length].name)+'">'+arrow+'</button>';
-  const picker = '<div class="ip-picker">'+step(-1,'Previous','‹')+'<select aria-label="Choose club">'+patterns.map(c =>
+  const picker = '<div class="ip-picker">'+step(-1,'Previous','‹')+'<div class="ip-choice81"><select aria-label="Choose club">'+patterns.map(c =>
     '<option value="'+esc(c.name)+'"'+(selected===c.name?' selected':'')+'>'+esc(c.label && c.label!==c.name?c.label:clubText(c.name))+'</option>'
-  ).join('')+'</select>'+step(1,'Next','›')+'</div>';
+  ).join('')+'</select><span aria-hidden="true" data-picker-title>'+esc(patterns[pos].label && patterns[pos].label!==selected?patterns[pos].label:clubText(selected))+'</span></div>'+step(1,'Next','›')+'</div>';
   return picker + '<div class="ip-ribbon" role="tablist" aria-label="Choose club">' + patterns.map(club => {
     const active = club.name === selected;
     const count = club.group === 'Putters' ? (club.putting?.holes || 0) : (club.points.length + club.shortPoints.length);
@@ -157,10 +157,9 @@ function sideCounts(spread) {
 function shotStepper(points) {
   if (!points.length) return '';
   return '<div class="ip-stepper">' +
-    '<div class="ip-step-info" aria-live="polite"><b data-shot-top></b><small data-shot-sub></small></div>' +
-    '<div class="ip-step-btns">' +
+    '<div class="ip-step-info" aria-live="polite" aria-atomic="true"><b data-shot-top></b><small data-shot-sub></small><small data-shot-when></small></div>' +
     '<button type="button" data-step="-1" aria-label="Previous shot">' + icon('left') + '</button>' +
-    '<button type="button" data-step="1" aria-label="Next shot">' + icon('chevron') + '</button></div></div>';
+    '<button type="button" data-step="1" aria-label="Next shot">' + icon('chevron') + '</button></div>';
 }
 
 function totalRuler(club, sourceName, unit) {
@@ -221,8 +220,10 @@ function attachStepper(root, points, unit) {
     const dir = isMapped(point)
       ? (sideName(point.side) === 'Centre' ? 'Centre' : side + ' ' + unit + ' ' + (point.side < 0 ? 'left' : 'right'))
       : 'Direction unavailable';
-    if (topEl) topEl.textContent = distance(point.total, unit) + ' · ' + dir;
-    if (subEl) subEl.textContent = 'Hole ' + point.hole + ' · ' + dayText(point.date).replace(/^\w+ /, '') + ' · Shot ' + (current + 1) + ' of ' + points.length;
+    if (topEl) topEl.textContent = 'Shot '+(current+1)+' of '+points.length;
+    if (subEl) subEl.textContent = distance(point.total,unit)+' · '+dir;
+    const when = root.querySelector('[data-shot-when]');
+    if (when) when.textContent = 'Hole '+point.hole+' · '+dayText(point.date).replace(/^\w+ /,'');
     if (!svg || !ring || !ringDot) return;
     const dot = svg.querySelector('[data-point="' + current + '"]');
     const vis = dot ? 'visible' : 'hidden';
@@ -282,6 +283,14 @@ function showShotLengths(root, club, allLengths, unit, locked = false, aim = fal
     countEl.textContent = plural(points.length,allLengths?'shot':'full shot') +
       (mappedCount<points.length?' · '+mappedCount+' mapped':'');
   }
+  const picker = root.querySelector('.ip-picker select');
+  if (picker) {
+    const label = picker.selectedOptions[0].textContent;
+    const selected = label+' · '+plural(points.length,'shot')+
+      (mappedCount && mappedCount<points.length?' · '+mappedCount+' mapped':'');
+    root.querySelector('[data-picker-title]').textContent = selected;
+    picker.setAttribute('aria-label','Choose club, '+label+', '+countEl.textContent);
+  }
   for (const button of root.querySelectorAll('[data-length]')) {
     button.setAttribute('aria-pressed', String((button.dataset.length === 'all') === allLengths));
   }
@@ -305,7 +314,10 @@ function showShotLengths(root, club, allLengths, unit, locked = false, aim = fal
   root.querySelector('[data-map-body]').innerHTML = switcher+(aim&&aimed.length<original.length?'<p class="ip-key">'+aimed.length+' of '+original.length+' shots have a saved aim line.</p>':'')+body + (mappedCount?'':shotStepper(points))+
     (mappedCount?'<details class="ip-read"><summary>How to read this plot</summary><p>Up is farther along the line from your shot to '+line+'. '+(aim?'Only shots with a recorded aim line appear.':'This may differ from where you aimed.')+' The cross shows the average finish. The gold ring marks the selected shot.</p>'+
     (mappedCount>=5?'<p>Shading estimates the spread of finishes. Width measures the distance between the 10th and 90th percentiles.</p>':'')+'</details>':'');
-  for(const b of root.querySelectorAll('[data-line]'))b.onclick=()=>showShotLengths(root,club,allLengths,unit,locked,b.dataset.line==='aim');
+  for (const b of root.querySelectorAll('[data-line]')) b.onclick=()=>{
+    showShotLengths(root,club,allLengths,unit,locked,b.dataset.line==='aim');
+    root.querySelector('[data-line][aria-pressed=true]')?.focus({preventScroll:true});
+  };
   attachStepper(root, points, unit);
 }
 
@@ -398,9 +410,15 @@ export function renderClubPattern(root, ctx) {
   const back = ctx.example?'<div class="sub-bar"><button class="back dark" data-go="bag">'+icon('left')+' Bag</button><b>Sample · 7-iron</b></div>':inBag ? bagTabsHtml('accuracy') : '<div class="sub-bar ip-nav"><button type="button" class="back dark" data-go-stats>' +
     icon('left') + (sample ? 'Sample stats' : 'Stats') + '</button>' +
     (sample ? '<button type="button" class="link" data-my-stats>My stats</button>' : '') + '</div>';
-  const periods = [['5', 'Last 5'], ['20', 'Last 20'], ['all', 'All']].map(([value, label]) =>
-    '<button type="button" data-range="' + value + '" aria-pressed="' + (String(range) === value) + '">' + label + '</button>').join('');
-
+  // The available history, not the size of the selected slice, decides
+  // which filters differ. Keep a saved Last 20 preference across screens.
+  const available = ctx.availableRounds ?? ctx.roundCount ?? 0;
+  const windows = available <= 5 ? [] : available <= 20 ? [['5','Last 5'],['all','All']] :
+    [['5','Last 5'],['20','Last 20'],['all','All']];
+  const chosen = available <= 20 && String(range)==='20' ? 'all' : String(range || '5');
+  const periods = windows.map(([value, label]) =>
+    '<button type="button" data-range="' + value + '" aria-pressed="' + (chosen === value) + '">' + label + '</button>').join('');
+  const filter = periods ? '<div class="seg ip-range" role="group" aria-label="Rounds to count">'+periods+'</div>' : '';
   let panel;
   if(noRounds){
     panel='<section class="card ip-starter"><h2>See where your shots finish</h2><p>Track a shot, confirm the club and mark where the ball finished. Save the round to see your pattern here.</p>'+
@@ -427,8 +445,7 @@ export function renderClubPattern(root, ctx) {
   root.innerHTML = '<div class="page stats-page ip-page' + (inBag ? ' bag-page' : '') + '">' +returnButton+back+
     (ctx.example?'<p class="ci-demo">20 simulated shots · Separate from your bag</p>':noRounds?'':'<header class="ip-head"><div class="ip-head-row">' + (inBag ? '<h2 class="ip-h">' + title + '</h2>' : '<h1>' + title + '</h1>') +
     (Number.isFinite(ctx.roundCount) ? '<span>' + plural(ctx.roundCount, 'round') + '</span>' : '') +
-    '</div></header>' +
-    '<div class="seg ip-range" role="group" aria-label="Rounds to count">' + periods + '</div>') + panel + '</div>';
+    '</div></header>' + filter) + panel + '</div>';
 
   if(inBag&&!locked&&club)trainer(root,club,ctx);
   const activePill = root.querySelector('.ip-pill.on');
@@ -444,7 +461,10 @@ export function renderClubPattern(root, ctx) {
     else if (b.dataset.bagTab) ctx.go(b.dataset.bagTab);
     else if (b.hasAttribute('data-go-stats')) ctx.go('stats');
     else if (b.hasAttribute('data-my-stats')) ctx.onExitSample?.();
-    else if (b.dataset.range) ctx.setPref('range', b.dataset.range);
+    else if (b.dataset.range) {
+      ctx.setPref('range', b.dataset.range);
+      root.querySelector('.ip-range [aria-pressed=true]')?.focus({preventScroll:true});
+    }
     else if (b.dataset.pickClub) ctx.selectClub(b.dataset.pickClub);
     else if (b.dataset.length) showShotLengths(root, club, b.dataset.length === 'all', unit, locked,!!root.querySelector('[data-line=aim][aria-pressed=true]'));
     else if (b.hasAttribute('data-compare-club')) ctx.selectClub(b.dataset.compareClub);

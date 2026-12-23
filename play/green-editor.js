@@ -1,9 +1,9 @@
-import {esc, icon, openSheet, plural, ordinal, scoreName} from './ui.js?v=ux-r451268r1';
-import {HOLES, nudgeGreenMarker, onGreen, renderMap} from './map.js?v=ux-r451268r1';
-import {scoreAfterPuttEdit, cleanFirstPuttFt, cleanPuttDistancesFt, firstPuttMetres} from './round.js?v=ux-r451268r1';
-import {openPuttLengths} from './putt-lengths.js?v=ux-r451268r1';
-import {pointsFor} from './facts.js?v=ux-r451268r1';
-import {presetPuttLength, isPuttBound, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451268r1';
+import {esc, icon, openSheet, plural, ordinal, scoreName} from './ui.js?v=ux-r451281r1';
+import {HOLES, nudgeGreenMarker, onGreen, renderMap} from './map.js?v=ux-r451281r1';
+import {scoreAfterPuttEdit, cleanFirstPuttFt, cleanPuttDistancesFt, firstPuttMetres} from './round.js?v=ux-r451281r1';
+import {openPuttLengths} from './putt-lengths.js?v=ux-r451281r1';
+import {pointsFor} from './facts.js?v=ux-r451281r1';
+import {presetPuttLength, isPuttBound, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451281r1';
 
 const samePoint = (a, b) => a === b || (!!a && !!b && a.x === b.x && a.y === b.y);
 

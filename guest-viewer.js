@@ -1,15 +1,15 @@
-import {isWaterViewpoint, measureLegs} from './guest-measure.js?v=ux-r451268r1';
-import {placeTargetAction} from './target-action.js?v=ux-r451268r1';
-import {guideScorecard} from './course-guide.js?v=ux-r451268r1';
+import {isWaterViewpoint, measureLegs} from './guest-measure.js?v=ux-r451281r1';
+import {placeTargetAction} from './target-action.js?v=ux-r451281r1';
+import {guideScorecard} from './course-guide.js?v=ux-r451281r1';
 
 const modes = ['satellite', '3d', 'ground'];
 const labels = {satellite:'Plan', '3d':'3D', ground:'Ground'};
 const teeNames = {red:'Red', green:'Green', white:'White', blue:'Blue'};
 
 const loaders = {
-  satellite: async () => (await import('./guest-plan.js?v=ux-r451268r1')).mountGuestPlan,
-  '3d': async () => (await import('./guest-terrain.js?v=ux-r451268r1')).mountGuestTerrain,
-  ground: async () => (await import('./guest-sponsor.js?v=ux-r451268r1')).mountGroundWithSponsor
+  satellite: async () => (await import('./guest-plan.js?v=ux-r451281r1')).mountGuestPlan,
+  '3d': async () => (await import('./guest-terrain.js?v=ux-r451281r1')).mountGuestTerrain,
+  ground: async () => (await import('./guest-sponsor.js?v=ux-r451281r1')).mountGroundWithSponsor
 };
 
 function tool(action, label) {
@@ -18,7 +18,7 @@ function tool(action, label) {
 
 export function mountHoleGuide(root, {hole, initialMode='satellite', tee, unit, cardForTee=guideScorecard, resuming, competition=false, isCompetitionActive, onTee, onUnit}) {
   const {number, name} = hole;
-  const availableModes = competition ? ['satellite', 'ground'] : modes;
+  const availableModes = competition ? ['satellite'] : modes;
   let mode = availableModes.includes(initialMode) ? initialMode : 'satellite';
   let lastMap = mode === '3d' ? '3d' : 'satellite';
   let point = null, picking = false, relief = 1;
@@ -40,12 +40,12 @@ export function mountHoleGuide(root, {hole, initialMode='satellite', tee, unit, 
     '<section class="guide-score" aria-labelledby="tee-length-title"><div class="guide-score-head"><h2 id="tee-length-title">Scorecard distances</h2><div class="units" role="group" aria-label="Distance units">'+
     '<button type="button" data-view-unit="m" aria-label="Metres">m</button><button type="button" data-view-unit="yd" aria-label="Yards">yd</button></div></div>'+
     '<div class="score-tees" role="group" aria-label="Choose your tee for hole '+number+'"></div><p class="tee-note" hidden></p></section>'+
-    '<section class="scene-card">'+(competition ? '<p class="course-card-basis" role="status" style="margin:0 0 10px">Competition lock · Flat Plan &amp; Ground only (3D terrain locked off).</p>' : '')+'<div class="review-tabs" role="group" aria-label="Hole view">'+availableModes.map(key=>
+    '<section class="scene-card">'+(competition ? '<p class="course-card-basis" role="status" style="margin:0 0 10px">Competition keeps 3D, Ground, slopes and club advice off.</p>' : '')+'<div class="review-tabs" role="group" aria-label="Hole view"'+(competition?' hidden':'')+'>'+availableModes.map(key=>
       '<button type="button" data-mode="'+key+'" aria-controls="'+sceneId+'">'+labels[key]+'</button>').join('')+'</div>'+
     '<div class="scene-wrap"><div class="scene-stage" id="'+sceneId+'"></div><div class="scene-tools"></div>'+
     '<div class="scene-notice" role="status" hidden></div></div>'+
     '<div class="map-measure" hidden><div class="measure-readings" role="status" aria-atomic="true"><div class="map-legs"></div><p class="measure-origin" hidden></p></div>'+
-    '<div class="measure-actions"><button type="button" class="view-target" data-view-action="view-target">View from here</button>'+
+    '<div class="measure-actions">'+(competition ? '' : '<button type="button" class="view-target" data-view-action="view-target">View from here</button>')+
     '<button type="button" class="clear-target" data-view-action="clear" aria-label="Clear target">Clear</button></div></div>'+
     // 42.0.1 (review, fix 8): no flyover of any kind while a competition round is in play, the club's own drone film on the
     // 12th included, as the built-in 3D flyover above is locked.
@@ -198,7 +198,7 @@ export function mountHoleGuide(root, {hole, initialMode='satellite', tee, unit, 
     renderer=null;
   }
   function changeMode(next,focus) {
-    if (competition && next === '3d') next = 'satellite';
+    if (!availableModes.includes(next) || (next !== 'satellite' && isCompetitionActive?.())) next = 'satellite';
     mode=next;
     if(next==='satellite' || next==='3d') lastMap=next;
     const suffix=next==='satellite'?'':'/'+next;
@@ -296,7 +296,7 @@ export function mountHoleGuide(root, {hole, initialMode='satellite', tee, unit, 
       renderer=next;
       focusCanvas();
       if(mode==='3d' && relief!==1) renderer?.setRelief(relief);
-      const {loadGuestHole,guestTee}=await import('./guest-terrain.js?v=ux-r451268r1');
+      const {loadGuestHole,guestTee}=await import('./guest-terrain.js?v=ux-r451281r1');
       if(!current()) return;
       const data=await loadGuestHole(number);
       if(!current()) return;
@@ -335,7 +335,7 @@ export function mountHoleGuide(root, {hole, initialMode='satellite', tee, unit, 
         case 'study': {
           if (competition || button.getAttribute('aria-busy')==='true') return;
           button.setAttribute('aria-busy','true');
-          import('./play/green-study.js?v=ux-r451268r1').then(({openGreenStudy})=>{
+          import('./play/green-study.js?v=ux-r451281r1').then(({openGreenStudy})=>{
             if (!button.isConnected || events.signal.aborted) return;
             if (isCompetitionActive?.()) { status('Green study is off during competitions.'); return; }
             return openGreenStudy({hole:number,tee,unit,trigger:button});
@@ -355,12 +355,12 @@ export function mountHoleGuide(root, {hole, initialMode='satellite', tee, unit, 
           stage.querySelector('canvas')?.focus({preventScroll:true});
           break;
         case 'view-target':
-          if(target) {
+          if(target && !competition && !isCompetitionActive?.()) {
             previousPoint=point; pickerReturn=mode;
             openPoint(target);
           }
           break;
-        case 'pick': beginPicker(); break;
+        case 'pick': if(!competition && !isCompetitionActive?.()) beginPicker(); break;
         case 'cancel': cancelPicker(); break;
         case 'tee': point=null; draw('pick'); break;
         case 'reset': renderer?.reset?.(); break;
