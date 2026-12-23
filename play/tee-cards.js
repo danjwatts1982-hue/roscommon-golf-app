@@ -1,6 +1,6 @@
 // Roscommon Golf Club's 18-hole printed card, page 2. The four sets of lengths
 // are stored in the course data in their original metres and per-hole rounded yards.
-import course from './maps/hole-2-shared-course.js?v=ux-r451268r1';
+import course from './maps/hole-2-shared-course.js?v=ux-r451281r1';
 
 export const CARD_SOURCE = 'https://www.roscommongolfclub.ie/wp-content/uploads/2022/11/Ros-golf-club-Cover-1.pdf#page=2';
 export const TEE_COLORS = Object.freeze(['blue', 'white', 'green', 'red']);
@@ -56,3 +56,8 @@ export function teeTotal(tee, unit = 'yd') {
   const key = unit === 'm' ? 'metres' : 'yards';
   return Object.values(course).reduce((sum, hole) => sum + hole.card[key][tee], 0);
 }
+
+// Shared course defaults. A saved tee remains explicit, even on an unrated card.
+export const courseDefaults = preferredCard => ({
+  tee: defaultTeeForCard(preferredCard), unit: 'yd'
+});

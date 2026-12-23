@@ -1,9 +1,9 @@
-import {icon,esc} from './ui.js?v=ux-r451268r1';
+import {icon,esc,dayText} from './ui.js?v=ux-r451281r1';
 const pages = {
- complete:['Round complete','rounds',()=>import('./elite-complete.js?v=ux-r451268r1')],
- replay:['Round replay','shots',()=>import('./elite-map.js?v=ux-r451268r1')],
- gain:['Gain Zone','gps',()=>import('./elite-map.js?v=ux-r451268r1')],
- club:['Club profile','bag',()=>import('./elite-club.js?v=ux-r451268r1')]
+ complete:['Round complete','rounds',()=>import('./elite-complete.js?v=ux-r451281r1')],
+ replay:['Round replay','shots',()=>import('./elite-map.js?v=ux-r451281r1')],
+ gain:['Gain Zone','gps',()=>import('./elite-map.js?v=ux-r451281r1')],
+ club:['Club profile','bag',()=>import('./elite-club.js?v=ux-r451281r1')]
 };
 export const steps=Object.keys(pages);
 const encode=encodeURIComponent;
@@ -27,7 +27,13 @@ export function renderElite(root,parts,base){
  let hole=Math.max(1,Math.min(18,parseInt(parts[3],10)||(demo?4:1)));
  const club=decode(parts[4])||'7i',id=decode(parts[5]);
  const entries=demo?[]:base.entries.filter(e=>e.finishedAt).sort((a,b)=>Date.parse(a.finishedAt)-Date.parse(b.finishedAt));
- const entry=id?entries.find(e=>e.id===id):entries.at(-1);
+ // A replay always targets a saved card. A missing, malformed or deleted
+ // target must never turn into a shortcut to the most recent card.
+ const targeted=parts.length>5||screen==='replay';
+ const entry=targeted?entries.find(e=>e.id===id):entries.at(-1);
+ if(!demo&&targeted&&(!entry||parts.length!==6||String(hole)!==parts[3])){
+  base.navigate('rounds',{replace:true});return
+ }
  if(screen==='gain'&&!demo){base.navigate('stats/gain-zone/'+hole,{replace:true});return}
  const controller=new AbortController();
  const {signal}=controller;
@@ -41,7 +47,7 @@ export function renderElite(root,parts,base){
    base.navigate(eliteRoute(target,{hole,club,id:entry?.id,...options},demo));
   }else base.navigate(target);
  };
- const classic=()=>demo?go('menu'):base.navigate(entry?'round/'+entry.id:'rounds');
+ const classic=()=>demo?go('menu'):go(entry?'round/'+encode(entry.id)+'?reviewHole='+hole:'rounds');
  const back=()=>base.back(screen);
  const ctx={...base,rememberHole:n=>{hole=n;base.rememberHole?.(n)},setTitle:t=>{if(!signal.aborted)root.querySelector('h1').textContent=t},screen,hole,club,demo,entries,entry,storage:demo?demoStore:base.storage,unit:demo?'yd':base.unit,signal,go,classic,back};
  const title=screen==='baglist'?'Sample bag':screen==='menu'?'Roscommon · Review':pages[screen][0];
@@ -52,7 +58,7 @@ export function renderElite(root,parts,base){
  root.querySelector('[data-back]').onclick=back;
  root.querySelector('[data-menu]').onclick=()=>screen==='menu'?base.navigate('home'):go('menu');
  if(screen==='menu'){
-  body.innerHTML='<p class="e-muted">'+(demo?'Sample round · Roscommon Golf Club.':'Your saved rounds on this device.')+'</p><div class="e-card e-links">'+steps.map(key=>'<button data-screen="'+key+'">'+icon(pages[key][1])+pages[key][0]+icon('right')+'</button>').join('')+'</div>'+
+  body.innerHTML='<p class="e-muted">'+(demo?'Sample round · Roscommon Golf Club.':entry?esc(dayText(entry.finishedAt,true))+' · Hole '+hole:'Your saved rounds on this device.')+'</p><div class="e-card e-links">'+steps.map(key=>'<button data-screen="'+key+'">'+icon(pages[key][1])+pages[key][0]+icon('right')+'</button>').join('')+'</div>'+
     (demo?'':'<button class="e-secondary" data-classic>View scorecard &amp; edit round</button>');
   body.onclick=e=>{
    const b=e.target.closest('button');

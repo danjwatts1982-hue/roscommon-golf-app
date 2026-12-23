@@ -1,10 +1,10 @@
 // The demo card is local to this screen. Never add it to the player's round book.
-import {roundFacts} from './facts.js?v=ux-r451268r1';
-import {teeText} from './round-card.js?v=ux-r451268r1';
-import {esc,dayText,ordinal,plural,scoreName,toPar,icon} from './ui.js?v=ux-r451268r1';
-import {shotLineFor} from './story-facts.js?v=ux-r451268r1';
+import {roundFacts} from './facts.js?v=ux-r451281r1';
+import {teeText} from './round-card.js?v=ux-r451281r1';
+import {esc,dayText,ordinal,plural,scoreName,toPar,icon} from './ui.js?v=ux-r451281r1';
+import {shotLineFor} from './story-facts.js?v=ux-r451281r1';
 
-import {demoCard} from './elite-sample.js?v=ux-r451268r1';
+import {demoCard} from './elite-sample.js?v=ux-r451281r1';
 
 const relativeScore = h => h.gross == null || h.par == null ? null : h.gross-h.par;
 const numeric = n => n>0?'+'+n:n<0?'−'+Math.abs(n):'–';
@@ -132,6 +132,9 @@ export function render(root,ctx) {
   const action=root.querySelector('[data-ec-replay]');
   function selectHole(hole){
     n=hole;
+    // Keep Edit and the review menu on the highlighted hole, even when
+    // this summary was reached from a replay of a different hole.
+    if(!ctx.demo)ctx.rememberHole?.(n);
     root.querySelectorAll('[data-ec-hole]').forEach(x=>x.setAttribute('aria-pressed',String(Number(x.dataset.ecHole)===n)));
     const cover=new URL('../covers/hole-'+String(n).padStart(2,'0')+'.webp',import.meta.url).href;
     root.querySelector('.ec-hero').style.setProperty('--ec-cover','url("'+cover+'")');

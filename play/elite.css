@@ -516,8 +516,6 @@
 }
 #glance .sheet-layer[data-sheet=card] .cp-comp-foot .cp-record {flex:1 1 54%;text-align:left;margin:0;font:500 .94rem/1.24 var(--font-ui);color:var(--ink2)}
 #glance .sheet-layer[data-sheet=card] .cp-comp-foot .btn {flex:1 0 auto;min-height:48px;padding-inline:9px}
-#glance .sheet-layer[data-sheet=card] .cp-comp-foot:has([data-act=round-actions]) .cp-record {flex-basis:100%}
-#glance .sheet-layer[data-sheet=card] .cp-comp-foot:has([data-act=round-actions]) .cp-record br {display:none}
 #glance .sheet-layer.as-page[data-sheet=saved-card] { bottom:0; }
 #glance .sheet-layer.as-page[data-sheet=saved-card] .sheet {
   overflow:hidden; padding-inline:0; display:flex; flex-direction:column;
@@ -569,15 +567,6 @@
 #glance .saved-scroll :is(.saved-note button,[data-act=hcp]) {display:flex;width:100%;gap:8px;align-items:center;justify-content:center;min-height:46px;font-size:1rem}
 #glance .saved-scroll > .sc-dist {margin:14px 0}
 #glance .saved-scroll .cp-record {margin-top:16px}
-#glance .sheet-layer[data-sheet=saved-card] .quick-editor {
-  flex:0 0 auto; max-height:calc(100% - 6px); overflow:auto;
-  padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px)); background:var(--paper); border-top:1.5px solid var(--gold);
-  box-shadow:0 -8px 24px #0003;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;
-}
-#glance .sheet-layer[data-sheet=saved-card] .quick-ed-actions { display:grid;grid-template-columns:1fr 1.8fr;gap:9px; }
-#glance .sheet-layer .quick-ed-actions .btn {white-space:normal;line-height:1.15;padding-inline:6px;min-height:52px;font-size:1rem}
-#glance .sheet-layer .quick-ed-step-row {flex-wrap:wrap}
-#glance .quick-editor .quick-ed-head:focus {outline:0}
 @media (max-width:370px) {
   #app #pageRoot .sty-comp-done .sty-body {gap:11px;padding-top:10px}
   #app #pageRoot .sty-comp-done .sty-comp-head {padding:12px;gap:9px}
@@ -589,8 +578,6 @@
   #glance .saved-scroll .cp-colhead {font-size:.84rem}
   #glance .saved-scroll .saved-edit {font-size:.9rem}
   #glance .saved-scroll .cp-row .cp-putt {font-size:1rem}
-  #glance .sheet-layer[data-sheet=saved-card] .quick-editor {padding-inline:10px}
-  #glance .sheet-layer[data-sheet=saved-card] .quick-ed-stepper {gap:9px}
 }
 /* A full-height scorecard owns its bottom controls, including on small screens. */
 #glance body:has(.sheet-layer[data-sheet=saved-card]) #tabBar { visibility:hidden; }
@@ -729,3 +716,170 @@ html[data-look="sun"] #app .i60-go { border:2px solid var(--ink); }
 #app #pageRoot .i60-honours :is(dt,dd) { margin:0; font:460 16px/1.3 var(--font-ui); color:var(--ink2); }
 #app #pageRoot .i60-honours dd { font-weight:620; color:var(--ink); text-align:right; }
 #app #pageRoot .i60-honours header { padding-bottom:12px; }
+
+/* Saved round. Put score actions and optional checks before story and club details. */
+#app #pageRoot .sty-comp-done {
+  & .sub-bar { min-height:56px; padding:6px 12px; gap:5px }
+  & .sub-bar button { min-height:44px; padding-inline:8px; font:650 16px/1.2 var(--font-ui); white-space:nowrap }
+  & .sub-bar > b { text-align:center; padding:0; font:600 15px/1.2 var(--font-ui); flex:1 1 auto }
+  & .sty-body { padding-top:12px; gap:12px }
+  & .sty-comp-head { padding:12px; gap:8px }
+  & .sty-comp-saved { font-size:18px }
+  & .fn76-details { margin:0; font-size:14px; column-gap:4px }
+  & .fn76-details span + span::before { margin-right:4px }
+  & .sty-comp-meta { padding-top:7px; font-size:14px; color:var(--ink2) }
+  & .sty-personal-note { margin:0; color:var(--ink2); font:500 14px/1.2 var(--font-ui) }
+  & .sty-comp-actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:8px }
+  & .sty-comp-actions .btn { padding-inline:4px; font-size:17px }
+  & .saved-shot-link { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px }
+  & .saved-shot-link .ic { width:20px; height:20px }
+  & .saved-checks { border:1px solid var(--edge); border-radius:14px; background:var(--paper); color:var(--ink) }
+  & .saved-check-row, & [data-checks] { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; padding:8px 11px; font:600 16px/1.18 var(--font-ui); text-align:left }
+  & .saved-check-row > div { display:grid; gap:3px; min-width:0 }
+  & .saved-check-row span { color:var(--ink2); font-size:14px }
+  & .saved-check-row .btn { flex:none; padding:5px 12px; min-height:44px; font-size:16px }
+  & [data-checks] { min-height:54px; color:inherit; border:0; border-radius:inherit; background:none }
+  & [data-checks] span { text-decoration:underline; text-underline-offset:3px }
+  & #savedCheckList .saved-check-row { border-top:1px solid var(--line) }
+  @container r58 (max-width:330px) {
+    & .sty-comp-head { padding:9px; gap:6px }
+    & .sty-comp-actions .btn { font-size:16px; min-height:48px }
+    & .sty-comp-meta, & .sty-personal-note { font-size:14px }
+    & .fn76-totals { padding:8px 4px }
+    & .fn76-details { font-size:14px; column-gap:3px }
+    & .fn76-details span + span::before { margin-right:3px }
+  }
+}
+@media (max-width:360px) {
+  #app #pageRoot .sty-comp-done .sub-bar { padding-inline:8px; gap:4px }
+  #app #pageRoot .sty-comp-done .sub-bar > b { font-size:14px }
+  #app #pageRoot .sty-comp-done .sty-body { padding:9px 12px 24px; gap:9px }
+}
+
+/* The saved score picker and correction share one full-height sheet. Only the
+   middle scrolls, so the draft and the single Save action never overlap. */
+#glance [data-sheet=saved-card] {
+  /* Match the live card. Keep the last row tappable from the first frame,
+     including when the picker is replaced by the correction controls. */
+  & .sheet:has(.saved-picker, .saved-correction-head),
+  & .sheet-body:has(> .saved-picker, > .saved-correction-head) { animation:none }
+  & .saved-picker-intro { flex:none; padding:10px 12px 0 }
+  & .saved-picker-intro p { margin:0 0 8px; color:var(--ink); font:600 16px/1.2 var(--font-ui) }
+  & .saved-picker-intro .cp-nines { margin:0; width:100% }
+  & .saved-picker-intro .cp-nines button { min-height:46px }
+  & .saved-picker .cp-table { overflow:clip }
+  /* A two-digit score needs room inside the double border. */
+  & .saved-picker .cp-row .gm.gm-double { width:max-content }
+  & .saved-picker .cp-row.cp-colhead { position:sticky; top:-12px; z-index:2; background:var(--raised); color:var(--ink) }
+  /* Use the height left after text zoom and safe areas. Only the hole
+     picker has to fit nine tap targets before the scrollable totals. */
+  & .sheet-body:has(> .saved-picker) { container:saved-picker / size }
+  @container saved-picker (max-height:640px) {
+    &.sheet-layer .sheet-body > .saved-head.saved-picker-head:first-child { padding-block:2px }
+    & .saved-picker-intro { padding-top:4px }
+    & .saved-picker-intro p { margin-bottom:4px }
+    & .saved-picker { padding-top:4px }
+    & .saved-picker .cp-row.cp-colhead { min-height:26px; top:-4px }
+    & .saved-picker button.cp-row { min-height:44px; padding-block:0 }
+  }
+  @container saved-picker (max-height:564px) {
+    /* Each row also says Edit. Keep the instruction for assistive tech. */
+    & .saved-picker-intro p { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+  }
+  & .saved-correction-head { display:flex; justify-content:space-between; align-items:center }
+  & .saved-correction-head .quick-ed-head { display:block; min-width:0; outline:0 }
+  & .saved-correction-head .quick-ed-head p { margin:4px 0 0; color:var(--ink2); font:500 14px/1.25 var(--font-ui) }
+  & .saved-correction-head .sheet-x { min-width:44px; min-height:44px }
+  & .saved-correction { display:flex; flex-direction:column; padding:12px 14px 14px; gap:11px; color:var(--ink); font:600 16px/1.2 var(--font-ui) }
+  & .saved-correction > * { flex:none; margin:0 }
+  & .saved-change, & .saved-step-row, & .saved-putt-link { display:flex; gap:6px; justify-content:space-between; align-items:center }
+  & .saved-change { min-height:24px; font-size:15px; color:var(--ink2) }
+  & .saved-change b { color:var(--ink); text-align:right }
+  & .saved-score-tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
+  & .saved-score-tiles button, & .saved-stepper button, & .saved-putt-link {
+     font:inherit; color:var(--ink); background:var(--raised); border:1.5px solid var(--edge); border-radius:12px;
+     min-height:48px; min-width:0; padding:6px 3px;
+  }
+  & .saved-score-tiles button { min-height:65px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px }
+  & .saved-score-tiles button[aria-pressed=true], & .saved-score-tiles:not(:has([aria-pressed=true])) [data-act="quick-other"][aria-expanded=true] {
+     background:var(--gold); color:var(--gold-ink); border-color:var(--gold-edge); box-shadow:inset 0 0 0 1px var(--gold-edge);
+  }
+  & [data-act="quick-other"][aria-expanded=true] { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink) }
+  & .saved-score-tiles b { font:750 22px/1 var(--font-ui) }
+  & .saved-score-tiles span { font-size:14px }
+  & .saved-score-tiles small { font:500 13px/1.15 var(--font-ui); color:inherit }
+  & .saved-putt-link { padding-inline:12px }
+  & .saved-putt-link b { display:flex; align-items:center; gap:6px }
+  & .saved-putt-link .ic { width:18px; height:18px }
+  & .saved-step-row > div:first-child:not(.saved-stepper) { display:grid; gap:0 }
+  & [data-act="quick-putt-zero"], & [data-act="quick-putt-none"] {
+    border:0; color:var(--ink); background:none; padding:0; min-height:44px; font:600 15px/1.2 var(--font-ui); text-decoration:underline; text-align:left
+  }
+  & .saved-stepper { flex:none; display:grid; grid-template-columns:48px 45px 48px; align-items:center; justify-items:stretch; text-align:center; font-size:24px }
+  & .saved-stepper button { width:48px; font-size:24px }
+  & .saved-stepper button:disabled { opacity:.5 }
+  & .saved-correction .quick-ed-conflict { border-left:4px solid var(--ink); padding:4px 10px }
+  & .saved-preview > b { display:block; margin-bottom:7px }
+  & .saved-preview > span { display:block; margin-top:6px; color:var(--ink2); font:550 14px/1.2 var(--font-ui); text-wrap:balance }
+  & .saved-preview .fn76-totals { padding-block:8px }
+  & .saved-preview .fn76-totals strong { font-size:26px }
+  & .saved-correction-actions { flex:none; display:grid; grid-template-columns:1fr 2.1fr; gap:8px; align-items:stretch; border-top:1px solid var(--line); background:var(--paper); padding:10px 14px max(12px,env(safe-area-inset-bottom,0px)) }
+  & .saved-correction-actions .btn { white-space:normal; text-wrap:balance; min-height:52px; min-width:0; padding:6px; font:700 16px/1.15 var(--font-ui) }
+  & .saved-correction-actions p { grid-column:1 / -1; margin:0; color:var(--ink); font:600 16px/1.25 var(--font-ui) }
+  @media (max-width:370px), (max-height:640px) {
+    & .saved-correction { padding:8px 12px; gap:8px }
+    & .saved-score-tiles button { padding:5px 2px }
+    & .saved-correction-actions { padding:8px 12px max(10px,env(safe-area-inset-bottom,0px)) }
+  }
+}
+
+/* Bag / Wind. The unit and scenario label the table, not individual clubs. */
+#app #pageRoot .cw-controls {margin-block:12px;padding:12px}
+#app #pageRoot .cw-manual,#app #pageRoot .cw-caption {display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;text-align:left;color:var(--ink2);font:500 14px/1.3 var(--font-ui)}
+#app #pageRoot .cw-manual {margin:0 0 9px}
+#app #pageRoot .cw-manual b,#app #pageRoot .cw-caption b {color:var(--ink);font:700 16px/1.24 var(--font-ui)}
+#app #pageRoot .cw-controls .cw-seg button[data-speed] {min-height:44px;font-weight:650;padding-inline:1px;line-height:1.15;white-space:normal}
+#app #pageRoot .cw-controls .cw-seg button[data-dir] {min-height:44px}
+#app #pageRoot .cw-wind caption {padding:2px 0 0;color:var(--ink)}
+#app #pageRoot .cw-wind thead th {padding-block:8px;vertical-align:middle}
+#app #pageRoot .cw-wind tbody :is(th,td) {font:560 16px/1.24 var(--font-ui);font-variant-numeric:tabular-nums;padding-block:5px}
+#app #pageRoot .cw-wind tbody th {font-weight:620}
+#app #pageRoot .cw-wind .cw-today b {font:720 16px/1.24 var(--font-ui);font-variant-numeric:tabular-nums}
+#app #pageRoot .cw-notes summary {text-align:center;min-height:48px;text-decoration:underline;text-underline-offset:3px}
+#app #pageRoot .cw-wind thead small {display:block;font:560 14px/1.1 var(--font-ui)}
+#app #pageRoot .cw-notes .cw-why {color:var(--ink2);font:500 16px/1.35 var(--font-ui)}
+@media (max-width:374px) {
+  #app #pageRoot .cw-controls {padding:9px 6px}
+  #app #pageRoot .cw-wind thead th:not(:first-child),#app #pageRoot .cw-wind tbody td {padding-left:4px}
+  #app #pageRoot .cw-wind tbody :is(th,td),#app #pageRoot .cw-wind .cw-today b {font-size:15px}
+}
+
+/* Let the plot follow the club picker directly on phones. */
+#app .ip-page .ip-stepper {display:grid;grid-template-columns:46px minmax(0,1fr) 46px;align-items:center;padding:8px 0 6px;gap:4px;background:none;border:0}
+#app .ip-stepper .ip-step-info {grid-column:2;grid-row:1;text-align:center;line-height:1.2}
+#app .ip-stepper [data-step] {display:grid;place-items:center;min-height:46px;width:46px;grid-row:1;cursor:pointer;background:var(--raised);border:1px solid var(--edge);border-radius:12px;color:var(--ink)}
+#app .ip-stepper [data-step="-1"] {grid-column:1}
+#app .ip-stepper [data-step="1"] {grid-column:3}
+#app .ip-stepper [data-step] .ic {width:20px;height:20px}
+#app .ip-page .ip-step-info [data-shot-sub] {font-weight:620;color:var(--ink)}
+#app .ip-page .ip-step-info [data-shot-when] {font:500 14px/1.22 var(--font-ui);color:var(--ink2)}
+#app .ip-page .ip-range {display:flex}
+#app .ip-page .ip-range button {flex:1}
+#app .ip-page .ip-hero > div:last-child:not(:only-child) {text-align:right}
+#app .ip-page .ip-hero b {font-size:26px}
+@media (max-width:680px) {
+  #app .ip-choice81 {position:relative;display:flex;align-items:center;justify-content:center;min-width:0;padding:8px;gap:10px;border:1px solid var(--edge);border-radius:12px;background:var(--raised);font:680 16px/1.2 var(--font-ui);overflow-wrap:anywhere;text-align:center}
+  #app .ip-choice81::after {content:"";flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+  #app .ip-choice81:focus-within {outline:3px solid var(--ink);outline-offset:2px}
+  #app .ip-choice81 select {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;padding:0}
+  #app .ip-page .ip-picker ~ .ip-panel .ip-panel-head > div:first-child:has([data-map-count]) {display:none}
+  #app .ip-page .ip-picker ~ .ip-panel .ip-panel-head:not(:has(.ip-stock-seg)):has([data-map-count]) {display:none}
+  #app .ip-page .ip-stock-seg {display:flex;width:100%}
+  #app .ip-page .ip-stock-seg button {flex:1}
+  #app .ip-page .ip-head {margin:10px 0 8px}
+  #app .ip-page .ip-picker {margin-bottom:10px}
+  #app .ip-page .ip-panel {padding:12px;gap:6px}
+  #app .ip-page .ip-hero {margin:8px 0;align-items:baseline}
+  #app .ip-page .ip-hero b {font-size:26px}
+  #app .ip-page .ip-plot-wrap {gap:2px}
+}

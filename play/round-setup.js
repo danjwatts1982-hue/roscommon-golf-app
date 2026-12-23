@@ -1,11 +1,11 @@
-import {readLook, setLook} from './looks.js?v=ux-r451268r1';
-import {offlinePill, watchOffline} from './first-run.js?v=ux-r451268r1';
+import {readLook, setLook} from './looks.js?v=ux-r451281r1';
+import {offlinePill, watchOffline} from './first-run.js?v=ux-r451281r1';
 // Unified Ready to play setup screen (Release 45.12.47 — Competition Design Review 01).
-import {teeReference} from './course.js?v=ux-r451268r1';
-import {esc, icon, ordinal} from './ui.js?v=ux-r451268r1';
-import {defaultCardForTee, scoringCard, teeName, teeOffCardNote} from './tee-cards.js?v=ux-r451268r1';
-import {formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451268r1';
-import {handicapText} from './round-card.js?v=ux-r451268r1';
+import {teeReference} from './course.js?v=ux-r451281r1';
+import {esc, icon, ordinal} from './ui.js?v=ux-r451281r1';
+import {defaultCardForTee, scoringCard, teeName, teeOffCardNote} from './tee-cards.js?v=ux-r451281r1';
+import {formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451281r1';
+import {handicapText} from './round-card.js?v=ux-r451281r1';
 
 let settingsExpanded = false;
 
@@ -137,7 +137,7 @@ export function renderRoundSetup(root, ctx) {
             '</div>' +
           '</div>' +
           toggleRow('gps', 'Live GPS', gpsOn ? 'Uses your location with permission.' : 'Off · Place your ball on the map.', 'toggle-gps', gpsOn) +
-          '<div class="rs2-row rs2-look-row" role="group" aria-label="Screen theme"><span class="rs2-lbl">Screen</span>' +
+          '<div class="rs2-row rs2-look-row" role="group" aria-label="Screen theme"><span class="rs2-lbl">Theme</span>' +
             '<div class="rs2-unit-seg">' +
               [['dusk','Night'], ['daylight','Day'], ['sun','Sun']].map(([id, label]) => '<button type="button" data-rs="look" data-val="' + id + '" aria-pressed="' + (readLook() === id) + '">' + label + '</button>').join('') +
             '</div></div>' +

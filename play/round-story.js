@@ -2,18 +2,18 @@
 // (J7-2), the replay of one hole (J11-2) and "Against your usual". Release 3 (package C) rewrote the first and added
 // the story; every number shown is read from roundFacts() and the release 3 helpers (story-facts.js, facts.js
 // againstHandicap, honours.js), never computed again here.
-import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451268r1';
-import {roundFacts, story, pointsStory, expected, YARDSTICKS, PART_NAMES, PART_WORDS, againstHandicap, storyHandicap} from './facts.js?v=ux-r451268r1';
-import {HOLES, distanceYards, lieAt} from './map.js?v=ux-r451268r1';
-import {roundProgress} from './rounds-book.js?v=ux-r451268r1';
-import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451268r1';
-import {compass} from './wind.js?v=ux-r451268r1';
-import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451268r1';
-import {holeWord} from './course.js?v=ux-r451268r1';
-import {headlineFor, holeOfDay, shareSpecFor, shotLineFor as storyShotLine, roundChecks, firstPuttWords, DROP_MISSING_WORDS, NOT_VALUED_WORDS, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451268r1';
-import {honoursFor} from './honours.js?v=ux-r451268r1';
-import {competitionTotals, marked} from './roundviews.js?v=ux-r451268r1';
-import {clubText} from './fix-sheet.js?v=ux-r451268r1';
+import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451281r1';
+import {roundFacts, story, pointsStory, expected, YARDSTICKS, PART_NAMES, PART_WORDS, againstHandicap, storyHandicap} from './facts.js?v=ux-r451281r1';
+import {HOLES, distanceYards, lieAt} from './map.js?v=ux-r451281r1';
+import {roundProgress} from './rounds-book.js?v=ux-r451281r1';
+import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451281r1';
+import {compass} from './wind.js?v=ux-r451281r1';
+import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451281r1';
+import {holeWord} from './course.js?v=ux-r451281r1';
+import {headlineFor, holeOfDay, shareSpecFor, shotLineFor as storyShotLine, roundChecks, firstPuttWords, DROP_MISSING_WORDS, NOT_VALUED_WORDS, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451281r1';
+import {honoursFor} from './honours.js?v=ux-r451281r1';
+import {finishTotalsHtml, marked} from './roundviews.js?v=ux-r451281r1';
+import {clubText} from './fix-sheet.js?v=ux-r451281r1';
 
 const PARTS = ['driving', 'approach', 'short', 'putting'];
 
@@ -445,8 +445,8 @@ function bindCommonClicks(root, ctx, id, extra = null) {
     else if (b.dataset.ref) ctx.setPref?.('ref', b.dataset.ref);
     else if (b.hasAttribute('data-round-backup')) ctx.onBackup?.();
     else if (b.hasAttribute('data-round-delete')) ctx.onDelete?.(id);
-    else if (b.hasAttribute('data-review-hole')) ctx.onReviewHole?.(Number(b.dataset.reviewHole));
-    else if (b.hasAttribute('data-edit')) ctx.onEdit?.(id);
+    else if (b.hasAttribute('data-review-hole')) ctx.onReviewHole?.(Number(b.dataset.reviewHole), b);
+    else if (b.hasAttribute('data-edit')) ctx.onEdit?.(id, b);
     else if (b.hasAttribute('data-hcp')) ctx.onHandicap?.(id);
     else if (b.hasAttribute('data-fullcard')) ctx.onFullCard?.(id, b);
     else if (b.dataset.replayHole) ctx.go('round/' + id + '/replay/' + b.dataset.replayHole + (ctx.replayFrom ? '/' + ctx.replayFrom : ''));
@@ -521,10 +521,26 @@ function roundRows(ctx, entry, f) {
   }
   if (f.scored || f.pickedUp) story = row('data-go="round/' + id + '/story/1"', 'Round story', esc(String(storyFacts(ctx, entry, f).headline?.title || '').replace(/[.]$/, '')));
   const keep = row('data-more aria-expanded="false" aria-controls="styMore"', ctx.onDelete && !ctx.justSaved ? 'Backup or delete' : 'Backup', '').replace('<span></span>', '');
-  return '<div class="r58-rows">' + gained + story + (ctx.justSaved ? row('data-round-backup', 'Back up this round', '').replace('<span></span>', '') : keep) + '</div>' +
-    (ctx.justSaved ? '' : '<div class="sty-more-list" id="styMore" hidden><button type="button" class="btn btn-line" data-round-backup>Backup</button>' +
+  return '<div class="r58-rows">' + gained + story + (ctx.justSaved ? row('data-round-backup', 'Back up my data', '').replace('<span></span>', '') : keep) + '</div>' +
+    (ctx.justSaved ? '' : '<div class="sty-more-list" id="styMore" hidden><button type="button" class="btn btn-line" data-round-backup>Back up my data</button>' +
       (f.rated && f.hcp === null ? '<button type="button" class="btn btn-line" data-hcp>Add a handicap for points</button>' : '') +
       (ctx.onDelete ? '<button type="button" class="btn btn-line" data-round-delete>Delete saved round</button>' : '') + '</div>');
+}
+
+function savedReviewHtml(checks, unit) {
+  if (!checks.length) return '';
+  const rows = checks.map(c => {
+    const reason = c.kind === 'noputts' ? 'No putt count' : c.kind === 'noscore' ? 'No score recorded'
+      : c.kind === 'mismatch' ? 'Score ' + c.gross + ' · tracked ' + c.tracked
+      : c.kind === 'stretch' ? 'Check shot distance' : checkWords(c, unit).text;
+    return '<div class="saved-check-row"><div><b>Check Hole ' + c.hole + '</b><span>' + esc(reason) + '</span></div>' +
+      '<button type="button" class="btn btn-line" data-review-hole="' + c.hole + '" data-check-kind="' + esc(c.kind) +
+      '" aria-label="Review Hole ' + c.hole + '">Review</button></div>';
+  }).join('');
+  const more = checks.length > 1;
+  return '<section class="saved-checks" aria-label="Optional checks">' + (more ?
+    '<button type="button" data-checks aria-expanded="false" aria-controls="savedCheckList"><b>' + plural(checks.length, 'hole') +
+    ' to check</b><span>Review all</span></button><div id="savedCheckList" hidden>' + rows + '</div>' : rows) + '</section>';
 }
 
 function renderRoundComplete(root, ctx, entry, f) {
@@ -550,10 +566,10 @@ function renderRoundComplete(root, ctx, entry, f) {
   const need = entry.finishedAt ? roundChecks(entry, {facts: f}) : [];
   const compHead = savedRound ? '<section class="card sty-done-card sty-comp-head">' +
     '<p class="sty-comp-saved">' + icon('check') + 'Saved on this phone</p>' +
-    competitionTotals(f) +
-    '<div class="sty-comp-meta"><span>' + (competition ? 'Competition' : 'Casual') +
-    (f.rated && f.hcp !== null ? ' · Playing ' + esc(handicapText(f.hcp)) : '') +
-    '</span><span>' + esc(teeText(entry.state)) + '</span></div></section>' : '';
+    finishTotalsHtml(f, {saved:true}) +
+    '<div class="sty-comp-meta"><span>' + (competition ? 'Competition' : 'Casual') + ' · ' + esc(teeText(entry.state)) +
+    (f.rated && f.hcp !== null ? ' · Playing ' + esc(handicapText(f.hcp)) : '') + '</span></div>' +
+    (competition ? '<p class="sty-personal-note">No score was sent to the club.</p>' : '') + '</section>' : '';
   const head = savedRound ? compHead : '<section class="card sty-done-card">' +
     (ctx.sample ? sampleBadge(ctx) : entry.finishedAt ? '<span class="chip chip-blue sty-saved">' + icon('check') + 'Saved on this phone</span>' : '') +
     '<p class="sty-big" aria-label="' + esc((big + ' ' + bigLabel).trim()) + '">' + big + (bigLabel ? '<small>' + esc(bigLabel) + '</small>' : '') + '</p>' +
@@ -582,40 +598,48 @@ function renderRoundComplete(root, ctx, entry, f) {
     ? '<p class="sty-done-meta">' + plural(f.putts, 'putt') + ' recorded on ' + f.puttHoles + ' of ' + plural(f.scored, 'hole') + ' scored.</p>' : '';
   const columns = counts.length === 4 ? 2 : Math.min(3, counts.length);
   const countsHtml = counts.length ? '<div class="sty-counts sty-counts-' + columns + '">' + counts.join('') + '</div>' + coverage : '';
-  const checkHtml = need.length ? '<section class="card sty-check"><p class="sty-eyebrow">' + (need.length === 1 ? 'One hole to check' : plural(need.length, 'hole') + ' to check') + '</p>' +
+  const checkHtml = !savedRound && need.length ? '<section class="card sty-check"><p class="sty-eyebrow">' + (need.length === 1 ? 'One hole to check' : plural(need.length, 'hole') + ' to check') + '</p>' +
     need.slice(0, 2).map(c => { const w = checkWords(c, unit); return '<div class="sty-check-row"><div><p class="sty-check-text">' + esc(w.text) + '</p>' + (w.sub ? '<p class="sty-check-sub">' + esc(w.sub) + '</p>' : '') + '</div>' +
       '<button type="button" class="btn btn-line sty-fix" data-review-hole="' + c.hole + '" aria-label="Fix the ' + ordinal(c.hole) + '">Fix</button></div>'; }).join('') +
     (need.length > 2 ? '<p class="sty-check-sub">And ' + (need.length - 2) + ' more on the card.</p>' : '') + '</section>' : '';
   const clubless = clublessShots(entry);
   const clubsHtml = clubless ? '<section class="card sty-clubs"><p><b>' + (clubless === 1 ? 'One shot has no club' : clubless + ' shots have no club') + '</b><span>Add the clubs you remember. Your score does not change.</span></p>' +
     '<button type="button" class="btn btn-line" data-go="round/' + esc(id) + '/clubs">Add your clubs</button></section>' : '';
+  const firstTracked = f.tracking && f.order.find(n => entry.state.holes[n]?.shots?.length);
   const compActions = savedRound ? '<div class="sty-comp-actions">' +
-    (competition ? '<p class="sty-personal-note">Personal copy only. No score sent to the club.</p>' : '') +
-    (justSaved ? '<button type="button" class="btn btn-gold wide" data-go="home">Done</button>' : '') +
-    '<button type="button" class="btn ' + (justSaved ? 'btn-line' : 'btn-gold') +
-    ' wide" data-fullcard>View scorecard' + icon('chevron') + '</button></div>' : '';
+    '<button type="button" class="btn btn-gold" data-go="home">Done</button>' +
+    '<button type="button" class="btn btn-line" data-fullcard>View scorecard</button></div>' +
+    (firstTracked ? '<button type="button" class="btn btn-line wide saved-shot-link" data-review-shots data-go="round/' + esc(id) +
+      '/replay/' + firstTracked + (justSaved ? '/saved' : '/round') + '">Review shots' + icon('chevron') + '</button>' : '') : '';
   const storyBtn = f.scored || f.pickedUp
     ? '<button type="button" class="btn ' + (savedRound ? 'btn-line' : 'btn-gold') + ' wide sty-story-btn" data-go="round/' + esc(id) + '/story/1">' + xicon('book') + 'See your round story</button>'
     : '';
   const hbh = !justSaved && f.sg ? '<button type="button" class="btn btn-line wide" data-go="round/' + esc(id) + '/holes">Shots gained and lost, hole by hole</button>' : '';
   const more = !ctx.sample && !justSaved && entry.finishedAt ? '<div class="sty-more"><button type="button" class="sty-more-btn" data-more aria-expanded="false" aria-controls="styMore">More<span aria-hidden="true">Show</span></button><div class="sty-more-list" id="styMore" hidden>' +
     (f.rated && f.hcp === null ? '<button type="button" class="btn btn-line" data-hcp>Add a handicap for points</button>' : '') +
-    '<button type="button" class="btn btn-line" data-round-backup>Backup</button>' +
+    '<button type="button" class="btn btn-line" data-round-backup>Back up my data</button>' +
     (ctx.onDelete ? '<button type="button" class="btn btn-ink" data-round-delete>' + icon('close') + 'Delete saved round</button>' : '') + '</div></div>' : '';
   const bar = !savedRound && justSaved
       ? '<div class="sub-bar sty-bar"><img class="sty-crest" src="icons/crest.webp" alt="" width="40" height="46"><span class="sty-bar-words"><small>Roscommon Golf Club</small><b>' + (f.allAccounted ? 'Round complete' : 'Round saved') + '</b></span></div>'
-      : renderSubBar('rounds', ctx.sample ? 'Sample stats' : 'Rounds', date, entry.finishedAt && !ctx.sample ? '<button type="button" class="sub-edit" data-edit>' + icon('edit') + 'Edit</button>' : '');
+      : renderSubBar('rounds', ctx.sample ? 'Sample stats' : 'Rounds', date, savedRound ? '<button type="button" class="sub-edit" data-edit>Edit score</button>' : '');
   const highlightsBtn = entry.finishedAt && ctx.competitionLocked === false
     ? '<button type="button" class="btn btn-line wide" data-go="elite/player/complete/1/7i/' + esc(encodeURIComponent(id)) + '">Round highlights' + (Object.values(f.holes).some(h=>h.shots?.some(s=>s.yards!=null)) ? ' &amp; replay' : '') + '</button>'
     : '';
   const bodyHtml = savedRound
-    ? head + compActions + checkHtml + clubsHtml + roundHoles(f, id, justSaved) + roundLine(f, useScores) + roundRows(ctx, entry, f)
+    ? head + savedReviewHtml(need, unit) + compActions + clubsHtml + roundHoles(f, id, justSaved) + roundLine(f, useScores) + roundRows(ctx, entry, f)
     : (justSaved ? '' : '<h1 class="sty-page-title">' + esc(ctx.sample ? 'Sample round' : entry.finishedAt ? 'Your round' : 'Round in play') + '</h1>') +
       head + countsHtml + checkHtml + clubsHtml +
       '<div class="sty-actions">' + highlightsBtn + storyBtn + hbh + (justSaved ? '<button type="button" class="btn btn-line wide" data-go="home">Done</button>' : '') + '</div>' + more;
   root.innerHTML = '<div class="page round-page sty-page sty-done' + (justSaved ? ' round-just-saved' : '') + (savedRound ? ' sty-comp-done' : '') + '">' + bar +
     '<div class="page-body sty-body">' + bodyHtml + '</div></div>';
   bindCommonClicks(root, ctx, id, b => {
+    if (b.hasAttribute('data-checks')) {
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open));
+      b.querySelector('span').textContent = open ? 'Hide checks' : 'Review all';
+      root.querySelector('#savedCheckList').hidden = !open;
+      return true;
+    }
     if (!b.hasAttribute('data-more')) return false;
     const open = b.getAttribute('aria-expanded') !== 'true', list = root.querySelector('#styMore');
     b.setAttribute('aria-expanded', String(open));
@@ -756,7 +780,7 @@ async function prepareShare(root, ctx, entry, f, sf) {
   const prevUrl = st.url; st.url = null;
   try {
     if (!spec) throw new Error('no hole of the day');
-    const mod = await import('./share-card.js?v=ux-r451268r1');
+    const mod = await import('./share-card.js?v=ux-r451281r1');
     const blob = await mod.makeShareCard(spec);
     if (st.key !== key) { if (prevUrl) URL.revokeObjectURL(prevUrl); return; }
     if (!blob || !blob.size) throw new Error('empty picture');
@@ -818,7 +842,7 @@ function renderStoryCard(root, ctx, entry, f, k) {
       const day = new Date(entry.finishedAt || entry.startedAt);
       const file = 'roscommon-round-' + (Number.isNaN(day.getTime()) ? 'card' : day.toISOString().slice(0, 10)) + '.png';
       // called inside the tap, with the picture already made
-      import('./share-card.js?v=ux-r451268r1').then(mod => mod.shareCard(s.blob, file)).then(result => {
+      import('./share-card.js?v=ux-r451281r1').then(mod => mod.shareCard(s.blob, file)).then(result => {
         s.status = result === 'shared' || result === 'saved' ? result : s.status;
         const line = root.querySelector('.sty-share-status');
         if (line) line.textContent = result === 'shared' ? 'Shared.' : result === 'saved' ? 'Saved as a picture on this phone.' : '';

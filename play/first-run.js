@@ -5,7 +5,7 @@
 //
 // ctx (built by app.js firstRunCtx()) = {
 //   unit:'m'|'yd', prefs, profile ({preferredCard}), setup (homeSetup(): tee is the default when none is picked, startHole,
-//   typeChosen), comfort (comfortLevel(prefs)), hasCarries() -> bool, setComfort(level), setCard(card) -> Promise, setTee(tee),
+//   typeChosen), advice, hasCarries() -> bool, setCard(card) -> Promise, setTee(tee),
 //   setRoundType(type) [42.0.1: 'casual' | 'competition', saved as Home's round-type choice is],
 //   useTypicalBag(), openCarries(), teeOff({type}) [42.0.1: starts the round in that mode],
 //   go(step | 'home') [default location.hash = 'setup/' + step], exit() [optional]
@@ -13,18 +13,19 @@
 // 42.0.1 (review 03, fix 5): Ready to play offers Casual round | Competition, as Home's start card does, and "Tee off on the
 // 1st" starts the round in the mode chosen. The choice is drawn only when the app can honour it (ctx.setRoundType).
 // ctx.askLocation / ctx.location are not used: no round exists yet, so the browser is asked directly here.
-import {readLook, setLook} from './looks.js?v=ux-r451268r1';
-import {comfortChoicesHtml, COMFORT_LEVELS} from './comfort.js?v=ux-r451268r1';
-import {esc, icon, ordinal, sheetOpen, openSheet} from './ui.js?v=ux-r451268r1';
-import {defaultTeeForCard, holeInfo, scoringCard, teeChoices, teeName, teeOffCardNote, TEE_COLORS} from './tee-cards.js?v=ux-r451268r1';
-import {holeWord, teeReference} from './course.js?v=ux-r451268r1';
-import {formatIndex, validIndex} from './whs.js?v=ux-r451268r1';
-import {handicapText} from './round-card.js?v=ux-r451268r1';
+import {readLook, setLook} from './looks.js?v=ux-r451281r1';
+
+import {esc, icon, ordinal, sheetOpen, openSheet} from './ui.js?v=ux-r451281r1';
+import {holeInfo, scoringCard, teeName, teeOffCardNote, TEE_COLORS} from './tee-cards.js?v=ux-r451281r1';
+import {holeWord, teeReference} from './course.js?v=ux-r451281r1';
+import {formatIndex, validIndex} from './whs.js?v=ux-r451281r1';
+import {handicapText} from './round-card.js?v=ux-r451281r1';
 
 export const FIRST_RUN_STEPS = ['ready'];
 // One-shot, per tab (sessionStorage), device level: {v:1, player, step, level, tee, askName, gps}
 // welcome.js writes the same key by name (it does not import this module, to stay out of the landing page's graph).
-export const FIRST_RUN_KEY = 'roscommon.first-run.v1';
+import {GUEST_KEY} from './player-store.js?v=ux-r451281r1';
+export const FIRST_RUN_KEY = new URLSearchParams(globalThis.location?.search || '').get('guest') ? GUEST_KEY : 'roscommon.first-run.v1';
 
 function session() { try { return globalThis.sessionStorage || null; } catch { return null; } }
 export function readFirstRun(player) {
@@ -72,8 +73,6 @@ async function batteryLevel() {
 const tick = '<span class="fr-tick" aria-hidden="true">' + icon('check') + '</span>';
 const blueTick = '<span class="fr-tick fr-tick-blue" aria-hidden="true">' + icon('check') + '</span>';
 const alert = '<span class="fr-tick fr-tick-warn" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4 2.8 20h18.4zM12 10v4.5"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg></span>';
-const disc = tee => '<span class="tee-disc tee-disc-' + tee + ' fr-disc">' + teeName(tee)[0] + '</span>';
-const cardName = card => card === 'women' ? 'Women’s card' : 'Men’s card';
 // Read ctx the way app.js builds it, with the plain names as a fallback.
 const ctxCard = ctx => (ctx.card ?? ctx.setup?.card ?? ctx.profile?.preferredCard) === 'women' ? 'women' : 'men';
 const ctxTee = ctx => ctx.tee ?? ctx.setup?.tee;
@@ -91,39 +90,6 @@ function top(step, n) {
 }
 function row(key, lead, title, line, mark) {
   return '<div class="fr-row" data-row="' + key + '">' + (lead || '') + '<span class="fr-row-words"><b>' + title + '</b>' + (line ? '<span>' + line + '</span>' : '') + '</span>' + (mark || '') + '</div>';
-}
-
-// 42.0.7 (item 12): the tees offered are the card's (men Blue, White, Green; women Green, Red). The tee shown is the one
-// tapped here, else one kept from before, else the card's default (White for men, Red for women), so the tee row always
-// shows what Continue keeps. A tee chosen that is not on the card shown stays chosen, with one plain line, until another is.
-function teeShown(ctx, flag, card) {
-  if (TEE_COLORS.includes(flag.tee)) return flag.tee;
-  const stored = ctxTee(ctx);
-  if (TEE_COLORS.includes(stored) && stored !== defaultTeeForCard(ctxCard(ctx))) return stored;
-  return defaultTeeForCard(card);
-}
-function teeRow(tee, card) {
-  const note = teeOffCardNote(tee, card);
-  return '<div class="fr-tees" role="group" aria-labelledby="frTeeLabel"' + (note ? ' aria-describedby="frTeeNote"' : '') + '>' +
-    teeChoices(card, tee).map(t => '<button type="button" class="fr-tee" data-fr="tee" data-id="' + t + '" aria-pressed="' + (t === tee) + '">' + disc(t) + '<span>' + teeName(t) + '</span></button>').join('') + '</div>' +
-    (note ? '<p class="fr-tee-note" id="frTeeNote">' + esc(note) + '</p>' : '');
-}
-function comfortStep(ctx, flag) {
-  const level = COMFORT_LEVELS.includes(flag.level) ? flag.level : 'score';
-  const card = flag.card || ctxCard(ctx);
-  const tee = teeShown(ctx, flag, card);
-  return top('comfort', 2) +
-    '<h1 class="fr-title" tabindex="-1">How do you like your golf?</h1>' +
-    comfortChoicesHtml(level, 'How do you like your golf?') +
-    '<p class="fr-hint">Change this later in your profile.</p>' +
-    '<div class="fr-group">' +
-      '<span class="fr-label" id="frCardLabel">Your card · Sets par and your shots</span>' +
-      '<div class="seg fr-cards" role="group" aria-labelledby="frCardLabel">' +
-        ['men', 'women'].map(c => '<button type="button" data-fr="card" data-id="' + c + '" aria-pressed="' + (c === card) + '">' + cardName(c) + '</button>').join('') + '</div>' +
-      '<span class="fr-label" id="frTeeLabel">Choose your tees</span>' +
-      '<div class="fr-tee-slot">' + teeRow(tee, card) + '</div>' +
-    '</div>' +
-    '<button type="button" class="btn btn-gold fr-go" data-fr="next">Continue</button>';
 }
 
 // 42.0.7 (item 6, review p3): no sample "Allow" that looks tappable. Two real buttons: "Use my location" asks the browser,
@@ -277,9 +243,9 @@ function readyStep(ctx, flag) {
   const startInfo = holeInfo(start, tee, card);
   const carries = ctxCarries(ctx);
   const type = readyType(ctx, flag), comp = type === 'competition';
-  const rawLevel = COMFORT_LEVELS.includes(flag.level) ? flag.level : ctx.setup?.tracking === false ? 'score' : ctx.comfort === 'caddie' ? 'caddie' : 'shots';
-  const tracking = rawLevel !== 'score';
-  const caddieOn = flag.caddie ?? (ctx.comfort === 'caddie');
+  // Accept an unfinished legacy setup without converting advice into tracking.
+  const tracking = typeof flag.tracking === 'boolean' ? flag.tracking : flag.level ? flag.level !== 'score' : ctx.setup?.tracking !== false;
+  const caddieOn = flag.caddie ?? ctx.advice;
   const unit = ctx.unit === 'yd' ? 'yd' : 'm';
   const canGps = !!globalThis.navigator?.geolocation && globalThis.isSecureContext !== false;
   const gpsOn = canGps && flag.gps !== false;
@@ -331,6 +297,8 @@ function readyStep(ctx, flag) {
       '<button type="button" class="fr-u-row" data-row="tees" data-fr="open-tees">' +
         '<span class="fr-u-lbl">Tees &amp; card</span>' +
         '<span class="fr-u-val"><i class="fr-tee-dot fr-tee-dot-' + esc(tee) + '" aria-hidden="true"></i>' + esc(teeName(tee) + ' · ' + (card === 'women' ? 'Women’s' : 'Men’s')) + '<span class="fr-u-gold">Change ›</span></span></button>' +
+      (teeOffCardNote(tee,card) ? '<button type="button" class="rs2-tee-note" data-fr="open-tees">' +
+        esc(teeOffCardNote(tee,card)) + ' <b>Change tees</b></button>' : '') +
       readyHandicapRow(ctx, tee, comp) +
     '</section>' +
     '<section class="rs2-card rs2-settings-card' + (frSettingsOpen ? ' is-open' : '') + '" aria-label="Course and phone settings">' +
@@ -439,18 +407,11 @@ export function renderFirstRun(root, _step, ctx = {}) {
       root.querySelector('[data-fr="toggle-settings"]')?.focus({preventScroll:true});
     } else if (act === 'toggle-caddie') {
       const now = readFirstRun() || {};
-      const curLevel = now.level ?? (ctx.setup?.tracking === false ? 'score' : 'shots');
-      const curCaddie = now.caddie ?? (ctx.comfort === 'caddie');
-      const nextCaddie = !curCaddie;
-      const nextLevel = curLevel === 'score' ? 'score' : (nextCaddie ? 'caddie' : 'shots');
-      writeFirstRun({caddie: nextCaddie, level: nextLevel});
-      renderFirstRun(root, name, {...ctx, comfort: nextLevel});
-    } else if (act === 'play-style' && ['score', 'shots', 'track', 'caddie'].includes(id)) {
-      const now = readFirstRun() || {};
-      const curCaddie = typeof now.caddie === 'boolean' ? now.caddie : (ctx.comfort || 'caddie') === 'caddie';
-      const level = id === 'score' ? 'score' : (id === 'caddie' ? 'caddie' : (curCaddie ? 'caddie' : 'shots'));
-      writeFirstRun({level, caddie:curCaddie});
-      renderFirstRun(root, name, {...ctx, comfort:level});
+      writeFirstRun({caddie:!(now.caddie ?? ctx.advice)});
+      renderFirstRun(root, name, ctx);
+    } else if (act === 'play-style' && ['score', 'shots', 'track'].includes(id)) {
+      writeFirstRun({tracking:id !== 'score'});
+      renderFirstRun(root, name, ctx);
     } else if (act === 'unit' && (id === 'm' || id === 'yd')) {
       ctx.setUnit?.(id);
       renderFirstRun(root, name, {...ctx, unit:id});
@@ -490,9 +451,9 @@ export function renderFirstRun(root, _step, ctx = {}) {
       const now = readFirstRun() || {};
       const type = offersType(ctx) ? readyType(ctx, now) : null;
       if (type) ctx.setRoundType(type);
-      const tracking = now.level ? now.level !== 'score' : ctx.setup?.tracking !== false;
-      ctx.setPlayStyle?.(tracking, now.caddie ?? (ctx.comfort === 'caddie'), type);
-      clearFirstRun();
+      const tracking = typeof now.tracking === 'boolean' ? now.tracking : now.level ? now.level !== 'score' : ctx.setup?.tracking !== false;
+      ctx.setPlayStyle?.(tracking, now.caddie ?? ctx.advice, type);
+      if (!ctx.guestDraft) clearFirstRun();
       const arg = {type, gps:now.gps !== false};
       if (Object.keys(arg).length) ctx.teeOff?.(arg); else ctx.teeOff?.();
     }

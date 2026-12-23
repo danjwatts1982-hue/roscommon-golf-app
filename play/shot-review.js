@@ -1,10 +1,10 @@
-import {isPuttBound} from './story-facts.js?v=ux-r451268r1';
-import {holeFacts,expected} from './facts.js?v=ux-r451268r1';
-import {shotEvidence,shotFinish,puttStartForDistance,roundCardHole,createRound} from './round.js?v=ux-r451268r1';
-import {HOLES,lieAt,onGreen,planAtlasSpec} from './map.js?v=ux-r451268r1';
-import {playsLike} from './wind.js?v=ux-r451268r1';
-import {ensureSurveyGround} from './survey-ground.js?v=ux-r451268r1';
-import {esc} from './ui.js?v=ux-r451268r1';
+import {isPuttBound} from './story-facts.js?v=ux-r451281r1';
+import {holeFacts,expected} from './facts.js?v=ux-r451281r1';
+import {shotEvidence,shotFinish,puttStartForDistance,roundCardHole,createRound} from './round.js?v=ux-r451281r1';
+import {HOLES,lieAt,onGreen,planAtlasSpec} from './map.js?v=ux-r451281r1';
+import {playsLike} from './wind.js?v=ux-r451281r1';
+import {ensureSurveyGround} from './survey-ground.js?v=ux-r451281r1';
+import {esc} from './ui.js?v=ux-r451281r1';
 
 const num=Number.isFinite, signed=(x,d=0)=>!num(x)?'—':(x>0?'+':'')+x.toFixed(d);
 function sg(x){return '<b class="'+(x>0?'gain':x<0?'loss':'')+'">'+signed(x,2)+'</b>'}

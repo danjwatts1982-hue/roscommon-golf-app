@@ -1,16 +1,16 @@
 // Looking back: the list of rounds, one round's story, and the Stats pages.
-import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451268r1';
-import {roundFacts, statsFor, story, pointsStory, YARDSTICKS, PART_NAMES, PART_WORDS, approachBands, missingDropCount, puttNote} from './facts.js?v=ux-r451268r1';
-import {skillEstimate} from './play-like.js?v=ux-r451268r1';
-import {findShots, puttMakes, puttTable, shotTable, clubName} from './gain-zone.js?v=ux-r451268r1';
-import {headlineFor, roundChecks} from './story-facts.js?v=ux-r451268r1';
-import {roundProgress} from './rounds-book.js?v=ux-r451268r1';
+import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451281r1';
+import {roundFacts, statsFor, story, pointsStory, YARDSTICKS, PART_NAMES, PART_WORDS, approachBands, missingDropCount, puttNote} from './facts.js?v=ux-r451281r1';
+import {skillEstimate} from './play-like.js?v=ux-r451281r1';
+import {findShots, puttMakes, puttTable, shotTable, clubName} from './gain-zone.js?v=ux-r451281r1';
+import {headlineFor, roundChecks} from './story-facts.js?v=ux-r451281r1';
+import {roundProgress, competitionInPlay} from './rounds-book.js?v=ux-r451281r1';
 
-import {honoursFor} from './honours.js?v=ux-r451268r1';
-import {drawScoreTrend} from './score-trend.js?v=ux-r451268r1';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451268r1';
+import {honoursFor} from './honours.js?v=ux-r451281r1';
+import {drawScoreTrend} from './score-trend.js?v=ux-r451281r1';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451281r1';
 
-import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451268r1';
+import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451281r1';
 const PARTS = ['driving', 'approach', 'short', 'putting'];
 const kindText = e => (e.source === 'course' ? '' : 'Practice · ') + roundModeLabel(e.state);
 const metaLine = (e, hcp = null) => dayText(e.finishedAt || e.startedAt) + ' · ' + teeText(e.state) + ' · ' + kindText(e) + (hcp !== null ? ' · handicap ' + handicapText(hcp) : '');
@@ -137,7 +137,7 @@ export function renderRounds(root, {book, go, clubTotal}) {
           '<li><i>2</i><div><b>After 9 holes tracked, with putts</b><small>Shots gained or lost in each part of your game, and skill handicaps</small></div></li>' +
           '<li><i>3</i><div><b>After 10 tee shots on a hole</b><small>Where your tee shots gain strokes from that tee, and how close they finish to your aim</small></div></li>' +
         '</ol></section>' +
-        '<button type="button" class="btn btn-main wide rounds-start" data-go="sample-stats">Preview sample stats</button>') + '</div>';
+        (competitionInPlay(active) ? '' : '<button type="button" class="btn btn-main wide rounds-start" data-go="sample-stats">Preview sample stats</button>')) + '</div>';
   root.onclick = e => { const b = e.target.closest('button'); if (!b || !root.contains(b)) return;
     if (b.dataset.filter) { roundsFilter = ROUND_FILTERS[b.dataset.filter] ? b.dataset.filter : 'all'; renderRounds(root, {book, go, clubTotal}); root.querySelector('[data-filter="' + roundsFilter + '"]')?.focus({preventScroll: true}); return; }
     if (b.dataset.round) go('round/' + b.dataset.round); else if (b.hasAttribute('data-resume')) go('play'); else if (b.dataset.go) go(b.dataset.go); };
@@ -206,8 +206,8 @@ export function renderRound(root, ctx) {
       '</div>' + (look.length > 3 ? '<p class="small look-more">' + (look.length - 3) + ' more on the card</p>' : '') + '</div>'
     : '';
   const footerDock = justSaved
-    ? '<div class="round-saved-dock"><button type="button" class="btn btn-line" data-round-backup>Backup</button><button type="button" class="btn btn-main" data-go="home">Done</button></div>'
-    : '<div class="round-foot-actions"><button type="button" class="btn btn-line wide" data-round-backup>Download player backup</button></div>';
+    ? '<div class="round-saved-dock"><button type="button" class="btn btn-line" data-round-backup>Back up my data</button><button type="button" class="btn btn-main" data-go="home">Done</button></div>'
+    : '<div class="round-foot-actions"><button type="button" class="btn btn-line wide" data-round-backup>Back up my data</button></div>';
   root.innerHTML = '<div class="page round-page' + (justSaved ? ' round-just-saved' : '') + '">' + subBar('rounds', 'Rounds', dayText(entry.finishedAt || entry.startedAt)) +
     '<header class="band"><div class="band-top"><span class="band-sub">' + esc(metaLine(entry, f.hcp)) + '</span></div>' +
     (justSaved ? '<p class="band-saved">' + icon('check') + 'Round saved</p>' : '') + lead +
@@ -301,7 +301,7 @@ function firstStats(s, ctx) {
       step(false, 'After 3 rounds tracked', 'Gain Zone: where to save shots at Roscommon', s.sgRounds?.length ? Math.min(3, s.sgRounds.length) + ' of 3' : '0 of 3') +
       step(shots >= 30, 'After 30 shots with a club', 'How far it really goes. Building at 10 shots, Trusted at 30.', shots + ' of 30') +
     '</ol></section>' +
-    '<div class="st-first-actions"><button type="button" class="btn btn-gold" data-go="sample-stats">' + icon('stats') + 'Preview my stats</button></div></div>';
+    (ctx.locked ? '' : '<div class="st-first-actions"><button type="button" class="btn btn-gold" data-go="sample-stats">' + icon('stats') + 'Preview my stats</button></div>') + '</div>';
 }
 
 // ---- 42.0.7 (item 9, review p1): what the scores show, first ----
@@ -409,8 +409,8 @@ function fillsWithShots(hidden) {
   return '<section class="card st-fill" aria-labelledby="stFillTitle"><h2 id="stFillTitle">More fills in when you track shots</h2>' +
     '<p class="st-fill-lede">Your rounds so far have scores but no tracked shots, so these are empty for now:</p>' +
     '<ul class="st-fill-list">' + hidden.map(([title, line]) => '<li><b>' + title + '</b><span>' + line + '</span></li>').join('') + '</ul>' +
-    '<p class="st-fill-how">Choose “Track my shots too” in Make it yours. Then it is one tap for each shot as you play.</p>' +
-    '<button type="button" class="btn btn-quiet st-fill-go" data-go="settings">Make it yours' + icon('chevron') + '</button></section>';
+    '<p class="st-fill-how">Choose Track shots in your next round setup. Then it is one tap for each shot as you play.</p>' +
+    '<button type="button" class="btn btn-quiet st-fill-go" data-go="home">Home' + icon('chevron') + '</button></section>';
 }
 
 export function renderStats(root, ctx) {
@@ -474,7 +474,7 @@ export function renderStats(root, ctx) {
     honoursHtml(book.entries(), s.pool, ctx) +
     (sample ? '' : '<p class="muted small">' + plural(s.allRounds, 'round') + ' on this phone</p>') +
     '<p class="st-links"><button type="button" class="link" data-go="stats/how">How these numbers work</button>' +
-      (sample ? '' : '<button type="button" class="link" data-go="sample-stats">See a sample (20 rounds)</button>') + '</p></div>';
+      (sample || ctx.locked ? '' : '<button type="button" class="link" data-go="sample-stats">See a sample (20 rounds)</button>') + '</p></div>';
   if (trend) drawScoreTrend(root.querySelector('.score-trend'), s.trend, s.avgScore);
   statsControls(root, ctx);
 }
@@ -603,7 +603,7 @@ export function renderApproach(root, ctx) {
     const said = top ? 'Your best range is ' + bandName(top) + ' ' + unit + ': ' + top.greens + ' green' + (top.greens === 1 ? '' : 's') + ' in ' + top.shots + '.' +
       (far && far !== top && far.shots ? ' From ' + bandName(far).toLowerCase() + ' ' + unit + ' you hit ' + far.greens + ' in ' + far.shots + '.' : '') : '';
     // 42.0.7 (item 9): with no approach shots tracked yet, the page says what fills it before the empty bands.
-    const empty = total ? '' : '<section class="card ap-empty"><h2>No approach shots yet</h2><p>This page fills in when you track your shots: one tap for each shot as you play. Choose “Track my shots too” in Make it yours.</p></section>';
+    const empty = total ? '' : '<section class="card ap-empty"><h2>No approach shots yet</h2><p>This page fills in when you track your shots: one tap for each shot as you play. Choose Track shots in your next round setup.</p></section>';
     root.innerHTML = '<div class="page stats-page approach-page">' + subBar('stats/gained/approach', 'Approach shots', '') + (sample ? sampleSource() : '') + '<div class="page-body ap-body">' +
       '<h1 class="ap-title">How close you hit it</h1>' + empty +
       '<section class="card ap-card"><p class="ap-cols" aria-hidden="true"><span>From</span><span>Greens hit</span></p><div class="ap-list">' + list.map(b => {

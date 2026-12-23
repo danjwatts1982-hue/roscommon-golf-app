@@ -20,15 +20,15 @@
   /* Slice 1: Night is the default look; Daylight and Sun are opt-in via roscommon.look.v1 (play/looks.js keeps them in step). */ try { var d = document.documentElement, t = localStorage.getItem('roscommon.text-size.v1'), l = localStorage.getItem('roscommon.look.v1'), z = {large: 1.125, largest: 1.25}[t]; if (z) { d.dataset.text = t; d.style.setProperty('--text-zoom', String(Math.max(1, Math.min(z, Math.min(innerWidth, screen.width || innerWidth) / 320)))); } d.dataset.look = (l === 'daylight' || l === 'sun') ? l : 'dusk'; } catch (e) { document.documentElement.dataset.look = 'dusk'; }
 </script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a110f"><meta name="color-scheme" content="dark light"><title>Roscommon Golf Club</title>
-<link rel="preload" as="font" type="font/woff2" href="fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451268r1" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=ux-r451268r1"><link rel="stylesheet" href="style.css?v=ux-r451268r1">
+<link rel="preload" as="font" type="font/woff2" href="fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451281r1" crossorigin>
+<link rel="stylesheet" href="tokens.css?v=ux-r451281r1"><link rel="stylesheet" href="style.css?v=ux-r451281r1">
 
-<link rel="stylesheet" href="guest-viewer.css?v=ux-r451268r1">
-<link rel="stylesheet" href="sponsor-board.css?v=ux-r451268r1">
-<link rel="stylesheet" href="polish-base.css?v=ux-r451268r1"><link rel="stylesheet" href="polish-welcome.css?v=ux-r451268r1"><link rel="stylesheet" href="glance-guide.css?v=ux-r451268r1">
-<script src="./scenery12.js?v=ux-r451268r1"></script>
-<script defer src="./offline-register.js?v=ux-r451268r1"></script>
-<link rel="stylesheet" href="map-credits.css?v=ux-r451268r1">
+<link rel="stylesheet" href="guest-viewer.css?v=ux-r451281r1">
+<link rel="stylesheet" href="sponsor-board.css?v=ux-r451281r1">
+<link rel="stylesheet" href="polish-base.css?v=ux-r451281r1"><link rel="stylesheet" href="polish-welcome.css?v=ux-r451281r1"><link rel="stylesheet" href="glance-guide.css?v=ux-r451281r1">
+<script src="./scenery12.js?v=ux-r451281r1"></script>
+<script defer src="./offline-register.js?v=ux-r451281r1"></script>
+<link rel="stylesheet" href="map-credits.css?v=ux-r451281r1">
 <link rel="manifest" href="play/manifest.webmanifest"><link rel="icon" href="play/icons/icon-192.png"><link rel="apple-touch-icon" href="play/icons/icon-192.png">
 </head>
 <body>
@@ -42,18 +42,11 @@
 <header class="site-head"><div class="head-inner">
 <button id="brand" class="brand" aria-label="Roscommon Golf Club welcome page"><img class="crest" src="roscommon-golf-club-crest.webp" alt="" width="160" height="204"><span>Roscommon</span></button>
 <div class="account-wrap">
-  <button type="button" id="account" class="head-action" aria-label="Sign in"><svg aria-hidden="true"><use href="#user"/></svg><span>Sign in</span><svg class="account-chevron" aria-hidden="true" hidden viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
-  <div id="accountMenu" class="account-menu" hidden>
-    <a id="menuResume" href="play/round.html#play" hidden>Resume round</a>
-    <a href="play/round.html#home">Home</a>
-    <a href="play/round.html?profile=1#home">Profile &amp; settings</a>
-    <button type="button" id="switchPlayer">Switch player or guest</button>
-    <button type="button" id="signOut">Sign out</button>
-    <p id="signOutNote" hidden>Your round is saved on this device. Sign back in to resume.</p>
-  </div>
+  <button type="button" id="account" class="head-action" aria-label="Players"><svg aria-hidden="true"><use href="#user"/></svg><span>Players</span><svg class="account-chevron" aria-hidden="true" hidden viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
+
 </div>
 </div></header>
 <main id="content"></main>
 <dialog id="sheet" aria-labelledby="dialogTitle"><div id="sheetBody"></div></dialog>
-<script type="module" src="welcome.js?v=ux-r451268r1"></script>
+<script type="module" src="welcome.js?v=ux-r451281r1"></script>
 </body></html>
