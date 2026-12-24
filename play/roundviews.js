@@ -1,14 +1,14 @@
 // The round in play, seen whole: the round sheet, the card on one page, and the finish check.
-import {esc, icon, dayText, toPar, plural, ordinal, scoreName, signed, yardsIn} from './ui.js?v=ux-r451281r1';
-import {roundFacts, statsFor, pointsFor} from './facts.js?v=ux-r451281r1';
-import {holeCountText, holeStatus} from './rounds-book.js?v=ux-r451281r1';
-import {scoringCard} from './tee-cards.js?v=ux-r451281r1';
-import {roundCardHole, roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451281r1';
-import {carryGaps} from './bag.js?v=ux-r451281r1';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451281r1';
-import {scoreAfterPuttEdit} from './round.js?v=ux-r451281r1';
-import {roundChecks} from './story-facts.js?v=ux-r451281r1';
-import {puttCountHtml} from './green-editor.js?v=ux-r451281r1';
+import {esc, icon, dayText, toPar, plural, ordinal, scoreName, signed, yardsIn} from './ui.js?v=ux-r451290r1';
+import {roundFacts, statsFor, pointsFor} from './facts.js?v=ux-r451290r1';
+import {holeCountText, holeStatus} from './rounds-book.js?v=ux-r451290r1';
+import {scoringCard} from './tee-cards.js?v=ux-r451290r1';
+import {roundCardHole, roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451290r1';
+import {carryGaps} from './bag.js?v=ux-r451290r1';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451290r1';
+import {scoreAfterPuttEdit} from './round.js?v=ux-r451290r1';
+import {roundChecks} from './story-facts.js?v=ux-r451290r1';
+import {puttCountHtml} from './green-editor.js?v=ux-r451290r1';
 export {roundChecks};
 
 const FRONT9 = [1, 2, 3, 4, 5, 6, 7, 8, 9], BACK9 = [10, 11, 12, 13, 14, 15, 16, 17, 18], HOLES18 = [...FRONT9, ...BACK9];
@@ -1015,7 +1015,40 @@ function finishChecksHtml(checks, unit) {
       checks.map(row).join('') + '<p>You can also fix these later in Rounds.</p></details>';
 }
 
-export function finishHtml(entry, {clubTotal, unit = 'yd', saveFailed = false, saveConflict = false}) {
+// 45.12.88: one hole of the tidy-up. The map shows the hole with the guessed shot in place.
+export function tidyHtml({miniMap, step, club, choosing, number, total, unit, fmt, undo, message, competition}) {
+  const {hole, h, type} = step, act = (id, words, kind = 'btn-line', extra = '') => '<button type="button" class="btn ' + kind + '" data-act="' + id + '"' + extra + '>' + words + '</button>';
+  let shots = h.shots, title, sub, body = '', main, rest = '';
+  if (type === 'shot') {
+    const g = step.guess, at = shots.indexOf(g.shot), picked = g.clubs.find(c => c.name === club);
+    shots = shots.flatMap((s, i) => i === at ? [{...s, end:g.point}, {pos:g.point, end:g.to, penalty:0, guess:true}] : [s]);
+    title = 'You scored ' + step.gross + ', but ' + step.tracked + (step.tracked === 1 ? ' is' : ' are') + ' recorded';
+    sub = (step.short === 1 ? 'One shot is missing' : step.short + ' shots are missing') + (g.known ? ' after shot ' + g.number + '.' : ', most likely after shot ' + g.number + '.');
+    body = '<div class="tidy-guess"><small>Best guess</small><b>' + esc((picked ? picked.label.replace(/^./, c => c.toUpperCase()) : 'A shot') + ' from ' + fmt(g.left)) + '</b><span>In gold on the map</span></div>' +
+      (choosing ? '<div class="pg-missed-clubs" id="tidyClubs" role="group" aria-label="Which club?">' + g.clubs.map(c => '<button type="button" data-act="club:' + esc(c.name) + '" aria-pressed="' + (c.name === club) + '">' + esc(c.label) + '</button>').join('') + '</div>' : '');
+    main = act('accept', 'Looks right', 'btn-main');
+    const canPutt = Number.isInteger(h.putts) && h.putts + 1 < step.gross;
+    rest = '<div class="tidy-row">' + (g.clubs.length ? act('clubs', 'Change club', 'btn-line', ' aria-expanded="' + choosing + '"') : '') + (canPutt ? act('putt', 'It was a putt') : '') + '</div>';
+  } else if (type === 'putts') {
+    title = 'You scored ' + step.gross + '. ' + (step.putts === 0 ? 'Did you hole out from off the green?' : 'Did you take ' + plural(step.putts, 'putt') + '?');
+    sub = plural(h.shots.length, 'shot') + ' recorded, and no putt count.';
+    main = act('putts', step.putts === 0 ? 'Yes, no putts' : 'Yes, ' + plural(step.putts, 'putt'), 'btn-main');
+  } else {
+    title = step.kind === 'mismatch' ? 'You scored ' + step.gross + ', but ' + step.tracked + ' are recorded' : 'Check Hole ' + hole;
+    sub = step.kind === 'mismatch' ? 'Take one out, or correct the score.' : checkText(step, unit);
+    main = act('open', 'Open Hole ' + hole, 'btn-main');
+  }
+  return '<div class="sheet-head tidy-head"><div><h2 class="sheet-title" tabindex="-1">Hole ' + hole + '</h2><p>' + number + ' of ' + total + ' to check</p></div>' +
+    '<button type="button" class="sheet-x" data-act="close" aria-label="Back to finish">' + icon('close') + '</button></div>' +
+    (message ? '<p class="tidy-error" role="alert">' + esc(message) + '</p>' : '') +
+    '<div class="tidy-map">' + miniMap(hole, {shots, puttStart:h.puttStart || null, pin:h.greenPin || null, width:340, height:290, label:'Hole ' + hole + ' with the shots recorded'}) + '</div>' +
+    '<h3 class="tidy-title">' + esc(title) + '</h3><p class="tidy-sub">' + esc(sub) + '</p>' + body +
+    '<div class="tidy-actions">' + main + rest + '<div class="tidy-links">' + (type === 'open' ? '' : '<button type="button" class="link" data-act="open">Open the hole</button>') +
+    '<button type="button" class="link" data-act="skip">Skip</button>' + (undo ? '<button type="button" class="link" data-act="undo">Undo last</button>' : '') + '</div>' +
+    '<p class="tidy-note">Your score stays ' + step.gross + '.' + (type === 'shot' ? ' Guessed shots stay out of your club distances.' : '') + '</p></div>';
+}
+
+export function finishHtml(entry, {clubTotal, unit = 'yd', saveFailed = false, saveConflict = false, tidy = []}) {
   const f = roundFacts(entry, 'h18', clubTotal);
   const need = roundChecks(entry, {facts:f, finishing:true});
   const nine = !saveFailed && !saveConflict && stoppedAfterNine(entry.state);
@@ -1045,14 +1078,19 @@ export function finishHtml(entry, {clubTotal, unit = 'yd', saveFailed = false, s
     : !f.allAccounted ? '<p class="fn76-note">Saving ends this round. Unplayed holes stay blank.</p>' : '';
   const canReview = !nine && f.allAccounted && !saveFailed && !saveConflict;
   const saveLabel = saveFailed ? 'Retry save' : nine ? 'Save 9 holes' : f.allAccounted ? 'Finish &amp; save' : 'Save partial round';
-  const review = canReview ? '<button type="button" class="btn btn-line" data-act="review-card">Review scorecard</button>' : '';
+  const canTidy = tidy.length > 0 && !nine && !saveFailed && !saveConflict;
+  const review = canReview && !canTidy ? '<button type="button" class="btn btn-line" data-act="review-card">Review scorecard</button>' : '';
   const resume = '<button type="button" class="btn ' + (canReview ? 'fn76-link' : 'btn-line') + '" data-act="resume-play">' +
     (saveConflict ? 'Keep open' : f.allAccounted ? 'Back to Hole ' + Number(entry.state.hole) : 'Keep playing') + '</button>';
   const mainAction = saveConflict
     ? '<button type="button" class="btn btn-main" data-act="backup">Download backup</button>'
+    : canTidy ? '<button type="button" class="btn btn-main" data-act="tidy">Tidy up ' + plural(tidy.length, 'hole') + '</button>' +
+        '<button type="button" class="btn btn-line" data-act="save">' + (f.allAccounted ? 'Finish &amp; save as it is' : saveLabel) + '</button>'
     : '<button type="button" class="btn btn-main" data-act="save">' + saveLabel + '</button>';
+  const tidyNote = canTidy ? '<div class="look-box fn76-check tidy-card"><b>' + esc(tidy.length === 1 ? 'Hole ' + tidy[0] + ' doesn’t add up' : 'Holes ' + tidy.join(', ').replace(/, ([^,]*)$/, ' and $1') + ' don’t add up') +
+    '</b><p>A few taps to put it right. Your score stays the same.</p></div>' : '';
   return head + '<p class="fn76-meta">' + esc(metadata.join(' · ')) + '</p>' + recovery +
-    finishTotalsHtml(f) + local + finishChecksHtml(need, unit) + missing + partial +
+    finishTotalsHtml(f) + local + tidyNote + finishChecksHtml(canTidy ? need.filter(c => !tidy.includes(c.hole)) : need, unit) + missing + partial +
     '<div class="finish-foot fn76-actions">' + mainAction + review + resume + '</div>' +
     '<div class="finish-discard-wrap"><button type="button" class="finish-discard-btn" data-act="discard">Discard round</button></div>';
 }

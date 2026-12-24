@@ -1,12 +1,12 @@
 // What a round adds up to: totals, holes that need a look, fairways, greens and strokes gained.
 // Every screen that shows a round reads it from here, so the numbers agree everywhere.
-import {HOLES, distanceYards, inGorse, lieAt, onGreen, yardsToGreenEdge} from './map.js?v=ux-r451281r1';
-import {firstCanopyContact, beneathCrown} from './tree-clearance.js?v=ux-r451281r1';
-import {isClubShotEligible, cleanFirstPuttFt, holeAudit, puttStartForDistance, shotFinish} from './round.js?v=ux-r451281r1';
-import {roundProgress, playOrder, holeDone, holeStatus} from './rounds-book.js?v=ux-r451281r1';
-import {HOLE_NUMBERS, ordinal, teeReference} from './course.js?v=ux-r451281r1';
+import {HOLES, distanceYards, inGorse, lieAt, onGreen, yardsToGreenEdge} from './map.js?v=ux-r451290r1';
+import {firstCanopyContact, beneathCrown} from './tree-clearance.js?v=ux-r451290r1';
+import {estimatedTee, isClubShotEligible, cleanFirstPuttFt, holeAudit, puttStartForDistance, shotFinish} from './round.js?v=ux-r451290r1';
+import {roundProgress, playOrder, holeDone, holeStatus} from './rounds-book.js?v=ux-r451290r1';
+import {HOLE_NUMBERS, ordinal, teeReference} from './course.js?v=ux-r451290r1';
 
-import {canScoreCard, roundCardHole, validPlayingHandicap} from './round-card.js?v=ux-r451281r1';
+import {canScoreCard, roundCardHole, validPlayingHandicap} from './round-card.js?v=ux-r451290r1';
 
 // ---- Strokes gained yardsticks. Tour figures follow the published averages; the other two are modelled from them. ----
 const T = {
@@ -92,7 +92,8 @@ export function holeFacts(number, h, ref = 'h18', clubTotal = () => null, cardHo
     pickedUp: h?.pickedUp === true, done: holeDone(h), mismatch: audit.mismatch, tracked: audit.tracked, shots, parts: null, sg: null, stretch: null, fairway: null, green: null, firstPutt: null, puttsFt: null};
   const list = Array.isArray(h?.shots) ? h.shots : [];
   if (out.gross !== null) {
-    const fromTee = cardHole && list[0]?.lie === 'tee' ? list[0].pos : null;
+    // Keep the hole benchmark on the player's saved card when the map used another tee.
+    const fromTee = cardHole && list[0]?.lie === 'tee' && !estimatedTee(list[0]) ? list[0].pos : null;
     const teeYards = fromTee ? distanceYards(number, fromTee, hole.green) : cardHole?.yards ?? distanceYards(number, teeReference(number, 'white').point, hole.green);
     out.sg = expected('tee', teeYards, ref) - out.gross;
   }
@@ -116,6 +117,7 @@ export function holeFacts(number, h, ref = 'h18', clubTotal = () => null, cardHo
   let complete = list.length > 0 && out.putts !== null && !audit.mismatch && out.gross !== null;
   list.forEach((s, i) => {
     const next = list[i + 1], end = shotFinish(s, next, puttStart), last = !next;
+    const tee = estimatedTee(s);
     const from = distanceYards(number, s.pos, hole.green), yards = end ? distanceYards(number, s.pos, end) : null;
     const lie = i === 0 && s.lie === 'tee' ? 'tee' : (s.lie === 'tee' ? 'fairway' : s.lie);
     const cat = lie === 'tee' && par >= 4 ? 'driving' : (yardsToGreenEdge(number, s.pos) ?? from) <= AROUND_GREEN_YARDS ? 'short' : 'approach';
@@ -123,15 +125,18 @@ export function holeFacts(number, h, ref = 'h18', clubTotal = () => null, cardHo
     if (next) { endLie = next.lie; after = endLie === 'green' ? expected('green', distanceYards(number, next.pos, hole.green) * 3, ref) : expected(playingLie(number, next.pos, next.lie === 'tee' ? 'fairway' : next.lie), distanceYards(number, next.pos, hole.green), ref); }
     else if (out.putts === 0) { endLie = 'hole'; after = 0; }
     else if (firstFeet !== null) { endLie = 'green'; after = expected('green', firstFeet, ref); }
-    const sg = after === null ? null : expected(i ? playingLie(number, s.pos, lie) : lie, lie === 'green' ? from * 3 : from, ref) - after - 1 - (Number(s.penalty) || 0);
+    // An estimated start is still visible in the log. It cannot value the
+    // stroke played there, or a preceding stroke valued from that spot.
+    const sg = tee || estimatedTee(next) || after === null ? null : expected(i ? playingLie(number, s.pos, lie) : lie, lie === 'green' ? from * 3 : from, ref) - after - 1 - (Number(s.penalty) || 0);
     if (sg === null) complete = false;
     // A shot far longer than the club can go is probably a missed tap, not a great strike.
     const limit = clubTotal(s.club);
     const dropped = !!next?.drop || !!s.penalty;
     const dropMissing = !!next && !next.drop && next.lie === 'water';
-    if (yards !== null && !dropped && yards > (limit ? limit * 1.2 + 10 : 330) && !out.stretch) out.stretch = {club: s.club, yards: Math.round(yards), index: i};
+    if (!tee && yards !== null && !dropped && yards > (limit ? limit * 1.2 + 10 : 330) && !out.stretch) out.stretch = {club: s.club, yards: Math.round(yards), index: i};
     shots.push({id: s.id, index: i, clubEligible: isClubShotEligible(h,i), club: s.club, clubSource: s.clubSource, lie, cat, from, yards, sg, endLie, penalty: Number(s.penalty) || 0, dropped, reviewDistance:!!s.reviewDistance, approx: !!s.approx,
-      short: next || puttStart ? distanceYards(number, s.pos, hole.green) - (yards ?? 0) > 0 && endLie !== 'green' && endLie !== 'hole' : null,
+      ...(tee ? {fix: {src:'placed', estimatedTee:tee}} : {}),
+      short: !tee && (next || puttStart) ? from - (yards ?? 0) > 0 && endLie !== 'green' && endLie !== 'hole' : null,
       ...(dropMissing ? {dropMissing: true} : {})});
     if (i === 0 && par >= 4 && s.lie === 'tee') {
       if (end && !dropped) out.fairway = ['fairway', 'green'].includes(lieAt(number, end));

@@ -845,7 +845,7 @@ window.RoscommonSurvey ??= {};
       imageryTimer=setTimeout(async ()=>{
         if(!stillActive())return;
         try{
-          const imagery=await import('../../satellite-provider.js?v=ux-r451281r1');
+          const imagery=await import('../../satellite-provider.js?v=ux-r451290r1');
           if(!stillActive())return;
           const status=imagery.getSatelliteStatus();
           const useGoogle=status.provider==='google';

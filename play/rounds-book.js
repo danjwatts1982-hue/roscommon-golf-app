@@ -1,13 +1,13 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451281r1';
-import {alignGreenLanding, createRound, holeAudit, recoverDeletedLanding} from './round.js?v=ux-r451281r1';
+import {deviceStorage} from './device-storage.js?v=ux-r451290r1';
+import {alignGreenLanding, createRound, estimatedTee, holeAudit, recoverDeletedLanding} from './round.js?v=ux-r451290r1';
 
 const BOOK_KEY = 'roscommon.shot-tracking.rounds.v2';
 const LEGACY_KEY = 'roscommon.shot-tracking.prototype.v1';
 const SELECTION_KEY = 'roscommon.shot-tracking.review.v2';
 // Release 3 (D14): the last round thrown away, kept in one slot until the next round starts. Not in backups.
 export const THROWN_AWAY_KEY = 'roscommon.shot-tracking.thrown-away.v1';
-import {HOLE_NUMBERS as HOLES} from './course.js?v=ux-r451281r1';
-import {restoreCard, roundCardHole, snapshotCard, snapshotHandicap} from './round-card.js?v=ux-r451281r1';
+import {HOLE_NUMBERS as HOLES} from './course.js?v=ux-r451290r1';
+import {restoreCard, roundCardHole, snapshotCard, snapshotHandicap} from './round-card.js?v=ux-r451290r1';
 
 
 export function holeStatus(h) {
@@ -129,6 +129,10 @@ export function createRoundBook(options = {}) {
               anyRepaired = true;
             } else {
               const validShots = entry.state.holes[n].shots.filter(s => s && typeof s === 'object' && !Array.isArray(s) && Number.isFinite(s.pos?.x) && Number.isFinite(s.pos?.y));
+              // History reads these rows directly, before createRound cleans the selected round.
+              for (const shot of validShots) {
+                if (shot.fix && Object.hasOwn(shot.fix,'estimatedTee') && !estimatedTee(shot)) delete shot.fix.estimatedTee;
+              }
               if (validShots.length !== entry.state.holes[n].shots.length) {
                 entry.state.holes[n].shots = validShots;
                 anyRepaired = true;
@@ -352,8 +356,8 @@ export function createRoundBook(options = {}) {
     if (prior) snapshot.rounds.splice(snapshot.rounds.indexOf(prior),1,next);
     else snapshot.rounds.push(next);
     snapshot.activeId=next.id;
-    write();
-    clearThrownAway();
+    // 45.12.83: keep the restorable round until the new one is safely stored.
+    if (write()) clearThrownAway();
     return pick(next);
   }
   // Browsing after a finished round should never change the archived scorecard.
@@ -625,6 +629,13 @@ export function createRoundBook(options = {}) {
     get isEditing(){read();return !!getCurrent()?.finishedAt;},
     get storageAvailable(){return storageAvailable;},
     get hasUnsavedChanges(){return dirty;},
+    // While an editor holds its snapshot, check for a newer book without
+    // adopting it underneath a draft. The write lock still guards the commit.
+    get hasExternalChanges(){
+      if (!storage || holePreview) return false;
+      try { return storage.getItem(key) !== storedRaw; }
+      catch { return false; } // Existing storage-failure handling owns this case.
+    },
     get saveFailureReason(){return saveFailureReason;},
     get corruptData(){return corruptRaw;},
     get corruptBackupSaved(){return corruptBackupSaved;},

@@ -321,6 +321,39 @@
   #glance .sheet-layer .pc-card .pc-number {font-size:24px}
 }
 
+/* Use the actual space between the safe edges. A wider --col centred with
+   translateX would push the first putt and part of the save action off screen. */
+#glance .sheet-layer:is([data-sheet=putting-green],[data-sheet=green-editor]) {
+  left:env(safe-area-inset-left,0px); right:env(safe-area-inset-right,0px);
+  width:auto; max-width:480px; margin-inline:auto; transform:none;
+}
+/* The footer (or the expanded map's return bar) already includes the bottom inset. */
+#glance .sheet-layer:is(.pt-strip-sheet,.ge-first) :is(.sheet,.sheet-body) {padding-bottom:0}
+#glance .sheet-layer:is(.pt-strip-sheet,.ge-first) :is(.sheet,.sheet-body,.pg-scroll,.ge-scroll,.ge-footer,.pt-save-row,.pt-value) {
+  min-width:0; max-width:100%;
+}
+#glance .sheet-layer.pt-strip-sheet .pg-review-row {flex-wrap:wrap;row-gap:4px}
+#glance .sheet-layer:is(.pt-strip-sheet,.ge-first) :is(.pt-breakdown span,.pc-lengths span,.pc-lengths small,.ge-error,.ge-footer .btn) {
+  min-width:0; white-space:normal; overflow-wrap:anywhere;
+}
+#glance .sheet-layer:is(.pt-strip-sheet,.ge-first) .pt-next {flex-shrink:0; max-width:44%}
+#glance .sheet-layer:is(.pt-strip-sheet,.ge-first) .ge-footer button.btn-main[data-act="review-changes"] {
+  width:100%; justify-content:center; text-align:center;
+}
+#glance[data-text=largest] .sheet-layer:is(.pt-strip-sheet,.ge-first) .ge-footer .ge-error {font-size:17px}
+@media(max-width:339px) {
+  #glance .sheet-layer.ge-first .ge-gross .ge-picks {gap:4px}
+}
+@media(max-height:480px) {
+  #glance .sheet-layer.ge-first[data-sheet=green-editor] {top:max(8px,env(safe-area-inset-top,0px))}
+}
+/* Match the 403px phone frame in first/hole-ui.css. A modal length picker
+   uses the viewport as its containing block, so cap it independently. */
+@media(min-width:570px) and (max-width:999px) {
+  #glance body[data-first43] .sheet-layer:is(.pt-strip-sheet,.ge-first),
+  #glance body[data-first43] .sheet-layer:is(.pt-strip-sheet,.ge-first) dialog.pl-dialog {max-width:403px}
+}
+
 /* On an iPad the sheet takes the empty side of the screen and leaves the green clear. */
 @media(min-width:1000px){#glance .sheet-layer.pt-strip-sheet{left:auto;right:max(30px,calc(50vw - 590px));width:min(500px,calc(42.5vw - 26px));max-width:none;transform:none;translate:none}#glance .sheet-layer.pt-strip-sheet .sheet{border-radius:var(--r-4,20px) var(--r-4,20px) 0 0}}
 
@@ -338,3 +371,26 @@
 #glance .sheet-layer .pt-discard button {width:100%; min-height:52px; margin:0}
 #glance .sheet-layer .pt-discard button + button {margin-top:10px}
 #glance .sheet-layer.ge-quick .ge-footer button.pt-ready {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;padding:8px 15px}
+
+/* Manual totals stay beside the count. Keep the six score targets full
+   width even when a partial shot record also offers a tracked total. */
+#glance .sheet-layer.ge-confirm-score .ge-score-review {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+  column-gap:8px; margin:12px 0 0;
+}
+#glance .sheet-layer.ge-confirm-score .ge-gross {grid-column:1 / -1; border-top:0; padding-bottom:0}
+#glance .sheet-layer.ge-confirm-score .ge-gross-head > span {font:740 21px/1.15 var(--font-ui); letter-spacing:-.02em}
+#glance .sheet-layer.ge-confirm-score [data-score-check] {margin:8px 0 0; color:var(--ink2); font:550 16px/1.25 var(--font-ui)}
+#glance .sheet-layer.ge-confirm-score .ge-links:has([data-act=use-tracked-score]:not([hidden])) {margin-top:8px}
+#glance .sheet-layer.ge-confirm-score .ge-links .btn {min-height:48px; font:var(--t-title)}
+#glance .sheet-layer.ge-confirm-score .ge-scroll {scroll-padding:8px 0}
+#glance .sheet-layer.ge-confirm-score .pt-head .sheet-title {min-width:0; white-space:normal}
+#glance .sheet-layer.ge-confirm-score .ge-first-head .pt-leave {padding-inline:6px; white-space:normal; max-width:52%}
+#glance[data-text=largest] .sheet-layer.ge-confirm-score [data-score-check] {font-size:17px}
+@media(max-height:700px) {
+  /* The editor is modal. Use the covered dock space on short screens
+     so the full count, required choice and save fit without a swipe. */
+  #glance .sheet-layer.ge-quick.ge-confirm-score {top:max(8px,env(safe-area-inset-top,0px)); bottom:0}
+  #glance .sheet-layer.ge-quick.ge-confirm-score .pt-head {margin-bottom:0}
+  #glance .sheet-layer.ge-quick.ge-confirm-score .ge-first-body {padding-block:6px 12px}
+}

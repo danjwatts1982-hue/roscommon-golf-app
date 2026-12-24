@@ -1,10 +1,10 @@
-import {isPuttBound} from './story-facts.js?v=ux-r451281r1';
-import {holeFacts,expected} from './facts.js?v=ux-r451281r1';
-import {shotEvidence,shotFinish,puttStartForDistance,roundCardHole,createRound} from './round.js?v=ux-r451281r1';
-import {HOLES,lieAt,onGreen,planAtlasSpec} from './map.js?v=ux-r451281r1';
-import {playsLike} from './wind.js?v=ux-r451281r1';
-import {ensureSurveyGround} from './survey-ground.js?v=ux-r451281r1';
-import {esc} from './ui.js?v=ux-r451281r1';
+import {isPuttBound} from './story-facts.js?v=ux-r451290r1';
+import {holeFacts,expected} from './facts.js?v=ux-r451290r1';
+import {shotEvidence,shotFinish,puttStartForDistance,roundCardHole,createRound,teeEstimateLabel} from './round.js?v=ux-r451290r1';
+import {HOLES,lieAt,onGreen,planAtlasSpec} from './map.js?v=ux-r451290r1';
+import {playsLike} from './wind.js?v=ux-r451290r1';
+import {ensureSurveyGround} from './survey-ground.js?v=ux-r451290r1';
+import {esc} from './ui.js?v=ux-r451290r1';
 
 const num=Number.isFinite, signed=(x,d=0)=>!num(x)?'—':(x>0?'+':'')+x.toFixed(d);
 function sg(x){return '<b class="'+(x>0?'gain':x<0?'loss':'')+'">'+signed(x,2)+'</b>'}
@@ -14,14 +14,15 @@ export function reviewData(state,n,ref='scratch',clubTotal=()=>null){
  const rows=facts.shots.map((s,i)=>{
   const raw=h.shots[i],next=h.shots[i+1],prev=h.shots[i-1],ev=shotEvidence(state,n,i)
   const p=raw.pos,q=shotFinish(raw,next,puttStartForDistance(n,h.puttStart))
-  const adj=p&&q?playsLike(n,p,ev.weather,q):null
+  const origin=teeEstimateLabel(raw)
+  const adj=p&&q&&!origin?playsLike(n,p,ev.weather,q):null
   const reason=!ok?'Check score and putts':!q||!s.yards?'Finish unknown':s.penalty||raw.drop||next?.drop||prev?.penalty?'Penalty or relief':
-   raw.inserted||raw.approx||next?.inserted||next?.approx||prev?.inserted?'Reconstructed position':
+   origin?'Tee position estimated':raw.inserted||raw.approx||next?.inserted||next?.approx||prev?.inserted?'Reconstructed position':
    s.reviewDistance||facts.stretch?.index===i?'Check distance':!ev.weather?'Weather unavailable':
    !ev.time||!ev.weather.at||ev.time-ev.weather.at>1200000||ev.time<ev.weather.at?'Weather time uncertain':
    !ev.eligible?'Limited position or shot evidence':!num(adj?.dz)?'Elevation unavailable':''
   const neutral=reason?null:Math.round(s.yards)+adj.total
-  return {...s,pin:h.greenPin,sg:ok?s.sg:null,p,q,ev,adj,reason,neutral,club:raw.club||'Unknown club'}
+  return {...s,pin:h.greenPin,sg:ok?s.sg:null,p,q,ev,adj,reason,neutral,origin,club:raw.club||'Unknown club'}
  })
  const putts=Math.min(99,Math.max(0,h.putts||0))
  const ft=i=>i===0?facts.firstPutt?.feet:h.puttDistancesFt?.[i]
@@ -158,7 +159,7 @@ export function openReview20({book,number,start=0,unit,clubTotal,locked,refresh,
  const $=q=>dlg.querySelector(q),btn=(k,text,attr='')=>'<button type="button" data-do="'+k+'" '+attr+'>'+text+'</button>'
  const fmt=(v,sign=false)=>num(v)?(sign?signed(Math.round(v*(unit==='m'?.9144:1))):Math.round(v*(unit==='m'?.9144:1)))+' '+unit:'—'
  const putt=(v,bound=false)=>num(v)?(unit==='m'?(v*.3048).toFixed(1):+v.toFixed(1))+(bound?'+':'')+(unit==='m'?' m':' ft'):'Unknown'
- const length=a=>a.j!=null?putt(a.start,a.bound):fmt(a.yards)
+ const length=a=>a.j!=null?putt(a.start,a.bound):(a.origin&&num(a.yards)?'≈ ':'')+fmt(a.yards)
  function fresh(){
   if(!current()||snapshot!==JSON.stringify(round.hole(n))){dlg.close();refresh('Round changed. Reopen Shot Review.',true);return false}
   return true
@@ -181,7 +182,7 @@ export function openReview20({book,number,start=0,unit,clubTotal,locked,refresh,
   if(v){
    const ev=v.ev,w=ev?.weather,a=v.adj
    const detail=isP?'<small>'+(num(v.start)?v.measured?'Measured':'Estimated':'Putt')+' start</small><strong>'+length(v)+'</strong><small>'+(v.leave===0&&!f.pickedUp&&result.ok?'Holed':v.leave?'Left '+putt(v.leave,v.leaveBound):'Leave unknown')+'</small>':
-   '<small>Actual total</small><strong>'+length(v)+'</strong>'+(analysis?'<small>Neutral total · est.</small><strong class="neutral">'+fmt(v.neutral)+'</strong>':'')
+   '<small>'+esc(v.origin||'Actual total')+'</small><strong>'+length(v)+'</strong>'+(analysis?'<small>Neutral total · est.</small><strong class="neutral">'+fmt(v.neutral)+'</strong>':'')
    body+='<div class="srhero"><div>'+(isP?green(n,h,v):courseMap(n,rows,v,analysis&&compare,fmt,false))+'</div><div aria-live="polite"><small>Shot '+(index+1)+' of '+rows.length+'</small><h2>'+esc(v.club)+'</h2>'+(analysis?sg(v.sg)+' SG':'')+detail+btn('edit',isP?'Edit putts':'Edit shot')+'</div></div>'+
     '<div class="srline">'+btn('prev','‹ Prev',index?'':'disabled')+(analysis&&num(v.neutral)?btn('compare','Compare','aria-pressed="'+compare+'"'):'')+btn('next','Next ›',index<rows.length-1?'':'disabled')+'</div>'
    if(analysis){
@@ -195,8 +196,8 @@ export function openReview20({book,number,start=0,unit,clubTotal,locked,refresh,
     }
     body+='<div class="srline"><b>'+(num(v.sg)?(Math.abs(v.sg)<.005?'Level':(v.sg>0?'Gained ':'Lost ')+Math.abs(v.sg).toFixed(2)+' strokes'):'SG unavailable')+'</b><select aria-label="Benchmark" data-do="ref">'+Object.entries({scratch:'Scratch',tour:'Tour',h18:'18 HCP'}).map(([k,t])=>'<option value="'+k+'" '+(ref===k?'selected':'')+'>vs '+t+'</option>').join('')+'</select></div>'
    }
-   body+='<div class="srgrid"><span>Shot</span><span>Actual</span>'+(analysis?'<span>Neutral</span><span>SG</span>':'<span>Finish</span>')+'</div>'
-   rows.forEach((s,i)=>{body+='<button type="button" class="srgrid sr20row" data-do="pick" data-i="'+i+'" aria-pressed="'+(i===index)+'"><span>'+(i+1)+' · '+esc(s.club)+(s.penalty?' +'+s.penalty:'')+'</span><span>'+length(s)+'</span>'+(analysis?'<span class="neutral">'+fmt(s.neutral)+'</span>'+sg(s.sg):'<span>'+esc(s.j!=null?(s.leave===0&&result.ok?'Holed':s.leave?putt(s.leave,s.leaveBound)+' left':'Unknown'):s.endLie||'Unknown')+'</span>')+'</button>'})
+   body+='<div class="srgrid"><span>Shot</span><span>'+(rows.some(s=>s.origin)?'Distance':'Actual')+'</span>'+(analysis?'<span>Neutral</span><span>SG</span>':'<span>Finish</span>')+'</div>'
+   rows.forEach((s,i)=>{body+='<button type="button" class="srgrid sr20row" data-do="pick" data-i="'+i+'" aria-pressed="'+(i===index)+'"><span>'+(i+1)+' · '+esc(s.club)+(s.penalty?' +'+s.penalty:'')+(s.origin?'<small>'+esc(s.origin)+'</small>':'')+'</span><span>'+length(s)+'</span>'+(analysis?'<span class="neutral">'+fmt(s.neutral)+'</span>'+sg(s.sg):'<span>'+esc(s.j!=null?(s.leave===0&&result.ok?'Holed':s.leave?putt(s.leave,s.leaveBound)+' left':'Unknown'):s.endLie||'Unknown')+'</span>')+'</button>'})
    if(analysis)body+='<p>Hole SG '+sg(result.ok?f.sg:null)+' · '+(f.mismatch?'Check stroke count':result.ok?'Based on actual score':'Check hole details')+'</p>'
   }else body+='<p>No strokes recorded here. Open the shot log to correct this hole.</p>'
   body+='<div role="status">'+esc(message)+'</div><div class="srline">'+btn('log','Shot log')+btn('green','Green Studio')+btn('undo','Undo',stack.at(-1)?.n===n?'':'disabled')+'</div>'+
@@ -213,6 +214,7 @@ export function openReview20({book,number,start=0,unit,clubTotal,locked,refresh,
   const metric=unit==='m'
   pending={}
   dlg.innerHTML='<header>'+btn('back','Cancel')+'<b>Shot '+(index+1)+' · '+esc(v.club)+'</b>'+btn('save','Save','disabled')+'</header><section>'+
+    (v.origin?'<p>'+esc(v.origin)+'. Use Shot log to move the start.</p>':'')+
     ('<p>Drag the gold finish or tap the map. A manually moved finish is excluded from neutral estimates.</p><div class="srpad"></div><div class="srline">'+btn('up','↑ 1 '+unit)+btn('down','↓ 1 '+unit)+btn('left','← 1 '+unit)+btn('right','→ 1 '+unit)+'</div>')+
     '<div class="srpreview" aria-live="polite">Move the finish to preview changes.</div><div class="srline">'+btn('log','Shot log')+btn('green','Green Studio')+'</div></section>'
   dlg.scrollTop=0

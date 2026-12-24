@@ -1,7 +1,7 @@
-import {HOLES, distanceYards, renderMap, resetZoom} from './map.js?v=ux-r451281r1';
-import {MAX_ACCURACY_M, MAX_AGE_MS, positionOnHole, withinHole} from './golf-location.js?v=ux-r451281r1';
-import {teeName} from './tee-cards.js?v=ux-r451281r1';
-import {esc, icon, openSheet, yardsIn} from './ui.js?v=ux-r451281r1';
+import {HOLES, distanceYards, renderMap, resetZoom} from './map.js?v=ux-r451290r1';
+import {MAX_ACCURACY_M, MAX_AGE_MS, positionOnHole, withinHole} from './golf-location.js?v=ux-r451290r1';
+import {teeName} from './tee-cards.js?v=ux-r451290r1';
+import {esc, icon, openSheet, yardsIn} from './ui.js?v=ux-r451290r1';
 
 const isMapPoint = p => Number.isFinite(p?.x) && Number.isFinite(p?.y) &&
   p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;

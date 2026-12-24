@@ -13,18 +13,18 @@
 // 42.0.1 (review 03, fix 5): Ready to play offers Casual round | Competition, as Home's start card does, and "Tee off on the
 // 1st" starts the round in the mode chosen. The choice is drawn only when the app can honour it (ctx.setRoundType).
 // ctx.askLocation / ctx.location are not used: no round exists yet, so the browser is asked directly here.
-import {readLook, setLook} from './looks.js?v=ux-r451281r1';
+import {readLook, setLook} from './looks.js?v=ux-r451290r1';
 
-import {esc, icon, ordinal, sheetOpen, openSheet} from './ui.js?v=ux-r451281r1';
-import {holeInfo, scoringCard, teeName, teeOffCardNote, TEE_COLORS} from './tee-cards.js?v=ux-r451281r1';
-import {holeWord, teeReference} from './course.js?v=ux-r451281r1';
-import {formatIndex, validIndex} from './whs.js?v=ux-r451281r1';
-import {handicapText} from './round-card.js?v=ux-r451281r1';
+import {esc, icon, ordinal, sheetOpen, openSheet} from './ui.js?v=ux-r451290r1';
+import {holeInfo, scoringCard, teeName, teeOffCardNote, TEE_COLORS} from './tee-cards.js?v=ux-r451290r1';
+import {holeWord, teeReference} from './course.js?v=ux-r451290r1';
+import {formatIndex, validIndex} from './whs.js?v=ux-r451290r1';
+import {handicapText} from './round-card.js?v=ux-r451290r1';
 
 export const FIRST_RUN_STEPS = ['ready'];
 // One-shot, per tab (sessionStorage), device level: {v:1, player, step, level, tee, askName, gps}
 // welcome.js writes the same key by name (it does not import this module, to stay out of the landing page's graph).
-import {GUEST_KEY} from './player-store.js?v=ux-r451281r1';
+import {GUEST_KEY} from './player-store.js?v=ux-r451290r1';
 export const FIRST_RUN_KEY = new URLSearchParams(globalThis.location?.search || '').get('guest') ? GUEST_KEY : 'roscommon.first-run.v1';
 
 function session() { try { return globalThis.sessionStorage || null; } catch { return null; } }
@@ -268,13 +268,13 @@ function readyStep(ctx, flag) {
       ? '<div class="rs2-card rs2-caddie-card">' +
           '<button type="button" class="rs2-toggle-row" role="switch" aria-checked="' + String(caddieOn) + '" data-fr="toggle-caddie">' +
             '<span class="rs2-ic" aria-hidden="true">' + icon('caddie') + '</span>' +
-            '<span class="rs2-copy"><b>Caddie</b><small>' + (caddieOn ? 'Club advice and plays-like on.' : 'Off · Flat distances only.') + '</small></span>' +
+            '<span class="rs2-copy"><b>Caddie</b><small>' + (caddieOn ? 'Suggests a club and adjusts for wind and slope.' : 'Off · Flat distances only.') + '</small></span>' +
             '<span class="rs2-sw" aria-hidden="true"><i></i></span></button>' +
         '</div>'
       : '') +
     '</div>';
   const distances = !comp && caddieOn && !carries
-    ? '<button type="button" class="rs2-carries-link fr-link" data-fr="carries">Sample bag · <b>Set my distances ›</b></button>' : '';
+    ? '<button type="button" class="rs2-carries-link fr-link" data-fr="carries">Using typical distances · <b>Add yours for better advice ›</b></button>' : '';
   const settingsSummary = 'Hole ' + start + ' · ' + (unit === 'm' ? 'Metres' : 'Yards') + ' · ' + (canGps ? (gpsOn ? 'GPS with permission' : 'GPS off') : 'GPS unavailable');
   const exceptionNote = !gpsOn && canGps
     ? '<p class="rs2-gps-note">GPS is off. Check the tee marker and place your ball on the map.</p>'

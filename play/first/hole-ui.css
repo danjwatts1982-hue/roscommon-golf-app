@@ -399,7 +399,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
  .comparing #close{display:flex!important}
 }
 @media(min-width:570px){
- .hole-body{background-color:#0a3027;background-image:url('contour.svg?v=ux-r451281r1'),radial-gradient(ellipse at 70% 8%,#22523e 0%,#0a3027 67%);background-size:cover;background-position:center}
+ .hole-body{background-color:#0a3027;background-image:url('contour.svg?v=ux-r451290r1'),radial-gradient(ellipse at 70% 8%,#22523e 0%,#0a3027 67%);background-size:cover;background-position:center}
  .shell{width:min(95vw,1180px);height:min(98dvh,996px);display:flex;flex-direction:column;align-items:center;justify-content:center}
  main#box{width:403px;flex:none;border-radius:23px;height:min(calc(100dvh - 26px),886px);box-shadow:0 2px 1px #0001,0 10px 55px #041e194f}
  #sheet.sheetMap{margin:auto;border-radius:21px}
@@ -3145,7 +3145,7 @@ footer .off44{opacity:.45;cursor:default}
 #plan52 .a52 > button { min-height:48px; padding:0; border-radius:14px; background:var(--surface); box-shadow:inset 0 0 0 1px var(--line); gap:3px; }
 .a52 > div { min-height:48px; display:grid; align-content:center; justify-items:center; text-align:center; line-height:1.25; }
 .a52 b { font-weight:640; } .a52 span { font-size:calc(14px*var(--t52)); color:var(--ink2); }
-#plan52 .a52 .link52 { min-height:24px; margin:-2px 0 -4px; padding:2px 8px; font-weight:500; font-size:calc(14px*var(--t52)); text-decoration:underline; text-underline-offset:3px; white-space:normal; }
+#plan52 .a52 .link52 { min-height:44px; margin:0; padding:2px 8px; font-weight:500; font-size:calc(14px*var(--t52)); text-decoration:underline; text-underline-offset:3px; white-space:normal; }
 .w52 { display:flex; align-items:center; gap:12px; min-height:46px; line-height:1.32; }
 .w52 p { flex:1; text-wrap:pretty; }
 @media (max-width:374px) { #plan52 { padding-inline:12px; } .c52s { gap:6px; } #plan52 .c52s button { font-size:calc(15px*var(--t52)); } }
@@ -3497,3 +3497,32 @@ footer .off44{opacity:.45;cursor:default}
 .hole-body[data-hand=left] #box #stage #placeTee {left:auto!important;right:10px!important;width:max-content}
 #box #stage .views80 #viewMenu .vmCameras80 button:nth-child(3):last-child {grid-column:1/-1}
 :host([data-look=sun]) #box #stage .views80 #viewMenu .vmCameras80 button[aria-pressed=true] {background:var(--ink);color:var(--ground);border-color:var(--ink)}
+
+/* Target and source have different meanings. Reserve space for the source
+   only while using a reference, a marked ball or an older fix. */
+#unit #origin85 {display:block; text-align:center; font:600 13px/1.1 var(--font-ui);margin-top:2px;letter-spacing:0}
+#box:not(.editing):not(.desk):not(.greenBook):has(#origin85) > header {height:76px}
+#box:not(.editing):not(.desk):not(.greenBook):has(#origin85) > header .yds {align-items:center}
+#box:not(.editing):not(.desk):not(.greenBook):has(#origin85) :is(#mapChips,#expand) {top:calc(92px + env(safe-area-inset-top,0px))}
+#box.greenBook #bookPanel #bkYards13 .location85,
+#box.greenBook #bookPanel #bkPinMode #bkGps85:not([hidden]) {
+ grid-column:1/-1; display:block; min-height:44px; width:100%; margin:0;
+ color:var(--ink); background:var(--raised); font:600 var(--bk-label,14px)/1.2 var(--font-ui);
+ text-decoration:underline; text-underline-offset:3px; border:1px solid var(--edge); border-radius:12px;
+}
+#box.greenBook #bookPanel #bkPinMode #bkGps85:not([hidden]) {margin:5px 0}
+#box.greenBook #bkPinMode #bkPinStatus:empty {display:none}
+
+/* 45.12.87: the golfer's own target takes the Caddie strip's place, at the same height, so the map never jumps. */
+#box.exploring87 :is(#quickCaddie88,.near54>.strip52,.score63>.strip52) { display:none !important; }
+#explore87 { box-sizing:border-box; display:flex; align-items:center; gap:8px; width:100%; min-height:56px; padding:4px 10px 4px 14px; background:var(--ground); border-top:1.5px solid #f7f4ea; color:var(--ink); }
+#explore87 .e87 { flex:1; min-width:0; }
+#explore87 p { margin:0; display:flex; align-items:baseline; gap:8px; font:500 15px/1.25 var(--font-ui); color:var(--ink2); white-space:nowrap; }
+#explore87 p+p { display:block; overflow:hidden; text-overflow:ellipsis; }
+#explore87 b { font:700 20px/1.2 var(--font-ui); color:var(--ink); }
+#explore87 strong { font-weight:650; color:var(--ink); }
+#explore87 .p87 { color:var(--violet); font-weight:600; }
+#explore87 button { flex:none; min-height:48px; padding:0 12px; border-radius:12px; font:650 15px/1.1 var(--font-ui); color:var(--ink); border:1.5px solid #5f7468; background:transparent; white-space:nowrap; }
+#explore87 .b87 { border-color:transparent; padding:0 6px; color:var(--violet); }
+@media (max-width:350px) { #explore87 { gap:4px; padding-inline:10px 4px; } #explore87 button { padding:0 8px; font-size:14px; } }
+#box.exploring87 #roundTools:has(>.near54:only-child) { display:none !important; }

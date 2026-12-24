@@ -1,9 +1,9 @@
 // A throwaway green for Course guide. No live round, GPS, bag or score controller.
-import {mountHoleView} from './first/hole-ui.js?v=ux-r451281r1';
-import {HOLES} from './map.js?v=ux-r451281r1';
-import {firstScreenLib as lib} from './caddie.js?v=ux-r451281r1';
-import {teeReference} from './course.js?v=ux-r451281r1';
-import {holeInfo,teeName} from './tee-cards.js?v=ux-r451281r1';
+import {mountHoleView} from './first/hole-ui.js?v=ux-r451290r1';
+import {HOLES} from './map.js?v=ux-r451290r1';
+import {firstScreenLib as lib} from './caddie.js?v=ux-r451290r1';
+import {teeReference} from './course.js?v=ux-r451290r1';
+import {holeInfo,teeName} from './tee-cards.js?v=ux-r451290r1';
 
 export function openGreenStudy({hole,tee,unit,trigger}) {
   if (!trigger?.isConnected || !HOLES[hole] || document.getElementById('landingStudy89')) return;

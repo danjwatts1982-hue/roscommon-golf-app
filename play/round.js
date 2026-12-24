@@ -1,11 +1,11 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451281r1';
+import {deviceStorage} from './device-storage.js?v=ux-r451290r1';
 // Private prototype rounds are stored independently of the course guide's scorecard.
-import {HOLE_NUMBERS, FIRST_HOLE, isPilotHole} from './course.js?v=ux-r451281r1';
-import {normalizeWeather, bearingDeg} from './wind.js?v=ux-r451281r1';
-import {onGreen, recordedPuttStart} from './map.js?v=ux-r451281r1';
-import {restoreCard, snapshotHandicap} from './round-card.js?v=ux-r451281r1';
-import {TEE_COLORS} from './tee-cards.js?v=ux-r451281r1';
-export {roundCardHole} from './round-card.js?v=ux-r451281r1';
+import {HOLE_NUMBERS, FIRST_HOLE, isPilotHole} from './course.js?v=ux-r451290r1';
+import {normalizeWeather, bearingDeg} from './wind.js?v=ux-r451290r1';
+import {onGreen, recordedPuttStart} from './map.js?v=ux-r451290r1';
+import {restoreCard, snapshotHandicap} from './round-card.js?v=ux-r451290r1';
+import {TEE_COLORS, teeName} from './tee-cards.js?v=ux-r451290r1';
+export {roundCardHole} from './round-card.js?v=ux-r451290r1';
 const LIES = new Set(['tee', 'fairway', 'rough', 'sand', 'recovery', 'fringe', 'green', 'water', 'unknown']);
 const DEFAULT_STORAGE_KEY = 'roscommon.shot-tracking.prototype.v1';
 const FIRST_PUTT = 'first-putt';
@@ -104,9 +104,26 @@ function cleanFrozen(value) {
     .map(r => ({name: r.name.slice(0, 40), label: typeof r.label === 'string' ? r.label.slice(0, 40) : r.name.slice(0, 40), carryYd: Math.round(r.carryYd), totalSoftYd: Number.isFinite(r.totalSoftYd) ? Math.round(r.totalSoftYd) : null}));
   return rows.length ? rows : null;
 }
+// A placed start may be either a golfer's own mark or a fallback tee. Only
+// an explicit stamp distinguishes them, even if the coordinates coincide.
+function referenceColor(fix) {
+  return fix?.src === 'placed' && TEE_COLORS.includes(fix.estimatedTee) ? fix.estimatedTee : null;
+}
+export const estimatedTee = shot => referenceColor(shot?.fix);
+export function teeEstimateLabel(shot) {
+  const tee = estimatedTee(shot);
+  return tee ? 'Estimated from ' + teeName(tee) + ' tee' : '';
+}
 function cleanFix(value) {
   if (!value || !['gps', 'placed', 'practice'].includes(value.src)) return null;
+  const tee = referenceColor(value);
+  if (tee) return {src:'placed', estimatedTee:tee};
   return value.src === 'gps' && Number.isFinite(value.accuracyM) ? {src: 'gps', accuracyM: Math.round(value.accuracyM * 10) / 10} : {src: value.src};
+}
+function replayFix(fix, previous, pos) {
+  const stamp = cleanFix(fix);
+  if (stamp?.src === 'placed' && !stamp.estimatedTee && estimatedTee(previous) && equivalent(previous.pos, pos)) return cleanFix(previous.fix);
+  return stamp;
 }
 function cleanShotWeather(value) {
   if (!value || typeof value !== 'object') return null;
@@ -198,7 +215,7 @@ export function isClubHoleEligible(hole) {
 }
 export function isClubShotEligible(hole,index) {
   const shots = hole?.shots, shot = shots?.[index];
-  if (!shot || !isClubHoleEligible(hole) || shot.penalty || shot.drop ||
+  if (!shot || estimatedTee(shot) || estimatedTee(shots[index+1]) || !isClubHoleEligible(hole) || shot.penalty || shot.drop ||
       shots[index+1]?.drop || shot.separateFrom) return false;
   return ![shots[index-1],shot,shots[index+1]].some(s =>
     s && (s.inserted || s.approx || s.reviewDistance));
@@ -230,7 +247,7 @@ export function shotEvidence(state,number,index) {
   let confidence;
   if (!line || !isClubHoleEligible(h) || s.penalty || s.drop || next?.drop || s.reviewDistance ||
       !s.club || s.clubSource!=='confirmed' || !time) confidence = 'unreliable';
-  else if (s.inserted || s.approx) confidence = 'estimated';
+  else if (estimatedTee(s) || s.inserted || s.approx) confidence = 'estimated';
   else if (!isClubShotEligible(h,index) || !reliableGPS(s.fix) || headwind===null ||
       !Number.isFinite(weather?.tempC) || age===null || age<0 || age>20*MINUTE ||
       !['tee','fairway'].includes(s.lie) || !reliableGPS(next?.fix) || !equivalent(end,next.pos)) confidence = 'limited';
@@ -311,6 +328,7 @@ function cleanShot(stored) {
   const club = cleanClub(stored.club);
   const aim = point(stored.aim);
   const priorLanding = cleanPriorLanding(stored.priorLanding);
+  const fix = cleanFix(stored.fix);
   return {
     id: stored.id, pos, lie: cleanLie(stored.lie), club,
     ...aimWith(aim, stored.aimSource),
@@ -329,7 +347,7 @@ function cleanShot(stored) {
     ...(stored.approx === true ? {approx: true} : {}),
     ...(['map', 'golfer'].includes(stored.lieSource) ? {lieSource: stored.lieSource} : {}),
     ...(Number.isFinite(stored.time) && stored.time > 0 ? {time: stored.time} : {}),
-    ...(cleanFix(stored.fix) ? {fix: cleanFix(stored.fix)} : {}),
+    ...(fix ? {fix} : {}),
     ...(cleanShotWeather(stored.weather) ? {weather: cleanShotWeather(stored.weather)} : {})
   };
 }
@@ -685,7 +703,9 @@ export function createRound(options = {}) {
     }
     const confirmed = cleanClub(club);
     const suggestion = state.mode === 'casual' ? cleanClub(suggestedClub) : null;
-    const stamp = cleanFix(fix);
+    const previousShot = shots[index - 1];
+    const stamp = drop && previousShot?.penalty && !previousShot.waterRelief
+      ? replayFix(fix, previousShot, pos) : cleanFix(fix);
     const inserted = afterId !== undefined || (!trackFinish && (approx || stamp?.src === 'placed'));
     const aimPoint = point(aim);
     let startLie = lie == null ? lieAt(pos, 'unknown') : cleanLie(lie);
@@ -778,7 +798,7 @@ export function createRound(options = {}) {
         shot.pos = pos;
         delete shot.forecast;
         delete shot.approx;
-        if (shot.fix?.src === 'gps') shot.fix = {src:'placed'};
+        if (shot.fix?.src === 'gps' || estimatedTee(shot)) shot.fix = {src:'placed'};
         // The map may fill in a lie. It never replaces one the golfer chose, and a tee shot stays a tee shot.
         const keepTee = index === 0 && shot.lie === 'tee';
         if (options.lieAt && !Object.hasOwn(values, 'lie') && shot.lieSource !== 'golfer' && !keepTee) shot.lie = lieAt(pos, shot.lie);
@@ -802,6 +822,7 @@ export function createRound(options = {}) {
         shot.end = end;
         const next = h.shots[index + 1];
         if (next && !next.drop && next.fix?.src !== 'gps' && shot.separateFrom !== next.id) {
+          if (estimatedTee(next) && !equivalent(next.pos,end)) next.fix = {src:'placed'};
           next.pos = {...end};
           if (options.lieAt && next.lieSource !== 'golfer') next.lie = lieAt(end, next.lie);
         } else if (!next && h.puttStart && shot.separateFrom !== FIRST_PUTT &&
@@ -1179,7 +1200,7 @@ export function createRound(options = {}) {
     if (!state.tracking || !pos || !last || h.provisional?.status === 'pending' || !openForProvisional(h)) return null;
     const confirmed = cleanClub(club);
     const suggestion = state.mode === 'casual' ? cleanClub(suggestedClub) : null;
-    const stamp = cleanFix(fix), aimPoint = point(aim);
+    const stamp = replayFix(fix,last,pos), aimPoint = point(aim);
     // The same shape as a re-tee recorded by mark({drop:true, trackFinish:true}), so a lost first ball reads exactly like one.
     const shot = {
       id: globalThis.crypto?.randomUUID?.() || 's-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),

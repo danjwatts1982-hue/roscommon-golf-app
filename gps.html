@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09251d">
+<title>Roscommon Golf Club · Turn on GPS</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{background:#09251d;color:#fff;font:1.06rem/1.45 system-ui,sans-serif;margin:0;padding:24px 18px;min-height:100vh;min-height:100svh;display:grid;align-items:center}
+main{width:min(100%,410px);margin:auto}header{display:flex;gap:12px;align-items:center;color:#fae3aa;font-weight:650}h1{font-size:clamp(1.7rem,8vw,2.1rem);line-height:1.1;margin:24px 0 12px;letter-spacing:-.03em}
+p{margin:0 0 17px;color:#ebf4ec}button,a{border-radius:14px;min-height:56px;width:100%;display:flex;justify-content:center;align-items:center;border:1.5px solid #97ada2;color:white;background:#102e24;font:700 1.06rem/1.35 system-ui;text-decoration:none;padding:12px;text-align:center;cursor:pointer;margin-top:12px}
+button{color:#1b211a;background:#f5d485;border-color:#f5d485}button:disabled{background:#e5e9dd;border-color:transparent}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:center;text-decoration:underline;text-underline-offset:4px}details{margin-top:10px;font-size:1rem}details p{margin:6px 0 12px}b{color:#fae3aa}
+:focus-visible{outline:3px solid white;outline-offset:3px}#msg{min-height:3em}footer{margin-top:15px;text-align:center;color:#c1d5ca;font-size:.88rem}
+</style>
+</head>
+<body><main>
+<header><img width="40" height="50" style="object-fit:contain" src="./roscommon-golf-club-crest.webp" alt="">Roscommon Golf Club</header>
+<section aria-live="polite" aria-atomic="true"><h1 id="title">Turn on GPS</h1>
+<p id="msg">Use your phone’s location for distances on the course. Choose Allow if your phone asks.</p></section>
+<button type="button" id="ask">Use my location</button>
+<a id="go" href="./#welcome">Continue to the app</a>
+<details id="help"><summary>Location blocked?</summary>
+<p><b>Android</b><br>Turn on Location on your phone. In Chrome, tap the site controls beside the address, then Permissions › Location › Allow. Check that Chrome can use precise location.</p>
+<p><b>iPhone</b><br>Turn on Location Services. In Safari, open the page menu, then Website Settings › Location › Allow.</p>
+<p>If this link opened inside another app, open it in Chrome or Safari. Return here and tap Try again.</p></details>
+<footer>45.12.90 · This check does not save your position.</footer>
+</main>
+<script>
+(() => {
+ const el = id => document.getElementById(id);
+ const ask=el('ask'),go=el('go'),help=el('help');
+ let granted=false,attempt=0,timer;
+ const key='roscommon.gps-once.81';
+ const clear=()=>{try{sessionStorage.removeItem(key)}catch{}};
+ const show=(title,body,label,assist=false)=>{
+   el('title').textContent=title;el('msg').textContent=body;
+   ask.disabled=!label;ask.textContent=label||'Finding your position…';
+   help.open=assist;
+ };
+ const store=import('./play/player-store.js?v=ux-r451290r1').catch(()=>null);
+ function current(mod){
+   try{
+    const player=mod.activePlayer(localStorage).id;
+    if(!player)return null;
+    const book=JSON.parse(mod.playerStorage(localStorage,player).getItem(mod.BOOK_KEY));
+    if(book?.activeId && book.rounds.some(r=>r.id===book.activeId&&!r.finishedAt))return {player,round:book.activeId};
+   }catch{}
+   return null;
+ }
+ const owner=store.then(current);
+ function fail(err){
+   granted=false;
+   if(err?.code===1)show('Location is blocked','Allow location for this site and for your browser in your phone settings, then try again.','Try again',true);
+   else show('No position yet','Check that Location and precise location are on. Stand under open sky and try again. You can still score.','Try again',true);
+ }
+ ask.onclick=()=>{
+   if(granted){go.click();return}
+   clear();const id=++attempt;
+   show('Checking GPS','If your phone asks, allow precise location while using the app.','');
+   const done=fn=>v=>{if(id!==attempt)return;attempt++;clearTimeout(timer);fn(v)};
+   const failed=done(fail);
+   try{
+     const policy=document.permissionsPolicy||document.featurePolicy;
+     if(!window.isSecureContext||!navigator.geolocation?.getCurrentPosition||(policy?.allowsFeature&&!policy.allowsFeature('geolocation'))){
+       show('GPS unavailable here','Open this link directly in Chrome or Safari. If location is still unavailable, you can place the ball manually on the map.','Try again',true);return;
+     }
+     timer=setTimeout(()=>failed({code:3}),22000);
+     navigator.geolocation.getCurrentPosition(done(pos=>{
+       const a=pos.coords?.accuracy;
+       if(!Number.isFinite(pos.coords?.latitude)||!Number.isFinite(pos.coords?.longitude)||!Number.isFinite(a)||a<0){fail();return}
+       granted=true;
+       show('Location received','Phone accuracy ±'+Math.ceil(a)+' m. '+(a>10?'The signal is weak. Wait for live distances on the map.':'The map will check your position as you play.'),'Continue with GPS');
+       go.hidden=true;
+     }),failed,{enableHighAccuracy:true,maximumAge:0,timeout:16000});
+   }catch(e){failed(e)}
+ };
+ go.onclick=async ev=>{
+   ev.preventDefault();clear();clearTimeout(timer);attempt++;
+   if(granted){
+     const first=await owner,now=current(await store);
+     if(first&&first.player===now?.player&&first.round===now.round){
+       try{sessionStorage.setItem(key,JSON.stringify({...first,at:Date.now()}))}catch{}
+     }
+   }
+   location.replace(go.href);
+ };
+})();
+</script></body></html>

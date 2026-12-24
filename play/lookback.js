@@ -1,16 +1,16 @@
 // Looking back: the list of rounds, one round's story, and the Stats pages.
-import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451281r1';
-import {roundFacts, statsFor, story, pointsStory, YARDSTICKS, PART_NAMES, PART_WORDS, approachBands, missingDropCount, puttNote} from './facts.js?v=ux-r451281r1';
-import {skillEstimate} from './play-like.js?v=ux-r451281r1';
-import {findShots, puttMakes, puttTable, shotTable, clubName} from './gain-zone.js?v=ux-r451281r1';
-import {headlineFor, roundChecks} from './story-facts.js?v=ux-r451281r1';
-import {roundProgress, competitionInPlay} from './rounds-book.js?v=ux-r451281r1';
+import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451290r1';
+import {roundFacts, statsFor, story, pointsStory, YARDSTICKS, PART_NAMES, PART_WORDS, approachBands, missingDropCount, puttNote} from './facts.js?v=ux-r451290r1';
+import {skillEstimate} from './play-like.js?v=ux-r451290r1';
+import {findShots, puttMakes, puttTable, shotTable, clubName} from './gain-zone.js?v=ux-r451290r1';
+import {headlineFor, roundChecks} from './story-facts.js?v=ux-r451290r1';
+import {roundProgress, competitionInPlay} from './rounds-book.js?v=ux-r451290r1';
 
-import {honoursFor} from './honours.js?v=ux-r451281r1';
-import {drawScoreTrend} from './score-trend.js?v=ux-r451281r1';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451281r1';
+import {honoursFor} from './honours.js?v=ux-r451290r1';
+import {drawScoreTrend} from './score-trend.js?v=ux-r451290r1';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451290r1';
 
-import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451281r1';
+import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451290r1';
 const PARTS = ['driving', 'approach', 'short', 'putting'];
 const kindText = e => (e.source === 'course' ? '' : 'Practice · ') + roundModeLabel(e.state);
 const metaLine = (e, hcp = null) => dayText(e.finishedAt || e.startedAt) + ' · ' + teeText(e.state) + ' · ' + kindText(e) + (hcp !== null ? ' · handicap ' + handicapText(hcp) : '');
@@ -298,10 +298,10 @@ function firstStats(s, ctx) {
     '<section class="card st-steps-card"><p class="st-caps">Unlock your insights</p><ol class="st-steps">' +
       step(s.allRounds >= 1, 'After 1 round', 'Your score, fairways, greens and putts', Math.min(1, s.allRounds) + ' of 1') +
       step(tracked >= 9, 'After 9 holes tracked, with putts', 'Shots gained, and the handicap each part of your game plays like', Math.min(9, tracked) + ' of 9') +
-      step(false, 'After 3 rounds tracked', 'Gain Zone: where to save shots at Roscommon', s.sgRounds?.length ? Math.min(3, s.sgRounds.length) + ' of 3' : '0 of 3') +
+      step(false, 'After 3 rounds tracked', 'Gain Zone: where to save shots at Roscommon, hole by hole after 10 tee shots on a hole', s.sgRounds?.length ? Math.min(3, s.sgRounds.length) + ' of 3' : '0 of 3') +
       step(shots >= 30, 'After 30 shots with a club', 'How far it really goes. Building at 10 shots, Trusted at 30.', shots + ' of 30') +
     '</ol></section>' +
-    (ctx.locked ? '' : '<div class="st-first-actions"><button type="button" class="btn btn-gold" data-go="sample-stats">' + icon('stats') + 'Preview my stats</button></div>') + '</div>';
+    (ctx.locked ? '' : '<div class="st-first-actions"><button type="button" class="btn btn-gold" data-go="sample-stats">' + icon('stats') + 'See a sample golfer’s stats</button></div>') + '</div>';
 }
 
 // ---- 42.0.7 (item 9, review p1): what the scores show, first ----

@@ -3,7 +3,7 @@
   if (!('serviceWorker' in navigator) || !window.isSecureContext ||
       new URLSearchParams(location.search).get('walk') === '1') return;
   const root = new URL('./', document.currentScript.src);
-  const build = 'ux-r451281r1';
+  const build = 'ux-r451290r1';
   const sw = navigator.serviceWorker;
   const scripts = ['sw.js','play/sw.js'];
   let full = false;
@@ -21,8 +21,10 @@
   };
   let registrations = Promise.all(scripts.map(register));
   let updateDismissed = false, reloading = false, pendingRegs = null;
+  const inPlayApp = /\/play\/(?:(?:index|round)(?:\.html)?)?$/i.test(location.pathname);
+  const playing = () => inPlayApp && (document.body?.dataset.route === 'play' || location.hash === '#play');
   function canShowUpdateBanner() {
-    const inPlayApp = /\/play\/(?:index\.html|round\.html)?$/i.test(location.pathname);
+    if (playing()) return false;
     if (!inPlayApp) {
       // Never interrupt a first-time visitor on the public Welcome screen with an update bar.
       try { if (!localStorage.getItem('roscommon.member.v1')) return false; } catch { return false; }
@@ -63,7 +65,7 @@
         if (reg?.waiting) { try { reg.waiting.postMessage({type:'roscommon:skip-waiting'}); sent = true; } catch {} }
       }
       if (!sent) location.reload();
-      else setTimeout(() => { if (!reloading) location.reload(); }, 1800);
+      else setTimeout(() => { if (!reloading && !playing()) location.reload(); }, 1800);
     });
     document.body.appendChild(bar);
   }
@@ -77,6 +79,11 @@
     };
     notify();
     window.addEventListener('hashchange', () => setTimeout(() => syncUpdateBanner(), 120));
+    // Moving from Home to a hole uses pushState, which emits no hashchange.
+    if (inPlayApp && document.body && typeof MutationObserver === 'function') {
+      new MutationObserver(() => { if (pendingRegs) syncUpdateBanner(); })
+        .observe(document.body, {attributeFilter:['data-route']});
+    }
     for (const reg of regs) {
       if (!reg) continue;
       reg.addEventListener('updatefound', () => {
@@ -89,7 +96,7 @@
     }
   }
   sw.addEventListener('controllerchange', () => {
-    if (reloading || !document.getElementById('rgUpdateBanner')) return;
+    if (reloading || playing() || !document.getElementById('rgUpdateBanner')) return;
     reloading = true;
     location.reload();
   });

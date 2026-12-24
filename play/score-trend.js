@@ -1,4 +1,4 @@
-import {dayText, esc, one} from './ui.js?v=ux-r451281r1';
+import {dayText, esc, one} from './ui.js?v=ux-r451290r1';
 
 // Keep the axes and hit area in CSS pixels. Only the line geometry stretches
 // to fit the plot, so points stay circular on both small and wide screens.

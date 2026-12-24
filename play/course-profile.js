@@ -1,6 +1,7 @@
-import {roundFacts} from './facts.js?v=ux-r451281r1';
-import {sampleBagCarries} from './bag.js?v=ux-r451281r1';
-import {clubPatterns, courseShare, MIN_SPREAD_SHOTS, SPREAD_PRIOR_WEIGHT} from './iron-pattern-data.js?v=ux-r451281r1';
+import {roundFacts} from './facts.js?v=ux-r451290r1';
+import {estimatedTee} from './round.js?v=ux-r451290r1';
+import {sampleBagCarries} from './bag.js?v=ux-r451290r1';
+import {clubPatterns, courseShare, MIN_SPREAD_SHOTS, SPREAD_PRIOR_WEIGHT} from './iron-pattern-data.js?v=ux-r451290r1';
 
 const Z80 = 1.2816;
 
@@ -18,7 +19,7 @@ function confirmedShotSignature(entry) {
     if (ps) sig += num + '@p:' + ps.x + ',' + ps.y + '|';
     for (let i = 0; i < shots.length; i++) {
       const s = shots[i], next = shots[i + 1];
-      sig += [s?.inserted,s?.approx,s?.reviewDistance,s?.separateFrom,s?.drop].map(x=>x?'1':'0').join('') + '|';
+      sig += [s?.inserted,s?.approx,s?.reviewDistance,s?.separateFrom,s?.drop,estimatedTee(s)].map(x=>x?'1':'0').join('') + '|';
       if (s?.clubSource !== 'confirmed' || !s.club || s.reviewDistance) continue;
       sig += num + ':' + s.id + ':' + s.club + ':' + (s.lie || '') + ':' + (Number(s.penalty) || 0) + ':' +
         (s.drop ? 1 : 0) + ':' + (next?.drop ? 1 : 0) + ':' + (s.approx ? 1 : 0) + ':' +

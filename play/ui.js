@@ -1,5 +1,5 @@
 // Small shared pieces: escaping, icons, dates, score names and the bottom sheet.
-import {HOLE_NUMBERS, ordinal, parOf} from './course.js?v=ux-r451281r1';
+import {HOLE_NUMBERS, ordinal, parOf} from './course.js?v=ux-r451290r1';
 
 export const $ = id => document.getElementById(id);
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -141,5 +141,5 @@ export function dismissToast(owner) {
 export function toast(message, owner = null) {
   const el = $('toast'); if (!el) return;
   clearTimeout(toastTimer); toastOwner = owner; el.textContent = message;
-  toastTimer = setTimeout(() => { el.textContent = ''; toastOwner = null; }, 2500);
+  toastTimer = setTimeout(() => { el.textContent = ''; toastOwner = null; }, 4500);
 }

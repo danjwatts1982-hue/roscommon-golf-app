@@ -1,10 +1,10 @@
-import {renderMap, distanceYards, recordedPuttStart} from './map.js?v=ux-r451281r1';
-import {HOLE_NUMBERS, ordinal} from './course.js?v=ux-r451281r1';
-import {playOrder} from './rounds-book.js?v=ux-r451281r1';
-import {roundCardHole} from './round-card.js?v=ux-r451281r1';
-import {holeAudit, scoreAfterPuttEdit} from './round.js?v=ux-r451281r1';
-import {holeFacts} from './facts.js?v=ux-r451281r1';
-import {firstPuttOf, firstPuttWords, DROP_MISSING_SHORT} from './story-facts.js?v=ux-r451281r1';
+import {renderMap, distanceYards, recordedPuttStart} from './map.js?v=ux-r451290r1';
+import {HOLE_NUMBERS, ordinal} from './course.js?v=ux-r451290r1';
+import {playOrder} from './rounds-book.js?v=ux-r451290r1';
+import {roundCardHole} from './round-card.js?v=ux-r451290r1';
+import {holeAudit, scoreAfterPuttEdit, teeEstimateLabel} from './round.js?v=ux-r451290r1';
+import {holeFacts} from './facts.js?v=ux-r451290r1';
+import {firstPuttOf, firstPuttWords, DROP_MISSING_SHORT} from './story-facts.js?v=ux-r451290r1';
 
 // In-round quick logging, editable hole cards and confirmed gross scores.
 const defaultClubs = ["Driver", "3W", "5W", "4H", "4i", "5i", "6i", "7i", "8i", "9i", "PW", "GW", "SW", "LW", "Putter"];
@@ -260,6 +260,9 @@ export function createSheets({
     // A shot normally starts where the last one finished. A penalty drop is the one allowed break.
     const dropOpts=idx>0?group("Played from",'<div class="ss-choices">'+choice("Where the last shot finished","drop","0",!c.drop)+choice("A penalty drop","drop","1",!!c.drop)+'</div>'):"";
     const shot=byId(editedId);
+    const origin=teeEstimateLabel(shot);
+    const movingStart=origin && (shot.pos.x!==c.pos.x || shot.pos.y!==c.pos.y);
+    const originNote=origin ? '<p class="ss-note">'+safe(origin)+(movingStart?'. Saving will use your new start.':'. Move the start to your tee to update the distance.')+'</p>' : '';
     if(chooseShotPoint){
       const detailsOpen=modal.querySelector("details[data-shot-details]")?.open;
       const options=["",...all].map(name=>'<option value="'+safe(name)+'"'+((c.club||"")===name?' selected':'')+'>'+safe(name||"Club later")+'</option>').join("");
@@ -278,17 +281,17 @@ export function createSheets({
       const changes=[];
       if(c.original.club!==c.club)changes.push("Club: "+(c.original.club||"Unrecorded")+" to "+(c.club||"Unrecorded"));
       if(c.original.pos!==c.pos || c.original.end!==c.end){
-        const from=c.original.end?dist(distanceYards(n(),c.original.pos,c.original.end)):"Unmarked";
-        const to=c.end?dist(distanceYards(n(),c.pos,c.end)):"Unmarked";
+        const from=c.original.end?(origin?"≈ ":"")+dist(distanceYards(n(),c.original.pos,c.original.end)):"Unmarked";
+        const to=c.end?(origin && !movingStart?"≈ ":"")+dist(distanceYards(n(),c.pos,c.end)):"Unmarked";
         changes.push((c.original.pos!==c.pos?"Start moved":"")+(c.original.pos!==c.pos && c.original.end!==c.end?" · ":"")+(c.original.end!==c.end?"Finish moved":"")+" · "+from+" to "+to);
       }
       const review=changes.length?'<div class="ss-review-draft" aria-live="polite">'+changes.map(line=>'<p>'+safe(line)+'</p>').join("")+'</div>':"";
       const footer=button(c.inserting?"Cancel":"Discard changes","discard-edit","ss-secondary")+button(c.inserting?"Save shot":"Save changes","save-edit","ss-primary");
-      show((c.inserting?"Add shot ":"Edit shot ")+strokeAt(idx),"Hole "+n()+" · Par "+(par()??"—"),picker+confirmClub+position+review+details,footer,remove);
+      show((c.inserting?"Add shot ":"Edit shot ")+strokeAt(idx),"Hole "+n()+" · Par "+(par()??"—"),originNote+picker+confirmClub+position+review+details,footer,remove);
       return;
     }
     const place='<div class="ss-card-tools">'+button(glyph.pin+" Move start","move","ss-secondary")+button(glyph.pin+(shot.end?" Move finish":" Set finish"),"move-finish","ss-secondary")+'</div><div class="ss-edit-tools">'+button(deleteAsk?"Confirm delete":"Delete shot",deleteAsk?"confirm-delete":"ask-delete","ss-quiet ss-warn")+'</div>';
-    show("Edit shot "+strokeAt(idx),"Hole "+n()+" · Par "+(par()??"—"),clubOpts+lieOpts+penaltyOpts+dropOpts+place,button("Save changes","save-edit","ss-primary ss-wide"));
+    show("Edit shot "+strokeAt(idx),"Hole "+n()+" · Par "+(par()??"—"),originNote+clubOpts+lieOpts+penaltyOpts+dropOpts+place,button("Save changes","save-edit","ss-primary ss-wide"));
   }
   function makePatch() {
     const d=currentDraft, s=d?.original || byId(editedId);
@@ -427,6 +430,7 @@ export function createSheets({
     if(hole.shots.length || puttRow) {
       // 42.0.8 (item 1): a shot holeFacts flags (no drop recorded) says so in its row; its value is unchanged.
       const flagged=new Set(holeFacts(n(), hole).shots.filter(x=>x.dropMissing).map(x=>x.id));
+      let estimatedTotal=false;
       const shotRows=r.shots.map((s,i)=>{
         const end=Object.hasOwn(s,"end")?null:r.shots[i+1]?.lie ?? (r.puttStart ? "green" : "");
         const pending=s.clubSource==="suggested" && s.club?' · Suggested':"";
@@ -435,8 +439,11 @@ export function createSheets({
         const number=strokeAt(i), id=safe(s.id);
         const remove='<button type="button" class="ss-log-delete" data-ss="delete-shot" data-value="'+id+'" aria-label="Delete shot '+number+'">Delete</button>';
         const length=dist(s.legYards);
-        const total=i>0 && Number.isFinite(s.cumulativeYards) ? '<small>'+dist(s.cumulativeYards)+' total</small>' : "";
-        return '<li class="ss-log-actions"><button type="button" data-ss="edit-shot" data-value="'+id+'"><span class="ss-shot-no">'+number+'</span><span class="ss-log-club"><strong>'+shotRepr(s)+'</strong><small>'+safe('From '+(s.lie==='tee'?'the tee':String(s.lie||'').toLowerCase())+to+pending)+(s.penalty?' · +'+s.penalty+' penalty':'')+(flagged.has(s.id)?'<span class="ss-drop-note" data-drop-missing> · '+safe(DROP_MISSING_SHORT)+'</span>':'')+'</small></span><span class="ss-log-distance">'+(length||"—")+(s.approx && length?" ≈":"")+total+'</span><span class="ss-log-edit">Edit</span></button>'+remove+'</li>';
+        const origin=teeEstimateLabel(s);
+        if(origin)estimatedTotal=true;
+        const total=i>0 && Number.isFinite(s.cumulativeYards) ? '<small>'+(estimatedTotal?'≈ ':'')+dist(s.cumulativeYards)+' total</small>' : "";
+        const from=origin || 'From '+(s.lie==='tee'?'the tee':String(s.lie||'').toLowerCase());
+        return '<li class="ss-log-actions"><button type="button" data-ss="edit-shot" data-value="'+id+'"><span class="ss-shot-no">'+number+'</span><span class="ss-log-club"><strong>'+shotRepr(s)+'</strong><small>'+safe(from+to+pending)+(s.penalty?' · +'+s.penalty+' penalty':'')+(flagged.has(s.id)?'<span class="ss-drop-note" data-drop-missing> · '+safe(DROP_MISSING_SHORT)+'</span>':'')+'</small></span><span class="ss-log-distance">'+(origin && length?'≈ ':'')+(length||"—")+(s.approx && !origin && length?" ≈":"")+total+'</span><span class="ss-log-edit">Edit</span></button>'+remove+'</li>';
       }).join("");
       list='<div class="ss-list-head"><h3>Shot log</h3><span>Distance played</span></div><ol class="ss-log">'+shotRows+puttRow+'</ol>';
     } else if(round.state.tracking && !r.deletedShot)list='<p class="ss-empty">Mark a shot at your ball and it will appear here.</p>';
