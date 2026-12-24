@@ -1,8 +1,8 @@
 /* Roscommon Play Shell · Unified Stylesheet (Release 45.12.47 — Slice 1: Night default, Daylight, Violet, Hanken Grotesk) */
-@font-face{font-family:"Hanken Grotesk";src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451281r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Body;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451281r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Fraunces;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451281r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Figures;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451281r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Body;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Fraunces;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Figures;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 /* === ../tokens.css === */
 /* Roscommon design tokens: one place for what both sites share. Loaded before every other stylesheet.
    Slice 1 (Release 45.12.47): Night (default), Daylight, and Sun themes with Hanken Grotesk typography.
@@ -96,7 +96,7 @@
   --sc-birdie:#e53935; --sc-birdie-bg:#e53935; --sc-birdie-ink:#ffffff; --sc-birdie-row:#e5393516;
   --sc-bogey:#5b9cf6; --sc-bogey-bg:#5b9cf61f; --sc-bogey-ink:#f3f0e6;
   --sc-double:#e07a4f; --sc-double-bg:#e07a4f24; --sc-double-ink:#ffe3d4;
-  --sc-hcp:#e4c780;
+  --sc-hcp:#a3b3a7;
   --sc-hero-bg:linear-gradient(155deg,#152921 0%,#0f1916 100%);
   --sc-hero-edge:#e4c78066;
   --sc-under-bg:#d9302c; --sc-under-ink:#ffffff;
@@ -178,7 +178,7 @@
   --sc-birdie:#c62828; --sc-birdie-bg:#c62828; --sc-birdie-ink:#ffffff; --sc-birdie-row:#c6282812;
   --sc-bogey:#1d56a8; --sc-bogey-bg:#1d56a816; --sc-bogey-ink:#0f2d23;
   --sc-double:#943509; --sc-double-bg:#9435091a; --sc-double-ink:#6b2204;
-  --sc-hcp:#a87200;
+  --sc-hcp:#5c6b62;
   --sc-hero-bg:linear-gradient(155deg,#123326 0%,#0b2119 100%);
   --sc-hero-edge:#c49a38;
   --sc-under-bg:#c62828; --sc-under-ink:#ffffff;
@@ -215,7 +215,7 @@
   --sc-birdie:#b71c1c; --sc-birdie-bg:#b71c1c; --sc-birdie-ink:#ffffff; --sc-birdie-row:#ffebee;
   --sc-bogey:#0d47a1; --sc-bogey-bg:#e3f0ff; --sc-bogey-ink:#0b0f0d;
   --sc-double:#8d2b00; --sc-double-bg:#ffeadf; --sc-double-ink:#5c1a00;
-  --sc-hcp:#8c5e00;
+  --sc-hcp:#3f4d45;
   --sc-hero-bg:#0d1f18;
   --sc-hero-edge:#0b0f0d;
   --sc-under-bg:#b71c1c; --sc-under-ink:#ffffff;
@@ -3174,15 +3174,15 @@ body[data-skin=light] .hud-wind { display:none!important; }
    press feedback and the tee disc. The rules for the tee disc are the only ones that set a size. */
 
 /* Older family names pointed at Hanken Grotesk so legacy rules and canvas calls never fetch retired font files. */
-@font-face { font-family:"DM Sans"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451281r1) format("woff2"); }
-@font-face { font-family:DM; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451281r1) format("woff2"); }
-@font-face { font-family:DM; font-weight:600; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451281r1) format("woff2"); }
-@font-face { font-family:DM; font-weight:700; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451281r1) format("woff2"); }
-@font-face { font-family:Instrument; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451281r1) format("woff2"); }
-@font-face { font-family:Instrument; font-weight:401 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451281r1) format("woff2"); }
-@font-face { font-family:"Instrument Serif"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451281r1) format("woff2"); }
-@font-face { font-family:"Gelasio"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451281r1) format("woff2"); }
-@font-face { font-family:"Atkinson Hyperlegible Next"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451281r1) format("woff2"); }
+@font-face { font-family:"DM Sans"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
+@font-face { font-family:DM; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
+@font-face { font-family:DM; font-weight:600; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
+@font-face { font-family:DM; font-weight:700; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
+@font-face { font-family:Instrument; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
+@font-face { font-family:Instrument; font-weight:401 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
+@font-face { font-family:"Instrument Serif"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
+@font-face { font-family:"Gelasio"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
+@font-face { font-family:"Atkinson Hyperlegible Next"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
 
 :root { --rg-focus:var(--ink); --rg-focus-gap:var(--raised); }
 html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
@@ -13017,7 +13017,7 @@ html[data-look="sun"] #app :is(.ch-cta, .rs2-start) { border:2px solid var(--ink
 #glance .sheet-layer .sc-hcp-dots.is-given .sc-hcp-dot { background:transparent; border:1.5px solid var(--sc-hcp); }
 #glance .sheet-layer .cp-row.is-eagle { background:var(--sc-eagle-row); box-shadow:inset 3.5px 0 0 var(--sc-eagle); }
 #glance .sheet-layer .cp-row.is-birdie { background:var(--sc-birdie-row); box-shadow:inset 3.5px 0 0 var(--sc-birdie); }
-#glance .sheet-layer .cp-pts.is-hi { color:var(--sc-hcp); }
+#glance .sheet-layer .cp-pts.is-hi { color:var(--ink); }
 #glance .sheet-layer .cp-sum-row {
   min-height:46px; background:var(--sc-out-bg); border-top:1.5px solid var(--edge);
   font-weight:700; color:var(--ink);
@@ -13062,19 +13062,19 @@ html[data-look="sun"] #app :is(.ch-cta, .rs2-start) { border:2px solid var(--ink
 #glance .sheet-layer .sc-tg-score .gm-eagle,
 #glance .sheet-layer .sc-tg-score .gm-double { border-width:3.5px; }
 #glance .sheet-layer .sc-tg-pts td { font:600 14px/1 var(--font-ui); color:var(--ink2); }
-#glance .sheet-layer .sc-tg-pts td.is-hi { color:var(--sc-hcp); font-weight:700; }
+#glance .sheet-layer .sc-tg-pts td.is-hi { color:var(--ink); font-weight:700; }
 #glance .sheet-layer .sc-tg-putts td { font:500 14px/1 var(--font-ui); color:var(--muted); }
 #glance .sheet-layer .sc-tg-tot {
   width:40px; border-left:1px solid var(--line); background:var(--sc-out-bg);
   font:700 14px/1 var(--font-ui); color:var(--ink);
 }
-#glance .sheet-layer .sc-tg-tot.is-gold { color:var(--sc-hcp); }
+#glance .sheet-layer .sc-tg-tot.is-gold { color:var(--ink); }
 #glance .sheet-layer .sc-tg-btn {
   width:100%; min-height:34px; padding:0; border:0; background:none; color:inherit;
   font:inherit; display:grid; place-items:center; cursor:pointer;
 }
-#glance .sheet-layer .sc-tg-table .is-now { background:var(--raised); box-shadow:inset 0 0 0 1.5px var(--sc-hcp); }
-#glance .sheet-layer .sc-tg-now { color:var(--sc-hcp); font-size:18px; line-height:1; }
+#glance .sheet-layer .sc-tg-table .is-now { background:var(--raised); box-shadow:inset 0 0 0 1.5px var(--gold); }
+#glance .sheet-layer .sc-tg-now { color:var(--ink); font-size:18px; line-height:1; }
 #glance .sheet-layer .sc-tg-blank { color:var(--muted); font-weight:400; }
 
 /* Running To-Par Momentum Sparkline */

@@ -1,10 +1,10 @@
 // Post-round only. Replay uses recorded endpoints, never simulated ball flight.
-import {esc, scoreName, yardsIn, plural, icon} from './ui.js?v=ux-r451281r1';
-import {HOLES, lieAt} from './map.js?v=ux-r451281r1';
-import {holeFacts} from './facts.js?v=ux-r451281r1';
-import {isClubShotEligible, roundCardHole, shotFinish, puttStartForDistance} from './round.js?v=ux-r451281r1';
-import {survey,demoCard} from './elite-sample.js?v=ux-r451281r1';
-import {teeName} from './tee-cards.js?v=ux-r451281r1';
+import {esc, scoreName, yardsIn, plural, icon} from './ui.js?v=ux-r451290r1';
+import {HOLES, lieAt} from './map.js?v=ux-r451290r1';
+import {holeFacts} from './facts.js?v=ux-r451290r1';
+import {isClubShotEligible, roundCardHole, shotFinish, puttStartForDistance, teeEstimateLabel} from './round.js?v=ux-r451290r1';
+import {survey,demoCard} from './elite-sample.js?v=ux-r451290r1';
+import {teeName} from './tee-cards.js?v=ux-r451290r1';
 
 const gold='#f5cb70', ink='#0b1c17', light='#fffdf2';
 const palette=['#8ad5e9','#ffb68a','#e3b4ff','#ffe38a'];
@@ -20,8 +20,9 @@ function steps(entry,n,map,unit) {
   const items=f.shots.map((fact,i)=>{
     const shot=hole.shots[i], next=hole.shots[i+1], end=shotFinish(shot,next,start);
     const lie=!end?'Finish unmarked':title(fact.endLie || lieAt(n,end));
-    return {name:club(shot.club),lie:fact.penalty?'Penalty +'+fact.penalty:lie,
-      dist:yd(fact.yards,unit),a:map.toMap(shot.pos),b:map.toMap(end)};
+    const origin=teeEstimateLabel(shot);
+    return {name:club(shot.club),lie:fact.penalty?'Penalty +'+fact.penalty:lie,origin,
+      dist:(origin&&end?'≈ ':'')+yd(fact.yards,unit),a:map.toMap(shot.pos),b:map.toMap(end)};
   });
   // Individual putt locations aren't recorded. Never invent intermediate breaks.
   if(f.putts>0) {
@@ -202,7 +203,8 @@ function replay(root,ctx,n,map,card,tee){
     if(!r)return;
     const pin=ctx.entry?.state?.holes?.[n]?.greenPin;
     root.querySelector('.er-info').innerHTML='<div class="e-row er-head"><b class="e-gold">Shot '+(i+1)+' of '+items.length+'</b><small class="e-muted">'+(r.putt?(sample?'Putt '+items.slice(0,i+1).filter(x=>x.putt).length+' of '+sample.holes[n].putts:'Putting summary'):ctx.demo||pin?'Reconstructed path':'Flag at centre')+'</small></div>'+
-      '<h3><span>'+esc(r.name)+' · '+esc(r.lie)+'</span><span>'+esc(r.dist)+'</span></h3>';
+      '<h3><span>'+esc(r.name)+' · '+esc(r.lie)+'</span><span>'+esc(r.dist)+'</span></h3>'+
+      (r.origin?'<small>'+esc(r.origin)+'</small>':'');
     stepsBtns.forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false'));
     const strip=root.querySelector('.er-chips');
     strip.scrollLeft=stepsBtns[i].offsetLeft-stepsBtns[0].offsetLeft-(strip.clientWidth-44)/2;

@@ -1,7 +1,7 @@
 // "You play like…" — translates each part of your game into an equivalent handicap
 // using the app's existing scratch-to-18 strokes-gained yardsticks.
-import {esc, icon, one, plural, yardsIn} from './ui.js?v=ux-r451281r1';
-import {roundFacts, handicapFor, againstHandicap, AROUND_GREEN_YARDS} from './facts.js?v=ux-r451281r1';
+import {esc, icon, one, plural, yardsIn} from './ui.js?v=ux-r451290r1';
+import {roundFacts, handicapFor, againstHandicap, AROUND_GREEN_YARDS} from './facts.js?v=ux-r451290r1';
 
 const SCALE_MIN = 0;
 const SCALE_MAX = 30;

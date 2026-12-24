@@ -1,5 +1,5 @@
-import {elevation} from './map.js?v=ux-r451281r1';
-import {surveyGroundHeight, surveyGroundState} from './survey-ground.js?v=ux-r451281r1';
+import {elevation} from './map.js?v=ux-r451290r1';
+import {surveyGroundHeight, surveyGroundState} from './survey-ground.js?v=ux-r451290r1';
 
 const groundAt = (hole, point) => {
   const height = hole?.elevation ? elevation(hole, point) : surveyGroundHeight(hole, point);

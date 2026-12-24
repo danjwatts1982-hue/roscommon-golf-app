@@ -2,17 +2,17 @@
 // overlaid with the golfer's own last 20 tracked tee shots.
 // 42.0.9: the area is called "Where shots gain strokes" on every screen (item 3), and its grid is valued by the tee planner's
 // own finish rule (item 2). Always hidden in Competition mode.
-import {esc, icon, one, ordinal, plural, yardsIn, dayText} from './ui.js?v=ux-r451281r1';
-import {eliteRoute} from './elite.js?v=ux-r451281r1';
-import {HOLES, distanceYards, fairwayLine, lieAt, onGreen} from './map.js?v=ux-r451281r1';
-import {expected, holeFacts, roundFacts, handicapFor, planningBenchmark, YARDSTICKS} from './facts.js?v=ux-r451281r1';
-import {isClubHoleEligible, shotFinish, puttStartForDistance, roundCardHole} from './round.js?v=ux-r451281r1';
-import {DAY} from './map-palette.js?v=ux-r451281r1';
-import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451281r1';
-import {TEE_COLORS, teeName, holeInfo, defaultTeeForCard} from './tee-cards.js?v=ux-r451281r1';
-import {finishRule, boundaries} from './teeplan.js?v=ux-r451281r1';
-import {survey} from './elite-sample.js?v=ux-r451281r1';
-import {groundState, groundComplete, whenGroundComplete} from './wind.js?v=ux-r451281r1';
+import {esc, icon, one, ordinal, plural, yardsIn, dayText} from './ui.js?v=ux-r451290r1';
+import {eliteRoute} from './elite.js?v=ux-r451290r1';
+import {HOLES, distanceYards, fairwayLine, lieAt, onGreen} from './map.js?v=ux-r451290r1';
+import {expected, holeFacts, roundFacts, handicapFor, planningBenchmark, YARDSTICKS} from './facts.js?v=ux-r451290r1';
+import {estimatedTee, isClubHoleEligible, shotFinish, puttStartForDistance, roundCardHole} from './round.js?v=ux-r451290r1';
+import {DAY} from './map-palette.js?v=ux-r451290r1';
+import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451290r1';
+import {TEE_COLORS, teeName, holeInfo, defaultTeeForCard} from './tee-cards.js?v=ux-r451290r1';
+import {finishRule, boundaries} from './teeplan.js?v=ux-r451290r1';
+import {survey} from './elite-sample.js?v=ux-r451290r1';
+import {groundState, groundComplete, whenGroundComplete} from './wind.js?v=ux-r451290r1';
 
 export const MIN_GAIN_ZONE_SHOTS = 10;
 // 42.0.9 (item 3): the area's one name, on the Stats page and the hole screen.
@@ -123,7 +123,8 @@ export function holeTeeHistory(entries, holeNum, {ref = 'h18', limit = 20} = {})
       lie,
       penalty,
       ...(shot.dropMissing ? {dropMissing: true} : {}),
-      yards: distanceYards(holeNum, first.pos, end),
+      ...(shot.fix ? {fix:shot.fix} : {}),
+      yards: shot.yards,
       remYards: distanceYards(holeNum, end, h.green),
       tee: state?.tee || null,
       date: e.finishedAt
@@ -582,7 +583,7 @@ export function gainRounds(entries, {range = '20', clubTotal = () => null, handi
 // How far each club really goes for him, from his tee shots first: only used to put the clubs in order.
 function clubOrder(rounds) {
   const len = new Map();
-  for (const r of rounds) for (const f of Object.values(r.holes)) for (const s of f.shots) if (s.club && s.yards && !s.penalty) { if (!len.has(s.club)) len.set(s.club, []); len.get(s.club).push(s.yards); }
+  for (const r of rounds) for (const f of Object.values(r.holes)) for (const s of f.shots) if (s.club && s.yards && !s.penalty && !estimatedTee(s)) { if (!len.has(s.club)) len.set(s.club, []); len.get(s.club).push(s.yards); }
   return new Map([...len].map(([k, v]) => [k, median(v)]));
 }
 // One hole's tee shots: what each club led to, and whether longer or shorter has clearly been better.
@@ -594,7 +595,7 @@ export function holeTees(rounds, number, order = clubOrder(rounds)) {
     const next = r.state.holes[number].shots[1], end = shotFinish(shot, next, puttStartForDistance(number, r.state.holes[number].puttStart));
     if (!validPt(end)) continue;
     const wet = s.penalty > 0 || !!next?.drop || s.endLie === 'water', on = !wet && (par === 3 ? s.endLie === 'green' || s.endLie === 'hole' : f.fairway === true);
-    rows.push({club: s.club || null, value: s.sg === null ? null : -s.sg, gross: f.gross, end, wet, on, short: par === 3 && !on && s.yards < distanceYards(number, shot.pos, HOLES[number].green) - 6, unpaid: s.endLie === 'water' && !s.penalty && !next?.drop, date: r.date, id: r.id});
+    rows.push({club: s.club || null, value: s.sg === null ? null : -s.sg, gross: f.gross, end, wet, on, short: par === 3 && !on && !estimatedTee(s) && s.yards < distanceYards(number, shot.pos, HOLES[number].green) - 6, unpaid: s.endLie === 'water' && !s.penalty && !next?.drop, date: r.date, id: r.id});
   }
   const known = rows.filter(x => x.club && x.value !== null), names = [...new Set(known.map(x => x.club))].sort((a, b) => (order.get(b) || 0) - (order.get(a) || 0));
   const clubs = names.map(k => { const g = known.filter(x => x.club === k); return {club: k, n: g.length, on: g.filter(x => x.on).length, wet: g.filter(x => x.wet).length, gross: mean(g.map(x => x.gross).filter(Number.isFinite)), value: mean(g.map(x => x.value))}; });

@@ -1,11 +1,11 @@
-import {readLook, setLook} from './looks.js?v=ux-r451281r1';
-import {offlinePill, watchOffline} from './first-run.js?v=ux-r451281r1';
+import {readLook, setLook} from './looks.js?v=ux-r451290r1';
+import {offlinePill, watchOffline} from './first-run.js?v=ux-r451290r1';
 // Unified Ready to play setup screen (Release 45.12.47 — Competition Design Review 01).
-import {teeReference} from './course.js?v=ux-r451281r1';
-import {esc, icon, ordinal} from './ui.js?v=ux-r451281r1';
-import {defaultCardForTee, scoringCard, teeName, teeOffCardNote} from './tee-cards.js?v=ux-r451281r1';
-import {formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451281r1';
-import {handicapText} from './round-card.js?v=ux-r451281r1';
+import {teeReference} from './course.js?v=ux-r451290r1';
+import {esc, icon, ordinal} from './ui.js?v=ux-r451290r1';
+import {defaultCardForTee, scoringCard, teeName, teeOffCardNote} from './tee-cards.js?v=ux-r451290r1';
+import {formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451290r1';
+import {handicapText} from './round-card.js?v=ux-r451290r1';
 
 let settingsExpanded = false;
 
@@ -95,10 +95,10 @@ export function renderRoundSetup(root, ctx) {
         '</div>' +
         (!comp
           ? '<div class="rs2-card rs2-caddie-card">' +
-              toggleRow('caddie', 'Caddie', caddieOn ? 'Club advice and plays-like on.' : 'Off · Flat distances only.', 'toggle-caddie', caddieOn) +
+              toggleRow('caddie', 'Caddie', caddieOn ? 'Suggests a club and adjusts for wind and slope.' : 'Off · Flat distances only.', 'toggle-caddie', caddieOn) +
             '</div>' +
             (caddieOn && !personalCarries
-              ? '<button type="button" class="rs2-carries-link" data-rs="set-carries">Sample bag · <b>Set my distances ›</b></button>' : '')
+              ? '<button type="button" class="rs2-carries-link" data-rs="set-carries">Using typical distances · <b>Add yours for better advice ›</b></button>' : '')
           : '') +
       '</div>' +
       '<section class="rs2-card rs2-scoring-card" aria-label="Course and handicap">' +

@@ -1,8 +1,8 @@
 // Improve. 45.12.60: the road he is on, one job, one goal, one drill, and whether it worked. Gain Zone picks the job, so every page
 // names the same one. A job is pinned when he starts practising it, and its count comes from the rounds he saves, never from the drill.
-import {esc, icon, one, ordinal, plural, openSheet} from './ui.js?v=ux-r451281r1';
-import {jobArea, jobGoal, jobRate, jobRounds, jobWords, jobInRound, practiceJobs, threePuttCause, clubName} from './gain-zone.js?v=ux-r451281r1';
-import {ELITE_PRACTICE_KEY} from './player-store.js?v=ux-r451281r1';
+import {esc, icon, one, ordinal, plural, openSheet} from './ui.js?v=ux-r451290r1';
+import {jobArea, jobGoal, jobRate, jobRounds, jobWords, jobInRound, practiceJobs, threePuttCause, clubName} from './gain-zone.js?v=ux-r451290r1';
+import {ELITE_PRACTICE_KEY} from './player-store.js?v=ux-r451290r1';
 
 export const ROAD = [100, 90, 80, 75, 72];
 const BEFORE = 10, ENOUGH = 5, BALLS = 10;

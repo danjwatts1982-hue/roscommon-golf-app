@@ -2,18 +2,18 @@
 // (J7-2), the replay of one hole (J11-2) and "Against your usual". Release 3 (package C) rewrote the first and added
 // the story; every number shown is read from roundFacts() and the release 3 helpers (story-facts.js, facts.js
 // againstHandicap, honours.js), never computed again here.
-import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451281r1';
-import {roundFacts, story, pointsStory, expected, YARDSTICKS, PART_NAMES, PART_WORDS, againstHandicap, storyHandicap} from './facts.js?v=ux-r451281r1';
-import {HOLES, distanceYards, lieAt} from './map.js?v=ux-r451281r1';
-import {roundProgress} from './rounds-book.js?v=ux-r451281r1';
-import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451281r1';
-import {compass} from './wind.js?v=ux-r451281r1';
-import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451281r1';
-import {holeWord} from './course.js?v=ux-r451281r1';
-import {headlineFor, holeOfDay, shareSpecFor, shotLineFor as storyShotLine, roundChecks, firstPuttWords, DROP_MISSING_WORDS, NOT_VALUED_WORDS, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451281r1';
-import {honoursFor} from './honours.js?v=ux-r451281r1';
-import {finishTotalsHtml, marked} from './roundviews.js?v=ux-r451281r1';
-import {clubText} from './fix-sheet.js?v=ux-r451281r1';
+import {esc, icon, dayText, toPar, signed, one, plural, ordinal, yardsIn, scoreName} from './ui.js?v=ux-r451290r1';
+import {roundFacts, story, pointsStory, expected, YARDSTICKS, PART_NAMES, PART_WORDS, againstHandicap, storyHandicap} from './facts.js?v=ux-r451290r1';
+import {HOLES, distanceYards, lieAt} from './map.js?v=ux-r451290r1';
+import {roundProgress} from './rounds-book.js?v=ux-r451290r1';
+import {roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451290r1';
+import {compass} from './wind.js?v=ux-r451290r1';
+import {shotEvidence, shotFinish, puttStartForDistance, teeEstimateLabel} from './round.js?v=ux-r451290r1';
+import {holeWord} from './course.js?v=ux-r451290r1';
+import {headlineFor, holeOfDay, shareSpecFor, shotLineFor as storyShotLine, roundChecks, firstPuttWords, DROP_MISSING_WORDS, NOT_VALUED_WORDS, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451290r1';
+import {honoursFor} from './honours.js?v=ux-r451290r1';
+import {finishTotalsHtml, marked} from './roundviews.js?v=ux-r451290r1';
+import {clubText} from './fix-sheet.js?v=ux-r451290r1';
 
 const PARTS = ['driving', 'approach', 'short', 'putting'];
 
@@ -261,7 +261,7 @@ export function holeMiniSvg(holeNum, {shots = [], puttStart = null, pin = null, 
       } else {
         const nextSameSpot = next?.drop && next.pos && distanceYards(holeNum, start, next.pos) <= 5;
         const offsetX = nextSameSpot ? -12 : 0;
-        dotsParts.push(hasPen ? badge(sx + offsetX, sy, strokeNums[i], M.plate, M.rust, M.rust, true) : badge(sx + offsetX, sy, strokeNums[i], M.blue, M.plate, M.blueInk));
+        dotsParts.push(hasPen ? badge(sx + offsetX, sy, strokeNums[i], M.plate, M.rust, M.rust, true) : s.guess ? badge(sx + offsetX, sy, strokeNums[i], '#e4c780', '#0b1411', '#17251d') : badge(sx + offsetX, sy, strokeNums[i], M.blue, M.plate, M.blueInk));
       }
     }
   });
@@ -543,6 +543,54 @@ function savedReviewHtml(checks, unit) {
     ' to check</b><span>Review all</span></button><div id="savedCheckList" hidden>' + rows + '</div>' : rows) + '</section>';
 }
 
+// 45.12.88: the round in ten seconds: how it went, what helped, what cost most, and the one thing to work on (the same job the
+// whole app names). Shot values need nine holes tracked from tee to cup, as Stats does; otherwise the scores speak.
+const GLANCE_PARTS = {driving:'Tee shots', approach:'Approach shots', short:'Around the green', putting:'Putting'};
+function partDetail(p, f, good) {
+  const holes = Object.values(f.holes), three = holes.filter(h => h.putts >= 3 && !h.pickedUp).length, off = holes.filter(h => h.shots?.[0]?.penalty > 0).length;
+  if (p === 'putting') return good ? (three || f.puttHoles < 9 ? plural(f.putts, 'putt') : 'No three-putts') : three ? plural(three, 'three-putt') : plural(f.putts, 'putt');
+  if (p === 'driving') return !good && off ? plural(off, 'penalty', 'penalties') + ' off the tee' : good && f.fairways.hit * 2 < f.fairways.of ? off ? 'Gained off the tee' : 'No penalties off the tee' : f.fairways.of ? f.fairways.hit + ' of ' + f.fairways.of + ' fairways' : 'Off the tee';
+  if (p === 'approach') return f.greens.of ? f.greens.hit + ' of ' + f.greens.of + ' greens' : 'Into the green';
+  return 'Chips and bunkers';
+}
+function roundGlance(ctx, entry, f) {
+  const scored = f.order.map(n => f.holes[n]).filter(h => h.gross != null && h.par != null);
+  if (scored.length < 9) return '';
+  let title = '', job = null;
+  try { const st = storyFacts(ctx, entry, f); title = String(st.headline?.title || '').replace(/[.]$/, ''); job = st.practice && {...st.practice, text:st.earlier.length < 3 ? String(st.practice.text || '').replace(/ You usually .*$/, '') : st.practice.text}; } catch { /* the score still stands on its own */ }
+  const card = (kind, label, words, value = '', tone = '') => '<div class="g88-card g88-' + kind + '"><div><small>' + esc(label) + '</small><b>' + esc(words) + '</b></div>' + (value ? '<strong class="' + tone + '">' + esc(value) + '</strong>' : '') + '</div>';
+  let cards = '', foot = '';
+  const pair = f.tracking && f.sg && f.sg.holes >= 9 ? factsPair(entry, ctx.clubTotal) : null;
+  if (pair) {
+    const ref = chosenRef(f, entry.id), sums = PARTS.map(p => ({p, v:NINES.flat().reduce((t, n) => {
+      const a = pair.scratch.holes[n]?.parts, b = pair.h18.holes[n]?.parts;
+      return a && b ? t + againstHandicap(a[p], b[p], ref.hcp) : t;
+    }, 0)})).sort((x, y) => y.v - x.v), best = sums[0], worst = sums.at(-1);
+    if (best.v >= .05) cards += card('best', 'Best part · ' + GLANCE_PARTS[best.p], partDetail(best.p, f, true), signed(best.v) + ' shots', 'is-up');
+    if (worst.v <= -.05) cards += card('cost', 'Cost you most · ' + GLANCE_PARTS[worst.p], partDetail(worst.p, f, false), signed(worst.v) + ' shots', 'is-down');
+    if (cards) foot = 'Against ' + ref.words + (f.sg.holes < scored.length ? ', on ' + f.sg.holes + ' holes with every shot' : '');
+  }
+  if (!cards) {
+    const under = scored.filter(h => h.gross < h.par), pars = scored.filter(h => h.gross === h.par), bad = scored.filter(h => h.gross - h.par >= 2).sort((x, y) => (y.gross - y.par) - (x.gross - x.par));
+    if (under.length) cards += card('best', 'Best part', under.length === 1 ? scoreName(under[0].gross, under[0].par) + ' on the ' + ordinal(under[0].number) : under.length + ' holes under par');
+    else if (pars.length) cards += card('best', 'Best part', plural(pars.length, 'par'));
+    if (bad.length) cards += card('cost', 'Cost you most', scoreName(bad[0].gross, bad[0].par) + ' on the ' + ordinal(bad[0].number), '+' + (bad[0].gross - bad[0].par), 'is-down');
+  }
+  if (job) cards += '<button type="button" class="g88-card g88-next" data-go="improve"><div><small>Work on this next</small><b>' + esc(job.title) + '</b><span>' + esc(job.text) + '</span></div>' + icon('chevron') + '</button>';
+  // The card, hole by hole, against par.
+  let total = 0;
+  const steps = scored.map(h => ({n:h.number, over:h.gross - h.par, at:total += h.gross - h.par}));
+  const lo = Math.min(0, ...steps.map(s => s.at)), hi = Math.max(0, ...steps.map(s => s.at)), span = Math.max(4, hi - lo), W = 340, H = 92;
+  const x = i => 10 + i * (W - 20) / steps.length, y = v => 14 + (hi - v) * (H - 34) / span;
+  const low = steps.reduce((m, s) => s.over > m.over ? s : m), i = steps.indexOf(low) + 1, right = x(i) > W * .55;
+  const mark = low.over >= 2 ? '<circle class="g88-dot" cx="' + x(i).toFixed(1) + '" cy="' + y(low.at).toFixed(1) + '" r="5"/><text class="g88-word" x="' + (right ? x(i) - 9 : Math.max(10, x(i) - 38)).toFixed(1) + '" y="' + (right ? Math.max(12, y(low.at) - 7) : Math.max(12, y(low.at) - 13)).toFixed(1) + '" text-anchor="' + (right ? 'end' : 'start') + '">' +
+    esc(scoreName(f.holes[low.n].gross, f.holes[low.n].par).replace(/ bogey$/, '')) + ' on ' + low.n + '</text>' : '';
+  const chart = f.pickedUp ? '' : '<svg class="g88-run" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Score against par hole by hole, finishing ' + (total ? toPar(total) : 'level') + '">' +
+    '<line class="g88-par" x1="10" x2="' + (W - 10) + '" y1="' + y(0).toFixed(1) + '" y2="' + y(0).toFixed(1) + '"/><polyline class="g88-line" points="' + [[x(0), y(0)], ...steps.map((s, k) => [x(k + 1), y(s.at)])].map(p => p.map(q => q.toFixed(1)).join(',')).join(' ') + '"/>' + mark +
+    '<text x="' + x(1).toFixed(1) + '" y="' + (H - 2) + '" text-anchor="middle">' + steps[0].n + '</text><text x="' + (W - 10) + '" y="' + (H - 2) + '" text-anchor="end">' + steps.at(-1).n + '</text></svg>';
+  return '<section class="g88" aria-label="Your round at a glance">' + (title ? '<h2>' + esc(title) + '</h2>' : '') + chart + (cards ? '<div class="g88-cards">' + cards + '</div>' : '') + (foot ? '<p class="g88-foot">' + esc(foot) + '</p>' : '') + '</section>';
+}
+
 function renderRoundComplete(root, ctx, entry, f) {
   const {id, justSaved, unit = 'yd'} = ctx;
   if (justSaved) STORY_FROM.set(id, 'saved'); else if (!STORY_FROM.has(id)) STORY_FROM.set(id, 'round');
@@ -626,7 +674,7 @@ function renderRoundComplete(root, ctx, entry, f) {
     ? '<button type="button" class="btn btn-line wide" data-go="elite/player/complete/1/7i/' + esc(encodeURIComponent(id)) + '">Round highlights' + (Object.values(f.holes).some(h=>h.shots?.some(s=>s.yards!=null)) ? ' &amp; replay' : '') + '</button>'
     : '';
   const bodyHtml = savedRound
-    ? head + savedReviewHtml(need, unit) + compActions + clubsHtml + roundHoles(f, id, justSaved) + roundLine(f, useScores) + roundRows(ctx, entry, f)
+    ? head + roundGlance(ctx, entry, f) + savedReviewHtml(need, unit) + compActions + clubsHtml + roundHoles(f, id, justSaved) + roundLine(f, useScores) + roundRows(ctx, entry, f)
     : (justSaved ? '' : '<h1 class="sty-page-title">' + esc(ctx.sample ? 'Sample round' : entry.finishedAt ? 'Your round' : 'Round in play') + '</h1>') +
       head + countsHtml + checkHtml + clubsHtml +
       '<div class="sty-actions">' + highlightsBtn + storyBtn + hbh + (justSaved ? '<button type="button" class="btn btn-line wide" data-go="home">Done</button>' : '') + '</div>' + more;
@@ -780,7 +828,7 @@ async function prepareShare(root, ctx, entry, f, sf) {
   const prevUrl = st.url; st.url = null;
   try {
     if (!spec) throw new Error('no hole of the day');
-    const mod = await import('./share-card.js?v=ux-r451281r1');
+    const mod = await import('./share-card.js?v=ux-r451290r1');
     const blob = await mod.makeShareCard(spec);
     if (st.key !== key) { if (prevUrl) URL.revokeObjectURL(prevUrl); return; }
     if (!blob || !blob.size) throw new Error('empty picture');
@@ -842,7 +890,7 @@ function renderStoryCard(root, ctx, entry, f, k) {
       const day = new Date(entry.finishedAt || entry.startedAt);
       const file = 'roscommon-round-' + (Number.isNaN(day.getTime()) ? 'card' : day.toISOString().slice(0, 10)) + '.png';
       // called inside the tap, with the picture already made
-      import('./share-card.js?v=ux-r451281r1').then(mod => mod.shareCard(s.blob, file)).then(result => {
+      import('./share-card.js?v=ux-r451290r1').then(mod => mod.shareCard(s.blob, file)).then(result => {
         s.status = result === 'shared' || result === 'saved' ? result : s.status;
         const line = root.querySelector('.sty-share-status');
         if (line) line.textContent = result === 'shared' ? 'Shared.' : result === 'saved' ? 'Saved as a picture on this phone.' : '';
@@ -993,11 +1041,12 @@ function renderHoleShotReplay(root, ctx, entry, f, holeNum) {
     const raw = rawShots[i] || {};
     const v = onShot(pair, holeNum, i, ref.hcp);
     const club = s.club ? clubText(s.club) : 'Shot ' + no;
-    const dist = s.yards != null ? yardsIn(s.yards, u) + ' ' + u : '';
-    const words = finishWords(s, raw, rawShots[i + 1], m.shots[i]?.end, rawShots[i - 1]);
+    const origin = teeEstimateLabel(raw);
+    const dist = s.yards != null ? (origin ? '≈ ' : '') + yardsIn(s.yards, u) + ' ' + u : '';
+    const words = [origin, finishWords(s, raw, rawShots[i + 1], m.shots[i]?.end, rawShots[i - 1])].filter(Boolean).join(' · ');
     // 42.0.8 (item 1): a shot with no recorded drop keeps its value (from where the next shot was played) and says so; a shot
     // holeFacts cannot value says "Not valued" and stays out of what cost most.
-    const note = s.dropMissing ? DROP_MISSING_WORDS : '';
+    const note = s.dropMissing ? (v === null ? 'No drop recorded' : DROP_MISSING_WORDS) : '';
     const said = club + (dist ? ' ' + dist : '') + (words ? ', ' + words : '') + (pen ? ', ' + plural(pen, 'penalty shot') : '') + (note ? '. ' + note : '') +
       (v !== null ? ', ' + deltaWords(v, 'gained', 'lost') : ', ' + NOT_VALUED_WORDS.toLowerCase());
     rows.push('<li class="sty-rp-row" aria-label="' + esc('Shot ' + no + ': ' + said) + '"><span class="sty-rp-num' + (pen ? ' is-pen' : '') + '" aria-hidden="true">' + no + '</span>' +

@@ -1,27 +1,27 @@
 // Use the course guide's renderer as the base of the tracker map. Both share the
 // tee-relative survey frame. Overlay coordinates and hit testing use its camera.
-import './terrain/hole1-trees.js?v=ux-r451281r1';
-import './terrain/hole2.js?v=ux-r451281r1';
-import './terrain/hole3.js?v=ux-r451281r1';
-import './terrain/hole4.js?v=ux-r451281r1';
-import './terrain/hole5.js?v=ux-r451281r1';
-import './terrain/hole6.js?v=ux-r451281r1';
-import './terrain/hole7.js?v=ux-r451281r1';
-import './terrain/hole8.js?v=ux-r451281r1';
-import './terrain/hole9.js?v=ux-r451281r1';
-import './terrain/hole10.js?v=ux-r451281r1';
-import './terrain/hole11.js?v=ux-r451281r1';
-import './terrain/hole12.js?v=ux-r451281r1';
-import './terrain/hole13.js?v=ux-r451281r1';
-import './terrain/hole14.js?v=ux-r451281r1';
-import './terrain/hole15.js?v=ux-r451281r1';
-import './terrain/hole16.js?v=ux-r451281r1';
-import './terrain/hole17.js?v=ux-r451281r1';
-import './terrain/hole18.js?v=ux-r451281r1';
-import './terrain/hole-ranges.js?v=ux-r451281r1';
-import './terrain/mapped.js?v=ux-r451281r1';
-import './terrain/terrain3d.js?v=ux-r451281r1';
-import './terrain/aerial-surface.js?v=ux-r451281r1';
+import './terrain/hole1-trees.js?v=ux-r451290r1';
+import './terrain/hole2.js?v=ux-r451290r1';
+import './terrain/hole3.js?v=ux-r451290r1';
+import './terrain/hole4.js?v=ux-r451290r1';
+import './terrain/hole5.js?v=ux-r451290r1';
+import './terrain/hole6.js?v=ux-r451290r1';
+import './terrain/hole7.js?v=ux-r451290r1';
+import './terrain/hole8.js?v=ux-r451290r1';
+import './terrain/hole9.js?v=ux-r451290r1';
+import './terrain/hole10.js?v=ux-r451290r1';
+import './terrain/hole11.js?v=ux-r451290r1';
+import './terrain/hole12.js?v=ux-r451290r1';
+import './terrain/hole13.js?v=ux-r451290r1';
+import './terrain/hole14.js?v=ux-r451290r1';
+import './terrain/hole15.js?v=ux-r451290r1';
+import './terrain/hole16.js?v=ux-r451290r1';
+import './terrain/hole17.js?v=ux-r451290r1';
+import './terrain/hole18.js?v=ux-r451290r1';
+import './terrain/hole-ranges.js?v=ux-r451290r1';
+import './terrain/mapped.js?v=ux-r451290r1';
+import './terrain/terrain3d.js?v=ux-r451290r1';
+import './terrain/aerial-surface.js?v=ux-r451290r1';
 
 export function mountPlayTerrain(host, hole, redraw, failed) {
   const {Terrain3D, CourseMap, TerrainAerial} = window.RoscommonSurvey;

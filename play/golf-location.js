@@ -1,4 +1,4 @@
-import course from './maps/hole-2-shared-course.js?v=ux-r451281r1';
+import course from './maps/hole-2-shared-course.js?v=ux-r451290r1';
 
 const METRES_PER_DEGREE = 111195;
 export const MAX_AGE_MS = 15000;
@@ -226,4 +226,43 @@ export function createGolfLocation({onUpdate = () => {}, geolocation, now = Date
     return current;
   }
   return {start, stop, setHole, read:refresh, get state() { return current; }};
+}
+
+// A tee is a suggestion only. Compare the same live fix in every hole's
+// local map frame, even when it is outside the currently displayed hole.
+export function createTeeDetector(teeFor, maxAccuracy = 10) {
+  const numbers = Object.keys(course).map(Number);
+  let context, candidate, dismissed;
+  function reset() { context = candidate = dismissed = null; }
+  function clear() { candidate = null; return null; }
+  function stay() { if (candidate) dismissed = candidate.hole; clear(); }
+  function check(fix, key, current, now = Date.now()) {
+    if (key !== context) { reset(); context = key; }
+    if (!fix?.watching || !['ready','outside'].includes(fix.status) ||
+        !Number.isFinite(fix.timestamp) || now < fix.timestamp || now - fix.timestamp > 10000 ||
+        !(fix.accuracy > 0 && fix.accuracy <= maxAccuracy) || fix.speed > 4) return clear();
+    let nearest, first = Infinity, second = Infinity, green = Infinity;
+    for (const hole of numbers) {
+      const p = positionOnHole(hole, fix.lat, fix.lon);
+      if (!p) return clear();
+      const f = course[hole];
+      const metres = q => Math.hypot((p.x - q.x) * f.widthM, (p.y - q.y) * f.heightM);
+      const distance = metres(teeFor(hole) || f.tee);
+      green = Math.min(green, metres(f.green));
+      if (hole === dismissed && distance > 40) dismissed = null;
+      if (distance < first) { second = first; first = distance; nearest = hole; }
+      else if (distance < second) second = distance;
+    }
+    // A close pair of tees or a green is a reason to wait for a clearer position.
+    if (!nearest || nearest === current || nearest === dismissed || first > 20 ||
+        second - first < Math.max(10, fix.accuracy * 2) ||
+        green <= 20 || green - first < fix.accuracy) return clear();
+    const t = fix.timestamp;
+    if (candidate?.hole !== nearest || t < candidate.last || t - candidate.last > 10000)
+      candidate = {hole:nearest, first:t};
+    candidate.last = t;
+    // Polling the same reading, even for several seconds, never counts twice.
+    return t - candidate.first >= 2000 ? nearest : null;
+  }
+  return {check, clear, stay, reset};
 }

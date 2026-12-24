@@ -1,6 +1,7 @@
 // Release 2 item 10: "Fix shot 2" (J4-2) and "Add a shot you forgot" (J4-4). They only say what the golfer chose; the
 // app makes the change through round.js, so every fix keeps today's one-step Undo.
-import {esc, icon, openSheet} from './ui.js?v=ux-r451281r1';
+import {esc, icon, openSheet} from './ui.js?v=ux-r451290r1';
+import {teeEstimateLabel} from './round.js?v=ux-r451290r1';
 
 // Clubs spelled out, as on the storyboard: "7 iron", "Pitching wedge", "3 wood". Names the bag does not know stay as typed.
 const LONG = {PW: 'Pitching wedge', GW: 'Gap wedge', SW: 'Sand wedge', LW: 'Lob wedge', AW: 'Approach wedge'};
@@ -32,7 +33,7 @@ export function openFixShot({shot = {}, number = 1, isLast = true, competition =
   const tile = (act, name, label, {plus = false, off = false, note = ''} = {}) =>
     '<button type="button" class="fx-tile' + (act === 'delete' ? ' fx-tile-remove' : '') + '" data-act="' + act + '"' + (off ? ' disabled aria-describedby="fxLostNote"' : '') + '>' +
     '<span class="fx-tile-top">' + glyph(name) + (plus ? '<span class="fx-plus">+1 shot</span>' : '') + '</span><span class="fx-tile-words">' + label + '</span>' + note + '</button>';
-  const html = '<div class="sheet-head fx-shot-head"><span class="fx-disc" aria-hidden="true">' + number + '</span><div><h2 class="sheet-title">Fix shot ' + number + '</h2><p>' + esc(words) + '</p></div>' + closeButton + '</div>' +
+  const html = '<div class="sheet-head fx-shot-head"><span class="fx-disc" aria-hidden="true">' + number + '</span><div><h2 class="sheet-title">Fix shot ' + number + '</h2><p>' + esc([words, teeEstimateLabel(shot)].filter(Boolean).join(' · ')) + '</p></div>' + closeButton + '</div>' +
     '<div class="fx-tiles">' +
     tile('club', 'club', 'Change club') +
     tile('move', 'move', 'Move where it finished') +

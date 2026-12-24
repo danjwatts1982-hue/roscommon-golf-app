@@ -1,5 +1,5 @@
-import {HOLES} from './map.js?v=ux-r451281r1';
-import {isClubShotEligible, shotFinish} from './round.js?v=ux-r451281r1';
+import {HOLES} from './map.js?v=ux-r451290r1';
+import {isClubShotEligible, shotFinish} from './round.js?v=ux-r451290r1';
 
 // 45.12.54: the golfer's own course shots against his launch-monitor session. A few course shots barely move a club; at
 // eight they count the same as the session; from about ten they count for more, and by twenty they are nearly all of it.

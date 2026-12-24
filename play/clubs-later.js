@@ -7,10 +7,11 @@
 //   shots     [{hole, shotId, number, lie, pos, end, yards, penalty, drop}]: every shot of the round with no club
 //   families  [{name:'Woods'|'Hybrids'|'Irons'|'Wedges', clubs:[bag names in bag order]}]
 //   on('save', [{hole, shotId, club}]) -> false when the book refused; on('back')
-import {esc, icon, dayText, plural, ordinal, yardsIn} from './ui.js?v=ux-r451281r1';
-import {roundFacts} from './facts.js?v=ux-r451281r1';
-import {holeMiniSvg} from './round-story.js?v=ux-r451281r1';
-import {clubText} from './fix-sheet.js?v=ux-r451281r1';
+import {esc, icon, dayText, plural, ordinal, yardsIn} from './ui.js?v=ux-r451290r1';
+import {roundFacts} from './facts.js?v=ux-r451290r1';
+import {teeEstimateLabel} from './round.js?v=ux-r451290r1';
+import {holeMiniSvg} from './round-story.js?v=ux-r451290r1';
+import {clubText} from './fix-sheet.js?v=ux-r451290r1';
 
 const FAMILY_WORD = {Woods: 'Wood', Hybrids: 'Hybrid', Irons: 'Iron', Wedges: 'Wedge'};
 const STROKE_WORD = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
@@ -63,7 +64,8 @@ export function renderClubsLater(root, ctx = {}) {
   const rows = shots.map(s => {
     const sid = s.shotId, club = st.picks.get(sid) || null, famName = st.family.get(sid) || null;
     const fam = famName ? fams.find(f => f.name === famName) : null;
-    const dist = Number.isFinite(s.yards) ? yardsIn(s.yards, u) + ' ' + u : '';
+    const origin = teeEstimateLabel(entry.state?.holes?.[s.hole]?.shots?.find(shot => shot.id === sid));
+    const dist = [Number.isFinite(s.yards) ? yardsIn(s.yards, u) + ' ' + u : '', origin].filter(Boolean).join(' · ');
     const what = 'The ' + ordinal(s.hole) + ', ' + shotWords(s).toLowerCase() + (dist ? ', ' + dist : '');
     const status = club ? '<span class="clx-status is-set"><span class="clx-tick">' + icon('check') + '</span>' + esc(clubText(club)) + '</span>'
       : '<span class="clx-status">No club yet</span>';

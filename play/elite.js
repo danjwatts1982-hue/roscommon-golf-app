@@ -1,9 +1,9 @@
-import {icon,esc,dayText} from './ui.js?v=ux-r451281r1';
+import {icon,esc,dayText} from './ui.js?v=ux-r451290r1';
 const pages = {
- complete:['Round complete','rounds',()=>import('./elite-complete.js?v=ux-r451281r1')],
- replay:['Round replay','shots',()=>import('./elite-map.js?v=ux-r451281r1')],
- gain:['Gain Zone','gps',()=>import('./elite-map.js?v=ux-r451281r1')],
- club:['Club profile','bag',()=>import('./elite-club.js?v=ux-r451281r1')]
+ complete:['Round complete','rounds',()=>import('./elite-complete.js?v=ux-r451290r1')],
+ replay:['Round replay','shots',()=>import('./elite-map.js?v=ux-r451290r1')],
+ gain:['Gain Zone','gps',()=>import('./elite-map.js?v=ux-r451290r1')],
+ club:['Club profile','bag',()=>import('./elite-club.js?v=ux-r451290r1')]
 };
 export const steps=Object.keys(pages);
 const encode=encodeURIComponent;

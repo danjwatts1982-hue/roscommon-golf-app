@@ -1,75 +1,76 @@
-import {openReview20} from './shot-review.js?v=ux-r451281r1';
+import {openReview20} from './shot-review.js?v=ux-r451290r1';
 let pendingReview20=null;
-import {plannerHazard} from './planner-hazard.js?v=ux-r451281r1';
-import {loadGreenSlope, drawGreenSlice3D, drawElevationSlice, computeApproachZones} from './green-slope.js?v=ux-r451281r1';
-import {createShotTracer} from './shot-tracer.js?v=ux-r451281r1';
-import {computeDecadeTee, computeDecadeApproach} from './decade-tee.js?v=ux-r451281r1';
-import './guide/terrain/hole-ranges.js?v=ux-r451281r1';
-import {calculateHandicap, formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451281r1';
-import {openHomeSetup, setupTracking} from './home-setup.js?v=ux-r451281r1';
-import {courseDefaults, TEE_COLORS, teeName, defaultCardForTee, resolveRoundCard, scoringCard, teeChoices, teeOffCardNote} from './tee-cards.js?v=ux-r451281r1';
-import {handicapText, roundCardHole} from './round-card.js?v=ux-r451281r1';
-import {openTeeEditor} from './tee-editor.js?v=ux-r451281r1';
-import {openPuttLengths} from './putt-lengths.js?v=ux-r451281r1';
-import {openGreenEditor, openPuttingGreen, pinSheetOrigins, puttLengths} from './green-editor.js?v=ux-r451281r1';
-import {showShotAids, holeFeatures, featureName, viewName, showMapTools} from './trial-view.js?v=ux-r451281r1';
-import {HOLES, closestBoundaryPoint, renderMap, redrawMap, leavePlayMaps, clearSatelliteCache, distanceYards, greenDistanceArcs, lieAt, onGreen, greenEdgesOnLine, recordedPuttStart, zoomLevel, terrainRotated, resetTerrainOrbit, setTerrainFlyoverPose, resetZoom, zoomBy, frameView, screenOf, terrainViewFrame} from './map.js?v=ux-r451281r1';
-import {getSatelliteStatus, getGoogleTilesKey, clearGoogleTilesKey, testGoogleKey} from './satellite-provider.js?v=ux-r451281r1';
-import {createRoundBook, roundProgress, playOrder, holeDone, holeStatus, competitionInPlay} from './rounds-book.js?v=ux-r451281r1';
-import {createBag, sampleBagCarries} from './bag.js?v=ux-r451281r1';
-import {createGolfLocation, createStopWatch, createTeeLocationHandoff, fixAwayFromHole, positionOnHole} from './golf-location.js?v=ux-r451281r1';
-import {createSheets, undoDeleteLabel} from './sheets.js?v=ux-r451281r1';
-import {HOLE_NUMBERS, FRONT_NINE, BACK_NINE, isFrontNine, hasPlayViews, isPar3Trial, hasClubPatterns, isPilotHole, yardageHazards, ordinal, activeTee, setActiveTee, teeReference, teeTrusted, teeAssumed, teeTag, teeMark, markTee, removeTeeMark, restoreTeeMark, metresBetween, marksText, unmarkedTees} from './course.js?v=ux-r451281r1';
-import {$, esc, icon, openSheet, closeSheet, sheetOpen, sheetLayer, ask, toast, dismissToast, scoreName, plural, yardsIn, dayText} from './ui.js?v=ux-r451281r1';
-import {renderHome, updateHomeWeather, previewHtml, VERSION} from './home.js?v=ux-r451281r1';
-import {renderRoundSetup} from './round-setup.js?v=ux-r451281r1';
-import {renderImprove, jobNow, jobOfRound} from './improve.js?v=ux-r451281r1';
-import {testCase,deviceStorage, phoneTrialHole, memoryStorage, clubhouseTrial, approachTrial, studioTrial} from './device-storage.js?v=ux-r451281r1';
-import {activePlayer, guestSession, BACKUP_KEYS, BAG_KEY, BOOK_KEY, COURSE_KEYS, ELITE_PRACTICE_KEY, MEMBER_KEY, PREFS_KEY, playerStorage, PROFILE_KEY, updatePlayer, withProfileChange} from './player-store.js?v=ux-r451281r1';
-import {earlierRoundRecovery} from './earlier-rounds.js?v=ux-r451281r1';
-import {backupDrills, backupFileName, readPlayerBackup, restorePlayerBackup, reviewBackup, reviewContents} from './player-backup.js?v=ux-r451281r1';
-import {createPreviewLocation} from './preview-location.js?v=ux-r451281r1';
-import {renderHoleReplay} from './hole-replay.js?v=ux-r451281r1';
-import {renderBag, renderClub, bagSeed, primeSeed} from './bagview.js?v=ux-r451281r1';
-import {renderRounds, renderRound, renderStats, renderGained, renderHow, renderApproach, renderSampleGaps} from './lookback.js?v=ux-r451281r1';
-import {renderRoundStory} from './round-story.js?v=ux-r451281r1';
-import {renderCalmDistances} from './calm-distances.js?v=ux-r451281r1';
-import {teeGainZone, jobArea, MIN_GAIN_ZONE_SHOTS, renderGainZonePage, gainBarHtml, GAIN_AREA_NAME, holeTeeHistory, teeShotAims, teeShotEvidence, ON_AIM_YD} from './gain-zone.js?v=ux-r451281r1';
-import {createCourseProfile, personalClubReferences} from './course-profile.js?v=ux-r451281r1';
-import {clubPatterns} from './iron-pattern-data.js?v=ux-r451281r1';
-import {renderClubPattern} from './iron-pattern-view.js?v=ux-r451281r1';
-import {roundSheetHtml, recapHtml, recapTitle, cardHtml, cardPageHtml, fullCardHtml, finishHtml, draftFor, bagSheetHtml, statsSheetHtml} from './roundviews.js?v=ux-r451281r1';
-import {approachBands, roundFacts, holeFacts, statsFor, setHandicapSource, handicapFor, strokesOn as shotsReceived} from './facts.js?v=ux-r451281r1';
-import {fetchWind, WEATHER_STEP, windText, playsLike, bearingDeg, compass, REFERENCE_TEMP_C, groundComplete, groundState, whenGroundComplete, crosswind} from './wind.js?v=ux-r451281r1';
-import {ensureSurveyGround} from './survey-ground.js?v=ux-r451281r1';
-import {weatherAppearance} from './weather-icons.js?v=ux-r451281r1';
-import {teePlanSheetHtml} from './tee-plan-sheet.js?v=ux-r451281r1';
-import {teePlan, boundaries, moveBoundary, plannedTotalYd, hazardOnRoll, classify as planLie} from './teeplan.js?v=ux-r451281r1';
-import {groundLegAction, groundPlanRows} from './ground-legs.js?v=ux-r451281r1';
-import {targetCrosshair, targetStripHtml, compactTargetHtml, caddieAimRow, caddieLineHtml, aimLineButton, fitTargetStrip, banterLine, BANTER_FROM_YARDS, ownTargetHtml, crossNoteHtml} from './target-strip.js?v=ux-r451281r1';
-import {caddieCardHtml, conditionsLine, clubWords, betweenClubsHtml, crosswindText, planBasisHtml, clubBasisLabel, distanceBasisText, closeCallText, planModelText, holePlanWords} from './caddie-card.js?v=ux-r451281r1';
-import {holeName, metaLine, centreWords, actionLines, playsWords, gpsWarning, alertIcon, fitText} from './glance-hud.js?v=ux-r451281r1';
-import {firstScreenEngine, firstScreenLib, caddie, caddieOrigin, groundMeasurementAim, asPlayed, playsFactor, nextLegs, nextClub, scoreAt, greenZones, targetShotPattern, caddieShotPattern, chipOut, treeOnLine, greenChance} from './caddie.js?v=ux-r451281r1';
+import {plannerHazard} from './planner-hazard.js?v=ux-r451290r1';
+import {loadGreenSlope, drawGreenSlice3D, drawElevationSlice, computeApproachZones} from './green-slope.js?v=ux-r451290r1';
+import {createShotTracer} from './shot-tracer.js?v=ux-r451290r1';
+import {computeDecadeTee, computeDecadeApproach} from './decade-tee.js?v=ux-r451290r1';
+import './guide/terrain/hole-ranges.js?v=ux-r451290r1';
+import {calculateHandicap, formatIndex, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451290r1';
+import {openHomeSetup, setupTracking} from './home-setup.js?v=ux-r451290r1';
+import {courseDefaults, TEE_COLORS, teeName, defaultCardForTee, resolveRoundCard, scoringCard, teeChoices, teeOffCardNote} from './tee-cards.js?v=ux-r451290r1';
+import {handicapText, roundCardHole} from './round-card.js?v=ux-r451290r1';
+import {openTeeEditor} from './tee-editor.js?v=ux-r451290r1';
+import {openPuttLengths} from './putt-lengths.js?v=ux-r451290r1';
+import {openGreenEditor, openPuttingGreen, pinSheetOrigins, puttLengths} from './green-editor.js?v=ux-r451290r1';
+import {showShotAids, holeFeatures, featureName, viewName, showMapTools} from './trial-view.js?v=ux-r451290r1';
+import {HOLES, closestBoundaryPoint, renderMap, redrawMap, leavePlayMaps, clearSatelliteCache, distanceYards, greenDistanceArcs, lieAt, onGreen, greenEdgesOnLine, recordedPuttStart, zoomLevel, terrainRotated, resetTerrainOrbit, setTerrainFlyoverPose, resetZoom, zoomBy, frameView, screenOf, terrainViewFrame} from './map.js?v=ux-r451290r1';
+import {getSatelliteStatus, getGoogleTilesKey, clearGoogleTilesKey, testGoogleKey} from './satellite-provider.js?v=ux-r451290r1';
+import {createRoundBook, roundProgress, playOrder, holeDone, holeStatus, competitionInPlay} from './rounds-book.js?v=ux-r451290r1';
+import {createBag, sampleBagCarries} from './bag.js?v=ux-r451290r1';
+import {createTeeDetector, createGolfLocation, createStopWatch, createTeeLocationHandoff, fixAwayFromHole, positionOnHole} from './golf-location.js?v=ux-r451290r1';
+import {createSheets, undoDeleteLabel} from './sheets.js?v=ux-r451290r1';
+import {HOLE_NUMBERS, FRONT_NINE, BACK_NINE, isFrontNine, hasPlayViews, isPar3Trial, hasClubPatterns, isPilotHole, yardageHazards, ordinal, activeTee, setActiveTee, teeReference, teeTrusted, teeAssumed, teeTag, teeMark, markTee, removeTeeMark, restoreTeeMark, metresBetween, marksText, unmarkedTees} from './course.js?v=ux-r451290r1';
+import {$, esc, icon, openSheet, closeSheet, sheetOpen, sheetLayer, ask, toast, dismissToast, scoreName, plural, yardsIn, dayText} from './ui.js?v=ux-r451290r1';
+import {renderHome, updateHomeWeather, previewHtml, VERSION} from './home.js?v=ux-r451290r1';
+import {renderRoundSetup} from './round-setup.js?v=ux-r451290r1';
+import {renderImprove, jobNow, jobOfRound} from './improve.js?v=ux-r451290r1';
+import {testCase,deviceStorage, phoneTrialHole, memoryStorage, clubhouseTrial, approachTrial, studioTrial} from './device-storage.js?v=ux-r451290r1';
+import {activePlayer, guestSession, BACKUP_KEYS, BAG_KEY, BOOK_KEY, COURSE_KEYS, ELITE_PRACTICE_KEY, MEMBER_KEY, PREFS_KEY, playerStorage, PROFILE_KEY, updatePlayer, withProfileChange} from './player-store.js?v=ux-r451290r1';
+import {earlierRoundRecovery} from './earlier-rounds.js?v=ux-r451290r1';
+import {backupDrills, backupFileName, readPlayerBackup, restorePlayerBackup, reviewBackup, reviewContents} from './player-backup.js?v=ux-r451290r1';
+import {createPreviewLocation} from './preview-location.js?v=ux-r451290r1';
+import {renderHoleReplay} from './hole-replay.js?v=ux-r451290r1';
+import {renderBag, renderClub, bagSeed, primeSeed} from './bagview.js?v=ux-r451290r1';
+import {renderRounds, renderRound, renderStats, renderGained, renderHow, renderApproach, renderSampleGaps} from './lookback.js?v=ux-r451290r1';
+import {holeMiniSvg, renderRoundStory} from './round-story.js?v=ux-r451290r1';
+import {renderCalmDistances} from './calm-distances.js?v=ux-r451290r1';
+import {teeGainZone, jobArea, MIN_GAIN_ZONE_SHOTS, renderGainZonePage, gainBarHtml, GAIN_AREA_NAME, holeTeeHistory, teeShotAims, teeShotEvidence, ON_AIM_YD} from './gain-zone.js?v=ux-r451290r1';
+import {createCourseProfile, personalClubReferences} from './course-profile.js?v=ux-r451290r1';
+import {clubPatterns} from './iron-pattern-data.js?v=ux-r451290r1';
+import {renderClubPattern} from './iron-pattern-view.js?v=ux-r451290r1';
+import {roundSheetHtml, recapHtml, recapTitle, cardHtml, cardPageHtml, fullCardHtml, finishHtml, draftFor, bagSheetHtml, statsSheetHtml} from './roundviews.js?v=ux-r451290r1';
+import {approachBands, roundFacts, holeFacts, statsFor, setHandicapSource, handicapFor, strokesOn as shotsReceived} from './facts.js?v=ux-r451290r1';
+import {fetchWind, WEATHER_STEP, windText, playsLike, bearingDeg, compass, REFERENCE_TEMP_C, groundComplete, groundState, whenGroundComplete, crosswind} from './wind.js?v=ux-r451290r1';
+import {estimatedTee, teeEstimateLabel} from './round.js?v=ux-r451290r1';
+import {ensureSurveyGround} from './survey-ground.js?v=ux-r451290r1';
+import {weatherAppearance} from './weather-icons.js?v=ux-r451290r1';
+import {teePlanSheetHtml} from './tee-plan-sheet.js?v=ux-r451290r1';
+import {teePlan, boundaries, moveBoundary, plannedTotalYd, hazardOnRoll, classify as planLie} from './teeplan.js?v=ux-r451290r1';
+import {groundLegAction, groundPlanRows} from './ground-legs.js?v=ux-r451290r1';
+import {targetCrosshair, targetStripHtml, compactTargetHtml, caddieAimRow, caddieLineHtml, aimLineButton, fitTargetStrip, banterLine, BANTER_FROM_YARDS, ownTargetHtml, crossNoteHtml} from './target-strip.js?v=ux-r451290r1';
+import {caddieCardHtml, conditionsLine, clubWords, betweenClubsHtml, crosswindText, planBasisHtml, clubBasisLabel, distanceBasisText, closeCallText, planModelText, holePlanWords} from './caddie-card.js?v=ux-r451290r1';
+import {holeName, metaLine, centreWords, actionLines, playsWords, gpsWarning, alertIcon, fitText} from './glance-hud.js?v=ux-r451290r1';
+import {firstScreenEngine, firstScreenLib, caddie, caddieOrigin, groundMeasurementAim, asPlayed, playsFactor, nextLegs, nextClub, scoreAt, greenZones, targetShotPattern, caddieShotPattern, chipOut, treeOnLine, greenChance} from './caddie.js?v=ux-r451290r1';
 // Release 2 "Thumb": new behaviour lives in modules owned by other packages; app.js only calls them (release2-plan 5a).
-import {createStrip, familyWord} from './strip.js?v=ux-r451281r1';
-import {openViewSheet} from './view-sheet.js?v=ux-r451281r1';
-import {openFixShot, openForgotShot} from './fix-sheet.js?v=ux-r451281r1';
-import {liveAdvice, nextAdvice, scoringControls} from './comfort.js?v=ux-r451281r1';
-import {renderFirstRun} from './first-run.js?v=ux-r451281r1';
-import {honoursFor} from './honours.js?v=ux-r451281r1';
-import {estimateForgottenStart} from './shot-estimate.js?v=ux-r451281r1';
+import {createStrip, familyWord} from './strip.js?v=ux-r451290r1';
+import {openViewSheet} from './view-sheet.js?v=ux-r451290r1';
+import {openFixShot, openForgotShot} from './fix-sheet.js?v=ux-r451290r1';
+import {liveAdvice, nextAdvice, scoringControls} from './comfort.js?v=ux-r451290r1';
+import {renderFirstRun} from './first-run.js?v=ux-r451290r1';
+import {honoursFor} from './honours.js?v=ux-r451290r1';
+import {estimateForgottenStart} from './shot-estimate.js?v=ux-r451290r1';
 // Release 3 "Belong": new behaviour lives in modules owned by packages B, C and D; app.js only calls them (release3-plan 5a).
-import {readTextSize, setTextSize, readLook, setLook, zoomSupported, applyLooks} from './looks.js?v=ux-r451281r1';
-import {canSpeak, say, canBuzz, buzz} from './phone-feedback.js?v=ux-r451281r1';
-import {makeShareCard, shareCard} from './share-card.js?v=ux-r451281r1';
-import {renderClubsLater} from './clubs-later.js?v=ux-r451281r1';
-import {renderMakeItYours} from './make-it-yours.js?v=ux-r451281r1';
-import {renderCourse, renderYardagePage} from './course-pages.js?v=ux-r451281r1';
+import {readTextSize, setTextSize, readLook, setLook, zoomSupported, applyLooks} from './looks.js?v=ux-r451290r1';
+import {canSpeak, say, canBuzz, buzz} from './phone-feedback.js?v=ux-r451290r1';
+import {makeShareCard, shareCard} from './share-card.js?v=ux-r451290r1';
+import {renderClubsLater} from './clubs-later.js?v=ux-r451290r1';
+import {renderMakeItYours} from './make-it-yours.js?v=ux-r451290r1';
+import {renderCourse, renderYardagePage} from './course-pages.js?v=ux-r451290r1';
 // Modules that already exist and gain exports in release 3 are also read through a namespace (the same module instance),
 // so a missing export is undefined, not a load error, while its owner is still writing it. Called with ?.() below.
-import * as honoursR3 from './honours.js?v=ux-r451281r1';
-import * as viewsR3 from './roundviews.js?v=ux-r451281r1';
-import * as storyFactsR3 from './story-facts.js?v=ux-r451281r1';
+import * as honoursR3 from './honours.js?v=ux-r451290r1';
+import * as viewsR3 from './roundviews.js?v=ux-r451290r1';
+import * as storyFactsR3 from './story-facts.js?v=ux-r451290r1';
 
 // Release 2: the strip (play/strip.js) draws the bar. No timers: it stays until the golfer's next action (plan item 2).
 // Created first, so render() can ask what it shows however early it runs. The hooks only run when a strip is shown or hidden.
@@ -1354,7 +1355,7 @@ function renderHud(liveSignal = signal()) {
   if (viewpoint && !viewpointOnGreen) from(viewpoint.point);
   else if (viewpointOnGreen) { mode = 'green'; word = 'On the green'; }
   else if (markNow?.length) mode = 'mark';
-  else if (live && askNextTee()) { mode = 'ask'; word = 'By the ' + ordinal(nextInOrder()) + ' tee?'; }
+  else if (live && askNextTee()) { mode = 'ask'; word = 'Check nearby tee'; }
   else if (holeDone(h) && !preview()) { mode = 'saved'; word = 'Saved · ' + (h.pickedUp ? 'picked up' : scoredAs(h.gross, cardHole().par)); }
   else if (green) { mode = 'green'; word = 'On the green'; }
   else if (sig.paused) set('—', '—', '—');
@@ -2776,8 +2777,14 @@ function recordShot(p, sig, club, {firstPlan = null, landedAt = null, drop = fal
   if (protectsMarkedLanding() && latest?.end) preserveLanding = true;
   const open = latest?.end === null && !drop ? latest : null;
   if (!allowNearby && open && distanceYards(n(), open.pos, p) <= 3) { toast(sig.kind === 'practice' ? 'Shot already marked. Move the practice ball, then tap Track.' : 'Already marked here. Walk to your ball, then tap Track.'); return; }
-  const live = !landedAt && (sig.kind === 'good' || sig.kind === 'fair');
-  const fix = !isCourse() ? {src:'practice'} : live ? {src:'gps', accuracyM:sig.accuracy} : {src:'placed'};
+  // A replay starts at the original position, even when GPS is now available elsewhere.
+  const replayEstimate = drop && latest?.strokeAndDistance && isSame(latest.pos,p) && estimatedTee(latest);
+  const live = !replayEstimate && !landedAt && (sig.kind === 'good' || sig.kind === 'fair');
+  const fromMap = !live && !shots.length && !roundTeeStart() &&
+    (sig.estimatedTee || (landedAt && isSame(p,data().tee)));
+  const reference = replayEstimate || (fromMap && teeReference(n(),round.state.tee).referenceTee);
+  const fix = !isCourse() ? {src:'practice'} : live ? {src:'gps', accuracyM:sig.accuracy} :
+    reference ? {src:'placed',estimatedTee:reference} : {src:'placed'};
   // 42.0.7 (item 1): a replay is saved with the lie of the spot it is played from (startLie), not the map's guess.
   const lie = startLie || (onTee(p) ? 'tee' : nearestLie(p)), approx = live && (sig.kind === 'fair' || offFrame(p));
   // Capture the golfer's accepted aim BEFORE closing the previous open shot (which changes targetStroke).
@@ -3433,11 +3440,67 @@ function needsGreenScoreCheck(hole, number) {
   return validPos(finish) ? !onGreen(number, finish) :
     hole.shots.length === 1 && cardHole(number).par >= 4;
 }
-// Preserve unsaved green inputs across a club-only correction. Ignore club
-// metadata but invalidate the draft if any position, score or stroke changes.
-function greenContext43(h) {
-  // A club correction also drops the old forecast and can supersede an accepted aim.
-  return JSON.stringify({...h, shots:h.shots.map(({club, clubSource, aimSource, forecast, ...shot}) => shot)});
+// The weather timeline can attach an observation to an existing shot (including
+// provisional balls) while a draft is open. Leave that observation on the shot.
+// Compare all other fields, including position, penalties and the shot ID.
+function greenRecord(h, omitPin = false) {
+  return JSON.stringify(h, function(key, value) {
+    if (omitPin && key === 'greenPin' && this === h) return;
+    if ((key === 'wx' || key === 'weather') && this.pos && this.id) return;
+    return value;
+  });
+}
+function sameGreenRecord(original, current) {
+  if (!original || !current) return false;
+  if (original === JSON.stringify(current)) return true;
+  return greenRecord(JSON.parse(original)) === greenRecord(current);
+}
+function greenDraftCurrent(hole, roundId, original) {
+  return !book.hasExternalChanges && book.current?.id === roundId && n() === hole &&
+    sameGreenRecord(original, round.hole(hole));
+}
+function greenAnswersUnchanged(before, latest) {
+  return ['gross','pickedUp','putts','puttDistancesFt','firstPuttFt','paces'].every(
+    key => JSON.stringify(before[key]) === JSON.stringify(latest[key]));
+}
+// Only an explicit review releases the frozen sheet. Load the latest record
+// first, then carry forward the golfer's putt answers if those fields are still
+// uncontested. Never replay a score, pick-up, old landing, or pin automatically.
+function greenReview(hole, roundId, original, opener, {editor = false, startedLocalReview = false, after, returnToStory = false} = {}) {
+  const wasEditing = book.isEditing;
+  return {reviewChanges(draft) {
+    closeSheet('replaced');
+    if (startedLocalReview) round.endHoleReview();
+    if (route !== 'play') return;
+    if (book.current?.id !== roundId || book.isEditing !== wasEditing ||
+        (!wasEditing && book.active?.id !== roundId) || (!startedLocalReview && n() !== hole)) {
+      go('home', {replace:true});
+      toast('This round moved on. Check the latest card.');
+      return;
+    }
+    if (book.hasExternalChanges || book.corruptData) {
+      refreshRoundSaveStatus();
+      toast('Keep this tab open. Check the round save warning.');
+      return;
+    }
+    const latest = round.hole(hole), before = JSON.parse(original);
+    if (holeDone(latest)) {
+      openCard(hole, opener, null, {view:'page'});
+      toast('Check the saved score for Hole ' + hole + '.');
+      return;
+    }
+    const safe = greenAnswersUnchanged(before, latest);
+    const answers = safe ? {
+      putts:draft.putts, firstPuttFt:draft.firstPuttFt, puttDistancesFt:draft.puttDistancesFt?.slice() ?? null,
+      ...(!round.state.tracking && draft.grossExplicit ? {gross:draft.gross} : {})
+    } : {};
+    const landing = latest.puttStart || latest.shots.at(-1)?.end;
+    render();
+    if (!editor && round.state.tracking && validPos(landing) && onGreen(hole, landing)) {
+      showPuttingGreen(opener, landing, {resumeDraft:answers});
+    } else openFirstGreen(opener, {hole, roundId, ...answers, after}, returnToStory);
+    toast(safe && Number.isInteger(draft.putts) ? 'Putts kept. Check the new total.' : 'Check the latest hole before saving.');
+  }};
 }
 function directMissedShotFromGreen(hole, h) {
   if (!canInsertFromShotPanel() || !h || holeDone(h)) return null;
@@ -3445,17 +3508,72 @@ function directMissedShotFromGreen(hole, h) {
   const last = h.shots.at(-1);
   return {afterId:last?.id ?? null, sub:last ? 'Place the missed shot before putting' : 'Place the missing tee shot'};
 }
+// 45.12.88: where a shot is most likely missing on a hole, and what it probably was. A shot known to have stopped short of the
+// next one is certain; otherwise it is the stretch that goes furthest past what its club usually does. In competition no club is
+// named (Rule 4.3a). ball: the ball on the green while the hole is still being played.
+// What a club usually does: his own total, or the typical distance the Caddie is already planning with.
+function usualTotal(name) {
+  const own = clubTotal(name);
+  if (Number.isFinite(own)) return own;
+  const mine = courseProfile().carries.filter(c => c.carryYd > 0), list = mine.length ? mine : sampleBagCarries();
+  const c = list.find(c => c.name === name);
+  return c ? c.totalSoftYd > 0 ? c.totalSoftYd : c.carryYd : null;
+}
+function missedShotGuess(hole, h, ball = null) {
+  if (!isCourse() || !round.state.tracking || !h?.shots?.length) return null;
+  const comp = counting(), names = bag.names().filter(c => !/^putter$/i.test(c));
+  const flag = h.greenPin || HOLES[hole].green, list = [];
+  h.shots.forEach((s, i) => {
+    const next = h.shots[i + 1], to = next ? next.pos : ball || h.puttStart || flag;
+    if (!validPos(s.pos) || !validPos(to) || s.penalty || next?.drop) return;
+    const span = distanceYards(hole, s.pos, to), usual = s.club ? usualTotal(s.club) : null;
+    if (!(span > 12)) return;
+    const known = validPos(s.end) && distanceYards(hole, s.end, to) > 12 ? s.end : null;
+    const point = known || estimateForgottenStart({hole, before:{pos:s.pos}, after:{pos:to}, totalYd:usual});
+    if (validPos(point)) list.push({shot:s, to, point, known:!!known, usual:Number.isFinite(usual), over:known ? Infinity : span - (Number.isFinite(usual) ? usual : span * .55), left:distanceYards(hole, point, to)});
+  });
+  if (!list.length) return null;
+  const pick = list.reduce((m, g) => g.over > m.over ? g : m), number = h.shots.indexOf(pick.shot) + 1;
+  const totals = comp ? [] : names.map(name => ({name, total:usualTotal(name)})).filter(c => Number.isFinite(c.total));
+  const club = totals.length ? totals.reduce((m, c) => Math.abs(c.total - pick.left) < Math.abs(m.total - pick.left) ? c : m).name : null;
+  return {...pick, afterId:pick.shot.id, number, club, clubs:comp ? [] : names.map(name => ({name, label:clubWords(name)}))};
+}
+// The words both putting screens ask with.
+function missedShotAsk(guess, atBall) {
+  return guess && {club:guess.club, clubs:guess.clubs, why:guess.known ? 'Shot ' + guess.number + ' finished ' + fmt(guess.left) + (atBall ? ' short of here.' : ' from the flag.')
+    : !counting() && guess.usual ? 'Your ' + clubWords(guess.shot.club).replace(/^Driver$/, 'driver') + ' usually leaves about ' + fmt(guess.left) + '.' : 'There may be one before the green.'};
+}
+// Puts the guessed shot on the hole now open for editing. Its spot is an estimate, so it and the shot before it stay out of club distances.
+function addGuessedShot(guess, club) {
+  const added = round.mark({pos:guess.point, afterId:guess.afterId, club:club || null, approx:true, fix:{src:'placed'}, allowDuplicate:true, time:Date.now()});
+  if (!added) return null;
+  round.edit(guess.afterId, {reviewDistance:true, ...(guess.known ? {} : {end:guess.point})});
+  return added;
+}
+// The last club could not have reached the green from there, whatever the count says.
+function lastShotTooLong(hole, h, ball) {
+  const last = h.shots.at(-1);
+  if (!isCourse() || !last || last.penalty || validPos(last.end) || !validPos(last.pos) || !validPos(ball)) return false;
+  const totals = bag.names().map(usualTotal).filter(Number.isFinite), usual = last.club ? usualTotal(last.club) : null;
+  const limit = Number.isFinite(usual) ? usual : totals.length ? Math.max(...totals) : null;
+  return limit !== null && distanceYards(hole, last.pos, ball) > limit * 1.2 + 10;
+}
 function returnToPuttingGreen(back) {
   if (!back || shotReview || route !== 'play' || back.hole !== n() || back.roundId !== book.current?.id) return false;
   const h = round.hole();
   if (holeDone(h)) return false;
-  const d = back.draft || {};
-  const rawBall = back.ball || d.ball || h.puttStart || h.shots.at(-1)?.end || null;
+  const before = JSON.parse(back.original), safe = greenAnswersUnchanged(before, h);
+  const d = safe ? back.draft || {} : {};
+  // An inserted chip may not yet have a landing. Keep the golfer's original
+  // green mark in that case, but honour a corrected landing from Edit shots.
+  const previous = before.puttStart || before.shots.at(-1)?.end;
+  const latest = h.puttStart || h.shots.at(-1)?.end;
+  const useLatest = !safe || (validPos(latest) && !isSame(previous, latest));
+  const rawBall = useLatest ? latest : back.ball || d.ball || latest;
   const ball = validPos(rawBall) && onGreen(n(), rawBall) ? rawBall : null;
-  if (!back.editor && !ball) return false;
   const preserved = {
     ball,
-    pin: d.pin ?? savedPin(),
+    pin: JSON.stringify(before.greenPin) === JSON.stringify(h.greenPin) ? d.pin ?? savedPin() : savedPin(),
     putts: Number.isInteger(d.putts) ? d.putts : null,
     firstPuttFt: d.firstPuttFt ?? null,
     puttDistancesFt: Array.isArray(d.puttDistancesFt) ? d.puttDistancesFt.slice() : null,
@@ -3464,8 +3582,9 @@ function returnToPuttingGreen(back) {
   };
   hideBar();
   render();
-  if (back.editor) openFirstGreen(back.opener, {...preserved, hole:n(), roundId:back.roundId, original:JSON.stringify(h)});
-  else showPuttingGreen(back.opener, ball, {resumeDraft:preserved});
+  if (back.editor || !ball) openFirstGreen(back.opener, {...(safe ? preserved : {}), hole:n(), roundId:back.roundId, original:JSON.stringify(h)});
+  else showPuttingGreen(back.opener, ball, {resumeDraft:safe ? preserved : null});
+  if (!safe) toast('Check the latest putts before saving.');
   return true;
 }
 function showPuttingGreen(opener, ball, {initialPutts = null, resumeDraft = null} = {}) {
@@ -3482,47 +3601,49 @@ function showPuttingGreen(opener, ball, {initialPutts = null, resumeDraft = null
   const next = nextInOrder(hole), live = isCourse() && !book.isEditing && !phonePreview;
   const missed = live ? directMissedShotFromGreen(hole, h) : null;
   const hcp = handicapFor(book.current), received = Number.isInteger(hcp) ? shotsReceived(hcp, cardHole(hole).index) : null;
+  const short = needsGreenScoreCheck(h, hole) || lastShotTooLong(hole, h, ball), guess = live && short ? missedShotGuess(hole, h, ball) : null;
   openPuttingGreen({
+    forgot:missedShotAsk(guess, true),
     onExpand:expanded => $('first43')?.toggleAttribute('data-putting-expanded', expanded),
     focusPutting:isPilotHole(hole) && casual() && mapFocusSelected(),
     swings:enhancedHole43(hole) && document.body.hasAttribute('data-first43') ? h.shots.length : null,
     holeNumber:hole, scoringPar:cardHole().par, ball, pin:savedPin(), strokes, putts:initialPutts ?? (fromCard ? fromCard.putts : h.putts),
     firstPuttFt:h.firstPuttFt ?? null, puttDistancesFt:h.puttDistancesFt ?? null, resumeDraft,
-    unit, opener, onTrail:leaves => window.roscommonFirst?.showPutting?.(ball, leaves), pinForThird:which => thirdPoint(hole, which), requireScoreCheck:needsGreenScoreCheck(h, hole),
+    unit, opener, onTrail:leaves => window.roscommonFirst?.showPutting?.(ball, leaves), pinForThird:which => thirdPoint(hole, which), requireScoreCheck:short,
     ...(live ? {
       saveLabel: 'Save SCORE on Hole ' + hole, nextLabel: next ? 'Next · Hole ' + next : 'Next · Review round',
       received,
       onNotOnGreen() {
         puttsLatch.add(puttsLatchKey());
         if (enhancedHole43(hole) && n()===hole && book.current.id===roundId && document.body.hasAttribute('data-first43') &&
-          window.roscommonFirst?.active() && last?.end && onGreen(hole,last.end) && JSON.stringify(round.hole())===original)
+          window.roscommonFirst?.active() && last?.end && onGreen(hole,last.end) && greenDraftCurrent(hole, roundId, original))
           window.roscommonFirst.correctGreen?.(last.id);
         render();
       },
       onPickedUp({putts = null} = {}) {
-        if (n() !== hole || book.current.id !== roundId || JSON.stringify(round.hole()) !== original) return 'This hole has changed. Close the green and reopen it.';
+        if (!greenDraftCurrent(hole, roundId, original)) return greenReview(hole, roundId, original, opener);
         if (!round.pickUp({putts})) return 'Could not save this hole. Please try again.';
         scored = true;
         return true;
       },
-      onAddPenalty(draft) { addPenaltyFromGreen({hole, roundId, draft, ball, opener}); },
+      onAddPenalty(draft) { addPenaltyFromGreen({hole, roundId, original, draft, ball, opener}); },
       onFixShot(draft) {
         if (n()!==hole || book.current.id!==roundId) return;
-        openFirstShotPanel(null, {greenReturn:{hole, roundId, context:greenContext43(h), draft, ball, opener}});
+        openFirstShotPanel(null, {greenReturn:{hole, roundId, original, draft, ball, opener}});
       },
       ...(missed ? {
         missedShotSub: missed.sub,
         onAddMissedShot(draft) {
           if (n()!==hole || book.current.id!==roundId) return;
           chooseShotPlacement({type:'insert', origin:'fairway', afterId:missed.afterId, roundId, hole,
-            originalHole:JSON.stringify(round.hole()),
-            greenReturn:{hole, roundId, context:greenContext43(h), draft, ball, opener},
+            originalHole:original,
+            greenReturn:{hole, roundId, original, draft, ball, opener},
             fromGreen:true});
         }
       } : {})
     } : {}),
     onSave(draft) {
-      if (n() !== hole || book.current.id !== roundId || JSON.stringify(round.hole()) !== original) return 'This hole has changed. Close the green and reopen it.';
+      if (!greenDraftCurrent(hole, roundId, original)) return greenReview(hole, roundId, original, opener);
       const scoring = Number.isInteger(draft.gross);
       const update = {shotId:last?.id ?? null};
       if (draft.ballChanged || scoring) {
@@ -3537,7 +3658,15 @@ function showPuttingGreen(opener, ball, {initialPutts = null, resumeDraft = null
       if (draft.firstPuttChanged) update.firstPuttFt = draft.firstPuttFt;
       if (draft.puttDistancesChanged) update.puttDistancesFt = draft.puttDistancesFt;
       const previousPin = dailyPin(hole), before = round.changes;
-      if (!round.saveTrackedGreen(update)) return 'Check the ball position and score before saving.';
+      if (scoring && draft.forgot && guess) {
+        const start = JSON.stringify(round.hole());
+        let done = false;
+        round.batch(() => {
+          const added = addGuessedShot(guess, draft.forgot.club);
+          if (added) done = round.saveTrackedGreen({...update, shotId:round.hole().shots.at(-1).id, linkBallToLastShot:true});
+        });
+        if (!done) { round.restoreHole(start); return 'That shot could not be added. Use Edit shots, or enter the score.'; }
+      } else if (!round.saveTrackedGreen(update)) return 'Check the ball position and score before saving.';
       if (draft.pinChanged && usesTodaysPin()) {
         writeDailyPin(hole, draft.pin);
         if (round.changes !== before) greenPinUndo = {hole, id:roundId, stamp:round.changes, previous:previousPin, day:dayKey()};
@@ -3583,6 +3712,11 @@ function addPenaltyFromGreen(back) {
   const reopen = () => returnToPuttingGreen(back);
   if (!shots.length) { reopen(); return; }
   const penalise = id => {
+    if (!greenDraftCurrent(hole, roundId, back.original)) {
+      reopen();
+      toast('Shots changed. Check them before adding a penalty.');
+      return;
+    }
     const shot = round.hole().shots.find(s => s.id === id);
     if (!shot) return;
     round.edit(id, {penalty:(Number(shot.penalty) || 0) + 1});
@@ -3595,7 +3729,7 @@ function addPenaltyFromGreen(back) {
     html:'<div class="sheet-head"><div><h2 class="sheet-title">Which shot?</h2><p class="muted small">The penalty goes on the shot that caused it.</p></div>' +
       '<button type="button" class="sheet-x" data-act="close" aria-label="Close">' + icon('close') + '</button></div>' +
       '<div class="stack">' + recap.map((s, i) => '<button type="button" class="btn btn-line" data-act="shot:' + esc(s.id) + '">Shot ' + shotStrokeNumber(recap, i) +
-        (s.club ? ' · ' + esc(clubWords(s.club)) : '') + (Number.isFinite(s.legYards) ? ' · ' + fmt(s.legYards) : '') + '</button>').slice(-6).join('') + '</div>',
+        (s.club ? ' · ' + esc(clubWords(s.club)) : '') + (Number.isFinite(s.legYards) ? ' · ' + shotDistance85(s,s.legYards) : '') + '</button>').slice(-6).join('') + '</div>',
     onClose(reason) { if (reason === 'dismiss') reopen(); },
     onClick(act, _b, sheet) {
       if (act === 'close') { sheet.close('dismiss'); return; }
@@ -3606,8 +3740,8 @@ function addPenaltyFromGreen(back) {
 }
 function commitFirstGreenDraft(draft, score = {}) {
   const hole = draft.hole, h = round.hole(hole);
-  if (n() !== hole || book.current.id !== draft.roundId || JSON.stringify(h) !== draft.original) {
-    toast('Hole ' + hole + ' changed. Reopen the green to use the latest positions.');
+  if (!greenDraftCurrent(hole, draft.roundId, draft.original)) {
+    toast('Hole ' + hole + ' changed. Check the latest card.');
     return false;
   }
   const update = {...score};
@@ -3658,7 +3792,7 @@ function openFirstGreen(opener = $('hudNums'), initial = {}, returnToStory = fal
   }
   firstShotPanel = null;
   const h = round.hole(hole), original = JSON.stringify(h);
-  if (initial.original && (initial.hole !== hole || original !== initial.original || roundId !== initial.roundId)) {
+  if (initial.original && (initial.hole !== hole || !sameGreenRecord(initial.original, h) || roundId !== initial.roundId)) {
     initial = {};
     toast('Hole ' + hole + ' changed. Showing its latest positions.');
   }
@@ -3672,9 +3806,11 @@ function openFirstGreen(opener = $('hudNums'), initial = {}, returnToStory = fal
   const livePutting = quickPutting && isCourse() && initial.startedPuttingHere;
   let justScored = false, changed = false;
   const wrap = draft => ({...draft, hole, roundId, original});
+  const review = () => greenReview(hole, roundId, original, opener, {editor:true, startedLocalReview, after, returnToStory});
   // Release 45.12.47: unified score-on-save label and contextual direct missed-shot placement.
   const nextHole = nextInOrder(hole), puttingPanel = quickPutting && isCourse() && hole === n() && !startedLocalReview && !phonePreview && !practicePutting;
   const missedEditor = puttingPanel ? directMissedShotFromGreen(hole, h) : null;
+  const guess = puttingPanel && reviewTrackedScore?.requireConfirmation ? missedShotGuess(hole, h, marked) : null;
   const handicap = puttingPanel ? handicapFor(book.current) : null;
   const putting = puttingPanel ? {
     nextLabel: nextHole ? 'Hole ' + nextHole : 'Review round',
@@ -3682,29 +3818,30 @@ function openFirstGreen(opener = $('hudNums'), initial = {}, returnToStory = fal
     saveLabel: 'Save SCORE on Hole ' + hole + (nextHole ? ' · Next ' + nextHole : ' · Review round'),
     onNotOnGreen() { puttsLatch.add(puttsLatchKey()); render(); },
     onPickedUp({putts = null} = {}) {
-      if (n() !== hole || book.current.id !== roundId || JSON.stringify(round.hole()) !== original) return 'This hole has changed. Close the green and reopen it.';
+      if (!greenDraftCurrent(hole, roundId, original)) return review();
       if (!round.pickUp({putts})) return 'Could not save this hole. Please try again.';
       justScored = true; changed = true;
       return true;
     },
-    onAddPenalty(draft) { addPenaltyFromGreen({hole, roundId, draft, opener, editor:true}); },
+    onAddPenalty(draft) { addPenaltyFromGreen({hole, roundId, original, draft, opener, editor:true}); },
     onFixShot(draft) {
       if (n() !== hole || book.current.id !== roundId) return;
-      openFirstShotPanel(null, {greenReturn:{hole, roundId, context:greenContext43(h), draft, opener, editor:true}});
+      openFirstShotPanel(null, {greenReturn:{hole, roundId, original, draft, opener, editor:true}});
     },
     ...(missedEditor ? {
       missedShotSub: missedEditor.sub,
       onAddMissedShot(draft) {
         if (n() !== hole || book.current.id !== roundId) return;
         chooseShotPlacement({type:'insert', origin:'fairway', afterId:missedEditor.afterId, roundId, hole,
-          originalHole:JSON.stringify(round.hole()),
-          greenReturn:{hole, roundId, context:greenContext43(h), draft, opener, editor:true},
+          originalHole:original,
+          greenReturn:{hole, roundId, original, draft, opener, editor:true},
           fromGreen:true});
       }
     } : {})
   } : {};
   openGreenEditor({
     ...putting,
+    forgot:missedShotAsk(guess, !!marked),
     focusPutting:isPilotHole(hole) && casual() && mapFocusSelected(),
     quickPutting, startedPuttingHere:!!livePutting, practicePutting:!!practicePutting, puttingOnly:false,
     holeNumber:hole, scoringPar:cardHole(hole).par, opener, ball:marked, pin:savedPin(hole), putts:h.putts, initialPutts:initial.putts, paces:h.paces || null, gross:h.gross,
@@ -3722,6 +3859,7 @@ function openFirstGreen(opener = $('hudNums'), initial = {}, returnToStory = fal
     } : null,
     onScorecard:draft => openCard(hole, opener, wrap(draft)),
     onSave(draft) {
+      if (!greenDraftCurrent(hole, roundId, original)) return review();
       const score = {};
       if (draft.puttsChanged || (!completed && draft.putts != null)) score.putts = draft.putts;
       if (!round.state.tracking && draft.grossExplicit && Number.isInteger(draft.gross)) {
@@ -3735,7 +3873,14 @@ function openFirstGreen(opener = $('hudNums'), initial = {}, returnToStory = fal
         } else score.gross = strokes + draft.putts;
       }
       const stamp = round.changes;
-      if (!commitFirstGreenDraft(wrap(draft), score)) return 'Reopen the green to check the saved hole.';
+      if (draft.forgot && guess) {
+        const start = JSON.stringify(round.hole());
+        let done = false;
+        round.batch(() => {
+          if (addGuessedShot(guess, draft.forgot.club)) done = commitFirstGreenDraft({...wrap(draft), original:JSON.stringify(round.hole(hole))}, score);
+        });
+        if (!done) { round.restoreHole(start); return 'That shot could not be added. Use Add missed shot, or choose a score.'; }
+      } else if (!commitFirstGreenDraft(wrap(draft), score)) return 'Check the putt count and score.';
       changed = round.changes !== stamp;
       justScored = !completed && !book.isEditing && score.gross != null;
       return true;
@@ -3797,33 +3942,56 @@ function openPutts(at) {
 // Release 2 item 2: "The 1st saved · 4, par" / "The 13th saved · picked up".
 const scoreWords = (gross, par) => Number.isInteger(par) ? gross + ', ' + scoreName(gross, par).toLowerCase() : String(gross);
 const savedText = hole => { const h = round.hole(hole); return 'The ' + ordinal(hole) + (book.hasUnsavedChanges ? ' entered · ' : ' saved · ') + (h.pickedUp ? 'picked up' : scoreWords(h.gross, cardHole(hole).par)); };
-function onNextTee() {
-  const next = nextInOrder(), s = gps.state;
-  if (!next || !Number.isFinite(s.lat) || !s.point) return false;
-  const point = positionOnHole(next, s.lat, s.lon);
-  if (!point) return false;
-  const tee = roundTeeStart(next) || HOLES[next].tee;
-  return Math.hypot((point.x - tee.x) * HOLES[next].widthM, (point.y - tee.y) * HOLES[next].heightM) <= 20;
+// GPS may offer a different hole, but only the golfer can select it.
+const teeDetector = createTeeDetector(h => roundTeeStart(h) || teeReference(h, round.state.tee)?.point, GOOD_M);
+let detectedTeeOffer = null;
+function askNextTee() { return sheetOpen() === 'tee-detected'; }
+function nearbyTee() {
+  if (route !== 'play' || document.hidden || playerSuspended || previewSession || testCase ||
+      phonePreview || gpsStoppedByGolfer || !isCourse() || book.isEditing || preview() ||
+      book.active?.id !== book.current.id || book.hasUnsavedChanges || pending || shotReview ||
+      firstShotPanel || planOpen || dragging || (sheetOpen() && !askNextTee()) ||
+      document.querySelector('dialog[open]') || window.roscommonFirst?.canSuggestTee?.() === false)
+    return teeDetector.clear();
+  const key = book.current.id + ':' + n(), fix = gps.state;
+  if (quickPick?.key === key || (resumeAt && fix.timestamp < resumeAt)) return teeDetector.clear();
+  const hole = teeDetector.check(fix, key, n());
+  // Mid-hole, another tee nearby is just the course layout. Only the next hole may be offered.
+  const here = round.hole();
+  if (hole && here.shots.length && !holeDone(here) && hole !== nextInOrder()) return teeDetector.clear();
+  return hole && !holeDone(round.hole(hole)) ? {hole,key} : null;
 }
-// With no score on the hole the app cannot know he has finished it, so by the next tee it asks. It never changes hole by itself mid-hole.
-const stayed = new Map();
-function askNextTee() {
-  if (phonePreview) return false;
-  if (shotReview || firstShotPanel || book.isEditing || preview() || !isCourse() || holeDone(round.hole()) || !nextInOrder() ) return false;
-  const p = gps.state.point;
-  // Not on the tee he is about to play from: some tees sit side by side.
-  const toTee = p ? metresBetween(n(), p, data().tee) : null;
-  if (!p || (!round.hole().shots.length && toTee !== null && toTee <= 60)) return false;
-  // On the fairway or beside the green he is still playing this hole, however close the next tee is.
-  const toGreen = metresBetween(n(), p, data().green);
-  if (round.hole().shots.length > 0 && toGreen > 30) return false;
-  const currentLie = lieAt(n(), p);
-  if ((toGreen !== null && toGreen <= 25) || currentLie === 'green') return false;
-  if (round.hole().shots.length > 0 && toGreen !== null && toGreen > 30 && currentLie === 'fairway') return false;
-  // "Still on this hole" holds for that spot only. Once he has walked 20 m on, the question can come again.
-  const said = stayed.get(book.current.id + ':' + n());
-  if (said) { if (Math.hypot((p.x - said.x) * data().widthM, (p.y - said.y) * data().heightM) <= 20) return false; stayed.delete(book.current.id + ':' + n()); }
-  return ['good', 'fair'].includes(signal().kind) && onNextTee();
+function sameTee(a,b) { return !!a && !!b && a.key === b.key && a.hole === b.hole; }
+function checkTeeDetection() {
+  if (!detectedTeeOffer && (route !== 'play' || !gps.state.watching)) return;
+  const target = nearbyTee();
+  if (detectedTeeOffer) {
+    if (!sameTee(target,detectedTeeOffer) && askNextTee()) closeSheet('signal-change');
+    return;
+  }
+  if (!target) return;
+  detectedTeeOffer = target;
+  const from = n(), to = target.hole, title = 'Switch to Hole ' + to + '?';
+  const note = holeDone(round.hole()) ? 'Your score on Hole ' + from + ' stays saved.' :
+    (round.hole().shots.length ? 'Your shots stay on Hole ' + from + '. ' : '') +
+    'You can score Hole ' + from + ' later.';
+  openSheet({name:'tee-detected', label:title, scrim:true, textScale:true,
+    html:'<div class="stack"><h2 class="sheet-title">' + title + '</h2>' +
+      '<p class="muted">GPS puts you near the ' + ordinal(to) + ' tee. ' + note + '</p>' +
+      '<button type="button" class="btn btn-line" data-act="switch">Switch to Hole ' + to + '</button>' +
+      '<button type="button" class="btn btn-main" data-act="stay">Stay on Hole ' + from + '</button></div>',
+    onClose(reason) {
+      detectedTeeOffer = null;
+      if (reason === 'signal-change' || reason === 'confirmed') teeDetector.clear();
+      else teeDetector.stay();
+    },
+    onClick(act, button, sheet) {
+      if (act !== 'switch') { sheet.close('dismiss'); return; }
+      if (!sameTee(target,detectedTeeOffer) || !sameTee(target,nearbyTee())) { sheet.close('signal-change'); return; }
+      sheet.close('confirmed');
+      selectHole(to);
+    }
+  });
 }
 function turnLine(from) {
   const o = order(), i = o.indexOf(from);
@@ -3892,7 +4060,10 @@ function moveOnAfterSave(hole) {
     firstScreen.identity = '';
     showFirstTransition(next, false);
   }
+  // 45.12.83: say what was saved as the next tee opens, so the score is confirmed on screen.
+  const receipt = savedText(hole);
   selectHole(next);
+  toast(receipt);
 }
 function showSavedStrip(hole, turn = null) {
   // Release 3 item 8 (J8-7, D13): a new longest drive on this phone takes the second line, with Share.
@@ -3920,7 +4091,7 @@ function longestDriveLine(hole) {
 
 function changeNote(before, after) {
   const parts = [];
-  after.shots.forEach((s, i) => { const old = before.shots.find(o => o.id === s.id); if (old && s.yards != null && old.yards !== s.yards) parts.push((s.club || 'Shot ' + (i + 1)) + ' now ' + fmt(s.yards)); });
+  after.shots.forEach((s, i) => { const old = before.shots.find(o => o.id === s.id); if (old && s.yards != null && old.yards !== s.yards) parts.push((s.club || 'Shot ' + (i + 1)) + ' now ' + shotDistance85(s,s.yards)); });
   return parts.slice(0, 2).join(' · ');
 }
 // A tap on the map sets a mark: the map then shows how far it is to the mark and how far the mark leaves to the centre.
@@ -4057,7 +4228,7 @@ function finishShotPlacement(point) {
   if (op.type === 'shot-point') op.complete(point);
   else if (op.origin === 'fairway') {
     if (op.hole !== n() || op.roundId !== book.current.id) return;
-    if (point && op.originalHole === JSON.stringify(round.hole())) {
+    if (point && sameGreenRecord(op.originalHole, round.hole())) {
       const afterDraft = id => {
         if (op.fromGreen && op.greenReturn && returnToPuttingGreen(op.greenReturn)) return;
         openFirstShotPanel(id || null, {greenReturn: op.greenReturn});
@@ -4212,7 +4383,7 @@ function canAddFromLanding(hole, shot) {
 }
 function addFromLanding(panel, shot) {
   const sameHole = () => route === 'play' && n() === panel.hole && book.current.id === panel.roundId;
-  const valid = () => sameHole() && panel.original === JSON.stringify(round.hole()) &&
+  const valid = () => sameHole() && sameGreenRecord(panel.original, round.hole()) &&
     canAddFromLanding(round.hole(), shot);
   const onReturn = id => { if (sameHole()) openFirstShotPanel(id || shot.id); };
   if (!valid()) { onReturn(); toast('The shot list changed. Check the last landing and try again.'); return; }
@@ -4325,13 +4496,13 @@ function shotReviewHtml(recap, puttsLabel) {
     const strokeNums = strokeNumbersFor(shots);
     const sNo = strokeNums[shotIndex] ?? (shotIndex + 1);
     heading = (panel.isDrop ? 'Mark drop spot · ' : 'Move start · ') + (shot.club || 'Stroke ' + sNo);
-    const before = Number.isFinite(shot.legYards) ? fmt(shot.legYards) : 'Unmarked';
+    const before = Number.isFinite(shot.legYards) ? shotDistance85(shot,shot.legYards) : 'Unmarked';
     const after = panel.candidate && validPos(shot.finish) ? fmt(distanceYards(panel.hole, panel.candidate, shot.finish)) : null;
     body = '<p class="sr-hint">' + (panel.candidate ? (after ? 'Was ' + before + ' · Now <b>' + after + '</b>' : (panel.isDrop ? 'Drop spot chosen on the map.' : 'New start chosen on the map.')) : (panel.isDrop ? 'Tap the map where you dropped before playing stroke ' + sNo + '.' : 'Tap the map where stroke ' + sNo + ' started.')) + '</p>' +
       '<div class="sr-controls">' + button('cancel','Cancel') + button('save-start', panel.isDrop ? 'Save drop' : 'Save start', 'primary', null, panel.candidate ? '' : 'disabled') + '</div>';
   } else if (panel.mode === 'move' && shot) {
     heading = (panel.handoffCamera && !shot.end ? 'Mark landing · ' : 'Move landing · ') + (shot.club || 'Shot ' + shotNo);
-    const before = Number.isFinite(shot.legYards) ? fmt(shot.legYards) : 'Unmarked';
+    const before = Number.isFinite(shot.legYards) ? shotDistance85(shot,shot.legYards) : 'Unmarked';
     const after = panel.candidate ? fmt(distanceYards(panel.hole, shot.pos, panel.candidate)) : null;
     const confirmClubBtn = shot.club && shot.clubSource === 'suggested'
       ? '<div class="sr-confirm-row">' + button('confirm-club', 'Confirm ' + esc(shot.club), 'sr-confirm-btn', shot.club) + '</div>'
@@ -4349,7 +4520,7 @@ function shotReviewHtml(recap, puttsLabel) {
         (canUndoLanding(shot.id) ? button('undo-landing','Undo landing','sr-undo') : '') + '</div>' : '');
   } else if (panel.mode === 'delete' && shot) {
     heading = 'Delete shot ' + shotNo + '?';
-    body = '<p class="sr-hint">' + esc(shot.club || 'Club unrecorded') + (Number.isFinite(shot.legYards) ? ' · ' + fmt(shot.legYards) : '') + '</p>' +
+    body = '<p class="sr-hint">' + esc(shot.club || 'Club unrecorded') + (Number.isFinite(shot.legYards) ? ' · ' + shotDistance85(shot,shot.legYards) : '') + '</p>' +
       '<div class="sr-controls">' + button('cancel','Keep shot') + button('confirm-delete','Delete shot','destructive') + '</div>';
   } else {
     const strokeNums = strokeNumbersFor(shots);
@@ -4377,7 +4548,7 @@ function shotReviewHtml(recap, puttsLabel) {
       const club = '<span class="sr-club-name">' + esc(s.club || 'Add club') + '</span>' + (unconfirmed ? '<span class="sr-status-pill">Unconfirmed</span>' : '') + penBadge + dropBadge;
       // Release 2 item 10 (J4-1): each shot has its own Fix, which opens the Fix sheet (six choices).
       const fixable = !book.isEditing && !preview() && isCourse();
-      const rowHtml = (fixable ? '<div class="sr-row-line">' : '') + button('select', '<span class="sr-num">' + sNo + '</span><span class="sr-meta"><b>' + club + '</b><small class="sr-lie">' + esc(location) +
+      const rowHtml = (fixable ? '<div class="sr-row-line">' : '') + button('select', '<span class="sr-num">' + sNo + '</span><span class="sr-meta"><b>' + club + '</b><small class="sr-lie">' + esc(location) + (estimatedTee(s) ? ' · ' + esc(teeEstimateLabel(s)) : '') +
         (noDrop.has(s.id) ? ' · <span data-drop-missing>' + esc(storyFactsR3.DROP_MISSING_WORDS) + '</span>' : '') + '</small></span><strong>' + (Number.isFinite(s.legYards) ? fmt(s.legYards) : '—') + '</strong>', 'sr-row', s.id, 'aria-pressed="' + (s.id === panel.id) + '"') +
         (fixable ? button('fix', icon('edit') + 'Fix', 'sr-fix', s.id, 'aria-label="Fix shot ' + sNo + '"') + '</div>' : '');
       if (!penCount) return rowHtml;
@@ -4715,7 +4886,7 @@ function actOnShotPanel(button) {
     return;
   }
   if (canInsertFromShotPanel() && (action === 'add-missed' || action === 'insert')) {
-    if (panel.original !== JSON.stringify(round.hole())) { openFirstShotPanel(); toast('The shot list changed. Try again.'); return; }
+    if (!sameGreenRecord(panel.original, round.hole())) { openFirstShotPanel(); toast('The shot list changed. Try again.'); return; }
     if (action === 'add-missed' && shots.length) {
       panel.mode = 'insert';
       render(); focusShotPanel('insert',shots.at(-1).id); return;
@@ -4819,7 +4990,7 @@ function actOnShotPanel(button) {
     return;
   }
   if (action === 'save-start' && validPos(panel.candidate)) {
-    if (panel.original !== JSON.stringify(round.hole())) {
+    if (!sameGreenRecord(panel.original, round.hole())) {
       openFirstShotPanel(shot.id);
       toast('Hole ' + panel.hole + ' changed. Check this shot before editing it again.');
       return;
@@ -4850,13 +5021,13 @@ function actOnShotPanel(button) {
   }
   if (action === 'save' || action === 'confirm-delete' || action === 'set-club') {
     if (action === 'save' && panel.practiceCamera) {
-      if (panel.original !== JSON.stringify(round.hole())) {
+      if (!sameGreenRecord(panel.original, round.hole())) {
         shotReviewBack();
         toast('This shot changed. Choose its landing again.');
       } else if (finishPracticeLanding(shot.id, panel.candidate)) $('trackBtn').focus({preventScroll:true});
       return;
     }
-    if (panel.original !== JSON.stringify(round.hole())) {
+    if (!sameGreenRecord(panel.original, round.hole())) {
       openFirstShotPanel(shot.id);
       toast('Hole ' + panel.hole + ' changed. Check this shot before editing it again.');
       return;
@@ -4957,7 +5128,7 @@ function endShotReview() {
 }
 function landingTags(shots) {
   return shots.map(shot => ({
-    ...shot, landingLabel:Number.isFinite(shot.legYards) ? fmt(shot.legYards) : '',
+    ...shot, landingLabel:Number.isFinite(shot.legYards) ? (estimatedTee(shot)?'Est. ':'') + fmt(shot.legYards) : '',
     draggableLanding:!!validPos(shot.pos)
   }));
 }
@@ -5003,9 +5174,13 @@ function undoLanding(id) {
   render();
   return true;
 }
+function shotDistance85(shot, yards) {
+  const basis = teeEstimateLabel(shot);
+  return fmt(yards) + (basis ? ' · ' + basis : '');
+}
 function announceLanding(shot, point) {
   $('shotLandingStatus').textContent = book.hasUnsavedChanges ? 'Landing changed, but not saved to this device.' :
-    (shot.club || 'Shot') + ' landing saved, ' + fmt(distanceYards(n(), shot.pos, point)) + '.';
+    (shot.club || 'Shot') + ' landing saved, ' + shotDistance85(shot,distanceYards(n(), shot.pos, point)) + '.';
 }
 function landingEditAllowed() {
   return route === 'play' && round.state.tracking && !preview() &&
@@ -5222,7 +5397,6 @@ function mapCard(sig, st, inlineTerrain, advice) {
   if (previewSession) return modelPreset || currentTarget() || inPlay() ? '' : '<div class="map-card dark planner-hint"><p><b>Tap the map to set a target.</b> Drag it to explore the hole.</p></div>';
   if (book.isEditing) return '';
   // The main answer sits on the right, at the thumb.
-  if (askNextTee()) return '<div class="map-card white"><b>By the ' + ordinal(nextInOrder()) + ' tee?</b><p>The ' + ordinal(n()) + ' has no score yet. You can add it later.</p><div class="pair"><button type="button" class="btn btn-main" data-map="staythis">Still on the ' + ordinal(n()) + '</button><button type="button" class="btn btn-line" data-map="movenext">Move to the ' + ordinal(nextInOrder()) + '</button></div></div>';
   if (holeDone(round.hole())) return '';
   if (sig.kind === 'placed' && (ballOnGreen(sig) || !!puttingBall(sig))) return '';
   if (canConfirmPreviousBall(sig)) {
@@ -6884,8 +7058,6 @@ $('mapCards').onclick = e => {
   }
   else if (a === 'place') beginPlace();
   else if (a === 'placetee') openRoundTeeEditor(b);
-  else if (a === 'movenext') advance(n());
-  else if (a === 'staythis') { stayed.set(book.current.id + ':' + n(), {...gps.state.point}); render(); }
   else if (a === 'pinhint') { savePrefs({pinHint: 1}); render(); }
   else if (a === 'caddieok') { savePrefs({caddieSeen: 1}); render(); }
 };
@@ -8343,7 +8515,7 @@ function syncModel(preset, dispose = false) {
       }
     });
   }
-  import('./guide/hole-one.js?v=ux-r451281r1').then(({mountModel}) => {
+  import('./guide/hole-one.js?v=ux-r451290r1').then(({mountModel}) => {
     if (ticket !== modelTicket) return;
     if (!modelPreset) { syncModel('', true); return; }
     appliedModelPreset = modelPreset;
@@ -8837,7 +9009,7 @@ $('backRounds').onclick = () => go('rounds');
 // Keep the recorded observations separate from live playing advice. In Competition
 // the round receives history only. Its wind, plays-like and club UI never see these data.
 function keepConditions(wind, weatherHistory = [], observation = wind) {
-  if (!wind || !observation || book.isEditing || !book.current || book.current.finishedAt) return;
+  if (!wind || !observation || book.isEditing || !book.current || book.current.finishedAt || book.hasExternalChanges) return;
   if (previewSession) { round.configure({wind}); return; }
   const manual = !!(observation.byHand || observation.tempByHand);
   const sample = {...observation,source:manual?'manual':'forecast',fetchedAt:manual?observation.at:(observation.forecastAt||observation.at)};
@@ -9708,6 +9880,8 @@ function openStatsSheet() {
 }
 function openGpsQuickSheet(trigger) {
   if (!isCourse() || book.isEditing || preview()) return;
+  // A known phone or browser block needs instructions, not a misleading Off switch.
+  if (!gps.state.watching && locationBarrier()) { openLocationHelp(); return; }
   const draw = () => {
     const sig = signal(), watching = gps.state.watching;
     const accuracy=watching && Number.isFinite(gps.state.accuracy) && gps.state.timestamp>0 &&
@@ -9715,13 +9889,14 @@ function openGpsQuickSheet(trigger) {
     const seg = (name, options, value) => '<div class="seg" role="group" aria-label="' + name + '">' +
       options.map(([v, t]) => '<button type="button" data-act="' + name + ':' + v + '" aria-pressed="' + (v === value) + '">' + t + '</button>').join('') + '</div>';
     return '<div class="sheet-head"><h2 class="sheet-title">GPS</h2><button type="button" class="sheet-x" data-act="close" aria-label="Close">' + icon('close') + '</button></div>' +
-      seg('gps', [['on', 'On'], ['off', 'Off']], watching ? 'on' : 'off') +
-      '<p class="muted" style="margin:10px 2px 0;font-size:14px">' + (watching ? accuracy+'Uses your phone location on the course.' : 'GPS is off. Mark positions manually on the map.') + '</p>' +
-      (sig.kind === 'placed' ? '<div class="stack" style="margin-top:12px"><button type="button" class="btn btn-main wide" data-act="gps-now">Use GPS now</button></div>' : '');
+      (watching ? seg('gps', [['on', 'On'], ['off', 'Off']], 'on') :
+        '<button type="button" class="btn btn-main wide" data-act="gps-now">Use my location</button>') +
+      '<p class="muted" style="margin:10px 2px 0;font-size:14px">' + (watching ? accuracy+'With a good signal, GPS checks nearby tees and asks before switching holes.' : 'Allow location when asked for live distances. You can also mark positions manually.') + '</p>' +
+      (watching && (sig.kind === 'placed' || !['ready','outside'].includes(gps.state.status)) ? '<div class="stack" style="margin-top:12px"><button type="button" class="btn btn-main wide" data-act="gps-now">Retry GPS</button></div>' : '');
   };
   openSheet({name: 'gps-quick', label: 'GPS', scrim: true, html: draw(), onClick: (act, _b, sheet) => {
     if (act === 'close') { sheet.close(); return; }
-    if (act === 'gps-now') { sheet.close('navigate'); enableGPS(); return; }
+    if (act === 'gps-now') { sheet.close('navigate'); enableGPS(true); return; }
     const [k, v] = act.split(':');
     if (k === 'gps') { if (v === 'on') enableGPS(); else { gpsRequest = null; gpsStoppedByGolfer = true; scoreFix44(null,null,null,null,'stop'); gps.stop(); savePrefs({gpsOff: book.current.id}); } }
     render(); sheet.set(draw()); syncSheet();
@@ -9851,7 +10026,7 @@ function openSettings({back = 'card'} = {}) {
 let cardDraft = null;
 let cardBeforePin = null;
 // Preserve staged card entries across a pin visit while the underlying hole record still matches.
-const cardRecord = hole => JSON.stringify(round.hole(hole), (key, value) => key === 'greenPin' ? undefined : value);
+const cardRecord = hole => greenRecord(round.hole(hole), true);
 let savedFirstReview = null;
 function returnToSavedSummary() {
   if (!savedFirstReview || savedFirstReview.leaving) return;
@@ -10641,7 +10816,7 @@ function openCard(hole = n(), opener = null, greenDraft = null, {afterScore = nu
       return;
     }
     const firstPutt = putts === 0 ? null : d.firstPuttMark;
-    if (firstPutt && (n() !== d.hole || firstPutt.roundId !== book.current.id || firstPutt.original !== JSON.stringify(round.hole()))) {
+    if (firstPutt && !greenDraftCurrent(d.hole, firstPutt.roundId, firstPutt.original)) {
       delete d.firstPuttMark;
       drawCard();
       toast('This hole changed. Check the first putt before saving.');
@@ -10847,6 +11022,91 @@ function openFinishFix(entry, hole, returnToFinish) {
   app.inert = true;
 }
 
+// 45.12.88: after the round, only the holes that do not add up, one at a time, each with a best guess to accept, change or skip.
+// The score never changes here. A skipped hole stays on the finish sheet's list, and later on the saved round.
+const tidySkipped = new Set();
+const tidyKey = (entry, hole) => entry.id + ':' + hole;
+function tidyList(entry) {
+  return viewsR3.roundChecks(entry, {clubTotal, finishing:true}).filter(c => c.kind !== 'noscore' && !tidySkipped.has(tidyKey(entry, c.hole)));
+}
+function tidyStep(entry, check) {
+  const hole = check.hole, h = entry.state.holes[hole], strokes = h.shots.reduce((t, s) => t + 1 + (Number(s.penalty) || 0), 0);
+  if (check.kind === 'mismatch' && check.gross > check.tracked) {
+    const guess = missedShotGuess(hole, h);
+    return guess ? {type:'shot', hole, h, guess, short:check.gross - check.tracked, ...check} : {type:'open', hole, h, ...check};
+  }
+  if (check.kind === 'noputts') {
+    const putts = h.gross - strokes;
+    return putts >= 0 && putts <= 4 ? {type:'putts', hole, h, putts, ...check} : {type:'open', hole, h, ...check};
+  }
+  return {type:'open', hole, h, ...check};
+}
+function openTidy(returnToFinish) {
+  const id = book.current?.id, live = () => book.active?.id === id && book.current?.id === id && !book.current.finishedAt && !book.isEditing;
+  if (!live()) { returnToFinish(); return; }
+  const total = tidyList(book.current).length;
+  let done = 0, club = null, choosing = false, step = null, last = null, message = '';
+  const load = () => { const next = tidyList(book.current)[0]; step = next ? tidyStep(book.current, next) : null; club = step?.guess?.club || null; choosing = false; };
+  load();
+  if (!step) { returnToFinish(); return; }
+  const draw = () => viewsR3.tidyHtml({miniMap:holeMiniSvg, step, club, choosing, number:Math.min(done + 1, Math.max(total, done + 1)), total:Math.max(total, done + 1), unit, fmt, undo:!!last, message, competition:counting()});
+  const change = (hole, work) => {
+    if (!live() || !round.beginHoleReview(hole)) return false;
+    const before = JSON.stringify(round.hole()), gross = round.hole().gross;
+    let ok = false;
+    try {
+      round.batch(() => { ok = work(); });
+      // The card is the truth: whatever was added, the score must be the one he saved.
+      if (ok && round.hole().gross !== gross) ok = false;
+      if (!ok) round.restoreHole(before);
+    } finally { round.endHoleReview(); }
+    refreshRoundSaveStatus();
+    if (ok) last = {hole, before};
+    return ok;
+  };
+  const app = $('app'), inert = app.inert;
+  openSheet({name:'tidy', label:'Tidy up', page:true, textScale:true, html:draw(),
+    onClose(reason) { app.inert = inert; if (reason === 'dismiss' || reason === 'done') { if (live()) returnToFinish(); else go('home', {replace:true}); } },
+    onClick(act, _button, view) {
+      if (act === 'close') { view.close('dismiss'); return; }
+      if (!live()) { view.close('dismiss'); toast('Round changed. Check the latest scorecard.'); return; }
+      message = '';
+      const hole = step.hole, sameHole = JSON.stringify(book.current.state.holes[hole]) === JSON.stringify(step.h);
+      const next = () => {
+        load();
+        if (!step) { view.close('done'); toast(tidyLeft() ? 'Done. You can check the rest later in Rounds.' : 'Every hole adds up. Your score is the same.'); return false; }
+        return true;
+      };
+      if (act === 'undo' && last) {
+        const back = last;
+        last = null;
+        if (round.beginHoleReview(back.hole)) { try { round.restoreHole(back.before); } finally { round.endHoleReview(); } done = Math.max(0, done - 1); }
+        if (!next()) return;
+      } else if (act === 'open') {
+        view.close('open');
+        openFinishFix(book.current, hole, () => openTidy(returnToFinish));
+        return;
+      } else if (act === 'skip') {
+        tidySkipped.add(tidyKey(book.current, hole)); done++; last = null;
+        if (!next()) return;
+      } else if (act === 'clubs') choosing = !choosing;
+      else if (act.startsWith('club:')) { club = act.slice(5); choosing = false; }
+      else if (['accept', 'putt', 'putts'].includes(act)) {
+        const ok = sameHole && change(hole, () => {
+          if (act === 'accept') return !!addGuessedShot(step.guess, club);
+          return !!round.saveScore({gross:step.h.gross, putts:act === 'putt' ? step.h.putts + 1 : step.putts});
+        });
+        if (!ok) message = 'That could not be saved. Open the hole to fix it.';
+        else { if (!tidyList(book.current).some(c => c.hole === hole)) done++; if (!next()) return; }
+      } else return;
+      view.set(draw());
+      (view.body.querySelector('[data-act="' + (['clubs', 'accept'].includes(act) ? act : 'accept') + '"]') || view.body.querySelector('.sheet-title'))?.focus({preventScroll:true});
+      if (['accept', 'putt', 'putts', 'skip', 'undo'].includes(act)) view.body.closest('.sheet').scrollTop = 0;
+    }});
+  app.inert = true;
+}
+const tidyLeft = () => viewsR3.roundChecks(book.current, {clubTotal, finishing:true}).length;
+
 function openFinish(returnToCard = null) {
   if (phonePreview) { location.assign('./#home'); return; }
   if (book.isEditing) { go('rounds'); return; }
@@ -10863,7 +11123,7 @@ function openFinish(returnToCard = null) {
   const entry = book.current, expectedEntry = JSON.stringify(entry);
   const sheet = openSheet({
     name: 'finish', scrim: fromHome, label: 'Finish the round', textScale: true,
-    html: finishHtml(entry, {clubTotal, unit, saveConflict:book.hasUnsavedChanges && book.saveFailureReason === 'conflict'}),
+    html: finishHtml(entry, {clubTotal, unit, tidy:tidyList(entry).map(c => c.hole), saveConflict:book.hasUnsavedChanges && book.saveFailureReason === 'conflict'}),
     onClose: reason => {
       refreshRoundSaveStatus();
       if (reason === 'dismiss' && returnToCard) returnToCard();
@@ -10875,6 +11135,7 @@ function openFinish(returnToCard = null) {
       else if (act === 'discard') { view.close(); await deleteRound({onCancel:() => openFinish(returnToCard)}); }
       else if (act === 'backup') downloadRecoveryBackup79();
       else if (act === 'reload-latest') { await confirmReloadLatest(); }
+      else if (act === 'tidy') { view.close(); openTidy(() => openFinish(returnToCard)); }
       else if (act === 'review-card' || act.startsWith('fix:')) {
         if (book.active?.id !== entry.id || book.current?.id !== entry.id || book.isEditing) { view.close(); displayPage(); return; }
         if (act === 'review-card') {
@@ -11438,6 +11699,8 @@ async function startRound(setup) {
       handicapAllowance:setup.handicapAllowance,
       hole:setup.startHole, startHole:setup.startHole});
     if (!next) { toast('Finish the round in play first'); return; }
+    // 45.12.83: ask the browser to keep this phone's rounds from the first tee, not only after a finish.
+    try { navigator.storage?.persist?.().catch(() => {}); } catch {}
     if (!guest?.pending) clearStartDraft();
     selectedId = null; loadPositions();
     // Activate staged advice only on a new card. A competition never consumes
@@ -11465,7 +11728,7 @@ async function startRound(setup) {
       history.replaceState({above:0,level:0},'',location.pathname+'#home');
       history.pushState({above:1,level:1},'','#play');
     }
-    stayed.clear(); planChoice.clear(); caddiePick.clear();
+    teeDetector.reset(); planChoice.clear(); caddiePick.clear();
     go('play');
     // A deliberate Start with location enabled can request a first fix. Silent
     // restores use autoStartGPS and do not prompt again.
@@ -11778,8 +12041,14 @@ function courseFix78(roundId,holeId,s,h,from,nextBall) {
   const stopped=gpsStoppedByGolfer || fix?.status==='denied' || geoPermission==='denied';
   const following=s.tracking && !looking && !holeDone(h) && !last?.end && !last?.penalty &&
     !(nextBall ? nextBall() : round.provisional?.()?.status==='pending');
-  const moved=fresh && !within(last?.pos||from,coords,
+  const outsideStart=fresh && !within(last?.pos||from,coords,
     last ? holdRadius(last,fix) : Math.max(25,3*fix.accuracy));
+  // 45.12.83: a golfer level with or behind the tee has not hit a drive.
+  // Back tees, a second teeing ground or moved markers sit there, so no
+  // missed tee shot is offered until the phone is nearer the green than the tee.
+  const teeToGreen=!last && outsideStart ? metresBetween(n(),from,data().green) : null;
+  const hereToGreen=teeToGreen!==null ? metresBetween(n(),coords,data().green) : null;
+  const moved=outsideStart && !(teeToGreen!==null && hereToGreen!==null && hereToGreen>=teeToGreen-10);
   const away=!!(following && moved);
   // Scope recovery to the current shot. A completed landing, a relief
   // decision, going back to the tee or changing holes supersedes it.
@@ -11805,6 +12074,24 @@ async function autoStartGPS() {
   if (testCase || document.hidden || playerSuspended) return;
   if (phonePreview) { if(route === 'play' && !gps.state.watching) gps.start(phonePreview); return; }
   if (!book.current) return;
+  // A location check can opt this tab back in for the selected live round only.
+  // Never import a position from the check or override any saved ball or shot.
+  if (route === 'play' && isCourse() && !book.isEditing && !preview() && !previewSession) {
+    try {
+      const key = 'roscommon.gps-once.81', raw = sessionStorage.getItem(key);
+      if (raw) {
+        sessionStorage.removeItem(key);
+        const choice = JSON.parse(raw), elapsed = Date.now() - choice.at;
+        if (choice.player === playerId && choice.round === book.current.id &&
+            book.active?.id === choice.round && elapsed >= 0 && elapsed < 180000) {
+          gpsStoppedByGolfer = false;
+          if (prefs.gpsOff === choice.round) savePrefs({gpsOff:null});
+          if (!gps.state.watching) gps.start(book.current.state.hole);
+          return;
+        }
+      }
+    } catch { /* Continue with the normal permission check. */ }
+  }
   // If the golfer turned GPS off, it stays off until he turns it on again.
   // GPS he turned off stays off for that round, through a reload too.
   if (prefs.gpsOff && prefs.gpsOff === book.current.id) gpsStoppedByGolfer = true;
@@ -11855,7 +12142,7 @@ function openLocationHelp(message = '') {
       '<p class="sheet-text">' + placement + '</p>' +
       (tracking ? '<div class="stack"><button class="btn btn-main wide" data-act="retry">Try again</button></div>' :
         '<div class="pair"><button class="btn btn-line" data-act="place">Place ball</button><button class="btn btn-main" data-act="retry">Try again</button></div>') +
-      '<details class="gps-guide"><summary>How to allow location</summary>' +
+      '<details class="gps-guide" open><summary>How to allow location</summary>' +
       '<p><b>Android · Chrome</b><br>Tap the site controls beside the address, then Permissions › Location › Allow.</p>' +
       '<p><b>iPhone · Safari</b><br>In the page menu, open Website Settings and allow Location.</p>' +
       '<p>If needed, check location access for your browser in your phone settings.</p></details>' +
@@ -11931,7 +12218,7 @@ function updateRequestedGps() {
   } else if (status === 'denied' || status === 'unavailable') {
     if (status === 'denied') geoPermission = 'denied';
     gpsRequest = null;
-    if (helping || (requesting && !pending && (!sheetOpen() || sheetOpen() === 'settings'))) {
+    if (helping || (requesting && !pending && (!sheetOpen() || sheetOpen() === 'settings' || sheetOpen() === 'gps-quick'))) {
       openLocationHelp(status === 'denied' ? (helping && gpsRetryCount
         ? 'Location is still blocked. Allow location in your browser before retrying.'
         : 'Location is blocked. You can keep playing without GPS.') :
@@ -11947,7 +12234,10 @@ function wakeGPS() {
   if (route === 'play' && gps.state.watching) { resumeAt = Date.now(); const hole = book.current.state.hole; gps.stop(); gps.start(hole); render(); }
   else if (route === 'play') autoStartGPS();
 }
+setInterval(checkTeeDetection, 1000);
+document.addEventListener('visibilitychange', checkTeeDetection);
 function onGps() {
+  queueMicrotask(checkTeeDetection);
   if (playerSuspended || previewSession) return;
   if (route === 'play' && book.current) {
     if (isCourse() && !preview() && !book.isEditing) updateRequestedGps();
@@ -12401,7 +12691,7 @@ function renderSampleStats(root, parts, query) {
   if (!sampleStatsData) {
     const requested = location.hash;
     root.innerHTML = '<div class="page-body"><p role="status">Loading 20 sample rounds…</p></div>';
-    import('./data/jamie-rounds.js?v=ux-r451281r1').then(data => {
+    import('./data/jamie-rounds.js?v=ux-r451290r1').then(data => {
       sampleStatsData = data;
       if (requested === location.hash) displayPage();
     }, () => {
@@ -12428,7 +12718,7 @@ function renderSampleStats(root, parts, query) {
     setPref:(key,value) => go(samplePath(parts.join('/'), key === 'range' ? value : range, key === 'ref' ? value : ref), {replace:true})
   });
 }
-import {renderElite,clearElite} from './elite.js?v=ux-r451281r1';
+import {renderElite,clearElite} from './elite.js?v=ux-r451290r1';
 function savedDestination(id) {
   return 'round/' + id + '/saved';
 }
@@ -12945,7 +13235,7 @@ function holeLook43(entry,holeId,active,legacy,started) {
     });
   }
   return {active,legacy,started,open,holeId,roundId,look,test:!!testCase,clubhouseTrial,strokeAt:shotStrokeNumber,lib:firstScreenLib,
-    get course(){return active()?{...HOLES[holeId],boundary:boundaries(holeId)}:null}};
+    get course(){return active()?{...HOLES[holeId],par:look.card.par,index:look.card.index,boundary:boundaries(holeId)}:null}};
 }
 function firstScreenState() {
   const activeEntry = book.active || book.current;
@@ -12963,7 +13253,7 @@ function loadHoleUiModule() {
   if (!holeUiModPromise) {
     // A failed module import may remain in the document's module map.
     // Retry without reloading the document or losing an open round.
-    holeUiModPromise = (failedModule91 ? import('./first/hole-ui.js?v=ux-r451281r1&retry='+failedModule91) : import('./first/hole-ui.js?v=ux-r451281r1'))
+    holeUiModPromise = (failedModule91 ? import('./first/hole-ui.js?v=ux-r451290r1&retry='+failedModule91) : import('./first/hole-ui.js?v=ux-r451290r1'))
       .then(m => { m.preloadHoleUi?.(); return m; })
       .catch(e => { holeUiModPromise = null; failedModule91++; throw e; });
   }
@@ -13109,7 +13399,7 @@ function firstScreen() {
        window.roscommonFirst.restoredNotice?.();
      }
      f.style.visibility='visible';container.inert=true;document.body.setAttribute('data-first43','');clearFirstTransition(false);sizeSavePanel();
-     document.title='Hole '+holeId+(looking?(window.roscommonFirst.look.done?' · Review':' · Preview'):'')+' · Roscommon 45.12.81';
+     document.title='Hole '+holeId+(looking?(window.roscommonFirst.look.done?' · Review':' · Preview'):'')+' · Roscommon 45.12.90';
    }
    function mount(){
      document.body.append(f);
@@ -13123,7 +13413,7 @@ function firstScreen() {
        console.error(e);
        legacy();
      });
-     bootTimer=setTimeout(()=>{if(active()&&!window.roscommonFirst?.ready&&!f.hidden){legacy()}},16000)
+     bootTimer=setTimeout(()=>{if(active()&&!window.roscommonFirst?.ready&&!f.hidden){legacy()}},10000)
    }
    if(looking){
      window.roscommonFirst=holeLook43(entry,holeId,active,legacy,started);
@@ -13206,7 +13496,7 @@ function firstScreen() {
      finishes(from,points,lie){return !active()||counting()||!caddieOn()?null:firstCaddie().finishes(from,points,lie)},
      greenRecord(from){return active()&&!counting()&&validPos(from)?approachRecord(distanceYards(holeId,from,data().green)):null},
      buzz(){buzzIfOn()},
-     get course(){return active()?{...data(),boundary:boundaries(holeId)}:null},
+     get course(){return active()?{...data(),par:cardHole(holeId).par,index:cardHole(holeId).index,boundary:boundaries(holeId)}:null},
      get teeWater(){return active() && !!yardageHazards(data()).water.length},
      // Use the same near edge as the course guide, filtering out hazards already behind
      // the golfer or at 0 yd (C6: never show "To bunker 0" or hazards behind the ball).
@@ -13413,7 +13703,7 @@ function firstScreen() {
        const snap=adapter.snapshot(), at=snap.gps.where;
        if(!snap.gps.catchUp || !snap.gps.ok || !validPos(at) || !canDrop(at) ||
           !isSame(snap.from,review.from) || !within(review.to,at,Math.max(4,snap.gps.accuracy)))return false;
-       const shot=recordShot({...snap.from},{kind:'placed',point:snap.from},null,{
+       const shot=recordShot({...snap.from},{kind:'placed',point:snap.from,estimatedTee:!snap.placed},null,{
          direct:true, landedAt:{...review.to}, lie:'tee', checkStart:!snap.placed,
          firstPlan:{aim:{...(savedPin()||data().green)},source:'default'}
        });
@@ -13437,7 +13727,7 @@ function firstScreen() {
          if (!last || last.end || !snap.gps.next || !validPos(follow) || !within(follow,snap.gps.where,2)) return null;
        } else if (last && !last.end) return null;
        if (round.provisional?.()?.status==='pending') return null;
-       const atTee=!last, accurate=!!follow || atTee && !manualDrive && !snap.placed && snap.gps.ok && onTee(snap.gps.where);
+       const atTee=!last, accurate=!!follow || atTee && !manualDrive && !snap.placed && snap.gps.ok && !snap.gps.away;
        const p=step?.point || last?.end || (accurate ? snap.gps.where : snap.from);
        if (!validPos(p)) return null;
        const gpsDrop=step?.kind==='drop' && Number.isFinite(step.accuracy);
@@ -13642,13 +13932,13 @@ function firstScreen() {
          received,hcp,
          unit,next:nextInOrder(holeId),weather,changes,sample:useSample,
          profile:carries.length?carries:sampleBagCarries(),name:playerProfile().name||'Player',
-         gps:{ok:fresh,next,away,catchUp,expired,teePlan,manualBall:manualBall?{...manualBall}:null,off:stopped&&!fresh,where:fresh?{...coords}:null,
+         gps:{ok:fresh,blocked:!fresh&&!fix?.watching&&(fix?.status==='denied'||geoPermission==='denied'),next,away,catchUp,expired,teePlan,manualBall:manualBall?{...manualBall}:null,off:stopped&&!fresh,where:fresh?{...coords}:null,
            last:lastScoreFix?{...lastScoreFix}:null,lastAt:lastScoreFix?recent.time:null,
            // 45.12.61: still = he has stopped, so the next shot can be offered. lost = no usable fix for five seconds.
            still:fresh&&stopWatch.still(),lost:!fresh&&Date.now()-lastGoodFix>5000,
            accuracy:fresh?Math.round(fix.accuracy):null,watch:!!fix?.watching,status:fix?.status||'off'},
          // 44.1 (B, item 1): quiet until the parent's Caddie can answer (plan inputs loaded, carries set).
-         advice:(start||ref.referenceTee===s.tee||fresh||h.shots.length>0||!!placedUsed.has(holeId))&&!catchUp&&!lastScoreFix&&!expired&&caddieOn()&&planInputsReady()&&courseProfile().carries.length>0,allowAdvice:caddieAvailable(),adviceEnabled:caddieOn(),
+         advice:(start||ref.referenceTee===s.tee||fresh||h.shots.length>0||!!placedUsed.has(holeId))&&(!catchUp||fresh)&&!lastScoreFix&&!expired&&caddieOn()&&planInputsReady()&&courseProfile().carries.length>0,allowAdvice:caddieAvailable(),adviceEnabled:caddieOn(),
          canTee:canMoveRoundTee(),canPlay:!counting(),plays:playsEnabled(),
          // 44.1 (d): Make it yours, honoured on the new screen too.
          hand:leftHand()?'left':'right',wet:wetScreen(),ready:planInputsReady()};
