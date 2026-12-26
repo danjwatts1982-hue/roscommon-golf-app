@@ -92,12 +92,15 @@
 :root:not([data-look="daylight"]):not([data-look="sun"]) #app .rs2-toggle-row[aria-checked="true"] .rs2-sw i {
   background:#e4c780;
 }
-#app .rs2-comp-note {
+#app .rs2-comp-note, #app .fr-track-summary {
   display:flex; align-items:center; gap:7px; margin:0; padding:8px 12px;
   border-radius:11px; background:var(--raised); border:1px solid var(--line);
   font:500 14px/1.3 var(--font-ui); color:var(--ink2);
 }
 #app .rs2-comp-note .ic { width:16px; height:16px; flex:none; color:var(--gold); }
+#app .fr-track-summary { padding-inline:14px; font-size:14.5px; line-height:1.35; }
+#app .fr-track-summary::before { content:""; flex:none; width:7px; height:7px; border-radius:50%; margin-right:1px; background:var(--fair); }
+#app .fr-track-summary strong { color:var(--ink); font-weight:600; }
 #app .rs2-row-stack { align-items:center; text-align:left; }
 #app .rs2-action {
   display:inline-flex; align-items:center; gap:3px; flex:none;
@@ -476,8 +479,9 @@ body[data-route="settings"] #app #roundRow button {
 :root:is([data-look="daylight"],[data-look="sun"]) .sheet-layer .cmp-forecast-box b { color:#0f6b47; }
 .sheet-layer .cmp-forecast-box span { font:450 14px/1.35 var(--font-ui); color:var(--ink2); }
 
-/* The footer gets its own row, so the final setting always scrolls clear. */
-#app .fr-page.fr-page-unified{height:100dvh;min-height:0;box-sizing:border-box;padding-top:max(8px,env(safe-area-inset-top));overflow:hidden}
+/* Fill the space #pageRoot has left above the active round bar, including at
+   larger text sizes. Only the settings between the header and Start scroll. */
+#app .fr-page.fr-page-unified{height:100%;min-height:0;box-sizing:border-box;padding-top:max(8px,env(safe-area-inset-top));overflow:hidden}
 #app .fr-page-unified .fr-scroll-body{min-height:0;overflow-y:auto;gap:8px;overscroll-behavior:contain;scroll-padding-bottom:16px}
 #app .fr-page-unified .fr-scroll-body>*{flex-shrink:0}
 #app .fr-page-unified .fr-foot-sticky{position:static;flex:none;padding-top:7px;gap:2px;background:var(--page);border-top:1px solid var(--edge)}
@@ -499,11 +503,6 @@ body[data-route="settings"] #app #roundRow button {
 #app .fr-top .fr-pill{min-height:44px}
 #app .fr-page-unified .fr-skip-btn{min-height:44px;min-width:44px}
 
-/* #pageRoot scales with the chosen text size. Leave exactly one visible screen
-   for setup so the settings list scrolls while Start remains reachable. */
-:root[data-text] #app #pageRoot .fr-page.fr-page-unified {
-  height:calc(100dvh / var(--text-zoom, 1));
-}
 @media (max-width:600px) {
   :root[data-text] #app #pageRoot .rs2-page {
     height:calc(100dvh / var(--text-zoom, 1));
@@ -549,3 +548,128 @@ body[data-route="settings"] #app #roundRow button {
 @media (max-height:730px) {
   #app #pageRoot .fr-page-unified .fr-scroll-body { gap:5px; padding-bottom:3px; }
 }
+
+/* === 45.12.95: the start asks one question; the finish says one thing === */
+#app .rs2-seg.rs2-ways { grid-template-columns:1fr; gap:6px; padding:6px; }
+#app .rs2-style-wrap:has(.rs2-ways) { margin-block:6px 4px; }
+#app #pageRoot .rs2-seg.rs2-ways { padding:0; gap:10px; border:0; background:none; }
+#app #pageRoot .rs2-seg.rs2-ways button { display:grid; justify-content:start; justify-items:start; align-content:center; gap:5px; min-height:92px; padding:14px 18px; text-align:left; border-radius:16px; }
+#app #pageRoot .rs2-seg.rs2-ways button[aria-pressed="false"] { background:var(--paper); border:1px solid var(--edge); }
+#app .rs2-ways b { font:650 20px/1.15 var(--font-ui); letter-spacing:-.01em; color:var(--ink2); }
+#app .rs2-ways small { font:500 15px/1.3 var(--font-ui); color:var(--ink2); }
+#app .rs2-ways button[aria-pressed="true"] :is(b,small) { color:inherit; }
+#app .rs2-settings-copy b { font:600 16px/1.35 var(--font-ui); text-wrap:pretty; }
+#app .rs2-change { display:inline-flex; align-items:center; gap:4px; flex:none; font:650 16px/1 var(--font-ui); color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
+#app .rs2-settings-toggle { min-height:60px; }
+#app #pageRoot .rs2-settings-panel .fr-name-card { margin:10px 10px 4px; border-color:var(--line); }
+#app #pageRoot .rs2-settings-panel .fr-name-err { margin:4px 14px; }
+#app #pageRoot .rs2-settings-panel .rs2-caddie-card { border:0; border-top:1px solid var(--line); border-radius:0; background:none; }
+#app #pageRoot .rs2-settings-panel .rs2-scoring-card { border:0; border-radius:0; background:none; }
+#app #pageRoot .rs2-settings-panel .rs2-carries-link { padding:8px 14px 12px; }
+#app #pageRoot .fin95 .sty-body { display:flex; flex-direction:column; min-height:calc((100dvh - 138px) / var(--text-zoom,1)); padding:18px 20px 12px; gap:20px; }
+#app #pageRoot .fin95-score { display:flex; flex-direction:column; gap:10px; margin-block:auto; }
+#app #pageRoot .fin95-big { margin:6px 0 0; font:700 clamp(96px,32vw,148px)/.9 var(--font-ui); letter-spacing:-.055em; color:var(--ink); font-variant-numeric:tabular-nums; }
+#app #pageRoot .fin95-big small { margin-left:12px; font:600 20px/1.2 var(--font-ui); letter-spacing:0; color:var(--ink2); }
+#app #pageRoot .fin95-line { margin:0; font:550 19px/1.35 var(--font-ui); color:var(--ink); }
+#app #pageRoot .fin95-line span { display:block; margin-top:3px; font-size:16px; font-weight:500; color:var(--ink2); }
+#app #pageRoot .fin95-proud { margin:16px 0 0; font:680 clamp(28px,8.4vw,36px)/1.12 var(--font-ui); letter-spacing:-.025em; color:var(--ink); text-wrap:balance; }
+#app #pageRoot .fin95-meta { margin:0; font:500 16px/1.35 var(--font-ui); color:var(--ink2); }
+#app #pageRoot .fin95-actions { display:grid; gap:10px; }
+#app #pageRoot .fin95-actions .btn { min-height:58px; font:680 19px/1.2 var(--font-ui); margin:0; }
+#app #pageRoot .fin95-check { display:flex; align-items:center; gap:9px; min-height:48px; padding:4px 2px; border:0; background:none; color:var(--ink); font:600 17px/1.2 var(--font-ui); text-align:left; }
+#app #pageRoot .fin95-check .ic { width:18px; height:18px; margin-left:auto; }
+@media (max-height:700px) {
+  #app #pageRoot .fin95 .sty-body { padding-block:10px 12px; gap:10px; }
+  #app #pageRoot .fin95-big { font-size:84px; }
+  #app #pageRoot .fin95-proud { margin-top:6px; font-size:25px; }
+  #app #pageRoot .fin95-score { gap:6px; }
+  #app #pageRoot .fin95-actions { gap:7px; }
+  #app #pageRoot .fin95-actions .btn { min-height:50px; }
+  #app #pageRoot .rs2-seg.rs2-ways { gap:7px; }
+  #app #pageRoot .rs2-seg.rs2-ways button { min-height:66px; padding-block:8px; }
+}
+@media (max-height:600px) {
+  #app #pageRoot .fin95 .sty-body { padding-block:4px 6px; }
+  #app #pageRoot .fin95-big { margin:0; font-size:64px; }
+  #app #pageRoot .fin95-line span { display:none; }
+  #app #pageRoot .fin95-check { min-height:44px; }
+}
+
+/* === 45.13.00: Home in one screen. A short hero, the round and its button in one card, then the six places to go. === */
+:root:not([data-look="daylight"]):not([data-look="sun"]) #app .ch-home { --page:#081a14; --paper:#10271f; --raised:#173429; --line:#28493c; --edge:#4d6a5e; }
+#app .ch-home .ch-hero, #app .ch-is-playing .ch-hero {
+  min-height:calc(148px + env(safe-area-inset-top, 0px)); padding-bottom:14px; overflow:visible; z-index:2;
+}
+#app .ch-home .ch-hero-img { object-position:50% 40%; }
+#app .ch-home .ch-brand { min-width:0; font-size:16px; line-height:1.15; }
+#app .hc-top-btns { display:flex; gap:9px; flex:none; }
+#app .hc-look { position:relative; }
+#app .hc-look-btn .ic { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; }
+#app .hc-look-menu {
+  position:absolute; top:52px; right:0; z-index:5; display:flex; gap:4px; padding:5px; border-radius:15px;
+  background:var(--paper); border:1px solid var(--edge); box-shadow:0 10px 30px rgba(0,0,0,.4);
+}
+#app .hc-look-menu[hidden] { display:none; }
+#app .hc-look-menu button { min-width:64px; min-height:46px; border:0; border-radius:11px; background:transparent; color:var(--ink); font:600 16px/1 var(--font-ui); }
+#app .ch-home .ch-title-wrap { padding-top:12px; gap:3px; }
+#app .ch-home .ch-title { font-size:clamp(23px, 6.6vw, 28px); line-height:1.15; letter-spacing:-.02em; overflow-wrap:anywhere; }
+#app .ch-home .ch-sub, #app .hc-weather { margin:0; color:#eef3ec; font:400 15px/1.3 var(--font-ui); text-shadow:0 1px 6px rgba(0,0,0,.6); }
+#app .ch-is-playing:not(.ch-comp) .ch-hero { min-height:calc(162px + env(safe-area-inset-top, 0px)); }
+#app .ch-home .ch-main { padding-top:12px; }
+#app .hc-round { padding:12px; border-radius:18px; background:var(--paper); border:1px solid var(--line); }
+#app .hc-type { display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:3px; border-radius:14px; background:var(--page); }
+#app .hc-type button {
+  display:flex; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:46px; padding:4px;
+  border:0; border-radius:11px; background:transparent; color:var(--ink); font:600 16px/1.1 var(--font-ui);
+}
+#app .hc-type .ic { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+#app .ch-home :is(.hc-type,.hc-look-menu) button[aria-pressed=true] { background:#1d6a4c; color:#fff; }
+#app .hc-type .ic-lock { width:17px; height:17px; stroke-width:1.75; --icon-accent:currentColor; }
+#app .ch-home .hc-type [data-set-type="competition"][aria-pressed=true] {
+  background:#134c3a; color:#f8f5e8; border-radius:12px; box-shadow:inset 0 0 0 1.5px #e4c780;
+}
+#app .hc-line { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px; padding:0 4px; }
+#app .hc-line p, #app .hc-sub { margin:0; min-width:0; color:var(--ink); font:500 14.5px/1.35 var(--font-ui); }
+#app .hc-bit { white-space:nowrap; }
+#app .ch-home .ch-cta { text-wrap:balance; }
+#app .hc-round .ch-tee-dot { display:inline-block; margin-right:7px; vertical-align:-.5px; box-shadow:0 0 0 1px var(--edge); }
+#app .hc-round .ch-meta-sep { font-style:normal; }
+#app .hc-round .ch-setup-change { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
+#app .hc-now { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 4px 0; }
+#app .hc-now b { display:flex; align-items:center; gap:7px; font:650 16px/1.25 var(--font-ui); color:var(--ink); }
+#app .hc-now .ic { width:17px; height:17px; --icon-accent:currentColor; }
+#app .hc-now span { font:400 14px/1.25 var(--font-ui); color:var(--muted); font-variant-numeric:tabular-nums; }
+#app .hc-sub { padding:4px 4px 11px; }
+#app .hc-round .ch-bar { height:7px; margin:0 4px 13px; }
+#app .hc-two { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:10px; }
+#app .hc-two button { min-height:46px; min-width:0; padding:4px 8px; border:1px solid var(--edge); border-radius:13px; background:transparent; color:var(--ink); font:600 16px/1.15 var(--font-ui); }
+#app .hc-two button:active, #app .ch-home .ch-tile:active { background:var(--raised); }
+#app .ch-home .ch-you-cell { min-height:86px; }
+#app .ch-home .ch-you-focus { font-size:17px; line-height:1.15; }
+#app .ch-home .ch-tile { flex-direction:row; justify-content:flex-start; gap:10px; min-height:58px; padding:8px 12px; background:var(--paper); }
+#app .ch-home .ch-tile .ch-tile-ic .ic { width:29px; height:29px; }
+#app .ch-home .ch-tile-lbl { min-width:0; text-align:left; }
+#app .hc-end { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 14px; }
+#app .hc-end .ch-foot { flex:1 1 180px; margin:0 2px; text-align:left; }
+#app .hc-end .map-credits { flex:none; margin:0; border:0; color:var(--muted); font-size:14px; }
+#app .hc-end .map-credits[open] { flex:1 1 100%; }
+#app .ch-home button:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+html[data-look="sun"] #app .hc-round, html[data-look="sun"] #app .hc-two button { border:2px solid var(--edge); }
+/* Narrow phones, and larger text: the symbol goes back above its name so nothing is squeezed. */
+@media (max-width:349px) {
+  #app .ch-home .ch-tile { flex-direction:column; justify-content:center; gap:3px; min-height:70px; padding:7px; }
+  #app .ch-home .ch-tile-lbl { text-align:center; }
+}
+@media (max-width:960px) {
+  :root[data-text] #app .ch-home .ch-tile { flex-direction:column; justify-content:center; gap:3px; min-height:70px; padding:7px; }
+  :root[data-text] #app .ch-home .ch-tile-lbl { text-align:center; }
+}
+
+/* 45.13.05: the three answers a new golfer may want to give, then More settings. */
+#app #pageRoot .fr-page-unified .fr-main105 .fr-u-row { min-height:58px; padding:8px 16px; border-bottom:1px solid var(--line); }
+#app #pageRoot .fr-page-unified .fr-main105 .fr-u-row:last-child { border-bottom:0; }
+#app #pageRoot .fr-page-unified .fr-main105 .fr-u-lbl { font-size:16px; font-weight:600; }
+#app #pageRoot .fr-page-unified .fr-main105 [data-row="tees"] {
+  display:grid; grid-template-columns:auto minmax(0,1fr); padding-block:13px; row-gap:5px;
+}
+#app .fr-tee-estimate { grid-column:1 / -1; color:var(--amber-ink); font:500 14px/1.35 var(--font-ui); }

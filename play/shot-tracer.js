@@ -10,13 +10,14 @@ export function createShotTracer({
   club = 'Driver',
   carryText = '',
   apexM = 26,
+  unit = 'm',
   windNote = '',
   curveM = 0,
   durationMs = 2200,
   startedAt = performance.now()
 }) {
   if (!from || !to) return null;
-  return {from, to, club, carryText, apexM, windNote, curveM, durationMs, startedAt};
+  return {from, to, club, carryText, apexM, unit, windNote, curveM, durationMs, startedAt};
 }
 
 // Release 1 "Glance": two skins. DARK is what this file always drew, for the photo and the 3D terrain; DAY is for
@@ -139,7 +140,9 @@ export function drawShotTracer(ctx, hole, proj, tracer, nowMs = performance.now(
     ctx.stroke();
 
     // Compact broadcast telemetry pill beside landing.
-    const parts = [tracer.club, tracer.carryText, `Apex ${Math.round(tracer.apexM)} m`, tracer.windNote].filter(Boolean);
+    // Keep trajectory geometry in metres. Only convert the displayed height.
+    const height = tracer.unit === 'yd' ? Math.round(tracer.apexM / .3048) + ' ft' : Math.round(tracer.apexM) + ' m';
+    const parts = [tracer.club, tracer.carryText, 'Apex ' + height, tracer.windNote].filter(Boolean);
     const label = parts.join(' · ');
     // 14 px is the floor for anything written on the map; the pill grows to hold it.
     ctx.font = '700 14px ' + TRACER_FONT;

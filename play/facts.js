@@ -1,12 +1,13 @@
 // What a round adds up to: totals, holes that need a look, fairways, greens and strokes gained.
 // Every screen that shows a round reads it from here, so the numbers agree everywhere.
-import {HOLES, distanceYards, inGorse, lieAt, onGreen, yardsToGreenEdge} from './map.js?v=ux-r451290r1';
-import {firstCanopyContact, beneathCrown} from './tree-clearance.js?v=ux-r451290r1';
-import {estimatedTee, isClubShotEligible, cleanFirstPuttFt, holeAudit, puttStartForDistance, shotFinish} from './round.js?v=ux-r451290r1';
-import {roundProgress, playOrder, holeDone, holeStatus} from './rounds-book.js?v=ux-r451290r1';
-import {HOLE_NUMBERS, ordinal, teeReference} from './course.js?v=ux-r451290r1';
+import {clubPatterns} from './iron-pattern-data.js?v=ux-r451317r1';
+import {HOLES, distanceYards, inGorse, lieAt, onGreen, yardsToGreenEdge} from './map.js?v=ux-r451317r1';
+import {firstCanopyContact, beneathCrown} from './tree-clearance.js?v=ux-r451317r1';
+import {estimatedTee, isClubShotEligible, cleanFirstPuttFt, holeAudit, puttStartForDistance, shotFinish} from './round.js?v=ux-r451317r1';
+import {roundProgress, playOrder, holeDone, holeStatus} from './rounds-book.js?v=ux-r451317r1';
+import {HOLE_NUMBERS, ordinal, teeReference} from './course.js?v=ux-r451317r1';
 
-import {canScoreCard, roundCardHole, validPlayingHandicap} from './round-card.js?v=ux-r451290r1';
+import {canScoreCard, roundCardHole, validPlayingHandicap, playedOn} from './round-card.js?v=ux-r451317r1';
 
 // ---- Strokes gained yardsticks. Tour figures follow the published averages; the other two are modelled from them. ----
 const T = {
@@ -29,6 +30,15 @@ export const YARDSTICKS = {tour: {name: 'Tour pro', short: 'a Tour pro', share: 
 // in 88.3; by the rating (71.4, slope 127) an 18 index plays to 91.6. At 1.17 all three men's tees agree within .3 of a shot at
 // 6, 12 and 18, and Scratch stays on the course rating.
 // The planning model is an interpolation, not a measured personal strokes-gained yardstick.
+// 45.12.98: his target is a handicap he picks, scratch to 36. The model is a straight line through scratch and 18, as a course's
+// slope is, so 24 or 30 sits on the same line: 18 holes still add up to the club's rating for that handicap (tools: within half a shot).
+export const TARGET_MAX = 36;
+export const validTarget = v => Number.isInteger(v) && v >= 0 && v <= TARGET_MAX ? v : null;
+export const targetRef = goal => goal === 0 ? 'scratch' : goal === 18 ? 'h18' : 'hcp-' + goal;
+export function yardstick(ref) {
+  const m = /^hcp-(\d+)$/.exec(ref);
+  return m ? {name: 'Handicap ' + m[1], short: (/^(8|11|18)$/.test(m[1]) ? 'an ' : 'a ') + m[1] + ' handicap', modelled: true} : YARDSTICKS[ref] || YARDSTICKS.h18;
+}
 export function planningBenchmark(hcp) {
   if (hcp == null || !Number.isFinite(hcp)) return 'h18';
   const h = Math.round(Math.max(0, Math.min(18, hcp)));
@@ -37,7 +47,7 @@ export function planningBenchmark(hcp) {
 const tableFor = lie => lie === 'tee' ? 'tee' : lie === 'sand' ? 'sand' : lie === 'recovery' ? 'recovery' : ['fairway', 'fringe'].includes(lie) ? 'fairway' : 'rough';
 // Expected strokes to hole out. Off the green the distance is in yards; on it, in feet.
 export function expected(lie, distance, ref = 'h18') {
-  const match = /^hcp-([1-9]|1[0-7])$/.exec(ref);
+  const match = /^hcp-([1-9]|[12]\d|3[0-6])$/.exec(ref);
   const share = match ? .15 + 1.02 * Number(match[1]) / 18 : (YARDSTICKS[ref] || YARDSTICKS.h18).share;
   if (lie === 'green') return look(T.green, Math.max(1, distance)) + share * Math.min(.45, .05 + .006 * distance);
   const key = tableFor(lie), extra = .3 + .0022 * distance + (key === 'rough' ? .05 : key === 'sand' ? .25 : key === 'recovery' ? .1 : 0);
@@ -130,10 +140,10 @@ export function holeFacts(number, h, ref = 'h18', clubTotal = () => null, cardHo
     const sg = tee || estimatedTee(next) || after === null ? null : expected(i ? playingLie(number, s.pos, lie) : lie, lie === 'green' ? from * 3 : from, ref) - after - 1 - (Number(s.penalty) || 0);
     if (sg === null) complete = false;
     // A shot far longer than the club can go is probably a missed tap, not a great strike.
-    const limit = clubTotal(s.club);
+    const limit = s.clubSource === 'suggested' ? null : clubTotal(s.club);
     const dropped = !!next?.drop || !!s.penalty;
     const dropMissing = !!next && !next.drop && next.lie === 'water';
-    if (!tee && yards !== null && !dropped && yards > (limit ? limit * 1.2 + 10 : 330) && !out.stretch) out.stretch = {club: s.club, yards: Math.round(yards), index: i};
+    if (!tee && yards !== null && !dropped && yards > (limit ? limit * 1.2 + 10 : 330) && !out.stretch) out.stretch = {club: s.clubSource === 'suggested' ? null : s.club, yards: Math.round(yards), index: i};
     shots.push({id: s.id, index: i, clubEligible: isClubShotEligible(h,i), club: s.club, clubSource: s.clubSource, lie, cat, from, yards, sg, endLie, penalty: Number(s.penalty) || 0, dropped, reviewDistance:!!s.reviewDistance, approx: !!s.approx,
       ...(tee ? {fix: {src:'placed', estimatedTee:tee}} : {}),
       short: !tee && (next || puttStart) ? from - (yards ?? 0) > 0 && endLie !== 'green' && endLie !== 'hole' : null,
@@ -235,7 +245,7 @@ export function roundFacts(entry, ref = 'h18', clubTotal = () => null, hcp = han
   }
   const need = checks(state, clubTotal, !!entry.finishedAt), withPoints = all.filter(f => f.points !== null);
   return {hcp, rated, tee:state.tee || 'white', card:state.card || 'men', points: withPoints.length ? withPoints.reduce((t, f) => t + f.points, 0) : null, pointHoles: withPoints.length,
-    net: rated && hcp !== null && pg.complete ? pg.gross - hcp : null, id: entry.id, entry, state, date: entry.finishedAt || entry.startedAt, source: entry.source || 'practice', counting: state.mode === 'distances' && !state.competitionFromHole, startHole: playOrder(state)[0],
+    net: rated && hcp !== null && pg.complete ? pg.gross - hcp : null, id: entry.id, entry, state, date: playedOn(entry), source: entry.source || 'practice', counting: state.mode === 'distances' && !state.competitionFromHole, startHole: playOrder(state)[0],
     holes: facts, order: playOrder(state), out: nine(state, FRONT, facts), in: nine(state, BACK, facts), total: pg.scored ? pg.gross : null, scored: pg.scored, pickedUp: pg.pickedUp, started: pg.started, blank: pg.blank,
     toPar: pg.toPar, complete: pg.complete, allAccounted: pg.allAccounted,
     ...puttSummary(all),
@@ -250,12 +260,12 @@ export function story(rf) {
   const scored = Object.values(rf.holes).filter(f => f.gross !== null), bad = scored.filter(f => f.gross - f.par >= 2).sort((a, b) => (b.gross - b.par) - (a.gross - a.par));
   let sentence;
   if (!scored.length) sentence = 'No scores on this round yet.';
-  else if (!bad.length) { const pars = scored.filter(f => f.gross === f.par).length; sentence = 'No doubles. ' + pars + (pars === 1 ? ' par' : ' pars') + ' and ' + scored.filter(f => f.gross < f.par).length + ' under par.'; }
+  else if (!bad.length) { const pars = scored.filter(f => f.gross === f.par).length; const under = scored.filter(f => f.gross < f.par).length; sentence = 'No doubles.' + (pars ? ' ' + pars + (pars === 1 ? ' par' : ' pars') : '') + (under ? (pars ? ' and ' : ' ') + under + ' under par.' : pars ? '.' : ''); }
   else if (bad.length === 1) sentence = 'Steady for ' + (scored.length - 1) + ' holes. The ' + bad[0].gross + ' on the ' + ordinal(bad[0].number) + ' cost ' + (words[bad[0].gross - bad[0].par] || bad[0].gross - bad[0].par) + ' shots.';
   else sentence = cap(words[bad.length] || String(bad.length)) + ' holes at double bogey or worse cost ' + bad.reduce((t, f) => t + f.gross - f.par, 0) + ' shots: the ' + listOf(bad.length <= 5 ? bad.map(f => ordinal(f.number)) : [...bad.slice(0, 4).map(f => ordinal(f.number)), (bad.length - 4) + ' more']) + '.';
   const shots = Object.values(rf.holes).flatMap(f => f.shots.filter(s => s.sg !== null).map(s => ({...s, hole: f.number})));
   const best = shots.length ? shots.reduce((m, s) => s.sg > m.sg ? s : m) : null, worst = shots.length ? shots.reduce((m, s) => s.sg < m.sg ? s : m) : null;
-  const describe = s => (s.club || 'Shot ' + (s.index + 1)) + (s.endLie === 'green' || s.endLie === 'hole' ? ' onto the ' + ordinal(s.hole) + ' green' : s.index === 0 ? ', ' + ordinal(s.hole) + ' tee shot' : ' on the ' + ordinal(s.hole)) + (s.penalty ? ', with a penalty' : '');
+  const describe = s => (s.clubSource === 'suggested' ? 'Shot ' + (s.index + 1) + ' (club unconfirmed)' : s.club || 'Shot ' + (s.index + 1)) + (s.endLie === 'green' || s.endLie === 'hole' ? ' onto the ' + ordinal(s.hole) + ' green' : s.index === 0 ? ', ' + ordinal(s.hole) + ' tee shot' : ' on the ' + ordinal(s.hole)) + (s.penalty ? ', with a penalty' : '');
   const three = scored.filter(f => f.putts >= 3).sort((a, b) => b.putts - a.putts)[0], low = scored.length ? scored.reduce((m, f) => (f.sg ?? 0) < (m.sg ?? 0) ? f : m) : null;
   const turning = three ? {hole: three.number, text: cap(words[three.putts] || String(three.putts)) + ' putts on the ' + ordinal(three.number)} : low ? {hole: low.number, text: 'The ' + low.gross + ' on the ' + ordinal(low.number)} : null;
   return {sentence, best: best && best.sg > 0 ? {hole: best.hole, text: describe(best), sg: best.sg} : null, worst: worst && worst.sg < 0 ? {hole: worst.hole, text: describe(worst), sg: worst.sg} : null, turning};
@@ -291,12 +301,20 @@ const mean = a => a.length ? a.reduce((t, v) => t + v, 0) / a.length : null;
 export function puttEvidence(rounds) {
   const holes = rounds.flatMap(r => Object.values(r.holes).filter(h => h.parts));
   const known = holes.filter(h => h.putts === 0 || (h.firstPutt && h.firstPutt.source !== 'middle')).length;
-  return {holes: holes.length, known, ranked: holes.length > 0 && known * 2 >= holes.length};
+  // A hole-out needs no length for scoring, and contributes no first putt to the display count.
+  const firstPutts = holes.filter(h => h.putts > 0).length;
+  return {holes: holes.length, known, firstPutts, estimated: holes.length - known, ranked: holes.length > 0 && known * 2 >= holes.length};
 }
-export const puttNote = e => e && e.holes && !e.ranked ? 'Putting isn’t ranked yet. ' + (e.known || 'None') + ' of ' + e.holes + ' holes ' + (e.known === 1 ? 'has' : 'have') + ' a first-putt length.' : '';
+export const puttNote = e => e?.estimated
+  ? e.estimated + ' of ' + e.firstPutts + ' first-putt lengths estimated from green centres.' +
+    (e.ranked ? '' : ' Add lengths to separate approach and putting.')
+  : '';
+// Combine before rounding. Keep the four original components for totals and benchmark calculations.
+export const shownParts = evidence => evidence.ranked ? PARTS : ['driving', 'short', 'both'];
+export const shownValue = (values, part) => part === 'both' ? values.approach + values.putting : values[part];
 
 // Everything the Stats pages show. Only finished rounds count; a round in play stays out.
-export function statsFor(entries, {range = '5', ref = 'h18', clubTotal = () => null, fullShot = () => true, handicap = handicapFor} = {}) {
+export function statsFor(entries, {range = '5', ref = 'h18', clubTotal = () => null, fullShot, clubReferences, handicap = handicapFor} = {}) {
   const finished = entries.filter(e => e.finishedAt).sort((a, b) => new Date(a.finishedAt) - new Date(b.finishedAt));
   const course = finished.filter(e => e.source === 'course'), usingPractice = !course.length && finished.length > 0;
   const pool = (usingPractice ? finished : course).map(e => roundFacts(e, ref, clubTotal, handicap(e)));
@@ -305,22 +323,34 @@ export function statsFor(entries, {range = '5', ref = 'h18', clubTotal = () => n
   const avgScore = mean(full.map(r => r.total)), avgBefore = mean(fullBefore.map(r => r.total));
   // Strokes gained per 18 holes, from rounds with at least nine holes tracked from tee to cup.
   const sgContributors = shown.filter(r => r.sg && r.sg.holes >= 9);
-  const sgRounds = sgContributors.map(r => ({id: r.id, date: r.date, ...Object.fromEntries([...PARTS, 'total'].map(p => [p, r.sg[p] * 18 / r.sg.holes]))}));
+  const sgRounds = sgContributors.map(r => ({id: r.id, date: r.date, puttFacts: puttEvidence([r]), ...Object.fromEntries([...PARTS, 'total'].map(p => [p, r.sg[p] * 18 / r.sg.holes]))}));
   const sg = sgRounds.length ? Object.fromEntries([...PARTS, 'total'].map(p => [p, mean(sgRounds.map(r => r[p]))])) : null;
   if (sg) {
     sg.holes = sgContributors.reduce((t, r) => t + r.sg.holes, 0);
     sg.strokes = sgContributors.reduce((t, r) => t + r.sg.strokes, 0);
   }
   const puttFacts = puttEvidence(sgContributors);
-  const worstPart = sg ? (puttFacts.ranked ? PARTS : PARTS.filter(p => p !== 'putting')).reduce((m, p) => sg[p] < sg[m] ? p : m) : null;
+  const worstPart = sg && puttFacts.ranked ? PARTS.reduce((m, p) => sg[p] < sg[m] ? p : m) : null;
   const approach = shown.flatMap(r => Object.values(r.holes).flatMap(f => f.shots.filter(s => s.cat === 'approach' && s.short !== null && s.endLie !== 'green' && s.endLie !== 'hole')));
   const shortShare = approach.length >= 6 ? approach.filter(s => s.short).length / approach.length : null;
-  // Shots tracked on the course with each club: full swings only, no penalty, club confirmed.
-  const tracked = new Map();
-  for (const r of pool) for (const f of Object.values(r.holes)) for (const s of f.shots) {
-    if (!s.clubEligible || f.stretch?.index === s.index || !s.club || s.clubSource !== 'confirmed' || s.dropped || s.yards === null || s.reviewDistance || s.approx || s.lie === 'green' || !fullShot(s.club, s.yards)) continue;
-    if (!tracked.has(s.club)) tracked.set(s.club, []);
-    tracked.get(s.club).push(s.yards);
+  // The score and strokes gained always use the original card. Only the
+  // distance history needs the player's club decisions. Defer that work
+  // until requested so a score, badge or live round never rebuilds My bag.
+  let tracked;
+  function clubHistory() {
+    if (tracked) return tracked;
+    let refs = clubReferences;
+    if (!refs) {
+      const names = new Set();
+      for (const r of pool) for (const h of Object.values(r.holes)) for (const s of h.shots) {
+        if (s.club && !/^putter$/i.test(s.club)) names.add(s.club);
+      }
+      refs = Array.from(names, name=>({name}));
+    }
+    const patterns = clubPatterns(pool,refs,fullShot);
+    tracked = new Map(patterns.filter(c=>c.eligibleCount)
+      .map(c=>[c.name,c.points.filter(p=>!p.excluded).map(p=>p.normal)]));
+    return tracked;
   }
   const withTiles = shown.filter(r => r.scored);
   const pickupRounds = shown.filter(r => !r.complete && r.allAccounted && r.pickedUp > 0);
@@ -335,7 +365,7 @@ export function statsFor(entries, {range = '5', ref = 'h18', clubTotal = () => n
     sg, sgRounds, sgContributors, sgCount: sgRounds.length, worstPart, puttFacts, shortShare,
     fairways: mean(withTiles.filter(r => r.fairways.of >= 7).map(r => r.fairways.hit * 14 / r.fairways.of)), greens: mean(withTiles.filter(r => r.greens.of >= 9).map(r => r.greens.hit * 18 / r.greens.of)),
     putts: mean(withTiles.filter(r => r.puttHoles >= 15).map(r => r.putts * 18 / r.puttHoles)),
-    recordedPutts: recordedPuttSummary.putts, recordedPuttHoles: recordedPuttSummary.puttHoles, tracked,
+    recordedPutts: recordedPuttSummary.putts, recordedPuttHoles: recordedPuttSummary.puttHoles, get tracked() { return clubHistory(); },
     // Until there is a full round to scale from, Stats says what the part rounds actually hold: "2 of 9 greens".
     raw: withTiles.some(r => r.complete) ? null : {fairways: {hit: withTiles.reduce((t, r) => t + r.fairways.hit, 0), of: withTiles.reduce((t, r) => t + r.fairways.of, 0)},
       greens: {hit: withTiles.reduce((t, r) => t + r.greens.hit, 0), of: withTiles.reduce((t, r) => t + r.greens.of, 0)}, ...recordedPuttSummary, holes: withTiles.reduce((t, r) => t + r.scored, 0)}};
@@ -363,7 +393,7 @@ export function approachBands(rounds) {
       b.shots++; b.sg += s.sg;
       if (s.endLie === 'green' || s.endLie === 'hole') b.greens++;
       else { const next = f.shots[k + 1]; if (next && next.from > 0) b.left.push(next.from); }
-      if (s.club) b.clubs[s.club] = (b.clubs[s.club] || 0) + 1;
+      if (s.club && s.clubSource !== 'suggested') b.clubs[s.club] = (b.clubs[s.club] || 0) + 1;
     });
   }
   return out.map(({roundIds, ...b}) => ({...b, roundCount: roundIds.size, perShot: b.shots ? b.sg / b.shots : null, greenShare: b.shots ? b.greens / b.shots : null, leftYd: b.left.length ? b.left.reduce((t, v) => t + v, 0) / b.left.length : null,

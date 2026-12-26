@@ -1,8 +1,8 @@
-import {dayText, esc, icon, plural, yardsIn} from './ui.js?v=ux-r451290r1';
-import {finishPatterns, EVEN_SHOTS} from './iron-pattern-data.js?v=ux-r451290r1';
-import {clubComparison} from './iron-compare.js?v=ux-r451290r1';
-import {bagTabsHtml} from './bagview.js?v=ux-r451290r1';
-import {clubText} from './fix-sheet.js?v=ux-r451290r1';
+import {dayText, esc, icon, plural, yardsIn} from './ui.js?v=ux-r451317r1';
+import {finishPatterns, EVEN_SHOTS} from './iron-pattern-data.js?v=ux-r451317r1';
+import {clubComparison} from './iron-compare.js?v=ux-r451317r1';
+import {bagTabsHtml} from './bagview.js?v=ux-r451317r1';
+import {clubText} from './fix-sheet.js?v=ux-r451317r1';
 
 const distance = (value, unit) => Number.isFinite(value) ? yardsIn(value, unit) + ' ' + unit : '—';
 const isMapped = point => Number.isFinite(point.side) && Number.isFinite(point.forward);
@@ -181,6 +181,8 @@ function totalRuler(club, sourceName, unit) {
     row(sourceName+' total', club.referenceTotal, 'tm') + '</div>';
 }
 
+// 45.12.99: medians use the calm-day length, the one the Bag and the Caddie use. A tapped dot still says how far that ball went.
+const calmDay = p => p.normal ?? p.total;
 function distanceCard(club, unit, locked) {
   const hasReference=Number.isFinite(club.referenceTotal), hasCourse=Number.isFinite(club.courseMedian);
   const source=club.source==='trackman'?'TrackMan':'Bag';
@@ -197,7 +199,7 @@ function distanceCard(club, unit, locked) {
     (blended?'<p class="ip-estimate-note">The estimated total combines '+weight+'% tracked distance with '+(100-weight)+'% '+source+' distance.</p>':'')+
     (!locked&&Number.isFinite(carry)&&Number.isFinite(club.playingTotal)&&club.playingTotal<carry?'<p class="bc-check">The estimate is below saved carry. It uses '+(hasCourse?'historical finishes, including shorter shots that pass the full-shot cutoff':'the reference total')+'. Saved carry is a separate first-landing distance. Check your units and the conditions.</p>':'')+
     '<details><summary>How distances are calculated</summary>'+
-    '<p>Carry ends where the ball first lands. The tracked total is the median distance from start to finish, including roll, for full shots in these rounds.</p>'+
+    '<p>Carry ends where the ball first lands. The tracked total is the median distance from start to finish, including roll, for full shots in these rounds, with each shot’s slope, wind and temperature taken out where they are known.</p>'+
     (blended?'<p>Your course shots and '+source+' count the same at '+EVEN_SHOTS+' full shots. From about 10, your course shots count for more. Other round filters may give a different estimate.</p>':'')+
     (source==='TrackMan'?'<p>TrackMan values come from the original session. Editing your saved carry leaves them unchanged.</p>':'')+
     '</details></section>';
@@ -297,17 +299,18 @@ function showShotLengths(root, club, allLengths, unit, locked = false, aim = fal
   let body = '';
   if (mappedCount) {
     const {svg, spread} = landingPlot(points, unit);
-    const median=quantile(points.map(p=>p.total).sort((a,b)=>a-b),.5);
+    const counted=points.filter(p=>!p.excluded), median=counted.length>=3 ? quantile(counted.map(calmDay).sort((a,b)=>a-b),.5) : null;
     const tolerance=unit==='m'?'0.91 m':'1 yd';
     const width=spread.width80==null?'':'<div><b>'+spread.width80+' '+unit+'</b>Middle 80% width</div>';
-    body = '<div class="ip-hero"><div><b>'+distance(median,unit)+'</b>Median total</div>'+width+'</div>'+
+    body = '<div class="ip-hero"><div><b>'+distance(median,unit)+'</b>Calm-day median</div>'+width+'</div>'+
       '<div class="ip-plot-wrap">'+svg.replace('the green centre',line)+shotStepper(points)+sideCounts(spread)+
-      '<p class="ip-plot-hint">Centre is within '+tolerance+' of the line to '+line+'. Tap a dot to inspect.</p></div>';
+      '<p class="ip-plot-hint">Centre is within '+tolerance+' of the line to '+line+'. Tap a dot to inspect.</p>'+
+      (counted.length<points.length?'<p class="ip-plot-hint">'+plural(points.length-counted.length,'shot')+' left out of the median. All finishes remain on the plot.</p>':'')+'</div>';
   } else {
     const empty = points.length
       ? 'Direction is unavailable for these finishes. Step through shots below to inspect totals.'
       : club.shortPoints.length
-        ? 'Only shorter shots were recorded. Choose All to see them.'
+        ? 'These shots are outside the full-shot group. Choose All to see them.'
         : 'No eligible shot finishes for this club in the selected rounds.';
     body = '<p class="ip-empty">' + empty + '</p>';
   }
@@ -331,29 +334,29 @@ function exampleIron() {
 }
 
 function insight(club,unit,locked) {
-  const shots=club.points,n=shots.length;
+  const shots=club.points.filter(p=>!p.excluded),n=shots.length;
   if(!n)return '';
   const label=esc(club.label||clubText(club.name));
   const dist=v=>distance(v,unit);
   const mid=a=>quantile(a.slice().sort((a,b)=>a-b),.5);
-  const values=shots.map(p=>p.total),median=mid(values);
+  const values=shots.map(calmDay),median=mid(values);
   const band=Math.max(3,Math.round(median*.05));
   const hits=values.filter(x=>Math.abs(x-median)<=band).length;
-  const aimed=shots.filter(p=>p.hasAim&&Number.isFinite(p.aimSide));
+  const aimed=club.points.filter(p=>p.hasAim&&Number.isFinite(p.aimSide));
   const right=aimed.filter(p=>p.aimSide>1).length,left=aimed.filter(p=>p.aimSide< -1).length;
   const bias=aimed.length>=10&&Math.max(left,right)>=aimed.length*.7;
   const side=right>left?'right':'left';
   const recent=shots.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)||a.hole-b.hole).slice(-20);
-  const max=Math.max(band*2,...recent.map(p=>Math.abs(p.total-median)));
-  const dots=recent.map(p=>'<i style="bottom:'+(50+42*(p.total-median)/max)+'%" class="'+(Math.abs(p.total-median)<=band?'in':'out')+'"></i>').join('');
+  const max=Math.max(band*2,...recent.map(p=>Math.abs(calmDay(p)-median)));
+  const dots=recent.map(p=>'<i style="bottom:'+(50+42*(calmDay(p)-median)/max)+'%" class="'+(Math.abs(calmDay(p)-median)<=band?'in':'out')+'"></i>').join('');
   let trend='';
   if(n>=20&&recent.every(p=>p.date&&Number.isFinite(+new Date(p.date)))&&new Date(recent[9].date)<new Date(recent[10].date)){
-    const count=a=>a.filter(p=>Math.abs(p.total-median)<=band).length;
+    const count=a=>a.filter(p=>Math.abs(calmDay(p)-median)<=band).length;
     trend='<div class="ci-trend">'+[recent.slice(0,10),recent.slice(10)].map((a,i)=>'<div>'+(i?'Latest 10':'Previous 10')+'<b>'+count(a)+' in range</b><i style="width:'+count(a)*10+'%"></i></div>').join('')+'</div>';
   }
   const short=n<10;
   const card='<section class="card ci"><h2>Distance consistency</h2><p>'+label+' · Full shots only</p>'+
-    (n>=3?'<strong>'+hits+' of '+n+'</strong><p>finished between '+yardsIn(median-band,unit)+' and '+dist(median+band)+', including roll.</p>'+
+    (n>=3?'<strong>'+hits+' of '+n+'</strong><p>went between '+yardsIn(median-band,unit)+' and '+dist(median+band)+', including roll, with the slope and any saved weather taken out.</p>'+
     '<div class="ci-chart" aria-hidden="true" style="--band:'+84*band/max+'%">'+dots+'</div><div class="ci-axis"><span>Last '+recent.length+'</span><span>Median '+dist(median)+'</span><span>Latest</span></div>'+trend+
     '<p class="ci-key">The band extends about 5% either side of your median, with a minimum of '+dist(3)+'. Diamonds fall outside it.</p>':'')+
     (short?'<p>'+plural(10-n,'more full shot')+' to reach 10. Treat early results as a first look.</p>':'')+'</section>';

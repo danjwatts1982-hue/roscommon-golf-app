@@ -1,9 +1,9 @@
 // Keep the scorecard used at the first tee with the round. New ratings must never
 // change the par, stroke index or handicap on a saved card.
-import {HOLE_NUMBERS, ordinal} from './course.js?v=ux-r451290r1';
-import {defaultCardForTee, holeInfo, scoringCard, teeName, TEE_COLORS} from './tee-cards.js?v=ux-r451290r1';
+import {HOLE_NUMBERS, ordinal} from './course.js?v=ux-r451317r1';
+import {defaultCardForTee, holeInfo, scoringCard, teeName, TEE_COLORS} from './tee-cards.js?v=ux-r451317r1';
 
-import {calculateHandicap, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451290r1';
+import {calculateHandicap, teeRating, validAllowance, validIndex} from './whs.js?v=ux-r451317r1';
 
 export const validPlayingHandicap = value => value === null || (Number.isInteger(value) && Math.abs(value) <= 99);
 export const handicapText = value => value < 0 ? '+' + Math.abs(value) : String(value);
@@ -92,4 +92,15 @@ export function roundCardHole(state, n) {
 export function canScoreCard(state) {
   if (state?.cardHoles) return state.cardVerified === true && HOLE_NUMBERS.every(n => state.cardHoles[n]?.index && state.cardHoles[n]?.par);
   return state?.card ? scoringCard(state.card).verified === true : true;
+}
+
+// 45.12.95: the day a round was played. One started on Saturday and saved on Tuesday was listed under Tuesday. The first
+// tracked shot says it best, then the start; the saved time only stands in when neither was recorded.
+export function playedOn(entry) {
+  let first = Infinity;
+  for (const hole of Object.values(entry?.state?.holes || {})) for (const shot of hole?.shots || []) {
+    if (Number.isFinite(shot?.time) && shot.time > 1e12 && shot.time < first) first = shot.time;
+  }
+  if (Number.isFinite(first)) return new Date(first).toISOString();
+  return entry?.startedAt || entry?.finishedAt || null;
 }

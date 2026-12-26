@@ -2,17 +2,17 @@
 // overlaid with the golfer's own last 20 tracked tee shots.
 // 42.0.9: the area is called "Where shots gain strokes" on every screen (item 3), and its grid is valued by the tee planner's
 // own finish rule (item 2). Always hidden in Competition mode.
-import {esc, icon, one, ordinal, plural, yardsIn, dayText} from './ui.js?v=ux-r451290r1';
-import {eliteRoute} from './elite.js?v=ux-r451290r1';
-import {HOLES, distanceYards, fairwayLine, lieAt, onGreen} from './map.js?v=ux-r451290r1';
-import {expected, holeFacts, roundFacts, handicapFor, planningBenchmark, YARDSTICKS} from './facts.js?v=ux-r451290r1';
-import {estimatedTee, isClubHoleEligible, shotFinish, puttStartForDistance, roundCardHole} from './round.js?v=ux-r451290r1';
-import {DAY} from './map-palette.js?v=ux-r451290r1';
-import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451290r1';
-import {TEE_COLORS, teeName, holeInfo, defaultTeeForCard} from './tee-cards.js?v=ux-r451290r1';
-import {finishRule, boundaries} from './teeplan.js?v=ux-r451290r1';
-import {survey} from './elite-sample.js?v=ux-r451290r1';
-import {groundState, groundComplete, whenGroundComplete} from './wind.js?v=ux-r451290r1';
+import {esc, icon, one, ordinal, plural, yardsIn, dayText} from './ui.js?v=ux-r451317r1';
+import {eliteRoute} from './elite.js?v=ux-r451317r1';
+import {HOLES, distanceYards, fairwayLine, lieAt, onGreen} from './map.js?v=ux-r451317r1';
+import {expected, holeFacts, roundFacts, handicapFor, planningBenchmark, yardstick, validTarget, targetRef} from './facts.js?v=ux-r451317r1';
+import {estimatedTee, isClubHoleEligible, shotFinish, puttStartForDistance, roundCardHole} from './round.js?v=ux-r451317r1';
+import {DAY} from './map-palette.js?v=ux-r451317r1';
+import {HOLE_NUMBERS, onHoleMap, teeReference} from './course.js?v=ux-r451317r1';
+import {TEE_COLORS, teeName, holeInfo, defaultTeeForCard} from './tee-cards.js?v=ux-r451317r1';
+import {finishRule, boundaries} from './teeplan.js?v=ux-r451317r1';
+import {survey} from './elite-sample.js?v=ux-r451317r1';
+import {groundState, groundComplete, whenGroundComplete} from './wind.js?v=ux-r451317r1';
 
 export const MIN_GAIN_ZONE_SHOTS = 10;
 // 42.0.9 (item 3): the area's one name, on the Stats page and the hole screen.
@@ -24,7 +24,7 @@ export const GAIN_SHADE_NAME = 'Modelled gain area';
 export const ON_AIM_YD = 10;
 
 function validPt(p) {
-  return !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
+  return onHoleMap(p);
 }
 
 // 42.0.9 (item 2): ONE hazard map. Each grid point (a possible finish, never a recorded shot) is valued by the tee planner's
@@ -276,7 +276,7 @@ function zoneModel(entries, holeNum, {ref = 'h18', limit = 20, longestClubs = []
     cells,
     zoneDesc: h.par === 3
       ? 'On this par 3, the gain zone is essentially the green — finishing short or in sand loses strokes.'
-      : 'Finish inside the green window to gain strokes against ' + (YARDSTICKS[ref]?.short || 'an 18 handicap') + '.'
+      : 'Finish inside the green window to gain strokes against ' + yardstick(ref).short + '.'
   };
   return {zone, sides, choice};
 }
@@ -572,13 +572,14 @@ export const bandWords = ([lo, hi], unit) => { const u = unit === 'm' ? 'metres'
 export const puttWords = ([lo, hi], unit) => { const m = unit === 'm', f = v => m ? one(v * .3048).replace('.0', '') : v, u = m ? 'metres' : 'feet'; return !lo ? 'Inside ' + f(hi) + ' ' + u : hi > 200 ? 'Over ' + f(lo) + ' ' + u : f(lo) + ' to ' + f(hi) + ' ' + u; };
 
 // The rounds the page rests on: finished course rounds with nine holes tracked from tee to cup, newest last, in the range Stats shows.
-export function gainRounds(entries, {range = '20', clubTotal = () => null, handicap = handicapFor, tee = null} = {}) {
+export function gainRounds(entries, {range = '20', clubTotal = () => null, handicap = handicapFor, tee = null, goal = null} = {}) {
   const done = (entries || []).filter(e => e?.finishedAt && (!e.source || e.source === 'course') && (!tee || (e.state?.tee || 'white') === tee))
     .sort((a, b) => Date.parse(a.finishedAt) - Date.parse(b.finishedAt)).slice(range === 'all' ? 0 : -Number(range));
   const plain = done.map(e => roundFacts(e, 'h18', clubTotal, handicap(e))), hcps = plain.map(r => r.hcp).filter(Number.isInteger);
-  const own = hcps.length ? Math.round(mean(hcps)) : 18, ref = planningBenchmark(own);
+  // 45.12.98: with a target set, everything here is measured against the golfer he wants to be.
+  const target = validTarget(goal), own = target ?? (hcps.length ? Math.round(mean(hcps)) : 18), ref = target === null ? planningBenchmark(own) : targetRef(target);
   const rounds = (ref === 'h18' ? plain : done.map(e => roundFacts(e, ref, clubTotal, handicap(e)))).filter(r => r.sg && r.sg.holes >= 9);
-  return {rounds, ref, own, hasOwn: hcps.length > 0};
+  return {rounds, ref, own, target, hasOwn: hcps.length > 0, against: target !== null ? 'your target, ' + (target || 'scratch') : hcps.length ? 'your handicap, ' + own : 'an 18 handicap'};
 }
 // How far each club really goes for him, from his tee shots first: only used to put the clubs in order.
 function clubOrder(rounds) {
@@ -625,8 +626,8 @@ function sideOf(number, p) {
 }
 const theHoles = list => list.length === 1 ? 'the ' + ordinal(list[0]) : 'the ' + list.slice(0, -1).map(ordinal).join(', ') + ' and ' + ordinal(list.at(-1));
 export function findShots(entries, opts = {}) {
-  const {rounds, ref, own, hasOwn} = gainRounds(entries, opts), N = rounds.length, unit = opts.unit || 'yd';
-  const base = {rounds: N, ref, own, hasOwn, practice: null, byArea: {}, need: Math.max(0, FIND_ROUNDS - N), finds: [], total: 0, holes: []};
+  const {rounds, ref, own, target, hasOwn, against} = gainRounds(entries, opts), N = rounds.length, unit = opts.unit || 'yd';
+  const base = {rounds: N, ref, own, target, hasOwn, against, practice: null, byArea: {}, need: Math.max(0, FIND_ROUNDS - N), finds: [], total: 0, holes: []};
   if (!N) return base;
   const order = clubOrder(rounds), tees = HOLE_NUMBERS.map(n => holeTees(rounds, n, order)), finds = [], add = f => { if (f.save >= .1) finds.push(f); };
   // The course strip: each hole's average against what his handicap makes there.
@@ -855,14 +856,23 @@ const thumb = (number, wide = 110) => {
   return '<i class="g55-thumb" aria-hidden="true" style="background-image:url(' + s.art + ');background-size:' + f0(1600 * k) + 'px;background-position:' + f0(32 - g[0] * k) + 'px ' + f0(32 - g[1] * k) + 'px"></i>';
 };
 const f0 = v => v.toFixed(0);
-export const courseStrip = (holes, marked = []) => {
+export const courseStrip = (holes, marked = [], against = 'your handicap') => {
+  // Both nines share the full-course scale so equal results have equal bar heights.
   const top = Math.max(.4, ...holes.map(x => Math.abs(x.gain || 0)));
-  return '<div class="g55-strip" role="group" aria-label="Each hole against your handicap">' + holes.map(x => { const v = x.gain || 0, pct = Math.min(100, Math.abs(v) / top * 100);
-    return '<button type="button" data-go="stats/gain-zone/' + x.n + '" class="' + (marked.includes(x.n) ? 'on' : '') + '" aria-label="Hole ' + x.n + ', ' + (x.gain === null ? 'no score yet' : Math.abs(v) < .05 ? 'level' : one(Math.abs(v)) + (v > 0 ? ' better' : ' worse') + ' than your handicap') + '"><span><i style="height:' + (v > 0 ? pct : 0).toFixed(0) + '%"></i></span><span><i style="height:' + (v < 0 ? pct : 0).toFixed(0) + '%"></i></span><b>' + x.n + '</b></button>'; }).join('') + '</div>';
+  const hole = x => {
+    const v = x.gain || 0, pct = Math.min(100, Math.abs(v) / top * 100).toFixed(0);
+    const score = x.gain === null ? 'no score yet' : Math.abs(v) < .05 ? 'level with ' + against :
+      one(Math.abs(v)) + (v > 0 ? ' better' : ' worse') + ' than ' + against;
+    return '<button type="button" data-go="stats/gain-zone/' + x.n + '" class="' + (marked.includes(x.n) ? 'on' : '') + '" aria-label="Hole ' + x.n + ', ' + esc(score) + '">' +
+      '<span><i style="height:' + (v > 0 ? pct : 0) + '%"></i></span><span><i style="height:' + (v < 0 ? pct : 0) + '%"></i></span><b>' + x.n + '</b></button>';
+  };
+  const nine = (name, group) => '<h3 class="g55-nine">' + name + '</h3><div class="g55-strip" role="group" aria-label="' + name + ', compared with ' + esc(against) + '">' + group.map(hole).join('') + '</div>';
+  return nine('Front 9', holes.slice(0, 9)) + nine('Back 9', holes.slice(9));
 };
 export const findRow = f => '<button type="button" class="g55-find" data-go="' + f.path + '">' + thumb(f.hole) + '<span><b>' + esc(f.title) + '</b><small>' + esc(f.line) + '</small></span><strong>' + one(f.save) + '</strong>' + icon('chevron') + '</button>';
 const sampleNote = '<div class="sample-stats-source"><span>Sample rounds · Read-only</span><button type="button" class="link" data-exit-sample>My stats</button></div>';
 const bar55 = (path, label, title) => '<div class="sub-bar"><button type="button" class="back dark" data-go="' + path + '" aria-label="Back to ' + label + '">' + icon('left') + label + '</button><b>' + title + '</b></div>';
+const gainHeader = ctx => ctx.fromHome ? bar55('home', 'Home', 'Gain Zone') : bar55('stats', ctx.sample ? 'Sample stats' : 'Stats', 'Gain Zone');
 
 export function renderGainZonePage(root, ctx) {
   const {locked = false, sample = false, hole = null, go, onExitSample} = ctx;
@@ -875,20 +885,22 @@ export function renderGainZonePage(root, ctx) {
   }; };
   root.dataset.page = 'gain-zone';
   if (locked) {
-    root.innerHTML = '<div class="page stats-page g55">' + bar55('stats', 'Stats', 'Gain Zone') + '<div class="page-body"><h1 class="g55-h1">Off in competitions</h1><p class="g55-sub">Gain Zone gives club advice, so it waits until your competition round is saved.</p></div></div>';
+    root.innerHTML = '<div class="page stats-page g55">' + gainHeader(ctx) + '<div class="page-body"><h1 class="g55-h1">Off in competitions</h1><p class="g55-sub">Gain Zone gives club advice, so it waits until your competition round is saved.</p></div></div>';
     return wire();
   }
   return HOLE_NUMBERS.includes(hole) ? holePage(root, ctx, wire) : findPage(root, ctx, wire);
 }
 function findPage(root, ctx, wire) {
-  const {book, sample, unit = 'yd'} = ctx, d = findShots(book.entries(), ctx), marked = d.finds.flatMap(f => f.holes || []);
-  const strip = d.rounds ? '<section class="g55-course">' + courseStrip(d.holes, marked) + '<p class="g55-note">Each hole against ' + (d.hasOwn ? 'your handicap, ' + d.own : 'an 18 handicap') + '. Tap one to see your tee shots.</p></section>' : '';
+  const {book, sample} = ctx, d = findShots(book.entries(), ctx), marked = d.finds.flatMap(f => f.holes || []);
+  const strip = d.rounds ? '<section class="g55-course"><h2>Hole by hole</h2><p class="g55-note">Compared with ' + esc(d.against) + '</p>' +
+    courseStrip(d.holes, marked, d.against) + '<p class="g55-hint">Tap a hole to see your tee shots.</p></section>' : '';
   let top;
-  if (d.need) top = '<h1 class="g55-h1">' + (d.rounds ? plural(d.need, 'more round') + ' to go' : 'Find your shots') + '</h1><p class="g55-sub">Track ' + (d.rounds ? plural(d.need, 'more round') : FIND_ROUNDS + ' rounds') + ' from tee to cup and Gain Zone shows where you can save shots at Roscommon.</p>' +
-    '<progress class="g55-progress" max="' + FIND_ROUNDS + '" value="' + d.rounds + '" aria-label="Rounds tracked">' + d.rounds + ' of ' + FIND_ROUNDS + '</progress>' + (sample ? '' : '<button type="button" class="btn btn-line wide" data-go="sample-stats/gain-zone">See a sample</button>');
+  if (d.need) top = '<h1 class="g55-h1">' + (d.rounds ? plural(d.need, 'more round') + ' to go' : 'Find your shots') + '</h1><p class="g55-sub">Track from tee to cup to see where you can save shots at Roscommon.</p>' +
+    '<label class="g55-count" for="g55Progress">' + d.rounds + ' of ' + FIND_ROUNDS + ' rounds tracked</label>' +
+    '<progress class="g55-progress" id="g55Progress" max="' + FIND_ROUNDS + '" value="' + d.rounds + '">' + d.rounds + ' of ' + FIND_ROUNDS + '</progress>' + (sample ? '' : '<button type="button" class="btn btn-line wide" data-go="sample-stats/gain-zone">See a sample</button>');
   else if (!d.finds.length) top = '<h1 class="g55-h1">No clear leak</h1><p class="g55-sub">Nothing in your last ' + plural(d.rounds, 'round') + ' stands out from luck. Keep tracking and this page will say when something does.</p>';
   else top = '<div class="g55-hero"><b>' + one(d.total) + '</b><p>shots to find<span>a round at Roscommon</span></p></div>';
-  root.innerHTML = '<div class="page stats-page g55">' + bar55('stats', sample ? 'Sample stats' : 'Stats', 'Gain Zone') + (sample ? sampleNote : '') + '<div class="page-body">' + top + strip +
+  root.innerHTML = '<div class="page stats-page g55 g55-overview">' + gainHeader(ctx) + (sample ? sampleNote : '') + '<div class="page-body">' + top + strip +
     (d.finds.length ? '<section class="g55-finds" aria-label="Your biggest savings">' + d.finds.map(findRow).join('') + '</section><p class="g55-note">From your last ' + plural(d.rounds, 'round') + '. A saving based on only a few shots is marked down.</p>' : '') + '</div></div>';
   wire();
 }
@@ -901,7 +913,7 @@ function holePage(root, ctx, wire) {
   const last = [...t.rows].at(-1), advice = pick?.(n, tee) || null;
   const side = (x, on) => '<div class="g55-side' + (on ? ' on' : '') + '"><b>' + esc(x.label) + '</b><p><strong>' + one(x.gross) + '</strong> average</p><small>' + (x.wet >= x.n / 2 ? x.wet + ' of ' + x.n + (t.rows.some(r => r.wet && lieAt(n, r.end) === 'water') || par === 3 ? ' in the water' : ' penalties') : x.on + ' of ' + x.n + ' ' + target) + '</small></div>';
   let lead;
-  if (!t.rows.length) lead = '<h2>No tee shots yet</h2><p class="g55-sub">The gold ground is where a tee shot gains on ' + (data.hasOwn ? 'your handicap' : 'an 18 handicap') + '. Your own appear once a tracked round is saved.</p>';
+  if (!t.rows.length) lead = '<h2>No tee shots yet</h2><p class="g55-sub">The gold ground is where a tee shot gains on ' + esc(data.against) + '. Your own appear once a tracked round is saved.</p>';
   else if (s) lead = '<div class="g55-lead"><h2>' + (s.up ? 'Take the ' : 'Drop to the ') + esc(clubName(s.good.top).replace(/^Driver$/, 'driver')) + '</h2><p><b>' + one(Math.max(.1, s.save)) + '</b> a round</p></div><div class="g55-sides">' + (s.up ? side(s.good, true) + side(s.bad) : side(s.bad) + side(s.good, true)) + '</div>';
   else {
     // No club clearly better: say what is known, most useful first.
@@ -915,7 +927,7 @@ function holePage(root, ctx, wire) {
   const facts = [t.rows.length && s ? plural(t.rows.length, 'tee shot') + (t.rows.length < 20 ? ', so an early read' : '') + '.' : '', agree].filter(Boolean).join(' ');
   root.innerHTML = '<div class="page stats-page g55 g55-hole">' + bar55('stats/gain-zone', 'Gain Zone', '') + (sample ? sampleNote : '') +
     '<div class="g55-nav"><button type="button" data-hole55="' + prev + '" aria-label="Hole ' + prev + '">' + icon('left') + '</button><p><b>Hole ' + n + '</b><span>Par ' + par + (Number.isFinite(length) ? ', ' + length + ' ' + u : '') + ', ' + teeName(tee) + ' tees</span></p><button type="button" data-hole55="' + next + '" aria-label="Hole ' + next + '">' + icon('chevron') + '</button></div>' +
-    '<figure class="g55-map" role="img" aria-label="Hole ' + n + ' with ' + plural(t.rows.length, 'tee shot') + '. Gold ground gains on your handicap."><img class="under" alt="" src="' + survey(n).art + '"><img alt="" src="' + survey(n).art + '"><canvas></canvas><svg aria-hidden="true"></svg><figcaption>© OSM · GSI / OPW</figcaption></figure>' +
+    '<figure class="g55-map" role="img" aria-label="Hole ' + n + ' with ' + plural(t.rows.length, 'tee shot') + '. Gold ground gains on ' + esc(data.against) + '."><img class="under" alt="" src="' + survey(n).art + '"><img alt="" src="' + survey(n).art + '"><canvas></canvas><svg aria-hidden="true"></svg><figcaption>© OSM · GSI / OPW</figcaption></figure>' +
     '<p class="g55-key"><span><i class="z"></i>Gains</span>' + (t.rows.some(r => r.on) ? '<span><i class="on"></i>' + (par === 3 ? 'Green' : 'Fairway') + '</span>' : '') + (t.rows.some(r => !r.on && !r.wet) ? '<span><i class="off"></i>Missed</span>' : '') + (t.rows.some(r => r.wet) ? '<span><i class="wet"></i>Penalty</span>' : '') + '</p>' +
     '<div class="page-body">' + lead + (facts ? '<p class="g55-note">' + esc(facts) + '</p>' : '') +
     (t.unpaid.length ? '<p class="g55-warn">' + plural(t.unpaid.length, 'ball') + ' in the water ' + (t.unpaid.length === 1 ? 'has' : 'have') + ' no penalty saved, so your score there may be too low.' + (sample ? '' : ' <button type="button" class="link" data-go="round/' + t.unpaid.at(-1).id + '">Check that round</button>') + '</p>' : '') +

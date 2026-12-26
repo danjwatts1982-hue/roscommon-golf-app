@@ -2,7 +2,7 @@
 // Replaces iframe + 30 sequential scripts with one ES module; static course & green grids parsed once.
 const HOLE_BASE = import.meta.url;
 const firstUrl = u => new URL(u, HOLE_BASE).href;
-const HOLE_CSS_URL = firstUrl('./hole-ui.css?v=ux-r451290r1');
+const HOLE_CSS_URL = firstUrl('./hole-ui.css?v=ux-r451317r1');
 const HOLE_HTML = "\u003cdiv class=\"shell\"\u003e\n\u003cdiv class=\"mast\"\u003e\n \u003cbutton class=\"brand\" data-do=\"clubhouse\"\u003e\u003csvg viewBox=\"0 0 42 46\" width=\"38\" height=\"42\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"\u003e\u003cpath d=\"M3 9Q13 7 21 3q8 4 18 6v13q0 12-18 21Q3 34 3 22z\"/\u003e\u003cpath d=\"M7 25q9-5 18 0t10 0M9 29q9-5 17 0l6 1M14 33q5-3 13 0M19 26V9l11 5-11 4\" /\u003e\u003cpath d=\"M19 9v9l11-4z\" fill=\"currentColor\" stroke=\"none\"/\u003e\u003c/svg\u003eRoscommon Golf Club\u003c/button\u003e\n \u003cdiv class=\"mastActs\"\u003e\u003cbutton id=\"storyButton\" data-do=\"holeTools\"\u003eHole tools\u003c/button\u003e\u003cbutton id=\"sizing\" aria-label=\"Toggle phone view\"\u003e\u003c/button\u003e\u003cbutton data-do=\"clubhouse\" class=\"user\"\u003e\u003cspan\u003eJ\u003c/span\u003e\u003cstrong\u003eJamie\u003csmall\u003e10 demo rounds\u003c/small\u003e\u003c/strong\u003e\u003c/button\u003e\u003c/div\u003e\n\u003c/div\u003e\n\u003cmain id=\"box\"\u003e\n\u003cheader\u003e\n\u003cdiv class=\"row\"\u003e\n \u003cbutton id=\"hole\" aria-label=\"Go to a hole\"\u003e\u003c/button\u003e\n \u003ch1 class=\"holeFacts\"\u003e\u003cspan\u003ePar \u003cb id=\"holePar\"\u003e4\u003c/b\u003e\u003c/span\u003e\u003cspan class=\"strokeIndex\"\u003eSI \u003cb id=\"holeIndex\"\u003e10\u003c/b\u003e\u003c/span\u003e\u003cspan id=\"holeShots\" class=\"holeShots\" hidden\u003e\u003c/span\u003e\u003c/h1\u003e\n \u003cspan class=\"teeName\"\u003eWhite tees\u003c/span\u003e\n\u003c/div\u003e\n\u003cdiv class=\"yds\" aria-label=\"White tee yardages\"\u003e\n\u003cdiv\u003e\u003cstrong id=\"front\"\u003e315\u003c/strong\u003e\u003csmall\u003eFront\u003c/small\u003e\u003c/div\u003e\n\u003cdiv class=\"middle\"\u003e\u003cstrong id=\"mid\"\u003e327\u003c/strong\u003e\u003csmall id=\"unit\"\u003eCentre · yd\u003c/small\u003e\u003c/div\u003e\n\u003cdiv\u003e\u003cstrong id=\"backY\"\u003e341\u003c/strong\u003e\u003csmall\u003eBack\u003c/small\u003e\u003c/div\u003e\n\u003cdiv class=\"plays\"\u003e\u003cstrong id=\"plays\"\u003e326\u003c/strong\u003e\u003csmall id=\"playsLabel\"\u003ePlays\u003c/small\u003e\u003c/div\u003e\n\u003c/div\u003e\u003c/header\u003e\n\u003csection id=\"editTop\" hidden\u003e\u003c/section\u003e\n\u003csection id=\"stage\" aria-label=\"Hole map\"\u003e\n\u003ccanvas id=\"terrain\"\u003e\u003c/canvas\u003e\u003ccanvas id=\"over\" tabindex=\"0\" aria-label=\"Tap the course to measure a point. Press Enter to place a marker and use the arrow keys to move it.\"\u003e\u003c/canvas\u003e\n\u003cdiv id=\"mapChips\" aria-label=\"Hole status\"\u003e\u003cbutton class=\"float\" id=\"back\"\u003e\u003c/button\u003e\u003cbutton id=\"aimNow\" class=\"float\" data-do=\"aimNow\" hidden\u003e\u003c/button\u003e\u003cbutton id=\"measureBadge\" class=\"float\" data-do=\"clearRuler\" hidden\u003e\u003c/button\u003e\u003cbutton id=\"weather\" class=\"float\"\u003e\u003c/button\u003e\u003cdiv id=\"gpsStatus\" role=\"status\" hidden\u003e\u003cbutton id=\"gpsNotice\" aria-label=\"GPS lost · Example warning\"\u003e\u003cspan\u003eGPS lost\u003c/span\u003e\u003c/button\u003e\u003c/div\u003e\u003cbutton id=\"playMode\" class=\"demo float\" data-do=\"playMenu\"\u003eDemo\u003c/button\u003e\u003c/div\u003e\n\u003cbutton class=\"float\" id=\"zoomShot\" data-do=\"zoomShot\" hidden\u003e\u003c/button\u003e\n\u003cbutton class=\"float\" id=\"expand\" aria-label=\"Focus map\"\u003e\u003c/button\u003e\n\u003cdiv id=\"rail\"\u003e\u003cbutton id=\"landing\"\u003e\u003c/button\u003e\u003cbutton id=\"green\"\u003e\u003c/button\u003e\u003cbutton id=\"mode\" aria-expanded=\"false\" aria-controls=\"viewMenu\"\u003e\u003c/button\u003e\u003c/div\u003e\n\u003cdiv id=\"viewMenu\" role=\"group\" aria-label=\"Map views\"\u003e\u003c/div\u003e\n\u003cdiv id=\"eyeControls\" hidden\u003e\u003cbutton id=\"lift\" data-do=\"lift\"\u003e\u003c/button\u003e\u003cbutton id=\"centreEye\" data-do=\"centreEye\" aria-label=\"Re-centre camera\" hidden\u003e\u003c/button\u003e\u003c/div\u003e\n\u003cdiv id=\"missPicker\" hidden\u003e\u003c/div\u003e\n\u003cdiv id=\"windCue\" hidden\u003e\u003c/div\u003e\n\u003cbutton id=\"placeTee\" data-do=\"tee\" hidden\u003e\u003cspan id=\"teeCaption\"\u003e\u003c/span\u003e\u003c/button\u003e\u003cbutton id=\"mapNotice\" data-do=\"retryMap\" hidden\u003e\u003c/button\u003e\n\u003cbutton id=\"tryRuler\" class=\"float\" data-do=\"sampleTarget\" hidden\u003e\u003c/button\u003e\n\u003cbutton id=\"credits\"\u003e© OSM · GSI / OPW\u003c/button\u003e\n\u003cdiv id=\"mapinfo\" class=\"float\" hidden\u003e\u003c/div\u003e\u003c/section\u003e\n\u003cdiv id=\"feedback\" role=\"status\" hidden\u003e\u003c/div\u003e\n\u003csection id=\"editBottom\" hidden\u003e\u003c/section\u003e\n\u003csection id=\"tray\"\u003e\n\u003cp id=\"landHint44\" role=\"status\" hidden\u003e\u003c/p\u003e\n\u003cdiv id=\"roundTools\" hidden\u003e\u003c/div\u003e\n \u003csection id=\"rulerPanel\" aria-label=\"Target distances\" hidden\u003e\u003c/section\u003e\n \u003cdiv id=\"rulerActions\" hidden\u003e\u003c/div\u003e\n \u003cdiv id=\"trayHead\"\u003e\u003c/div\u003e\n \u003cdiv id=\"toggleRow\"\u003e\u003c/div\u003e\n\u003cdiv id=\"options\"\u003e\u003cp class=\"estimateCaption\"\u003eEstimated score for this hole\u003c/p\u003e\u003cbutton class=\"choice\" data-club=\"4i\"\u003e\u003ci class=\"risk green\"\u003e\u003c/i\u003e4-iron\u003c/button\u003e\u003cbutton class=\"choice\" data-club=\"Driver\"\u003e\u003ci class=\"risk amber\"\u003e\u003c/i\u003eDriver\u003c/button\u003e\u003cbutton class=\"choice\" data-club=\"2i\"\u003e\u003ci class=\"risk red\"\u003e\u003c/i\u003e2-iron\u003c/button\u003e\u003cbutton id=\"close\" aria-label=\"Collapse caddie\"\u003e\u003c/button\u003e\u003c/div\u003e\n\u003cdiv id=\"note\" aria-live=\"polite\"\u003e\u003cbutton id=\"rating\" data-do=\"allClubs\" title=\"Compare all clubs\" aria-label=\"All clubs\"\u003e\u003c/button\u003e\u003cspan id=\"space\"\u003e\u003c/span\u003e\u003cspan id=\"leave\"\u003e\u003c/span\u003e\u003cbutton id=\"why\" class=\"link\"\u003eCompare\u003c/button\u003e\u003c/div\u003e\n\u003cdiv id=\"forecast\" hidden\u003e\u003c/div\u003e\n\u003cdiv id=\"compact\" hidden\u003e\u003c/div\u003e\n\u003cdiv id=\"tabs\" hidden\u003e\u003c/div\u003e\n\u003cdiv id=\"aux\" hidden\u003e\u003c/div\u003e\u003csection id=\"trackingInfo\" class=\"guide432\" hidden\u003e\u003c/section\u003e\u003cdiv id=\"sideBody\"\u003e\u003c/div\u003e\u003c/section\u003e\n\u003cfooter\u003e\u003cbutton id=\"home\"\u003e\u003c/button\u003e\u003cbutton id=\"shots\"\u003e\u003c/button\u003e\u003cbutton id=\"openCaddie\" hidden\u003e\u003c/button\u003e\u003cbutton id=\"track\"\u003e\u003c/button\u003e\u003cdiv id=\"scoreDock\" hidden\u003e\u003c/div\u003e\u003cbutton id=\"card\"\u003e\u003c/button\u003e\u003cbutton id=\"exit\" hidden\u003e\u003c/button\u003e\u003c/footer\u003e\n\u003c/main\u003e\u003c/div\u003e\n\u003cdialog id=\"sheet\" aria-labelledby=\"heading\"\u003e\u003cdiv class=\"top\"\u003e\u003ch2 id=\"heading\"\u003e\u003c/h2\u003e\u003cbutton id=\"done\"\u003eDone\u003c/button\u003e\u003c/div\u003e\u003carticle id=\"content\"\u003e\u003c/article\u003e\u003c/dialog\u003e";
 
 // --- Static course & green survey data (parsed ONCE per session) ---
@@ -49,10 +49,23 @@ function releaseImage(image) {
   image.removeAttribute('src');
 }
 
+// Each crown is drawn from a fixed seed, independently of hole, GPS and
+// camera. Pass the same small set to the next hole at handover. The map
+// itself, the survey and all player data still retire with the old view.
+const crownsByView = new WeakMap();
+function releaseCrowns(sprites) {
+  for (const sprite of sprites.values()) resetSurface(sprite);
+  sprites.clear();
+}
+
 export function mountHoleView(hostEl, hostAdapter, holeId) {
   const sr = hostEl.shadowRoot || hostEl.attachShadow({ mode: 'open' });
   const ac = new AbortController();
   const realDoc = globalThis.document, realWin = globalThis.window;
+  const outgoing = realDoc.getElementById('first43Old');
+  const sprites = crownsByView.get(outgoing) || new Map();
+  if (outgoing) crownsByView.delete(outgoing);
+  crownsByView.set(hostEl, sprites);
   const syncRootAttrs = () => {
     const r = realDoc.documentElement;
     if (r.dataset.look) hostEl.dataset.look = r.dataset.look; else delete hostEl.dataset.look;
@@ -91,6 +104,12 @@ export function mountHoleView(hostEl, hostAdapter, holeId) {
   };
   const unmountFn = () => {
     retire();
+    // Only the owner can release these surfaces. On a normal play exit
+    // there is no successor, so all of them are released here.
+    if (crownsByView.get(hostEl) === sprites) {
+      releaseCrowns(sprites);
+      crownsByView.delete(hostEl);
+    }
     for (const cv of sr.querySelectorAll('canvas')) resetSurface(cv);
     // Inspectors and host focus restoration can retain a detached control.
     for (const el of sr.querySelectorAll('*')) {
@@ -168,7 +187,7 @@ const course434=JSON.parse(JSON.stringify(bridge434.course));
 if(course434?.number!==bridge434.holeId)throw Error('Course geometry unavailable');
 const surfaces434={
  1:{centre:149,span:33,atlas:'course.webp',outside:'outside.webp',model:'./first.bin',teeProps:true},
- 2:{centre:176,span:40,atlas:'second.webp',outside:'second-outside.webp',detail:'../../survey/hole-2-shared-pond.js?v=ux-r451290r1'}
+ 2:{centre:176,span:40,atlas:'second.webp',outside:'second-outside.webp',detail:'../../survey/hole-2-shared-pond.js?v=ux-r451317r1'}
 };
 // The map and the ground camera use the same metre grid. The longer
 // par fives need room behind the tee as well as beyond the green.
@@ -177,8 +196,8 @@ function courseSurface44(h){
  const span=Math.ceil(Math.max(32,...h.rings.green.flat().map(([x,y])=>Math.max(Math.abs(x-h.green.x)*h.widthM*2.35,Math.abs(y-h.green.y)*h.heightM*2.35))));
  const size=Math.max(280,Math.ceil((2*centre+100)/20)*20);
  const variant=({8:'-shed',9:'',11:'-green',12:'-roadside',18:''})[n]??'-mapped';
- const model=(n===3?'../../model/':'../../ground-models/')+'hole'+n+variant+'-orbit.bin.gz'+(n===9?'?v=ux-r451290r1':'');
- return {centre,span,size,atlas:name+'.webp',outside:name+'-outside.webp',model,detail:'../../survey/hole-'+n+'.js?v=ux-r451290r1'}
+ const model=(n===3?'../../model/':'../../ground-models/')+'hole'+n+variant+'-orbit.bin.gz'+(n===9?'?v=ux-r451317r1':'');
+ return {centre,span,size,atlas:name+'.webp',outside:name+'-outside.webp',model,detail:'../../survey/hole-'+n+'.js?v=ux-r451317r1'}
 }
 const view434=surfaces434[course434.number]||courseSurface44(course434);if(view434.atlas)view434.atlas=firstUrl(view434.atlas);if(view434.outside)view434.outside=firstUrl(view434.outside);if(view434.model)view434.model=firstUrl(view434.model);if(view434.detail)view434.detail=firstUrl(view434.detail);
 const atlasMetres44=view434.size||430;
@@ -207,7 +226,7 @@ const mapOrigin434=[(course434.green.x-.5)*course434.widthM+course434.source.mid
 function withinMap434(p){
  if(!p||!p.every(Number.isFinite))return false;
  const a=Golf.point(p);
- return a.x>=0&&a.x<=1&&a.y>=0&&a.y<=1
+ return a.x>=0&&a.x<=1&&a.y>=-.2&&a.y<=1
 }
 function gridHeight434(x,y){
  const g=D.detail,coarse=course434.elevation;
@@ -257,7 +276,7 @@ function create(hole){
 let memo={key:'',v:null};
 function answerNow(){
  const info=roundInfo;
- if(!info?.from||typeof bridge.caddieRows!=='function')return null;
+ if(!info?.from||!info.advice||typeof bridge.caddieRows!=='function')return null;
  const key=JSON.stringify([info.from,info.pin,info.plays,info.weather,info.unit,info.changes,(info.profile||[]).map(c=>[c.name,c.carryYd,c.playingTotalYd,c.courseShotCount])]);
  if(memo.key!==key||!memo.v||memo.v.silent){
   let v=null;
@@ -378,6 +397,9 @@ const paths={
  pin:'<g><ellipse cx="12" cy="18" rx="8" ry="2.6"/><path d="M12 18V4.5"/></g><g style="stroke: var(--icon-accent, currentColor)"><path d="M12 4.5 18 7l-6 2.5"/></g>',
  green:'<g><ellipse cx="12" cy="18" rx="8" ry="2.6"/><path d="M12 18V4.5"/></g><g style="stroke: var(--icon-accent, currentColor)"><path d="M12 4.5 18 7l-6 2.5"/></g>',
  layers:'<g><path d="m4 12.5 8 4.5 8-4.5"/><path d="m4 16.2 8 4.5 8-4.5"/></g><g style="stroke: var(--icon-accent, currentColor)"><path d="m12 3.8-8 4.5 8 4.5 8-4.5z"/></g>',
+ previewFlight11:'<path d="M10.3 8.5V5c0-1.6.9-2.7 1.7-2.7s1.7 1.1 1.7 2.7v3.5l7.8 4.6v2.1l-7.8-2.4v4.7l2.2 2v1.8L12 20l-3.9 1.3v-1.8l2.2-2v-4.7l-7.8 2.4v-2.1z"/>',
+ previewTracer11:'<path d="M2 18h3M3.5 18C7 3 14.4 1 18.7 13.5"/><circle cx="19.5" cy="15.8" r="2.4"/>',
+ previewView11:'<path d="M2 12c2.4-4.4 6-7 10-7s7.6 2.6 10 7c-2.4 4.4-6 7-10 7s-7.6-2.6-10-7Z"/><circle cx="12" cy="12" r="3.1"/>',
  views:'<g><path d="m4 12.5 8 4.5 8-4.5"/><path d="m4 16.2 8 4.5 8-4.5"/></g><g style="stroke: var(--icon-accent, currentColor)"><path d="m12 3.8-8 4.5 8 4.5 8-4.5z"/></g>',
  expand:'<g><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/></g>',
  shrink:'<path d="M10 4.5V10H4.5m15 0H14V4.5M4.5 14H10v5.5m4 0V14h5.5"/>',
@@ -501,8 +523,15 @@ function camFor(w,h){
   let [tx,ty]=base(...(approach?ball():D.tee)),[px,py]=base(...D.pin);
   // Keep the full flag below the chip row and the tee ring above attribution.
   // Leave a positive field of view even with a tall scoring panel.
-  const top=floatBar?min(max(78,h-114),max(168,h*(mode?.25:.23))):max(w>=600?min(113,h*.207):isWide()?78:h<338?50:66,h*(mode?.16:.13)),bt=max(top+1,h-max(floatBar?54:38,.086*h));
+  let top=floatBar?min(max(78,h-114),max(168,h*(mode?.25:.23))):max(w>=600?min(113,h*.207):isWide()?78:h<338?50:66,h*(mode?.16:.13)),bt=max(top+1,h-max(floatBar?54:38,.086*h));
   const close=approach&&dist(ball(),D.pin)<70;
+  // A short landscape plan has room at either side for controls. Leave
+  // enough height for the actual hole between the distance bar and the ball.
+  if(floatBar&&!mode&&h<340){
+   const blend=cl((340-h)/80);
+   top+=(min(106,max(78,h-76))-top)*blend;
+   bt+=(max(top+1,h-30)-bt)*blend;
+  }
   k=close?min(w/74,h/92,(bt-top)/(abs(ty-py)+30),w*.74/(abs(tx-px)+20)):
     min((bt-top)/max(abs(ty-py),1),w*(isWide()?.63:.49)/max(abs(tx-px),.05),w/(mode?118:160));
   cx=w/2-k*(tx+px)/2;cy=(top+bt-k*(ty+py))/2;
@@ -611,17 +640,70 @@ function loadTexture(im,span){
  }finally{resetSurface(c);if(pendingImages.has(im))forgetImage(im)}
 }
 function canvasContext(id,w,h,dpr){
+ if(id==='terrain')terrainFrame=null; // Satellite and Ground also draw into this canvas.
  let el=$(id),a=round(w*dpr),b=round(h*dpr);
  if(el.width!==a)el.width=a;if(el.height!==b)el.height=b;
- const c=el.getContext('2d');c.setTransform(a/w,0,0,b/h,0,0);
+ // Prefer a CPU-backed surface for the transparent overlay's frequently
+ // redrawn paths and labels. Queued raster work here can delay input as
+ // the next hole opens. Terrain and 3D keep their normal graphics paths.
+ const c=el.getContext('2d',id==='over'?{willReadFrequently:true}:undefined);
+ c.setTransform(a/w,0,0,b/h,0,0);
  c.clearRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';return c
 }
 // Only the colour and tree layers change. Both cameras use the same metre grid.
-let studioLayer9=null, framePixels=null, frameDepth=null;
-function dropFrame(){framePixels=frameDepth=null}
+let studioLayer9=null, framePixels=null, frameDepth=null, terrainFrame=null;
+function dropFrame(){terrainFrame=framePixels=frameDepth=null}
+listen($('terrain'),'contextlost',dropFrame);
+listen($('terrain'),'contextrestored',()=>{dropFrame();schedule()});
+// Plan uses an overhead camera. Sample that plane directly instead of
+// projecting, clipping and depth-testing the whole 3D terrain mesh. The
+// distant plan lens (L = 1e7) makes height parallax subpixel here. Keep
+// survey projection, hit testing, trees and all overlays on the real camera.
+function planPixels13(out,dx,dy,turf,surround){
+ const {A,B,k,cx,cy,originX,originY}=cam;
+ const {data:rgb,width:w,height:h}=out;
+ const di=A/(dx*k),dj=B/(dx*k),lim=atlasMetres44/2-.1;
+ const far=mesh.X[mesh.count-1],shadeX=new Float64Array(w);
+ const x0=(.5/dx-cx)/k;
+ for(let j=0;j<w;j++)shadeX[j]=cl((abs(j/w-.5)-.26)*.35);
+ for(let i=0,off=0;i<h;i++){
+  const y0=(cy-(i+.5)/dy)/k,shadeY=cl((i/h-.8)*.68)+cl((.22-i/h)*1.18);
+  let x=originX+A*x0-B*y0,y=originY+B*x0+A*y0;
+  for(let j=0;j<w;j++,off+=4,x+=di,y+=dj){
+   if(abs(x)>far||abs(y)>far){rgb[off+3]=0;continue}
+   const tex=abs(x)<lim&&abs(y)<lim?turf:surround;
+   const n=tex.n,s=tex.scale,c=tex.rgb;
+   const tx=max(0,min(n-1.00001,x*s+n/2-.5)),ty=max(0,min(n-1.00001,-y*s+n/2-.5));
+   const col=tx|0,row=ty|0,f=tx-col,g=ty-row,u=(col+n*row)*4,v=u+n*4;
+   const ul=(1-f)*(1-g),ur=f*(1-g),ll=(1-f)*g,lr=f*g;
+   const factor=1-(shadeY+shadeX[j]);
+   const r=c[u]*ul+c[u+4]*ur+c[v]*ll+c[v+4]*lr;
+   const green=c[u+1]*ul+c[u+5]*ur+c[v+1]*ll+c[v+5]*lr;
+   const b=c[u+2]*ul+c[u+6]*ur+c[v+2]*ll+c[v+6]*lr;
+   rgb[off]=(r+(242-r)*.15)*factor;
+   rgb[off+1]=(green+(247-green)*.15)*factor;
+   rgb[off+2]=(b+(205-b)*.15)*factor;
+   rgb[off+3]=255;
+  }
+ }
+}
+// If a very short plan zooms out past the mapped surroundings, blend their
+// existing outer edge into the stage. Never stretch or invent terrain.
+function softenPlanEdge13(out,dx,dy){
+ const {A,B,k,cx,cy,originX,originY}=cam,far=mesh.X[mesh.count-1];
+ const {data:rgba,width:w,height:h}=out;
+ const di=A/(dx*k),dj=B/(dx*k),x0=(.5/dx-cx)/k;
+ for(let i=0,off=3;i<h;i++){
+  const y0=(cy-(i+.5)/dy)/k;
+  let x=originX+A*x0-B*y0,y=originY+B*x0+A*y0;
+  for(let j=0;j<w;j++,off+=4,x+=di,y+=dj){
+   const edgeDistance=far-max(abs(x),abs(y));
+   if(edgeDistance<120)rgba[off]*=cl(edgeDistance/120);
+  }
+ }
+}
 function paintMesh(scale){
  const W=round(cam.w*scale),height=round(cam.h*scale),dx=W/cam.w,dy=height/cam.h;
- const cc=canvasContext('terrain',cam.w,cam.h,scale);
  const book=greenBook.active&&state.area==='green',comp=compBook();
  const bookTexture=book?bookArt():null;
  const skin=!book&&cam.mode&&state.mode==='relief'?studioLayer9:null;
@@ -629,11 +711,33 @@ function paintMesh(scale){
  const Z=book&&!comp?bookHeights():mesh.Z;
  const slopeMap=book&&!comp&&greenBook.layer==='slope';
  const {count,X,Y,H,px,py,den}=mesh,{A,B,S,C,cx,cy,mult,k,L,mode}=cam;
- // One colour/depth pair per view. Clear both when reusing the buffers.
- if(framePixels?.width!==W || framePixels.height!==height){
-  framePixels=cc.createImageData(W,height);
-  frameDepth=new Float32Array(W*height);
- }else{framePixels.data.fill(0);frameDepth.fill(0)}
+ // Keep the pixels already on screen when only the ball, advice or HUD changed.
+ // The pin affects tree visibility. The overlay still paints on every render.
+ const canvas=$('terrain');
+ const frame=[canvas,cam.w,cam.h,scale,A,B,S,C,cx,cy,mult,k,L,mode,cam.originX,cam.originY,cam.originZ,
+   mesh,Z,turf,surround,skin,D.pin[0],D.pin[1],book,bookTexture,comp,slopeMap,state.area==='green'&&state.heat&&field];
+ // Converting an identical GPS fix to course coordinates and back can move
+ // the projected centre by billionths of a pixel. Compare only the camera
+ // offsets and scale with that tolerance, always against the painted frame.
+ // The pin, map inputs, camera angles, canvas and survey must match exactly.
+ if(terrainFrame&&canvas.width===W&&canvas.height===height&&frame.every((v,i)=>
+    v===terrainFrame[i]||((i===8||i===9)&&abs(v-terrainFrame[i])<1e-8)||
+    (i===11&&abs(v-terrainFrame[i])<1e-11)))return;
+ const cc=canvasContext('terrain',cam.w,cam.h,scale);
+ // One colour buffer per view. Only perspective and detail views need depth.
+ const resized=framePixels?.width!==W||framePixels.height!==height;
+ if(resized){framePixels=cc.createImageData(W,height);frameDepth=null}
+ if(!mode&&!book&&state.area==='whole'&&!edit&&state.mode==='plan'&&L===1e7){
+  planPixels13(framePixels,dx,dy,turf,surround);
+  if(cam.h<410) softenPlanEdge13(framePixels,dx,dy);
+  cc.putImageData(framePixels,0,0);
+  drawTrees(cc,skin);
+  terrainFrame=frame;
+  return
+ }
+ if(!resized)framePixels.data.fill(0);
+ if(!frameDepth)frameDepth=new Float32Array(W*height);
+ else frameDepth.fill(0);
  const out=framePixels,rgb=out.data;
 
 
@@ -642,7 +746,19 @@ function paintMesh(scale){
    const r=k*L/max(1,L+d*C-e*S);den[v]=r;
    px[v]=(cx+u*r)*dx;py[v]=(cy-(S*d+C*e)*r)*dy;
  }
- const DEP=frameDepth;
+ // Projected pixels use the same bilinear sampling in every view. Compute
+ // row/column shade once per axis and look up the heat layer once per pixel.
+ const DEP=frameDepth, tint=[242,247,205];
+ const heatLayer=state.area==='green'&&state.heat&&!comp&&field;
+ const flat=!mode&&!heatLayer,atlasLimit=atlasMetres44/2-.1;
+ const shadeX=new Float64Array(W),shadeY=new Float64Array(height);
+ for(let j=0;j<W;j++)shadeX[j]=cl((abs(j/W-.5)-.26)*.35);
+ for(let i=0;i<height;i++)shadeY[i]=cl((i/height-.8)*.68)+cl((.22-i/height)*1.18);
+ function sampleChannel(color,u,v,f,s){
+  const top=color[u]+(color[u+4]-color[u])*f;
+  const bottom=color[v]+(color[v+4]-color[v])*f;
+  return top+(bottom-top)*s;
+ }
  function tri(a,b,c){
   const x0=px[a],x1=px[b],x2=px[c],y0=py[a],y1=py[b],y2=py[c];
   let xlo=max(0,Math.ceil(min(x0,x1,x2)-.5)),xhi=min(W-1,floor(max(x0,x1,x2)-.5));
@@ -654,43 +770,66 @@ function paintMesh(scale){
   const uX=bY/t,uY=-bX/t,vX=-aY/t,vY=aX/t;
   const R0=den[a],R1=den[b],R2=den[c],X0=X[a]*R0,X1=X[b]*R1,X2=X[c]*R2,Y0=Y[a]*R0,Y1=Y[b]*R1,Y2=Y[c]*R2;
   for(let i=ylo;i<=yhi;i++){
+   const rowStart=i*W,rowShade=shadeY[i];
    let p=(xlo+.5-x0)*uX+(i+.5-y0)*uY,q=(xlo+.5-x0)*vX+(i+.5-y0)*vY;
    for(let j=xlo;j<=xhi;j++,p+=uX,q+=vX){
-    const l=1-p-q;if(l<-.00001||q<-.00001||p<-.00001)continue;
-    const r=R0*l+R1*p+R2*q,id=i*W+j;
+    if(q<-.00001||p<-.00001)continue;
+    const l=1-p-q;if(l<-.00001)continue;
+    const r=R0*l+R1*p+R2*q,id=rowStart+j;
     if(r<=DEP[id])continue;DEP[id]=r;
     let x=(X0*l+X1*p+X2*q)/r,y=(Y0*l+Y1*p+Y2*q)/r;
-    let tex=max(abs(x),abs(y))<atlasMetres44/2-.1?turf:surround;
+    let tex=abs(x)<atlasLimit&&abs(y)<atlasLimit?turf:surround;
     const detail=bookTexture&&max(abs(x),abs(y-centre434))<39.96;
     if(detail)tex=bookTexture;
-    let tx=cl(x*tex.scale+tex.n/2-.5,0,tex.n-1.00001),ty=cl((detail?centre434-y:-y)*tex.scale+tex.n/2-.5,0,tex.n-1.00001);
+    const tx=max(0,min(tex.n-1.00001,x*tex.scale+tex.n/2-.5));
+    const ty=max(0,min(tex.n-1.00001,(detail?centre434-y:-y)*tex.scale+tex.n/2-.5));
     let col=tx|0,row=ty|0,f=tx-col,s=ty-row,u=(col+tex.n*row)*4,v=u+tex.n*4;
     let color=tex.rgb,off=id*4;
-    let light=mode?cl((.935-r/k)*1.12,0,.4):0;
-    let shadow=cl((i/height-.8)*.68)+cl((.22-i/height)*1.18)+cl((abs(j/W-.5)-.26)*.35);
+    const factor=1-(rowShade+shadeX[j]);
+    // The usual overhead view has neither relief lighting nor heat colours.
+    // Keep the same interpolation and tint order before clamping to bytes.
+    if(flat){
+     const red=sampleChannel(color,u,v,f,s);
+     const green=sampleChannel(color,u+1,v+1,f,s);
+     const blue=sampleChannel(color,u+2,v+2,f,s);
+     rgb[off]=(red+(242-red)*.15)*factor;
+     rgb[off+1]=(green+(247-green)*.15)*factor;
+     rgb[off+2]=(blue+(205-blue)*.15)*factor;
+     rgb[off+3]=255;
+     continue;
+    }
+    const light=mode?cl((.935-r/k)*1.12,0,.4)*.74:0;
+    let heatIndex=-1;
+    if(heatLayer&&abs(x)<field.wide/2&&abs(y-centre434)<field.wide/2){
+     const ii=4*(floor(330+x*field.n/field.wide)+660*floor(330-(y-centre434)*field.n/field.wide));
+     if(field.pixels[ii+3])heatIndex=ii;
+    }
     for(let d=0;d<3;d++){
-     const raw=lerp(lerp(color[u+d],color[u+d+4],f),lerp(color[v+d],color[v+d+4],f),s);
-     let shade=mode?raw:lerp(raw,[242,247,205][d],.15);
-     if(state.area==='green' && state.heat && !comp && field && abs(x)<field.wide/2 && abs(y-centre434)<field.wide/2){
-       const ii=4*(floor(330+x*field.n/field.wide)+660*floor(330-(y-centre434)*field.n/field.wide));
-       if(field.pixels[ii+3])shade=lerp(lerp(raw,slopeMap?palettes.slope[field.pixels[ii+1]*3+d]:palettes.height[field.pixels[ii]*3+d],.905),246,field.pixels[ii+2]/530);
+     const raw=sampleChannel(color,u+d,v+d,f,s);
+     let shade=mode?raw:raw+(tint[d]-raw)*.15;
+     if(heatIndex!==-1){
+       const ii=heatIndex;
+       shade=lerp(lerp(raw,slopeMap?palettes.slope[field.pixels[ii+1]*3+d]:palettes.height[field.pixels[ii]*3+d],.905),246,field.pixels[ii+2]/530);
      }
-     rgb[off+d]=lerp(shade*(1-shadow),188+d*8,light*.74)
+     const lit=shade*factor;
+     rgb[off+d]=lit+(188+d*8-lit)*light
     }rgb[off+3]=255;
    }
   }
  }
  for(let i=0;i<count-1;i++)for(let j=0;j<count-1;j++){
   let a=i*count+j,b=a+1,c=a+count,d=c+1;
-  if(min(px[a],px[b],px[c],px[d])>W||max(px[a],px[b],px[c],px[d])<0||min(py[a],py[b],py[c],py[d])>height||max(py[a],py[b],py[c],py[d])<0)continue;
+  // Stop testing an edge as soon as one vertex is on screen.
+  if(px[a]<0&&px[b]<0&&px[c]<0&&px[d]<0||px[a]>W&&px[b]>W&&px[c]>W&&px[d]>W||
+     py[a]<0&&py[b]<0&&py[c]<0&&py[d]<0||py[a]>height&&py[b]>height&&py[c]>height&&py[d]>height)continue;
   tri(a,b,c);tri(d,c,b)
  }
  cc.putImageData(out,0,0);
  drawTrees(cc,skin);
+ terrainFrame=frame;
 }
 
 /* === trees.js === */
-const sprites=new Map();
 function makeCrown(key,cone,side){
  // A small library of shaded canopies, lit from one side, with separate trunks.
  const im=createCanvas(200,side?324:200),g=im.getContext('2d');
@@ -738,6 +877,8 @@ function makeCrown(key,cone,side){
  return im
 }
 function sprite(i,cone,side){
+ // Six variations each for two tree types and two perspectives, at most
+ // 24 canvases. No position or elevation is part of these images.
  const key=i%6+6*cone+12*side;
  if(!sprites.has(key))sprites.set(key,makeCrown(key,cone,side));
  return sprites.get(key)
@@ -776,7 +917,8 @@ const palettes={height:skin(heat),slope:skin(steep)};
 let zlo=0,zhi=0;
 function terrainLayers(){
   const z=greenSurface,slope=greenGradient;
-  const n=660,wide=view434.span;let p=createCanvas(n,n),cx=p.getContext('2d');cx.setTransform(n/wide,0,0,-n/wide,n/2,n/2+centre434*n/wide);
+  // The transparent coverage mask is immediately read back for the survey.
+  const n=660,wide=view434.span;let p=createCanvas(n,n),cx=p.getContext('2d',{willReadFrequently:true});cx.setTransform(n/wide,0,0,-n/wide,n/2,n/2+centre434*n/wide);
   stamp(cx,area(ring,false),'white');
   const img=cx.getImageData(0,0,n,n),pixels=img.data;
   resetSurface(p);field={n,wide,pixels};
@@ -871,10 +1013,11 @@ function landingBounds(){
  return {cx,cy,rx,ry}
 }
 function label(c,pt,side,y,text,kind='note',tag='',subtitle=''){
+ const labelHeight=cam.labelHeight??cam.h;
  const solid=kind==='aim'||kind==='room'||kind==='out93', water=kind==='water',sand=kind==='sand';
  // 44.1 (item 5): map words never below 14 px, even on a 320 px phone.
  const leg=kind==='out93'||kind==='left93';
- const small=cam.w<353||cam.h<400,sz=leg?16:14+(kind==='aim'?1.5:0);
+ const small=cam.w<353||labelHeight<400,sz=leg?16:14+(kind==='aim'?1.5:0);
  c.save();c.textAlign='center';c.textBaseline='middle';c.font='710 '+sz+'px Body';
  if(tag==='Driver'&&c.measureText(text).width+74>cam.w*.45)tag='Dr';
  const extra=tag==='Driver'?58:tag?(small?26:29):water||sand?18:0;
@@ -911,8 +1054,8 @@ function label(c,pt,side,y,text,kind='note',tag='',subtitle=''){
    const x0=dir==='L'?pad:cam.w-w-pad,e=x0+(dir==='L'?w:0);
    const extraRows=landing?[landing.cy-landing.ry-h/2-5-yy,landing.cy+landing.ry+h/2+5-yy,
      ...boxes.flatMap(a=>[a.y+(h+a.h)/2+6-yy,a.y-(h+a.h)/2-6-yy])]:[];
-   for(let delta of [...extraRows,0,14,-14,31,-31,45,-45,60,-60,85,-85,105,-105,...(dir==='L'&&!$('placeTee').hidden?[cam.h-90-h/2-yy,cam.h-133-h/2-yy,cam.h-169-h/2-yy,topClear+h/2+2-yy,cam.h-102-h*1.5-yy]:[])]){
-    let v=cl(yy+delta,dir==='R'||state.area!=='whole'||state.placing||edit?max(78,topClear):max(33,topClear),cam.h-43);
+   for(let delta of [...extraRows,0,14,-14,31,-31,45,-45,60,-60,85,-85,105,-105,...(dir==='L'&&!$('placeTee').hidden?[labelHeight-90-h/2-yy,labelHeight-133-h/2-yy,labelHeight-169-h/2-yy,topClear+h/2+2-yy,labelHeight-102-h*1.5-yy]:[])]){
+    let v=cl(yy+delta,dir==='R'||state.area!=='whole'||state.placing||edit?max(78,topClear):max(33,topClear),labelHeight-43);
     let score=abs(v-yy)+abs(pt[0]-e)*.10+(dir===side?0:52);
     if((dir==='R'?e-pt[0]:pt[0]-e)<-3)score+=31;
     if(dir==='R'&&v+h/2>ry-5)score+=3200;
@@ -920,13 +1063,13 @@ function label(c,pt,side,y,text,kind='note',tag='',subtitle=''){
     if(dir==='L'&&small&&topClear&&!$('placeTee').hidden&&!tag&&boxes.length<2){
       // A bunker short of the green sits below the aim. Keep their leaders
       // in the same order, leaving a row for the club between two hazards.
-      if(landing&&pt[1]>landing.cy+6)score+=abs(v-(cam.h-90-h/2))*4;
-      else score+=max(0,v+h/2-(cam.h-184+boxes.length*36))*4;
+      if(landing&&pt[1]>landing.cy+6)score+=abs(v-(labelHeight-90-h/2))*4;
+      else score+=max(0,v+h/2-(labelHeight-184+boxes.length*36))*4;
     }
     if(v-h/2<max(62,topClear)&&(dir==='R'||topClear||!$('aimNow').hidden||!$('back').hidden||!$('measureBadge').hidden))score+=2100;
-    if(dir==='L'&&!edit&&!$('mapinfo').hidden&&v+h/2>cam.h-69)score+=1600;
-    if(dir==='L'&&v+h/2>cam.h-35)score+=1600;
-    if(dir==='L'&&!$('placeTee').hidden&&v+h/2>cam.h-89)score+=1600;
+    if(dir==='L'&&!edit&&!$('mapinfo').hidden&&v+h/2>labelHeight-69)score+=1600;
+    if(dir==='L'&&v+h/2>labelHeight-35)score+=1600;
+    if(dir==='L'&&!$('placeTee').hidden&&v+h/2>labelHeight-89)score+=1600;
     if(landing){
       const {cx,cy,rx,ry}=landing;
       const dx=max(0,x0-cx,cx-x0-w),dy=max(0,abs(v-cy)-h/2);
@@ -1273,7 +1416,12 @@ function render(coarse=false){
  // A hazard warning or a new Caddie estimate can change the tray height
  // during a drag. Preserve the course projection until the finger lifts.
  const held=drag?.ruler&&drag.moved&&drag.measureView;
- cam=held&&held.w===r.width?{...held,h:r.height}:camFor(r.width,r.height);
+ // Use the same fit on both sides of Track. Keep the extra strip of turf
+ // visible at the tee, but never position the ball underneath the shot row.
+ const inset=$('box').classList.contains('trackPlan13')?trackRow13:0;
+ cam=held&&held.w===r.width?{...held,h:r.height}:camFor(r.width,max(1,r.height-inset));
+ cam.h=r.height;
+ cam.labelHeight=$('box').classList.contains('trackRow13')?max(1,cam.h-trackRow13):cam.h;
  lastDpr=coarse?1:cl(devicePixelRatio,1.65,2.35);
  if(state.area==='green'){
   // A full-hole tee view never needs the fine contours. Build them on
@@ -1343,7 +1491,7 @@ function drawPlanLegs44(c){
   for(const dy of [0,18,-18,36,-36,53,-53,73]){
    for(const side of (right?[1,-1]:[-1,1])){
     for(const gap of [14,22,32]){
-     const x=cl(first[0]+side*(gap+w/2),w/2+8,cam.w-w/2-8),y=cl(first[1]+dy,minY,cam.h-42);
+     const x=cl(first[0]+side*(gap+w/2),w/2+8,cam.w-w/2-8),y=cl(first[1]+dy,minY,(cam.labelHeight??cam.h)-42);
      if(blocked.some(b=>x+w/2+3>b.x&&x-w/2-3<b.x+b.w&&abs(y-b.y)<(b.h+h)/2+4))continue;
      if(coversLine(x,y))continue;
      if(spread&&abs(x-spread.cx)<w/2+spread.rx&&abs(y-spread.cy)<h/2+spread.ry)continue;
@@ -1586,7 +1734,7 @@ function strategyAction(id){
   state.open=true;
   const reset=id==='rankReset',k=reset?D.rec:id.slice(9);
   if(reset){if(chosenLine)host.acceptAim?.(null);angles={};stickyClub=false;chosenLine=probe=null;modelRows()}
-  choose(reset?D.rec:k);stickyClub=!reset;return true
+  choose(reset?D.rec:k,!reset);stickyClub=!reset;return true
  }
  if(id==='misses'){$('sheet').close();startMisses();return true}
  if(id.startsWith('miss-')){
@@ -1596,7 +1744,7 @@ function strategyAction(id){
 }
 function approachClub(start){
  const leg=Golf.leg(start,D.pin);
- if(leg.yards<70)return '';
+ if(leg.yards<70||profile.length<2)return '';
  const distance=c=>c.playingTotalYd||c.totalSoftYd||c.carryYd;
  return (profile.reduce((a,b)=>abs(distance(a)-leg.plays)<=abs(distance(b)-leg.plays)?a:b).name)
 }
@@ -1609,7 +1757,7 @@ function updateMissInfo(){
  for(const [j,key] of ['front','mid','backY'].entries())$(key).textContent=numU44(yd(cam.ground,[D.front,D.pin,D.back][j]));
  const previewPlays=round(max(0,leg.exact+leg.height+leg.wind+leg.air)*(roundInfo.unit==='m'?.9144:1));
  const trigger=$('plays').closest('.plays').querySelector('.explainPlays');
- if(roundInfo.plays&&!quiet){
+ if(roundInfo.plays&&showConditions16()){
    $('plays').textContent=previewPlays;
    trigger?.setAttribute('aria-label','Why the preview plays '+previewPlays+' '+unitWord44());
  }
@@ -1866,7 +2014,13 @@ function modelRows(){
 /* === scores.js === */
 const clubKeys=[], fmt=x=>Number.isFinite(x)?x.toFixed(2):'—', stroke=n=>n===1?'stroke':'strokes';
 const display=k=>k==='3W'?'3-wood':/^\di$/.test(k)?k[0]+'-iron':k||'Club later';
-const bagOptions=(key,none=false)=>[...(none?['']:[]),...(trialMode?Object.keys(testBag):Golf.bag),'Putter'].map(k=>'<option value="'+esc43(k)+'" '+(k===(key||'')?'selected':'')+'>'+esc43(display(k))+'</option>').join('');
+// Shot tagging has no distance prerequisite. A previously recorded club
+// remains readable if the bag changed, but cannot be chosen on a new shot.
+function bagOptions(key,none=false){
+ const list=host.clubNames||[];
+ const historical=key&&!list.includes(key)?'<option disabled selected>'+esc43(display(key))+'</option>':'';
+ return historical+[...(none?['']:[]),...list].map(k=>'<option value="'+esc43(k)+'" '+(k===(key||'')?'selected':'')+'>'+esc43(display(k))+'</option>').join('')
+}
 const logDate=i=>i<0?(host.test?'Test round':'On course'):new Date(Golf.records[i].date+'T12:00:00Z').toLocaleDateString('en-IE',{day:'numeric',month:'short',timeZone:'UTC'});
 let practice,rounds,edit=null,lastChange=null,feedbackTimer=0;
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -1879,7 +2033,7 @@ const toLog=h=>h.shots.map((s,i)=>({
  estimate:estimateOrigin85(s),
  id:s.id,num:host.strokeAt(h.shots,i),from:Golf.xy(s.pos),to:Golf.xy(s.end||s.pos),measured:!!s.end,
  reason:reason43(s),drop:!!s.drop,replay:!!(s.drop&&h.shots[i-1]?.strokeAndDistance),
- clubKey:s.club,club:display(s.club),penalty:Number(s.penalty)||0,lie:s.lie,
+ clubKey:s.club,club:display(s.club),guess:!!s.club&&s.clubSource==='suggested',penalty:Number(s.penalty)||0,lie:s.lie,
  retee:!!(s.drop&&h.shots[i-1]?.strokeAndDistance&&s.lie==='tee')
 }));
 const shotText43=s=>s.measured?unitD(s.from,s.to)+(s.estimate?' · '+s.estimate:''):s.reason||'Unmarked';
@@ -1964,7 +2118,7 @@ function remember(i,before,text){
  }return true
 }
 function hideFeedback(){
- clearTimeout(feedbackTimer);$('feedback').hidden=true;$('feedback').replaceChildren()
+ clearTimeout(feedbackTimer);$('feedback').classList.remove('low101');$('feedback').hidden=true;$('feedback').replaceChildren()
 }
 // 45.12.62. A message on the map sits in clear space under the top bar and its Weather and GPS buttons. Both are measured each
 // time: their place depends on the phone's own status bar, the text size and the layout, so a fixed number put it behind the bar.
@@ -2070,7 +2224,7 @@ function beginEdit(i,j=0,keep=false){
  if(!returnView)returnView={area:state.area,focus:state.focus,mode:state.mode,swing:state.swing,tilt:state.tilt};
  if(!n){edit={i,j:0};emptyRoundLog(i);return}
  j=cl(j,0,n-1);
- const s=h.shots[j],draft={club:s.club||'',lie:s.lie,penalty:s.penalty||0,drop:!!s.drop,from:Golf.xy(s.pos),to:Golf.xy(s.end||s.pos)};
+ const s=h.shots[j],draft={club:s.clubSource==='confirmed'?s.club||'':'',lie:s.lie,penalty:s.penalty||0,drop:!!s.drop,from:Golf.xy(s.pos),to:Golf.xy(s.end||s.pos)};
  draft.aim=s.aim?Golf.xy(s.aim):null;
  const next=h.shots[j+1];
  draft.finishLie=next&&!next.drop&&s.separateFrom!==next.id&&
@@ -2082,7 +2236,7 @@ function beginEdit(i,j=0,keep=false){
 }
 function emptyRoundLog(i){
  if(!returnView)returnView={area:state.area,focus:state.focus,mode:state.mode,swing:state.swing,tilt:state.tilt};
- const d={club:state.iron,lie:'tee',penalty:0,drop:false,from:[...D.tee],to:[...clubNow().pt]};
+ const d={club:'',lie:'tee',penalty:0,drop:false,from:[...D.tee],to:[...clubNow().pt]};
  d.aim=null;d.finishLie=Golf.lie(d.to);edit={i,j:0,n:1,insert:true,d,original:copy(d),part:'to',at:[...d.to]};
  Object.assign(state,{area:'whole',mode:'plan',focus:false,swing:0,tilt:0});refresh()
 }
@@ -2229,6 +2383,7 @@ function insertShot(idx){
 function saveDraft(){
  const {i,j,d,original:o,insert}=edit,r=getRound(i),h=r.hole();
  if(!unmarked43()&&dist(d.from,d.to)<.45){flash('Place the finish away from the start.');return false}
+ if(d.club&&(insert||d.club!==o.club)&&!host.clubNames.includes(d.club)){flash('That club is no longer in your bag. Choose another club.');return false}
  const patch={};
  if(!samePt(d.from,o.from))patch.pos=Golf.point(d.from);
  if(!samePt(d.to,o.to)||insert)patch.end=Golf.point(d.to);
@@ -2364,7 +2519,11 @@ Object.assign(paths,{
  book:'<path d="M5 3h12a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 15h14M8 3v15m3-10h5"/>',
  watch:'<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'
 });
-const isWide=()=>window.innerWidth>=880&&!document.body.classList.contains('phone');
+// Reading viewport geometry between tray writes forces synchronous layout.
+// The phone preview switch remains live even when the viewport is unchanged.
+let wideViewport=window.innerWidth>=880;
+window.addEventListener('resize',()=>{wideViewport=window.innerWidth>=880});
+const isWide=()=>wideViewport&&!document.body.classList.contains('phone');
 const onTee=()=>!edit&&!state.log.length&&!phoneApproach43()&&!state.placing&&['whole','near'].includes(state.area);
 const fitName=r=>r.risk==='green'?'Fits':r.risk==='amber'?'Tight':'Risky';
 // Short visual labels leave space for the sample bars. Accessible names stay expanded.
@@ -2756,7 +2915,7 @@ function extraUI(){
  if(hist){nav('card','timer','Stats');$('card').onclick=historyHelp}
  else $('card').onclick=()=>card();
  if(about&&!state.focus){
-  $('track').classList.remove('preview');inner('track',trackShot44(1,display(a.key)))
+  $('track').classList.remove('preview');inner('track',trackShot44(1,namedClub16()))
  }
 }
 function setupSize(){
@@ -3008,7 +3167,7 @@ function view52(open=false){
  const t=ok&&tally52(a),five='5 '+roundInfo.unit,side=ok&&!move?saferMiss52(a):'';
  v.head=ok?headline52(a)[0]:'Aim only';v.count=t?rest63(v.head,t,a):noOutlook;v.group='Club';
  v.chips=clubs52().map(r=>chip63('club52-'+esc43(r.key),display(r.key).length<9?display(r.key):oneClub(r.key),r.key===a.key?a:r,recommended45(r.key)&&(r.key!==a.key||pick),r.key===a.key,null,move&&recommended45(r.key)?r.key===a.key?YOURS63:CADDIE63:''));
- v.aim={left:'nudge52-l',right:'nudge52-r',step:five,text:move||aimName52(a),link:move?action('mid52','Back to the Caddie’s aim','link52'):side?'<span>Safer miss: '+side+'</span>':''};
+ v.aim={left:'nudge52-l',right:'nudge52-r',step:five,text:move||aimName52(a),reset:move?'mid52':'',link:side?'<span>Safer miss: '+side+'</span>':''};
  v.why=why52(a);
  return v
 }
@@ -3036,7 +3195,7 @@ function then63(){
  if(par352()||!hasOutlook(a))return [];
  if(p?.steps?.length>2)return p.steps.slice(1).map(s=>s.head.replace(/^(\di|3W)(?= )/,k=>display(k)).replace(' · ',', ')+(s.sub&&!/lie and distance/i.test(s.sub)?'. '+s.sub:'')).slice(0,3);
  const k=a.bag||a.then,left=unitD(a.pt,D.pin);
- return k?[(/^(putt|chip|pitch)$/i.test(k)?String(k).replace(/^./,c=>c.toUpperCase()):display(k))+' from about '+left+'.']:[]
+ return k?[(/^(putt|chip|pitch)$/i.test(k)?String(k).replace(/^./,c=>c.toUpperCase()):display(k))+' from about '+left+'.']:[left+' left.']
 }
 function numbers52(every=false){
  if(near54()&&choice54()?.shot){numbers54();return}
@@ -3049,7 +3208,7 @@ function numbers52(every=false){
   part63('Why',cut63())+part63('Then',then63())+part63('How sure is this?',[...(rec?[record54({record:rec,sample})+' The balls are spread to match.']:[]),...spreadWords63(a,sample)])+yourTeeRecord()+model63()+'</div>')
 }
 // ---- actions ----
-function caddieAction52(id){
+function caddieAction52(id,explicit=true){
  if(exploreAction87(id))return true;
  if(action54(id))return true;
  if(id==='plan52close'){if(expanded)compare();return true}
@@ -3059,15 +3218,16 @@ function caddieAction52(id){
   if($('sheet').open)$('sheet').close();
   if(!D.clubs[k])return true;
   const back=k===D.rec&&Object.keys(angles).length>0;
+  if(k===state.iron&&!back){teePick16=explicit?k:null;statusTray()}
   if(k!==state.iron||back)glide52(()=>{
    if(back)angles={};else if(line!=null)delete angles[D.rec];
    if(back||line!=null)modelRows();
-   frame52=null;choose(k);stickyClub=k!==D.rec
+   frame52=null;choose(k,explicit);stickyClub=k!==D.rec
   },300);
   if(!expanded&&roundInfo.track&&!chosenLine)compare();
   pulse52();return true
  }
- if(id==='mid52')return caddieAction52('club52-'+D.rec);
+ if(id==='mid52')return caddieAction52('club52-'+D.rec,teePick16===D.rec);
  if(id==='nudge52-l'||id==='nudge52-r'){
   const a=clubNow(),step=(id==='nudge52-l'?-1:1)*(roundInfo.unit==='m'?5:5*.9144);
   aim52(bearingPt(a.pt)+atan2(step,dist(D.tee,a.pt))*180/PI);return true
@@ -3235,7 +3395,7 @@ function paintPlan52(c,a=row52(),from=D.tee){
   if(!text)continue;
   const w=Math.ceil(c.measureText(text).width)+20,h=28,X=cl(x-w*anchor,6,cam.w-w-6);let best=1e9,Y=y;
   for(const dy of tries){
-   const v=cl(y+dy,96,cam.h-h/2-26);let cost=abs(dy)*.001+abs(v-y-dy)*.01;
+   const v=cl(y+dy,96,(cam.labelHeight??cam.h)-h/2-26);let cost=abs(dy)*.001+abs(v-y-dy)*.01;
    for(const [bx,by] of on)if(bx>X-8&&bx<X+w+8&&abs(by-v)<h/2+8)cost++;
    for(const q of done)if(X<q[0]+q[2]+4&&X+w+4>q[0]&&abs(q[1]-v)<h+4)cost+=3;
    if(cost<best){best=cost;Y=v}
@@ -3459,7 +3619,7 @@ const chip63=(id,label,a,star,on,said,whose='')=>{
 function strip63(v){
  const name=v.compact&&v.name.length>10?oneClub(v.name):v.name;
  const left=v.compact&&v.left?' <strong>· '+esc43(v.left)+'</strong>':'';
- const basis=v.compact&&v.sample?bars({n:0,range:0})+'Sample':v.sure;
+ const basis=v.compact&&v.sample?bars({n:0,range:0})+(roundInfo.sampleSeen?'':'Sample'):v.sure;
  return action(v.open,'<span class="s52a">'+(v.star?star52:'')+'<b>'+esc43(name)+'</b><span>'+v.dist+'</span></span>'+
   '<span class="s52l"><span>'+esc43(v.line)+'</span>'+left+'</span>'+
   '<span class="s52w">'+(v.light?(v.row?mark52(v.row):'')+'<em class="c52 '+v.light.c+'">'+v.light.word+'</em>':'')+'</span><span class="s52n">'+basis+'</span>'+chev52('u'),'strip52'+(v.compact?' compact69':'')+(v.tee?' tee69':''),
@@ -3468,12 +3628,16 @@ function strip63(v){
 function panel63(v){
  const x=exp63(v.row);
  const sample=v.sample&&v.left!==undefined;
+ const score=x?'<div class="x63"><b>'+x+'</b><span>'+expWord63()+'</span></div>':'';
+ const aim=v.aim,aimText=aim?'<b>'+esc43(aim.text)+'</b>':'';
+ const centre=aim?.reset?action(aim.reset,aimText+'<span>Reset aim</span>','link52 reset52',
+   'aria-label="Reset aim to the Caddie’s target. Current aim: '+esc43(aim.text)+'"'):aimText+(aim?.link||'');
  return '<div class="h52"><h2>'+(v.star?star52:'')+esc43(v.name)+'</h2><div class="who52"><b>'+v.dist+(v.star?'':', '+(v.mine||'Your pick').toLowerCase())+'</b><span>'+(sample?esc43(v.left):v.sure)+'</span></div>'+
    action(v.more,'Details','num52','aria-haspopup="dialog"')+action('plan52close',chev52('d'),'x52','aria-label="Close the plan"')+'</div>'+
-  (sample?'<div class="bag69"><b>'+v.sure+'</b> <span>Using example club distances</span></div>':'')+
-  '<div class="v52" aria-live="polite"><div><b>'+v.head+'</b><span>'+esc43(v.count)+'</span></div>'+(x?'<div class="x63"><b>'+x+'</b><span>'+expWord63()+'</span></div>':'')+'</div>'+
+  (sample?'<div class="bag69" aria-live="polite"><b title="Using example club distances">'+v.sure+'</b>'+(score||'<span>Using example club distances</span>')+'</div>':'')+
+  '<div class="v52" aria-live="polite"><div><b>'+v.head+'</b><span>'+esc43(v.count)+'</span></div>'+(sample?'':score)+'</div>'+
   (v.chips.length>1?'<div class="c52s n'+v.chips.length+'" role="group" aria-label="'+v.group+'">'+v.chips.join('')+'</div>':'')+
-  (v.aim?'<div class="a52">'+action(v.aim.left,chev52('l')+v.aim.step,'','aria-label="Aim '+v.aim.step+' left"')+'<div><b>'+esc43(v.aim.text)+'</b>'+(v.aim.link||'')+'</div>'+action(v.aim.right,v.aim.step+chev52('r'),'','aria-label="Aim '+v.aim.step+' right"')+'</div>':'')+
+  (aim?'<div class="a52">'+action(aim.left,chev52('l')+aim.step,'','aria-label="Aim '+aim.step+' left"')+'<div>'+centre+'</div>'+action(aim.right,aim.step+chev52('r'),'','aria-label="Aim '+aim.step+' right"')+'</div>':'')+
   (v.why?'<div class="w52"><p>'+esc43(v.why)+'</p></div>':'')
 }
 const rest63=(head,t,a)=>{const f=/ in 10 on the (green|fairway)/.test(head),say=balls52(t,f?'f':'',a);const by=a&&!live63&&!live52&&(a.near63||a.green63)&&!/water|out of bounds/.test(head)?by63(a):'';return (f?(say?'The rest: '+say:'All ten there'):say)+(by?'. '+by:'')};
@@ -3520,7 +3684,7 @@ function view54(open=false){
  v.chips=choices63(q).map(c=>chip63('near54-'+c.mode,c.label,c.on&&a?a:nearRow63(choiceFor63(c.mode)),c.star&&(!c.on||star),c.on,null,s.chip&&c.mode!=='tap'?'':mine?c.mode==='tap'?YOURS63:c.star?CADDIE63:'':''));
  const canPin=!s.chip&&s.kind!=='short'&&roundInfo.pin&&targetMode!=='pin'&&dist(approachCache.smart.pt,D.pin)>=2;
  v.aim=q.chip||short&&!mine?null:{left:'near54-l',right:'near54-r',step:'5 '+roundInfo.unit,text:aim,
-  link:!star&&(mine||targetMode==='pin')?action('near54-smart','Back to the Caddie’s aim','link52'):canPin?action('near54-pin','Aim at the flag','link52'):''};
+  reset:!star&&(mine||targetMode==='pin')?'near54-smart':'',link:canPin?action('near54-pin','Aim at the flag','link52'):''};
  v.why=why54(q,a,mine);
  return v
 }
@@ -3657,6 +3821,9 @@ function club87(p,from){
  if(d<pick.d-25)return {lie,word:'',can:false};
  return {lie,word:display(pick.key),can:!bad&&p[1]>D.tee[1]}
 }
+// Read the distance once. If the second leg is too short for a map label,
+// keep it in the strip. Canvas labels always need a spoken equivalent.
+const showLeft87=(left,p,pin)=>left>8&&dist(p,pin)>70;
 function explore87(){
  const on=exploring87();
  $('box').classList.toggle('exploring87',on);
@@ -3664,8 +3831,10 @@ function explore87(){
  if(!on){el?.remove();return}
  if(!el){el=document.createElement('section');el.id='explore87';el.setAttribute('aria-label','Your target');$('tray').prepend(el)}
  const from=from87(),p=look63.pt,c=look63.club,left=dist(p,D.pin),leg=roundInfo.plays?Golf.leg(from,p):null;
- const words=look63.settled&&c?[c.word,c.lie].filter(Boolean).join(' · '):'Drag to explore';
- inner('explore87','<div class="e87" aria-live="polite"><p><b>'+unitD(from,p)+'</b>'+(leg?'<span class="p87">plays '+numU44(round(leg.plays))+'</span>':'')+'</p><p><strong>'+(left>4?unitD(p,D.pin)+' left':'At the pin')+'</strong><span> · '+esc43(words)+'</span></p></div>'+
+ const onMap=showLeft87(left,mark(p),mark(D.pin));
+ const distance='<strong'+(onMap?' class="mapLeft87"':'')+'>'+(left>4?unitD(p,D.pin)+' left':'At the pin')+' · </strong>';
+ const words=look63.settled&&c?[c.word?'<strong>'+esc43(c.word)+'</strong>':'',esc43(c.lie||'')].filter(Boolean).join(' · '):'Drag to explore';
+ inner('explore87','<div class="e87" aria-live="polite"><p><b>'+unitD(from,p)+'</b>'+(leg?'<span class="p87">plays '+numU44(round(leg.plays))+'</span>':'')+'</p><p>'+distance+words+'</p></div>'+
   (look63.settled&&c?.can?action('explore-aim','Aim here','a87'):'')+
   action('explore-clear',star52+'Caddie','b87','aria-label="Clear your target and go back to the Caddie’s landing area"'))
 }
@@ -3673,17 +3842,20 @@ function paintLook63(c){
  if(!exploring87())return;
  const o=from87(),from=mark(o),p=mark(look63.pt),pin=mark(D.pin);
  const d=dist(from,p)||1,start=mix2(from,p,min(.5,11/d));
- const legs=dist(look63.pt,D.pin)>8?[[start,p],[p,pin]]:[[start,p]];
+ const left=dist(look63.pt,D.pin),legs=left>8?[[start,p],[p,pin]]:[[start,p]];
+ c.save();c.setLineDash([8,8]);
  for(const l of legs){line(c,l,'#0b1411cc',5);line(c,l,'#f7f4ea',2.6)}
+ c.restore();
  dot(c,...p,13,'#0b1411cc','#f7f4ea',2.6);dot(c,...p,3,'#f7f4ea');
  const side=p[0]<cam.w*.5?'R':'L',y=cl(p[1]-34,112,cam.h-60);
  label(c,p,side,y,unitD(o,look63.pt),'aim');
- if(legs[1]){const m=mix2(p,pin,.5);if(dist(p,pin)>70)label(c,m,side,m[1],unitD(look63.pt,D.pin)+' left','note')}
+ if(showLeft87(left,p,pin)){const m=mix2(p,pin,.5);label(c,m,side,m[1],unitD(look63.pt,D.pin)+' left','note')}
 }
 function exploreAction87(id){
  if(id==='explore-clear'){
   // "Caddie" always means his own landing area, even after an earlier "Aim here".
   const near=near54();clearLook63();
+  teePick16=null;
   if(near){targetMode='smart';tap63=live63=null}
   else if(D.rec){angles={};state.iron=state.committed=D.rec;stickyClub=false;modelRows()}
   refresh();return true
@@ -3693,6 +3865,7 @@ function exploreAction87(id){
 }
 // "Aim here": the plan takes the target, with the club that reaches it, and opens.
 function planAt87(p){
+ teePick16=null;
  if(near54()){aimNear63(p);return}
  const d=dist(D.tee,p),pick=reach87().reduce((m,q)=>abs(q.d-d)<abs(m.d-d)?q:m);
  if(!D.clubs[pick.key]){extra63=pick.key;modelRows()}
@@ -3829,7 +4002,7 @@ function clearPoint(){
 }
 function acceptPoint(){
  if(!probe?.row)return;
- chosenLine=probe;probe=null;state.focus=false;state.open=true;
+ teePick16=null;chosenLine=probe;probe=null;state.focus=false;state.open=true;
  // 44.1 (b): kept by the app as 42.0.2's accepted aim, so a reload brings it back (release.js restoreAim44).
  host.acceptAim?.(Golf.point(chosenLine.pt),chosenLine.row.key);
  if(state.area==='green')state.area='whole';
@@ -3989,7 +4162,7 @@ function rangeUI(wide){
    inner('rulerActions',teePick?action('allClubs','All clubs','rKeep','aria-haspopup="dialog"')+
      action('clearRuler','Use ★ '+esc43(display(D.rec)),'rKeep','aria-label="Restore Caddie plan, '+esc43(display(D.rec))+'"'):action('clearRuler','Reset aim','rKeep'))
   }
-  inner('track',trackShot44(host.number,a.club));
+  inner('track',trackShot44(host.number,namedClub16()));
   if(state.focus)nav('openCaddie','reset','Reset aim');
  }
  if(wide&&state.focus){show('exit',true);show('openCaddie',false)}
@@ -4238,7 +4411,8 @@ function openViews(open){
  }
 }
 viewDialog.addEventListener('cancel',e=>{e.preventDefault();openViews(false)});
-viewDialog.addEventListener('close',()=>{if(!viewDialog.open)openViews(false)});
+// A route change can unmount the map before the queued dialog close fires.
+viewDialog.addEventListener('close',()=>{if(!viewDialog.open)openViews(false)},{signal:ac.signal});
 viewDialog.addEventListener('click',e=>{if(e.target===viewDialog)openViews(false)});
 function notice(text='',retry=false){
  const el=$('mapNotice');el.hidden=!text;
@@ -4261,6 +4435,9 @@ function availableCameras(){
   roundInfo.canPlay ? Object.keys(mapNames) : ['plan','satellite'];
  return cameras.filter(m=>m!=='ground'||!nextBall43&&!open432()&&!state.placing&&state.area!=='history');
 }
+function landingPreview11(){
+ return !quiet&&onTee()&&!!clubNow()?.key&&canStandAtTarget()&&(!probe||!!activeTarget()?.row);
+}
 function syncViews(){
  const active=shownMode(),ground=groundActive(),stage=$('stage'),near=state.area==='near';
  const allowed=availableCameras(),compView=!allowed.includes('relief');
@@ -4276,14 +4453,23 @@ function syncViews(){
    action('toggleAdvice80',icon('caddie',22)+'<b>Caddie</b><span aria-hidden="true">'+(enabled?'On':'Off')+'</span><i aria-hidden="true"></i>','vmSwitch80','role="switch" aria-checked="'+enabled+'"'):'';
  const canMapTask=!host.look&&host.mapTask91&&!state.placing&&!edit&&state.area!=='history';
  const link=(key,glyph,label,note)=>action(key,icon(glyph,22)+'<span class="vmTxt45"><b>'+label+'</b><small>'+note+'</small></span>'+icon('next',16),'vmLink80');
- const numbers=canMapTask?'<div class="vmGroup80">'+link('bigNumbers91','ruler','Big numbers','Front, centre and back')+'</div>':'';
- const tools=!compView&&canMapTask&&host.mapExtras91?link('extras91','layers','Map tools','Flyover, shot tracer and Gain Zone'):'';
- const options=caddie||tools?'<div class="vmGroup80">'+caddie+tools+'</div>':'';
+ let tools='';
+ if(!compView&&canMapTask&&host.mapExtras91){
+  const summary=landingPreview11()?'Flyover, shot tracer and landing view':
+    host.canReplay91?'Flyover and shot replay':'Flyover and shot tracer';
+  tools=link('extras91','previewFlight11','Hole previews',summary);
+ }
+ const numbers=canMapTask?'<div class="vmGroup80">'+link('bigNumbers91','ruler','Big numbers','Front, centre and back')+tools+'</div>':'';
+ const addCarry=canMapTask&&!compView&&roundInfo.allowAdvice&&!roundInfo.adviceReady?
+   link('carries16','bag','Add carries',roundInfo.profile.length?'1 saved · Add another to compare':'No carries saved yet'):'';
+ const totals=canMapTask&&!compView&&roundInfo.canCompare17?
+   link('totals17','ruler','Compare tracked totals','Includes roll · Open targets only'):'';
+ const options=caddie||addCarry||totals?'<div class="vmGroup80">'+caddie+totals+addCarry+'</div>':'';
  const creditText=satelliteActive()&&satState==='ready'?'Imagery © Esri · OSM · GSI / OPW':ground?'Course model · GSI / OPW · OSM':'© OSM · GSI / OPW';
  const creditFoot='<div class="vmCreditWrap45"><button type="button" class="vmCredit45" data-do="aboutCredits">'+esc43(creditText)+'</button></div>';
  const previous=sr.activeElement;
  const ref=viewDialog.open && viewSlot.contains(previous) ? previous?.dataset.do : null;
- const offset=viewSlot.scrollTop;
+ const offset=ref?viewSlot.scrollTop:0;
  inner('viewMenu',head+labels+numbers+theme+distances+options+lock+creditFoot);show('viewMenu',!edit);
  if(ref&&!previous.isConnected){
   viewSlot.scrollTop=offset;
@@ -4341,12 +4527,12 @@ function viewAction(id){
  if(id==='extras91'&&host.mapTask91){
   openViews(false);
   if(!host.mapExtras91){host.mapTask91('numbers');return true}
-  const link=(key,title,sub,ico)=>action('tool91-'+key,icon(ico,22)+'<span><b>'+title+'</b><small>'+sub+'</small></span>'+icon('next',16),'tool91');
-  showSheet('Map tools','<div class="toolGroup91">'+
-   link('flyover','Flyover','Follow the hole from tee to green','layers')+
-   link('tracer','Shot tracer',state.log.length?'Preview the last shot':'Preview the shot line','flag')+
-   link('zone','Gain Zone','See where your tee shots gain strokes','stats')+
-   (!quiet&&onTee()&&!!clubNow()?.key&&canStandAtTarget()?action('misses',icon('ground',22)+'<span><b>From the landing spot</b><small>Stand where the tee shot finishes</small></span>'+icon('next',16),'tool91'):'')+'</div>');
+  const replay=host.canReplay91;
+  const link=(key,title,sub,ico)=>action(key,icon(ico,22)+'<span><b>'+title+'</b><small>'+sub+'</small></span>'+icon('next',16),'tool91');
+  showSheet('Hole previews','<div class="toolGroup91 previewTools11">'+
+   link('tool91-flyover','Flyover','Tee to green','previewFlight11')+
+   link('tool91-tracer',replay?'Replay last shot':'Shot tracer',replay?'From start to landing':'Preview your shot','previewTracer11')+
+   (landingPreview11()?link('misses','Landing view','See your next approach','previewView11'):'')+'</div>');
   return true
  }
  if(id.startsWith('tool91-')&&host.mapTask91){
@@ -4501,7 +4687,7 @@ async function loadGround(retry=false){
  if(groundFailed&&!retry){groundNotice();return}
  loadingGround=true;groundFailed=false;groundNotice();
  try{
-  const engine=await import(firstUrl('./ground-engine.js?v=ux-r451290r1'));
+  const engine=await import(firstUrl('./ground-engine.js?v=ux-r451317r1'));
   if(ac.signal.aborted)return;
   const buffer=await engine.model(view434.model||course434.groundMesh,ac.signal);
   if(ac.signal.aborted)return;
@@ -4866,7 +5052,7 @@ async function liveWind(auto=false){
  }
 }
 function refreshWind(){
- if(quiet||!roundInfo?.plays)return;
+ if(!roundInfo?.plays||!showConditions16())return;
  if(windNow.source==='live'&&Date.now()>=refreshDue&&!document.hidden&&!edit&&!state.placing&&!drag&&!$('sheet').open)liveWind(true)
 }
 function weather(){
@@ -5108,7 +5294,7 @@ function beginRelease(){
  document.querySelector('.user').innerHTML='<span>'+esc43(roundInfo.name.slice(0,1).toUpperCase())+'</span><strong>'+esc43(roundInfo.name)+'<small>'+(host.test?'Test round':roundInfo.canPlay?'Casual':'Competition')+'</small></strong>';
  $('storyButton').textContent=!roundInfo.canPlay?'Competition':roundInfo.track?'Round tools':'Score only';
  if(host.clubhouseTrial)nav('home','home','Exit test');
- $('weather').onclick=()=>quiet?holeTools():weather();
+ $('weather').onclick=()=>showConditions16()?weather():holeTools();
  $('card').onclick=()=>card();
  updateHoleTee();
  if(roundInfo.canPlay&&!host.look){
@@ -5131,7 +5317,14 @@ function restoreAim44(){
  const q=readPoint(Golf.xy(a.aim),a.club);
  if(q?.row&&q.row.key===a.club){chosenLine=q;state.open=true}
 }
-// 44.1 (owner item 5): the gold button reads "Track shot 2" with the club below it, as 42.0.10, not "TRACK SHOT 2 · GPS / 7i".
+// A plan may suggest a club or move with the target. Neither is a tap on a
+// club. Track only displays and files an explicit pick for the current stroke.
+let teePick16=null;
+function namedClub16(){
+ if(quiet||!roundInfo.canPlay||nextBall43)return null;
+ if(targetMode.startsWith('club:'))return targetMode.slice(5);
+ return !state.log.length&&!chosenLine&&teePick16===state.iron?teePick16:null
+}
 const wedge54={SW:'Sand wedge',GW:'Gap wedge',LW:'Lob wedge',AW:'Approach wedge'};
 function trackShot44(n,club='',note=''){
  club=String(club||'').replace(/^(SW|GW|LW|AW) wedge$/,(_,k)=>wedge54[k]);
@@ -5152,10 +5345,11 @@ function laterPlan44(q){
  const lines=[p.lead+' · '+p.said,...(p.basis||[]),p.cross].filter(Boolean);
  return '<div class="words44 plan44">'+lines.map((t,i)=>'<p>'+(i?esc43(t):'<b>'+esc43(t)+'</b>')+'</p>').join('')+'</div>'
 }
-function quietClub44(from=ball()){
- return roundInfo.canPlay&&roundInfo.track?host.suggestClub?.(Golf.point(from))||null:null
+function showConditions16(info=roundInfo){
+ return !host.look&&info.canPlay&&info.conditions;
 }
 function bodyPrefs44(info){
+ document.body.classList.toggle('conditions16',!!showConditions16(info));
  document.body.dataset.hand=info.hand==='left'?'left':'right';
  if(info.wet)document.body.dataset.wet='true';else delete document.body.dataset.wet
 }
@@ -5172,14 +5366,13 @@ function refreshInputs(info){
  D.distances=[D.front,D.pin,D.back].map(q=>yd(D.tee,q));
  approachCache=null;
 }
-function syncHost(){
+function syncHost(redraw=true){
  if(!host.active())return;
  const info=host.snapshot(),old=roundInfo;
  // 44.1 (B, item 1): the frame starts quiet while the parent's Caddie has no rows yet (forecast.js waitingCaddie43).
- // 44.1 (d.review2-L1): the club the button names at "Track my shots too" appears once the parent's plan inputs are ready.
  const readyNow=old.ready!==info.ready;
  const changeAdvice=old.advice!==info.advice||typeof waitingCaddie43!=='undefined'&&waitingCaddie43&&!!Golf.answer?.()?.rows?.length;
- const courseChanged=changeAdvice||old.adviceEnabled!==info.adviceEnabled||previousInputs!==JSON.stringify([info.from,info.pin,info.unit,info.plays,info.profile])||previousWind!==JSON.stringify(info.weather);
+ const courseChanged=changeAdvice||old.conditions!==info.conditions||old.adviceEnabled!==info.adviceEnabled||previousInputs!==JSON.stringify([info.from,info.pin,info.unit,info.plays,info.profile])||previousWind!==JSON.stringify(info.weather);
  const current=JSON.stringify(practice.hole());
  const changed=previousState!==current;
  if((edit||state.placing)&&!changed&&courseChanged){const updateFix=roundInfo.gps.ok!==info.gps.ok;roundInfo.gps=info.gps;if(state.placing&&updateFix)refresh();else locationUI();return}
@@ -5195,7 +5388,7 @@ function syncHost(){
   }
   quiet=!info.canPlay||info.advice===false;
   document.body.classList.toggle('quiet43',quiet);
-  state.open=state.spread=!quiet;chosenLine=probe=null;stickyClub=false;
+  state.open=state.spread=!quiet;chosenLine=probe=null;stickyClub=false;teePick16=null;targetMode='smart';
   if(!info.canPlay||(!viewDialog.open&&state.area!=='green')){state.mode='plan';state.area='whole';state.focus=false}
  }
  if(movedGPS&&!edit){
@@ -5210,16 +5403,17 @@ function syncHost(){
   previousState=current;
   syncPlay();approachCache=null;
   if(finish43()&&state.placing){state.placing=pendingPlan=null;persistTest()}
-  if(!state.log.length)targetMode='smart'
+  if(!state.log.length){targetMode='smart';teePick16=null}
  }
  if(courseChanged){
   refreshInputs(info);
-  if(JSON.stringify(old.from)!==JSON.stringify(info.from)){probe=chosenLine=null;angles={};stickyClub=false}
+  if(JSON.stringify(old.from)!==JSON.stringify(info.from)){probe=chosenLine=null;angles={};stickyClub=false;teePick16=null}
   replan();if(probe)probe=readPoint(probe.pt)
  }
  if(changeAdvice&&!quiet)restoreAim44();
+ if(!redraw)return;
  if(readyNow&&!changeAdvice&&!courseChanged&&!changed){refresh();return}
- if(old.track!==info.track||sourceChanged||movedGPS||(!info.track||nextBall43||open432())&&JSON.stringify(old.gps)!==JSON.stringify(info.gps)||courseChanged||changed||old.picked!==info.picked||old.canTee!==info.canTee||!!state.placing&&old.gps.ok!==info.gps.ok)refresh();
+ if(old.track!==info.track||sourceChanged||movedGPS||(!info.track||nextBall43||open432())&&JSON.stringify(old.gps)!==JSON.stringify(info.gps)||courseChanged||changed||old.picked!==info.picked||old.canTee!==info.canTee||old.onMappedTee!==info.onMappedTee||old.sampleSeen!==info.sampleSeen||!!state.placing&&old.gps.ok!==info.gps.ok)refresh();
  else locationUI()
 }
 let planWritePending=false;
@@ -5271,9 +5465,13 @@ function gpsProblem85(gps){
  if(gps.blocked||['denied','blocked'].includes(gps.status))return 'GPS blocked';
  if(['error','unavailable'].includes(gps.status))return 'GPS unavailable';
  if(gps.off||!gps.watch)return 'GPS off';
+ if(gps.far)return 'Not at the course';
  if(gps.expired)return 'GPS waiting';
  return gps.teePlan&&gps.status!=='inaccurate'?'GPS searching':'GPS weak'
 }
+// 45.12.91: the header says only Front, Centre and Back. Where the numbers are measured from sits with what it belongs to:
+// an estimated tee on the tee button, a shot in play beside the GPS state. A shot in play with no fix since it was hit:
+function heldShot90(){return waitingForFix43()&&!roundInfo.gps.expired?open432():null}
 function locationUI(){
  if(!roundInfo)return;
  const {gps,placed,assumed}=roundInfo;
@@ -5285,18 +5483,21 @@ function locationUI(){
  const age=gps.last&&gps.lastAt?Math.max(0,Math.floor((Date.now()-gps.lastAt)/1000)):null;
  const weakScore=!roundInfo.track&&age!==null;
  const status=weakScore?'GPS weak · Last fix '+age+'s ago':age!==null?label+' · '+age+'s':label;
+ // 45.13.03 (Daniel): where the distances start is no longer written on the chip. A screen reader still says it.
+ const from91=heldShot90()?.pos?'From shot '+host.stroke:'';
  // A dot is enough beside wind when the fix is good. Keep the accuracy
  // in the accessible name and GPS menu. Never give a manual tee a live dot.
  inner('playMode',weakScore?'<span class="fixAge65">GPS weak<span> · </span><span>Last fix '+age+'s ago</span></span>':
    gps.ok?'<span class="liveFix69">'+esc43(status)+'</span>':esc43(status));
  $('playMode').className='demo float signal43 '+(gps.ok?'ok':bad||gps.last||gps.expired?'warn':'');
- $('playMode').setAttribute('aria-label',status+(host.clubhouseTrial?' · GPS and test menu':' · GPS details'));
+ $('playMode').setAttribute('aria-label',status+(from91?' · Distances '+from91.toLowerCase():'')+(host.clubhouseTrial?' · GPS and test menu':' · GPS details'));
  updateHoleTee();
 
+ const est91=!placed&&!gps.ok&&(gps.teePlan||assumed||roundInfo.fallback);
  const teeLabel=placed?'Tee set':roundInfo.fallback&&!gps.ok?'Set '+roundInfo.teeLabel+' tee':'Set tee';
- inner('teeCaption',icon('tee',15)+'<span>'+esc43(teeLabel)+'</span>');
+ inner('teeCaption',icon('tee',15)+(est91?'<span><span class="est91">'+(roundInfo.fallback?'White tee est.':'Est. tee')+'</span><span class="est91set"> · '+(roundInfo.fallback?esc43(teeLabel):'Set')+'</span></span>':'<span>'+esc43(teeLabel)+'</span>'));
  $('placeTee').classList.toggle('is-set',!!placed);
- $('placeTee').setAttribute('aria-label','Set tee position · '+roundInfo.teeLabel+' tee')
+ $('placeTee').setAttribute('aria-label',(est91?'Distances are from an estimated tee. ':'')+'Set tee position · '+roundInfo.teeLabel+' tee')
 }
 function holeTools(){
  const x=roundInfo,sig=x.gps,card=x.card,color=x.teeLabel;
@@ -5311,7 +5512,9 @@ function holeTools(){
   !host.test&&!x.track?link('trial-mode','Try shot tracking','Separate '+mode+' test as Jamie','flag'):'';
  const distances=link('gps','GPS',gps+' · '+position,'gps')+
   (x.canPlay?link('pin','Today’s pin',x.pin?'Flag position saved':'Centre of the green','flag'):'');
- const strategy=(x.allowAdvice?link('switchAdvice',quiet?'Turn Caddie on':'Turn Caddie off',quiet?'Show club and aim suggestions':'Keep tracking and distances','caddie'):'')+
+ const strategy=(x.allowAdvice?(x.adviceReady?
+    link('switchAdvice',x.adviceEnabled?'Turn Caddie off':'Turn Caddie on',x.adviceEnabled?'Keep tracking and distances':'Show club and aim suggestions','caddie'):
+    link('carries16','Add carries',x.profile.length?'1 saved · Add another to compare':'No carries saved yet','bag')):'')+
   (!quiet&&!nextBall43&&!open432()?link('leave100','Leave '+inUnit44(100),'Measure a lay-up to the flag','ruler'):'')+
   (!quiet?link('gain','Strokes gained','View your benchmark in Stats','stats'):'');
  showSheet('Round tools','<div class="tools91">'+
@@ -5340,6 +5543,14 @@ function roundAction(id){
  }
  if(id==='editScore44'){editScore44();return true}
  if(penaltyAction43(id)||actions432(id))return true;
+ if(id==='totals17'&&roundInfo.canCompare17&&!host.look){
+  const mark=probe?.pt||(!open432()&&chosenLine?.pt);
+  const origin=Golf.point(measurement43().origin), target=Golf.point(mark||D.pin), measured=!!mark;
+  openViews(false);if($('sheet').open)$('sheet').close();host.totals17(origin,target,measured);return true
+ }
+ if(id==='carries16'&&roundInfo.allowAdvice&&!host.look){
+  openViews(false);if($('sheet').open)$('sheet').close();host.open('add-carries');return true
+ }
  if(id==='switchAdvice'){$('sheet').close();host.setAdvice();return true}
  if(id==='forgot44'||id==='shotDetails46'||id.startsWith('fix44-')){
   const s=id.startsWith('fix44-')?practice.hole().shots[+id.slice(6)]:null;
@@ -5538,11 +5749,11 @@ function sessionUI(){
  const factsEl=$('holePar').closest?.('.holeFacts');
  factsEl?.classList.toggle('has-shots',rec!==0);
  factsEl?.setAttribute('aria-label','Hole '+Golf.holeInfo.number+', par '+roundInfo.card.par+', stroke index '+roundInfo.card.index+(rec>0?', '+rec+(rec===1?' shot':' shots')+' received':rec<0?', '+Math.abs(rec)+(Math.abs(rec)===1?' shot':' shots')+' given back':''));
- show('weather',!quiet);
+ show('weather',showConditions16());
  if(!groundActive()||state.area!=='near'){
    // 45.12.90: a shot is in play and no fix has come since. The spot it was played from is known, so the header keeps those
    // distances and says so, as it does with a last fix, instead of going blank. They never pass for the new ball's.
-   const loc=roundInfo.gps,noFix=waitingForFix43(),open90=noFix&&!loc.expired?open432():null,held=!!open90?.pos,missing=noFix&&!held;
+   const loc=roundInfo.gps,noFix=waitingForFix43(),open90=heldShot90(),held=!!open90?.pos,missing=noFix&&!held;
    const {phone,origin:now90}=measurement43(),origin=held?Golf.xy(open90.pos):now90;
    const edges=host.approachEdges?.(Golf.point(origin));
    const points=edges?[Golf.xy(edges.front),D.pin,Golf.xy(edges.back)]:[D.front,D.pin,D.back];
@@ -5555,15 +5766,9 @@ function sessionUI(){
    const target=roundInfo.pin?'Pin':'Centre';
    const estimated=!missing&&source==='Tee'&&!roundInfo.placed&&
      (waiting?!!estimateOrigin85(waiting):loc.teePlan||roundInfo.assumed||roundInfo.fallback);
-   const basis=estimated?(roundInfo.fallback?'White ref':'Est. tee'):phone?'':source==='Ball'&&manual?'Placed':source;
    const spoken=estimated?(roundInfo.fallback?'Estimated from the White tee':'Estimated from the '+roundInfo.teeLabel+' tee'):source;
    const unit=$('unit');
-   unit.classList.toggle('estimated69',!!estimated||held);
-   unit.textContent=target+' · '+roundInfo.unit;
-   if(!missing&&(basis||held)){
-     const note=document.createElement('span');note.id='origin85';note.textContent=held?'From shot '+host.stroke:basis;
-     unit.appendChild(note)
-   }
+   unit.textContent=target;
    unit.closest('.middle').setAttribute('aria-label',target+' '+$('mid').textContent+' '+unitWord44()+(held?' · From where you played shot '+host.stroke+'. Mark your ball for the new distance.':spoken?' · '+spoken:''));
    const leg=Golf.leg(origin,D.pin);
    const pl=leg.exact+leg.height+leg.air+leg.wind;
@@ -5598,7 +5803,7 @@ function sessionUI(){
    if(missing){
      for(const k of (compMode?['front','mid','backY']:['front','mid','backY','plays']))$(k).textContent='–';
      const help=loc.off||!loc.watch||['denied','blocked','unavailable','error'].includes(loc.status)?'Tap map':'Waiting';
-     unit.textContent=help+' · '+roundInfo.unit;unit.closest('.middle').setAttribute('aria-label',gpsProblem85(loc)+' · '+help)
+     unit.textContent=help;unit.closest('.middle').setAttribute('aria-label',gpsProblem85(loc)+' · '+help)
    }
  }
  show('trackingInfo',false);
@@ -5627,7 +5832,7 @@ function sessionUI(){
    return
  }
  if(whole&&!n&&!edit&&!hist&&!state.placing&&!chosenLine&&roundInfo.canTee&&!phoneApproach43()&&!roundInfo.gps.expired&&!state.focus&&!groundActive()&&(!state.zoom||state.zoom<=1.05)){
-   show('placeTee',true);show('tryRuler',false)
+   show('placeTee',!roundInfo.onMappedTee);show('tryRuler',false)
  }
  if(!quiet&&whole&&!n&&live&&!chosenLine&&roundInfo.sample&&!state.focus&&!groundActive()){
    $('space').textContent='Sample bag';
@@ -5705,9 +5910,6 @@ function sessionUI(){
     return
  }
  if(quiet){
-    // 44.1 (lead, d.review2-L1): casual with the Caddie off names the club Track will file (app.js suggest()).
-    const named=roundInfo.canPlay?quietClub44():null;
-    if(named){inner('track',trackShot44(host.number,display(named)));return}
     inner('track',trackShot44(host.number,''));return
  }
  if((n||phoneApproach43())&&!chosenLine){
@@ -5730,10 +5932,10 @@ function sessionUI(){
      extra('<div class="smart432"><b>'+icon('target',17)+'Smart target</b>'+metrics(q.pt,cache.shot?.chance)+'</div>'+edit+laterPlan44(q))
     }else extra('<div class="approaches">'+select('smart','Smart target',cache.smart,cache.shot?.chance)+select('flag','At flag',cache.pin,cache.pin.chance54)+'</div>'+edit+laterPlan44(q));
   }
-  inner('track',trackShot44(host.number,word54(q)||'Choose club later'))
+  inner('track',trackShot44(host.number,namedClub16()))
  }
  if(!n&&!phoneApproach43()&&!chosenLine){
-   const a=clubNow();inner('track',trackShot44(1,display(a.key)))
+   inner('track',trackShot44(1,namedClub16()))
  }
 }
 
@@ -5992,7 +6194,7 @@ function nextUI43(extra){
  // 44.1 (owner items 1, 5): 42.0.7's "Track shot · choose ball": Track asks which ball (app.js trackPending).
  if(prov)inner('track',continue43?'<small>Provisional</small><strong>Choose spot</strong>':'<strong>Track shot</strong><small class="club44">Choose ball</small>');
  else if(pick)inner('track',roundInfo.gps.ok?trackShot44(host.number,'From your drop'):'<small>'+up+' · Tap map</small><strong>Place drop</strong>');
- else inner('track',trackShot44(host.number,quiet?'':q?.hint||q?.row?.club||'Club later',b.kind==='drop'?'From the drop':b.tee?'Re-tee':'Replay'));
+ else inner('track',trackShot44(host.number,'',b.kind==='drop'?'From the drop':b.tee?'Re-tee':'Replay'));
  if(isWide()&&!state.focus){
   inner('sideBody','<section class="guide432"><h2>'+(prov?'Two balls in play':pick?'Mark your drop':'Shot '+host.number)+'</h2><p>'+
    (prov?'Keep the provisional separate until you know which ball counts.':pick?'Tap the position you will play from. The drop is separate from the finish of shot '+b.stroke+'.':
@@ -6057,9 +6259,54 @@ function canFrame432(){
 }
 let keyPoint432=null;
 function resetMap432(){
- keyPoint432=null;probe=chosenLine=null;pendingPlan=state.placing=null;tap63=live63=null;clearLook63();
+ teePick16=null;
+ keyPoint432=null;clearTap101();removeAsk101=null;probe=chosenLine=null;pendingPlan=state.placing=null;tap63=live63=null;clearLook63();
  targetMode='smart';approachCache=null;state.focus=false;expanded=false;
  syncPlay()
+}
+// 45.12.95: a knock on the button 39 yards off the tee was saved as his drive. While he is still walking, and well short of
+// where that club or his target would put the ball, the button asks once. Tapping it again marks the ball. Once he has
+// stopped, one tap marks it as before, so a topped shot is never questioned. Past 100 yards it never asks. Map units are metres.
+let ask95=null,askTimer95=0;
+function clearAsk95(){clearTimeout(askTimer95);askTimer95=0;ask95=null}
+function expected95(s){
+ const from=Golf.xy(s.pos),green=dist(from,D.pin),aim=shotPlans[s.id]?.target;
+ const club=(roundInfo.profile||[]).find(c=>c.name===s.club),go=club?(club.playingTotalYd||club.totalSoftYd||club.carryYd||0)*.9144:0;
+ return min(aim?dist(from,aim):1e9,go||1e9,green)
+}
+function early95(s,where){
+ if(!where||roundInfo.gps.still)return false;
+ const gone=dist(Golf.xy(s.pos),Golf.xy(where)),now=Date.now();
+ if(ask95?.id===s.id&&now-ask95.at<7000){
+  if(now-ask95.at<500)return true;
+  clearAsk95();return false
+ }
+ if(!(gone<min(91,expected95(s)*.6)))return false;
+ clearAsk95();
+ ask95={id:s.id,at:now,yards:round(gone/.9144)};
+ askTimer95=setTimeout(()=>{clearAsk95();redraw101()},7000);
+ redraw101();
+ return true
+}
+function asking95(s){return ask95&&ask95.id===s.id&&Date.now()-ask95.at<7000&&!roundInfo.gps.still?ask95:null}
+// 45.13.01: rain or a palm on the map marked his ball wherever it touched, even with GPS working. Unless the button is asking him
+// to tap the map (no GPS), a tap only shows the spot and the gold button asks; pressing that marks it. Left alone, it goes away. 45.13.02: on the green it always asks; a look around the green opened the putts.
+let tap101=null,tapTimer101=0,removeAsk101=null;
+// syncHost draws the row again only when the round or GPS has changed; a question is neither.
+function redraw101(){if(!host.active())return;syncHost();if(open432())statusTray();if(cam)paint()}
+function clearTap101(){clearTimeout(tapTimer101);tapTimer101=0;tap101=null}
+function tapped101(s){return tap101&&s&&tap101.id===s.id&&Date.now()-tap101.at<10000?tap101:null}
+function gpsWorks101(){
+ const g=roundInfo.gps;
+ return !!g.ok||!!g.watch&&!g.off&&!g.lost&&['ready','inaccurate','stale','waiting'].includes(g.status)
+}
+function mapLanding101(pt){
+ const s=open432();
+ if(!s||edit||!pt?.every(Number.isFinite)||dist(pt,ball())<.7||!(gpsWorks101()||state.area==='green'||inside(...pt))){finishLanding432(pt);return}
+ clearAsk95();clearTap101();removeAsk101=null;
+ tap101={id:s.id,pt:[...pt],at:Date.now(),yards:round(dist(ball(),pt)/.9144)};
+ tapTimer101=setTimeout(()=>{clearTap101();redraw101()},10000);
+ redraw101()
 }
 function canLandGPS432(gps,s){
  return !!s&&gps?.ok&&gps.where&&dist(Golf.xy(s.pos),Golf.xy(gps.where))>max(4,gps.accuracy||0)
@@ -6115,7 +6362,13 @@ function track432(confirmedOrigin=false,acceptedEstimate=false){
    return
   }
  }
- const live=open432();
+ const live=open432(),spot101=tapped101(live);
+ if(spot101){
+  // The knock that made the mark must not also confirm it.
+  if(Date.now()-spot101.at>400)finishLanding432(spot101.pt);
+  return
+ }
+ if(live&&$('track').dataset.land==='here'&&roundInfo.gps.next&&early95(live,roundInfo.gps.where))return;
  // 45.12.61: on the walk ('here') one tap also marks his ball where he stands and starts the next shot. Undo takes both back.
  const land=$('track').dataset.land,follow=live&&(land==='next'||land==='here'&&roundInfo.gps.next)?roundInfo.gps.where:null;
  if(live&&!follow){
@@ -6127,7 +6380,7 @@ function track432(confirmedOrigin=false,acceptedEstimate=false){
    const gps=host.snapshot()?.gps;
    if(canLandGPS432(gps,live))finishLanding432(Golf.xy(gps.where));
    else{syncHost();flash('Waiting for GPS. You can tap the landing on the map.')}
-  }else if(land==='here')finishLanding432(Golf.xy(roundInfo.gps.where));
+  }else if(land==='here'){if(!early95(live,roundInfo.gps.where))finishLanding432(Golf.xy(roundInfo.gps.where))}
   else if(land==='walk')flash(canLandGPS432(roundInfo.gps,live)?'Too close for GPS to mark. Tap the map where it finished.':'Walk to your ball, then tap the button below. Or tap where it finished on the map.');
   else if(state.area!=='whole'||state.zoom>1)zone('whole');
   else if(!quiet&&shotPlans[live.id]?.target)zone('near');
@@ -6139,8 +6392,9 @@ function track432(confirmedOrigin=false,acceptedEstimate=false){
  const previousProbe=probe;probe=null;
  const here=follow?Golf.xy(follow):null;
  const plan=quiet?null:nextBall43?planNow(ball(),upcoming43()):here?planNow(here,pick54(approach432(here))):planNow();
+ const picked=namedClub16();
  const s=host.record({id:state.log.at(-1)?.id??null,count:state.log.length,
-   club:plan?.key||(quiet?quietClub44(here||ball()):null)||null,aim:plan?Golf.point(plan.target):null,source:plan?.source,forecast:plan?.forecast,follow,relief:nextBall43,confirmedOrigin});
+   club:picked&&picked===plan?.key?picked:null,aim:plan?Golf.point(plan.target):null,source:plan?.source,forecast:plan?.forecast,follow,relief:nextBall43,confirmedOrigin});
  if(s?.confirm){replayConfirm43();return}
  if(!s){
   probe=previousProbe;syncHost();
@@ -6153,9 +6407,15 @@ function track432(confirmedOrigin=false,acceptedEstimate=false){
  // Keep the tee camera for a landing in the ninth's 3D view.
  // The green book has its own camera and retains the standard landing flow.
  if(state.mode==='ground'||(state.mode==='relief'&&(holeNumber!==9||quiet||greenBook.active)))state.mode='plan';
- lastChange=null;resetMap432();persistTest();zone('whole',true);
+ lastChange=null;resetMap432();persistTest();
+ // Draw the committed shot with its updated GPS and advice in one pass. The
+ // host's queued refresh can still pick up a newer fix, Undo or another edit.
+ syncHost(false);
+ zone('whole',true);
  if(writeProblem)flash(writeProblem)
 }
+// 45.13.04 (Daniel): no "Shot 1 marked · Undo" message for now; Shots has the same undo. true brings it back if testing on the course asks.
+const MARKED_NOTICE104=false;
 function finishLanding432(pt,accepted=false){
  const live=open432();
  if(!live||edit||!host.active())return;
@@ -6166,7 +6426,9 @@ function finishLanding432(pt,accepted=false){
  if(!accepted&&lastFix43()&&(hazard==='water'||hazard==='out')){
   paint();penaltyChoices43(pt,hazard);return
  }
+ const said101='Shot '+host.stroke+' marked · '+inUnit44(round(dist(ball(),pt)/.9144));
  if(!host.land(live.id,Golf.point(pt))){
+  clearTap101();
   syncHost();paint();flash('Outside the playable map. Zoom out or use Drop / OB.');return
  }
  lastChange={i:-1,landId:live.id};
@@ -6174,7 +6436,17 @@ function finishLanding432(pt,accepted=false){
  const green=onCup();
  zone(green?'green':'whole',!green);
  // This is the same putts sheet and card used on the other seventeen holes.
- if(green)host.putts(Golf.point(ball()))
+ if(green)host.putts(Golf.point(ball()));
+ else if(MARKED_NOTICE104){flash(said101,true,'undochange',8000);lowFeedback101()}
+}
+// Beside the ball just marked, not over the flag he is about to look at: above the row at the foot of the map, clear of the map buttons.
+function lowFeedback101(){
+ const el=$('feedback');if(isWide()||el.hidden)return;
+ const box=$('box').getBoundingClientRect(),tray=$('tray').getBoundingClientRect(),foot=tray.height?tray:$('track').closest('footer').getBoundingClientRect(),keys=[...document.querySelectorAll('#box button')].filter(b=>/^(Green|Views)$/.test(b.innerText.trim())&&b.checkVisibility()).map(b=>b.getBoundingClientRect());
+ if(!foot.height)return;
+ const right=Math.min(box.right-8,...keys.map(k=>k.left-8));
+ el.style.setProperty('--room101',Math.round(right-box.left-8)+'px');el.classList.add('low101');
+ el.style.top=Math.round(foot.top-box.top-el.getBoundingClientRect().height-8)+'px'
 }
 function undoLand432(id){
  if(!host.revertLand(id)){lastChange=null;flash('Use Shots to edit this landing.');return}
@@ -6202,13 +6474,7 @@ function measurementTrack432(){
  if(finish43()){inner('track','<small>Hole saved</small><strong>'+(roundInfo.next?'Next · Hole '+roundInfo.next:'Finish round')+'</strong>');return}
  if(!roundInfo.track){inner('track','<small>Hole '+Golf.holeInfo.number+' · Par '+roundInfo.card.par+'</small><strong>Enter score</strong>');return}
  if(onCup()){inner('track','<small>On the green</small><strong>Add putts</strong>');return}
- const temp=probe;
- try {
-  probe=null;
-  // Same source as Track, including short-game shots without a planned club.
-  const key=planNow()?.key;
-  inner('track',key?'<strong>Track '+esc43(display(key))+'</strong><small>Current plan</small>':trackShot44(host.number,'Club later'))
- }finally{probe=temp}
+ inner('track',trackShot44(host.number,namedClub16()))
 }
 function receipt432(extra){
  const s=open432(),num=host.stroke,gps=canLandGPS432(roundInfo.gps,s);
@@ -6218,7 +6484,7 @@ function receipt432(extra){
  show('exit',false);
  $('over').setAttribute('aria-label','Tap the landing or drag the ball. Use arrow keys to position a marker, then Enter to land.');
  $('box').classList.remove('measuring','deciding','teeView','comparing');
- const club=esc43(s.club?display(s.club):'Add club');
+ const club=esc43(s.club?display(s.club)+(s.clubSource==='suggested'?'?':''):'Add club');
  // 44.1 (item 2): right after a club change that set the Caddie's aim aside, the receipt says so, with Keep aim and Undo
  // (42.0.10's strip, words from the parent: host.aimAside). His next action closes it; the aim stays set aside.
  const aside=aside43===s.id&&host.aimAside?.(s.id);
@@ -6230,9 +6496,13 @@ function receipt432(extra){
   // 45.12.54: at his ball the Caddie's strip comes first, then one row for the shot he has just hit.
   const strip=near54()&&choice54()?.shot?'<div class="near54">'+strip54()+'</div>':'';
   // 45.12.58: the same single row at every point between two shots.
-  extra(strip+'<div class="pending48 last54"><div class="tracked432" role="status"><b>'+caption+'</b></div>'+
-    action('undo432','Undo','back432','aria-label="Undo shot '+num+'"')+
-    action('club432','<i class="badge54">'+num+'</i>'+club+icon('edit',15),'pick432','aria-label="'+club+' · Change club for shot '+num+'"')+
+  // 45.13.01: Undo is a thumb's width from Drop / OB and takes his starting place with it, so it asks. Keep sits where Undo was:
+  // a second accidental tap keeps the shot.
+  if(removeAsk101?.id===s.id&&Date.now()-removeAsk101.at<8000)extra(strip+'<div class="pending48 last54 remove101" role="group" aria-label="Remove shot '+num+'?"><b role="status">Remove shot '+num+'?</b>'+
+    action('undo432','Remove','fix43')+action('undokeep101','Keep','back432')+'</div>');
+  else extra(strip+'<div class="pending48 last54"><div class="tracked432" role="status"><b>'+caption+'</b></div>'+
+    action('undoask101','Undo','back432','aria-label="Undo shot '+num+'"')+
+    action('club432','<i class="badge54">'+num+'</i><span>'+club+'</span>'+icon('edit',15),'pick432','aria-label="'+club+' · Change club for shot '+num+'"')+
     (lastFix43()?action('rule-options','Drop / OB','fix43'):'')+'</div>');
  }
  const gone=false;
@@ -6244,11 +6514,13 @@ function receipt432(extra){
   $('roundTools').querySelector('.linked43')?.remove();
   $('roundTools').insertAdjacentHTML('beforeend','<div class="linked43">'+l+sw+'</div>')
  }
- const g61=roundInfo.gps;
- if(g61.next&&g61.still){
-  const q=choice54();
+ const g61=roundInfo.gps,spot101=tapped101(s);
+ if(spot101){
+  $('track').dataset.land='tap';$('box').classList.remove('walk58');$('box').classList.add('ask95');
+  inner('track','<strong>Ball here? '+inUnit44(spot101.yards)+'</strong><small>Tap here to mark it</small>')
+ }else if(g61.next&&g61.still){
   $('track').dataset.land='next';
-  inner('track',trackShot44(host.number,!roundInfo.canPlay?'Finish '+num+' · start '+host.number:quiet?(quietClub44(Golf.xy(roundInfo.gps.where))?display(quietClub44(Golf.xy(roundInfo.gps.where))):''):word54(q)||'Club later'));
+  inner('track',trackShot44(host.number,namedClub16()||('Finish '+num+' · start '+host.number)));
  }else{
  // 45.12.61: one message from the tee to the ball, and the button turns gold only when he has stopped. A tap marks the ball either
  // way, once he is far enough away for GPS to tell (20 m from the tee, 8 m elsewhere). On the green it is still Putts at once.
@@ -6258,10 +6530,12 @@ function receipt432(extra){
  const walk=!edit&&!aside&&!cup&&!stood&&(gps||(g61.ok||quietGPS&&!g61.lost)&&state.area!=='green');
  const weak=!edit&&!aside&&(quietGPS||noGPS)&&!walk;
  $('track').dataset.land=walk?g61.next||off20?'here':'walk':gps?'gps':weak?'weak':'zoom';
- $('box').classList.toggle('walk58',walk||weak);
+ const asked95=walk&&asking95(s);
+ $('box').classList.toggle('walk58',(walk||weak)&&!asked95);$('box').classList.toggle('ask95',!!asked95);
  // 44.1 (lead, d.putts-sheet): standing on the green with the shot open, the gold button is "Putts" as in 42.0.10 (D23): one tap
  // lands the shot where he stands and opens the putts sheet (finishLanding432 -> host.putts).
  if(cup)inner('track','<strong>Putts</strong><small class="club44">Shot '+num+' finishes on the green</small>');
+ else if(asked95)inner('track','<strong>Ball here? '+inUnit44(asked95.yards)+'</strong><small>Tap again to mark it</small>');
  else if(walk)inner('track','<strong>Walk to your ball</strong><small>Tap when you reach it</small>');
  else if(weak)inner('track','<strong>Where is your ball?</strong><small>Tap it on the map</small>');
  else inner('track',(gps?'<small>Mark landing</small>':!roundInfo.canPlay?'<small>Tap landing on map</small>':'')+'<strong>'+
@@ -6359,12 +6633,20 @@ function closeAside43(e){
 }
 document.addEventListener('pointerdown',closeAside43,true);
 document.addEventListener('keydown',e=>{if(e.key!=='Tab'&&e.key!=='Shift')closeAside43(e)},true);
-const available432=()=>[...new Set([...host.clubNames,...Golf.bag])].filter(Boolean);
+// A stable snapshot prevents a roster update beneath an open picker from
+// changing the meaning of an index. The host revalidates the name on commit.
+let picker16=null;
 function actions432(id){
  if(asideAction43(id))return true;
- if(!['club432','return432','undo432','again432','gps432','later432'].includes(id)&&!id.startsWith('played432-'))return false;
+ if(!['club432','clearClub16','return432','undo432','undoask101','undokeep101','again432','gps432','later432'].includes(id)&&!id.startsWith('played432-'))return false;
  const s=open432();if($('sheet').open)$('sheet').close();
  if(!s||id==='return432'||id==='later432')return true;
+ if(id==='undoask101'||id==='undokeep101'){
+  const ask=removeAsk101=id==='undoask101'?{id:s.id,at:Date.now()}:null;
+  redraw101();
+  if(ask)setTimeout(()=>{if(removeAsk101===ask){removeAsk101=null;redraw101()}},8000);
+  return true
+ }
  if(id==='undo432'){undoOpen432();return true}
  if(id==='again432'){anotherBall43();return true}
  if(id==='gps432'){
@@ -6373,15 +6655,20 @@ function actions432(id){
   else{syncHost();flash('Waiting for GPS. Tap the map to mark the landing.')}
   return true
  }
- const clubs=available432();
  if(id==='club432'){
-  // 44.1 (lead, d.comp-family): competition's list says the club can wait, as 42.0.x's "Club later · add it after the round".
-  const later=!roundInfo.canPlay&&!s.club?'<p class="tiny">No club yet? Leave it and add it after the round.</p><div class="action">'+action('later432','Club later')+'</div>':'';
-  showSheet('Club played','<div class="bag432">'+clubs.map((k,i)=>action('played432-'+i,esc43(display(k)),'','aria-pressed="'+(s.club===k)+'"')).join('')+'</div>'+later);
+  const clubs=host.clubNames;
+  picker16={id:s.id,clubs};
+  const later=s.club?'':action('later432','Club later','link');
+  const clear=s.club?action('clearClub16','Remove club from shot','link'):'';
+  const empty=!clubs.length?'<p>No clubs selected. You can add the club after the round.</p>':'';
+  showSheet('Club played',empty+'<div class="bag432">'+clubs.map((k,i)=>action('played432-'+i,esc43(display(k)),'','aria-pressed="'+(s.club===k&&s.clubSource==='confirmed')+'"')).join('')+'</div><div class="action">'+later+clear+'</div>');
   return true
  }
- const club=clubs[Number(id.split('-')[1])];
- if(club&&club!==s.club&&host.changeOpenClub(s.id,club)){
+ if(picker16?.id!==s.id)return true;
+ const club=id==='clearClub16'?'':picker16.clubs[Number(id.split('-')[1])];
+ picker16=null;
+ if(club&&!host.clubNames.includes(club)){flash('Your bag changed. Choose a club again.');return true}
+ if((club||id==='clearClub16')&&(club!==s.club||s.clubSource==='suggested')&&host.changeOpenClub(s.id,club)){
   asideAfter43(s.id);
   syncPlay();refresh()
  }
@@ -6406,7 +6693,7 @@ function paintLanding432(c){
  const live=open432();
  if(!live){flag(c,mark(D.pin));return}
  const target=!quiet&&shotPlans[live.id]?.target;
- const move=drag?.landPt||keyPoint432,origin=ball();
+ const move=drag?.landPt||keyPoint432||tapped101(live)?.pt,origin=ball();
  if(!move&&(roundInfo.gps.away||roundInfo.gps.last)){
   const stale=!!roundInfo.gps.last,here=Golf.xy(roundInfo.gps.where||roundInfo.gps.last),p=mark(here);
   if(state.area==='whole')hazardLabels44(c);
@@ -6488,7 +6775,7 @@ function dropDot433(c,p){
 // the flag, live ball, map controls, other markers and any measurement labels.
 function trailTags433(c,labels,points){
  if(!labels.length)return;
- const {w,h}=cam,small=w<365||h<380,margin=small?7:11;
+ const {w}=cam,h=cam.labelHeight??cam.h,small=w<365||h<380,margin=small?7:11;
  const obstacles=[],blocked=[],pin=mark(D.pin),gap=small?4:6;
  const rect=(x,y,w,h)=>({x,y,w,h});
  const hit=(a,b,g)=>a.x+a.w+g>b.x&&b.x+b.w+g>a.x&&a.y+a.h+g>b.y&&b.y+b.h+g>a.y;
@@ -6498,8 +6785,9 @@ function trailTags433(c,labels,points){
  if(!quiet&&open432()&&shotPlans[open432().id]?.target)cover(mark(shotPlans[open432().id].target),16);
  for(const box of boxes)blocked.push(rect(box.x,box.y-box.h/2,box.w,box.h));
  const stage=$('stage').getBoundingClientRect();
- for(const id of ['rail','viewMenu','expand','back','mapinfo','feedback','measureBadge','zoomShot','credits','aimNow','mapNotice']){
-  const el=$(id);
+ // Reserve the floating header and the whole live strip, including its
+ // wind and GPS controls, even when panning brings a shot up to the top.
+ for(const el of [$('box').querySelector(':scope > header'),$('mapChips'),$('rail'),$('viewMenu'),$('expand'),$('mapinfo'),$('feedback'),$('zoomShot'),$('credits'),$('mapNotice')]){
   if(!el||el.hidden)continue;
   const r=el.getBoundingClientRect();
   if(r.width&&r.height)blocked.push(rect(r.left-stage.left,r.top-stage.top,r.width,r.height))
@@ -6576,7 +6864,7 @@ function markPlayed433(c){
  const {w,h}=cam,visible=([x,y])=>x>=1&&y>=1&&x<w-1&&y<h-1;
  const live=open432(),pending=pending43()&&nextBall43;
  const green=state.area==='green',simpleView=!!probe||!!edit||!!state.placing||(green&&!live&&!pending);
- const move=live&&(drag?.landPt||keyPoint432),walking=live&&!move&&roundInfo.gps.next;
+ const move=live&&(drag?.landPt||keyPoint432||tapped101(live)?.pt),walking=live&&!move&&roundInfo.gps.next;
  const spot=pending&&(drag?.dropPt||keyPoint432||pending.point&&Golf.xy(pending.point));
  const active=live?mark(move||(walking?Golf.xy(roundInfo.gps.where):ball())):spot?mark(spot):null;
  const points=active?[active]:[],labels=[],pin=mark(D.pin);
@@ -6664,7 +6952,7 @@ function beginLook43(){
  $('shots').onclick=e=>{e.preventDefault()};
  for(const k of ['trayHead','toggleRow','options','note','forecast','compact','tabs','aux','sideBody','weather','placeTee','landing','tryRuler','aimNow','openCaddie','windCue','mapinfo','gpsStatus','eyeControls','zoomShot'])show(k,false);
  for(const [i,k] of ['front','mid','backY'].entries())$(k).textContent=releaseDistance(D.tee,[D.front,D.pin,D.back][i]);
- $('unit').textContent=(x.pin?'Pin':'Centre')+' · '+x.unit;
+ $('unit').textContent=x.pin?'Pin':'Centre';
 }
 function lookLedger43(){
  return ledger433()+(roundInfo.tracking?'<div class="action">'+action('lookShots','Edit shots','primary')+'</div>':'')
@@ -6771,12 +7059,15 @@ function bookArt(){
  }
  // A high-resolution surround, registered to this hole's own outlines.
  // Retain original pond banks, paths, trees and mowing lines outside the collar.
- const n=1280,r=n/80,canvas=createCanvas(n,n),g=canvas.getContext('2d',{alpha:false});
+ // This temporary image is read straight back into the CPU terrain
+ // sampler when the GPS opens putting. Keep the crop and its composite
+ // together so a graphics readback cannot block the next input.
+ const n=1280,r=n/80,canvas=createCanvas(n,n),g=canvas.getContext('2d',{alpha:false,willReadFrequently:true});
  const ref=atlas.n/2,sz=80*atlas.scale;
  // Copy the green neighbourhood only, with padding for interpolation.
  const left=floor(ref-sz/2)-4,top=floor(ref-centre434*atlas.scale-sz/2)-4;
  const side=Math.ceil(sz)+9,source=createCanvas(side,side);
- source.getContext('2d').putImageData(new ImageData(atlas.rgb,atlas.n,atlas.n),-left,-top,left,top,side,side);
+ source.getContext('2d',{willReadFrequently:true}).putImageData(new ImageData(atlas.rgb,atlas.n,atlas.n),-left,-top,left,top,side,side);
  g.imageSmoothingQuality='high';
  g.drawImage(source,ref-sz/2-left,ref-centre434*atlas.scale-sz/2-top,sz,sz,0,0,n,n);
  resetSurface(source);
@@ -7058,7 +7349,7 @@ function bookNumbers(){
  // number in place while the HUD is still using the last reliable fix.
  const reason=missing?gpsProblem85(roundInfo.gps):'';
  const guidance=reason==='GPS blocked'?'Allow location for distances':reason==='GPS off'?'Turn on GPS for distances':
-   reason==='GPS searching'?'Finding your position':'Check GPS or mark your ball';
+   reason==='GPS searching'?'Finding your position':reason==='Not at the course'?'Live distances start at the course':'Check GPS or mark your ball';
  const value=missing?reason:where+' '+distance;
  readout.classList.toggle('warn',!!missing);
  readout.classList.toggle('bkLong',where==='Centre'&&distance.length>3);
@@ -7128,7 +7419,7 @@ function bookAction(id){
  if(comp&&['height','slope','relief','Flow','Gain','CompLock'].includes(id)){bookHelp();return}
  b.inspect=null;
  switch(id){
-  case 'Back':if(studying89){host.open('return');return}zone('whole',true);return;
+  case 'Back':if(studying89){host.open('return');return}if(host.puttingAt)host.leavePutting?.();zone('whole',true);return;
   case 'Gps85':if(!host.look)host.open('gps');return;
   case 'LogPutts':host.restored?.putts?.();return;
   case 'Measure89':
@@ -7501,7 +7792,7 @@ function createStudio9(){
    const images=[];
    const fetchImage=async name=>{
      const image=holeImage();images.push(image);
-     image.src=firstUrl('studio9/'+name+'.webp?v=ux-r451290r1');
+     image.src=firstUrl('studio9/'+name+'.webp?v=ux-r451317r1');
      await image.decode();
      return image;
    };
@@ -7625,7 +7916,7 @@ function buildTray(){
  $('over').classList.toggle('placing',place);
  for(let [i,k] of ['front','mid','backY'].entries())$(k).textContent=numU44(n?yd(ball(),[D.front,D.pin,D.back][i]):D.distances[i]);
  if(!(quiet&&roundInfo&&!roundInfo.canPlay)){$('plays').textContent=n?n:'–';$('playsLabel').textContent=n?(n===1?'Shot':'Shots'):'Plays';}
- $('unit').textContent='Centre · '+(roundInfo?.unit||'yd');
+ $('unit').textContent='Centre';
  syncFitControl45();
  show('back',state.area!=='whole'||!!state.frameBall&&canFrame432());show('landing',!hist&&!n&&(isWide()||quiet||!about||!!activeTarget()));show('green',!hist&&(!place||n));
  pressed('green',green);pressed('landing',near);
@@ -7686,9 +7977,12 @@ function zone(which,frameBall=false){
  if(which==='history'||which==='green')probe=null;
  const target=shotPlans[open432()?.id]?.target||pendingPlan?.target||probe?.pt||chosenLine?.pt;
  state.landingAt=which==='near'&&target?[...target]:null;
- if(!['near','whole'].includes(which)||state.placing||which==='whole')expanded=false;$('tray').scrollTop=0;state.area=which;state.swing=0;state.tilt=0;
+ if(!['near','whole'].includes(which)||state.placing||which==='whole')expanded=false;
+ state.area=which;state.swing=0;state.tilt=0;
  if(which==='history'){state.focus=false;state.filter='All'}
- refresh()
+ refresh();
+ // Reset after measuring the new map, avoiding an extra layout of the old tray.
+ if(!ac.signal.aborted)$('tray').scrollTop=0
 }
 // The corner control restores a displaced camera first. Only a fitted map
 // toggles focus. Neither operation changes the measured point or accepted aim.
@@ -7730,12 +8024,12 @@ host.closeTop=()=>{
 function toggleFocus(){
  expanded=false;state.focus=!state.focus;openViews(false);refresh()
 }
-function choose(k){
+function choose(k,explicit=true){
  if(state.log.length||state.placing)return;
  if(!D.clubs[k])return;
  if(chosenLine)host.acceptAim?.(null);
  probe=chosenLine=null;state.landingAt=null;
- stickyClub=true;state.iron=k;state.committed=k;shortlist();statusTray();if(state.area==='near')render();else paint()
+ teePick16=explicit?k:null;stickyClub=true;state.iron=k;state.committed=k;shortlist();statusTray();if(state.area==='near')render();else paint()
 }
 function track(){track432()}
 function note(title,body){
@@ -7863,7 +8157,7 @@ pad.onpointerup=e=>{
   return
  }
  if(end.landId!=null){
-  if(end.landId===open432()?.id)finishLanding432(usablePoint(e));
+  if(end.landId===open432()?.id)mapLanding101(usablePoint(e));
   return
  }
  if(end.ground){if(!moved)groundTap(e);else schedule();return}
@@ -7917,7 +8211,7 @@ document.addEventListener('visibilitychange',()=>{
  // Retain the active view and edits, release rebuildable raster buffers.
  if(document.hidden){
   if(req)cancelAnimationFrame(req);
-  req=0;dropFrame();
+  req=0;dropFrame();releaseCrowns(sprites);
   // Rebuild these derived green buffers from the live survey on demand.
   greenBook.heights=null;
   if(holeNumber!==9)greenBook.art=null;
@@ -7929,8 +8223,7 @@ releaseGraphics=()=>{
  ready=false;
  for(const tile of imagery.values())if(tile.photo)releaseImage(tile.photo);
  imagery.clear();
- for(const sprite of sprites.values())resetSurface(sprite);
- sprites.clear();shapes.clear();resetSurface(skySheet);skySheet=null;
+ shapes.clear();resetSurface(skySheet);skySheet=null;
  groundScene?.dispose?.();
  groundScene=null;studioLayer9=null;
  dropFrame();
@@ -8023,7 +8316,7 @@ function restore44(){
  $('green').removeAttribute('aria-pressed');
  $('green').onclick=()=>{if(!host.active())return; if(bookEligible())zone('green');else r.green()};
  // Weather (casual): 42.0.10's sheet, wind in words. Competition and Caddie off keep Hole tools, as 44.0.
- $('weather').onclick=()=>{if(!host.active())return;if(quiet)holeTools();else r.wind()};
+ $('weather').onclick=()=>{if(!host.active())return;if(showConditions16())r.wind();else holeTools()};
  $('track').onclick=track;
  $('box').classList.remove('essentials44','locOff44');
  show('scoreDock',false);
@@ -8162,11 +8455,24 @@ function fitMapButtons44(){
 }
 const railSize44=new ResizeObserver(fitMapButtons44);
 railSize44.observe($('stage'));railSize44.observe($('rail'));
+// Only the standard compact receipt floats over the extra strip. Additional
+// controls (rulings, edits and recovery) still get their natural height.
+const trackRow13=62;
+function sizeTrackRow13(){
+ const box=$('box'),tray=$('tray'),tools=$('roundTools');
+ const standard=quiet&&roundInfo?.track&&!host.look&&!edit&&!isWide()&&state.area==='whole'&&
+  state.mode==='plan'&&!state.focus&&!state.placing&&!host.puttingAt&&!greenBook.active;
+ const receipt=!!(standard&&!tray.hidden&&!tools.hidden&&box.classList.contains('await432')&&
+  tools.querySelector(':scope > .last54:only-child'));
+ box.classList.toggle('trackPlan13',!!standard&&(tray.hidden||receipt));
+ box.classList.toggle('trackRow13',receipt);
+}
+$('box').style.setProperty('--shot-row-height',trackRow13+'px');
 const statusTray0=statusTray;
 statusTray=function(){
  if(ac.signal.aborted)return;
  bookTransition();
- try{statusTray0()}finally{if(!ac.signal.aborted){restore44();teeSummary4412();plan52();syncGreenBook()}}
+ try{statusTray0()}finally{if(!ac.signal.aborted){restore44();teeSummary4412();plan52();syncGreenBook();sizeTrackRow13()}}
 };
 bookTransition();restore44();teeSummary4412();syncGreenBook();
 // The round and Card remain available. Let a brief status occupy its own

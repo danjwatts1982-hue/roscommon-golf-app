@@ -1,10 +1,12 @@
 // The Bag pages: the list of clubs, the gapping chart, one club's pattern, and the plain yardage card.
-import {plannedTotalYd} from './teeplan.js?v=ux-r451290r1';
-import {esc, icon, openSheet, closeSheet, yardsIn, plural} from './ui.js?v=ux-r451290r1';
-import {loadSeedFile, BAG_GROUPS, carryGaps} from './bag.js?v=ux-r451290r1';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451290r1';
-import {clubText} from './fix-sheet.js?v=ux-r451290r1';
-import {estimatedTee, isClubShotEligible, shotFinish, puttStartForDistance} from './round.js?v=ux-r451290r1';
+import {esc, icon, openSheet, closeSheet, yardsIn, plural, toast} from './ui.js?v=ux-r451317r1';
+import {quickEntry} from './bag-journey.js?v=ux-r451317r1';
+import {previewCarry} from './iron-pattern-data.js?v=ux-r451317r1';
+import {renderEvidence,reviewPrompt,learningLabel} from './evidence16.js?v=ux-r451317r1';
+import {loadSeedFile, BAG_GROUPS, carryGaps, sampleBagCarries, byRank} from './bag.js?v=ux-r451317r1';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451317r1';
+import {clubText} from './fix-sheet.js?v=ux-r451317r1';
+import {estimatedTee, isClubShotEligible, shotFinish, puttStartForDistance} from './round.js?v=ux-r451317r1';
 
 const SOURCE = {trackman: 'TrackMan', typed: 'My carry'};
 const GROUP_RANK = Object.fromEntries(BAG_GROUPS.map((g, i) => [g, i]));
@@ -13,7 +15,7 @@ function bagOrder(list) {
   return list.slice().sort((a, b) => {
     const ga = GROUP_RANK[a.group] ?? 99, gb = GROUP_RANK[b.group] ?? 99;
     if (ga !== gb) return ga - gb;
-    if (a.carryYd !== null && b.carryYd !== null && a.carryYd !== b.carryYd) return b.carryYd - a.carryYd;
+    if (byRank(a)!==byRank(b)) return byRank(a)-byRank(b);
     return (idx.get(a.id) ?? 0) - (idx.get(b.id) ?? 0);
   });
 }
@@ -21,45 +23,16 @@ function bagOrder(list) {
 const longName = c => (c.label || clubText(c.name)).replace(/^(\d+) degree wedge$/i, '$1° wedge');
 const median = v => { const s = v.slice().sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 // One tag a club: how far its number can be trusted. Course shots, once there are enough, outrank the range.
-export function trustTag(c, tracked) {
-  const n = tracked?.get(c.name)?.length || 0;
-  if (n >= 30) return {text: 'Trusted', kind: 'done'};
+export function trustTag(c, tracked, patterns) {
+  const pattern = patterns?.find(p => p.name === c.name);
+  const n = pattern?.eligibleCount ?? tracked?.get(c.name)?.length ?? 0;
+  if (pattern?.established) return {text: 'Established', kind: 'done'};
   if (n >= 10) return {text: 'Building', kind: 'plain'};
   if (c.flag) return {text: c.flag, kind: c.flag === 'to confirm' ? 'line' : 'dash'};
   return c.source ? {text: SOURCE[c.source], kind: 'plain'} : null;
 }
-// Friendly starter carries (yards) for golfers who don't have launch-monitor numbers.
-const BAG_PRESETS = {
-  short:  { label: 'Shorter', drYd: 180, i7Yd: 115, map: { driver:180, '3w':162, '5w':150, '3h':148, '4h':140, '5h':132, '4i':136, '5i':129, '6i':122, '7i':115, '8i':106, '9i':97, pw:88, gw:76, sw:64, lw:52, '50':76, '52':72, '54':66, '56':60, '58':54, '60':48 } },
-  typical:{ label: 'Typical', drYd: 213, i7Yd: 142, map: { driver:213, '3w':192, '5w':178, '3h':176, '4h':168, '5h':158, '4i':166, '5i':158, '6i':150, '7i':142, '8i':131, '9i':120, pw:109, gw:95, sw:82, lw:68, '50':96, '52':90, '54':84, '56':78, '58':70, '60':64 } },
-  long:   { label: 'Longer',  drYd: 246, i7Yd: 164, map: { driver:246, '3w':223, '5w':206, '3h':204, '4h':194, '5h':184, '4i':192, '5i':182, '6i':173, '7i':164, '8i':152, '9i':140, pw:128, gw:112, sw:98, lw:82, '50':114, '52':108, '54':100, '56':92, '58':84, '60':76 } }
-};
-function presetCarryFor(club, preset) {
-  const raw = String(club?.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const m = preset.map;
-  if (raw.includes('driver') || raw === '1w') return m.driver;
-  if (raw.includes('3w') || raw.includes('3wood')) return m['3w'];
-  if (raw.includes('5w') || raw.includes('5wood')) return m['5w'];
-  if (raw.includes('3h') || raw.includes('3hybrid')) return m['3h'];
-  if (raw.includes('4h') || raw.includes('4hybrid')) return m['4h'];
-  if (raw.includes('5h') || raw.includes('5hybrid')) return m['5h'];
-  for (const n of ['4','5','6','7','8','9']) {
-    if (raw === n + 'i' || raw === n + 'iron') return m[n + 'i'];
-  }
-  if (raw === 'pw' || raw.includes('pitching')) return m.pw;
-  if (raw === 'gw' || raw.includes('gap')) return m.gw;
-  if (raw === 'sw' || raw.includes('sand')) return m.sw;
-  if (raw === 'lw' || raw.includes('lob')) return m.lw;
-  const deg = raw.match(/(50|52|54|56|58|60)/);
-  if (deg && m[deg[1]]) return m[deg[1]];
-  if (club?.group === 'Woods') return m['3w'];
-  if (club?.group === 'Hybrids') return m['4h'];
-  if (club?.group === 'Wedges') return m.sw;
-  return m['7i'];
-}
-
 let seed; // the shipped launch-monitor file, once fetched
-let selectedBagBarId = null;
+
 export function bagSeed() { return seed || null; }
 // Fetch the shipped numbers once at start, so a corrected row reaches a golfer who never opens the Bag.
 export async function primeSeed() {
@@ -69,11 +42,11 @@ export async function primeSeed() {
 
 // ---- Release 3 (J7-3): the Bag's three tabs. Distances = #bag, Wind = #bag/wind (old #bag/distances), Accuracy = #bag/accuracy. ----
 export const BAG_TABS = [['distances', 'Distances', 'bag'], ['wind', 'Wind', 'bag/distances'], ['accuracy', 'Accuracy', 'bag/accuracy']];
-export function bagTabsHtml(current, edit = '') {
-  return '<header class="page-head bg-head"><h1 class="serif">Your bag</h1>' + (edit ? '<button type="button" class="b58-edit" data-go="bag/edit">' + edit + '</button>' : '') + '</header><div class="seg bg-tabs" role="group" aria-label="Bag view">' +
+export function bagTabsHtml(current, edit = '', choose=false) {
+  return '<header class="page-head bg-head"><h1 class="serif">My bag</h1>' + (edit ? '<button type="button" class="b58-edit" '+(choose?'data-choose':'data-go="bag/edit"')+'>' + esc(edit) + '</button>' : '') + '</header><div class="seg bg-tabs" role="group" aria-label="Bag view">' +
     BAG_TABS.map(([k, words, path]) => '<button type="button" data-bag-tab="' + path + '" aria-pressed="' + (k === current) + '">' + words + '</button>').join('') + '</div>';
 }
-const SOURCE_WORDS = {trackman: 'TrackMan', typed: 'you typed', sample: 'typical'};
+
 
 // J13-7: after "Add your clubs", the Bag says once which clubs were recorded. app.js writes the one-shot note
 // sessionStorage['roscommon.clubs-added.v1'] = {id, at, clubs:[names]}; it is read and removed here, then kept in
@@ -112,6 +85,7 @@ const clubless = e => Object.values(e?.state?.holes || {}).reduce((t, h) => t + 
 // Why a shot is left out of the club's distances, in plain words (one shot, several shots). The rule is clubPatterns()'s
 // (iron-pattern-data.js); this only names the first reason that applies, in the order a golfer would think of it.
 const LEFT_OUT = {
+  excluded:['left out of distance','left out of distance'],
   review:['check the shot record','check the shot records'],
   penalty: ['penalty shot', 'penalty shots'],
   drop: ['you took a drop after it', 'you took a drop after each'],
@@ -126,7 +100,8 @@ const samePt = (a, b) => !!a && !!b && a.x === b.x && a.y === b.y;
 // the named ones applies), or null when the Bag cannot tell (no shot list beside the note, or no patterns).
 function addedShotStatus(entry, hole, shotId, patterns) {
   if (!entry || !Array.isArray(patterns)) return null;
-  if (patterns.some(p => (p.points || []).some(x => x.roundId === entry.id && x.id === shotId))) return 'counted';
+  if (patterns.some(p => (p.points || []).some(x => !x.excluded && x.roundId === entry.id && x.id === shotId))) return 'counted';
+  if (patterns.some(p => (p.points || []).some(x => x.excluded && x.roundId === entry.id && x.id === shotId))) return 'excluded';
   const h = entry.state?.holes?.[hole], list = Array.isArray(h?.shots) ? h.shots : [];
   const i = list.findIndex(x => x?.id === shotId), s = list[i], next = list[i + 1];
   if (!s) return '';
@@ -138,7 +113,7 @@ function addedShotStatus(entry, hole, shotId, patterns) {
   if (s.approx || s.reviewDistance || (next?.approx && samePt(end, next.pos))) return 'estimated';
   if (!end) return h?.pickedUp && !next ? 'pickedUp' : 'noFinish';
   if (s.lie === 'green') return 'green';
-  if (patterns.some(p => (p.shortPoints || []).some(x => x.roundId === entry.id && x.id === shotId))) return 'short';
+  if (patterns.some(p => (p.shortPoints || []).some(x => !x.excluded && x.roundId === entry.id && x.id === shotId))) return 'short';
   return '';
 }
 // The note's shots, each with its status, in the order they were saved. Without the shot list: clubs only, status null.
@@ -160,16 +135,24 @@ function clubsNoteHtml(note, entries, added) {
   const line = g => clubText(g.club) + ' recorded' + (g.n > 1 ? ' on ' + g.n + ' shots' : '') +
     (g.status === null ? '' : g.status === 'counted' ? ' · counted in your distances'
       : ' · not counted in your distances' + (LEFT_OUT[g.status] ? ' (' + LEFT_OUT[g.status][g.n > 1 ? 1 : 0] + ')' : ''));
+  // 45.13.07: a whole round confirmed at once is one line, not a list of the bag.
+  const counted = added.filter(a => a.status === 'counted').length, many = groups.size > 3;
   const when = dateOf(entry?.finishedAt || note.at);
   const head = when ? 'Updated from ' + when : 'Updated';
   return '<section class="bg-note" role="status"><span class="bg-note-tick" aria-hidden="true">' + icon('check') + '</span><div class="bg-note-words">' +
-    (groups.size ? '<b>' + esc(head + ':') + '</b><ul class="bg-note-list">' + [...groups.values()].map(g => '<li>' + esc(line(g)) + '</li>').join('') + '</ul>'
+    (many ? '<b>' + esc(plural(added.length, 'club') + ' confirmed') + '</b><p>' + esc(counted === added.length ? 'All of them count in your distances.' : counted + ' of them count in your distances.') + '</p>'
+      : groups.size ? '<b>' + esc(head + ':') + '</b><ul class="bg-note-list">' + [...groups.values()].map(g => '<li>' + esc(line(g)) + '</li>').join('') + '</ul>'
       : '<b>' + esc(head + ': No clubs were added.') + '</b>') +
     (left ? '<p>' + (left === 1 ? '1 shot is still without a club. It stays out of your distances.' : left + ' shots are still without a club. They stay out of your distances.') +
       ' <button type="button" class="link bg-note-add" data-go="round/' + esc(note.id) + '/clubs">' + (left === 1 ? 'Add it' : 'Add them') + '</button></p>' : '') + '</div></section>';
 }
 // Without a note: the latest finished round with shots that have no club, one quiet row (an entry point to "Add your clubs").
+// 45.13.07: clubs the app suggested on the walk wait here too, until he confirms them.
+const suggestedClubs = e => Object.values(e?.state?.holes || {}).reduce((t, h) => t + (Array.isArray(h?.shots) ? h.shots.filter(x => x?.club && x.clubSource === 'suggested').length : 0), 0);
 function clublessRow(entries) {
+  const c = (entries || []).filter(x => x.finishedAt && x.source === 'course' && suggestedClubs(x)).sort((a, b) => new Date(b.finishedAt) - new Date(a.finishedAt))[0];
+  if (c) return '<button type="button" class="bg-clubless" data-go="round/' + esc(c.id) + '/clubs"><span><b>Check ' + plural(suggestedClubs(c), 'club') + ' from ' + esc(dateOf(c.finishedAt)) + '</b>' +
+    '<small>They count in your distances once you confirm them</small></span>' + icon('chevron') + '</button>';
   const e = (entries || []).filter(x => x.finishedAt && x.source === 'course' && clubless(x)).sort((a, b) => new Date(b.finishedAt) - new Date(a.finishedAt))[0];
   if (!e) return '';
   const n = clubless(e);
@@ -177,54 +160,129 @@ function clublessRow(entries) {
     '<small>Add your clubs, and they count in your distances</small></span>' + icon('chevron') + '</button>';
 }
 
-// J7-3: each club's measured total (the middle of its course shots, once there are 3) and its carry, named by where the
-// carry comes from: you typed it, TrackMan, or the typical bag. Bag order, never sorted by distance.
-function distancesBody(ctx, carryClubs, putters, info) {
-  const {unit, tracked, patterns = []} = ctx, u = v => yardsIn(v, unit);
-  const sample = info.sample && !carryClubs.some(c => Number.isFinite(c.carryYd));
-  const sampleCarry = new Map((sample ? ctx.carries || [] : []).map(c => [c.name, c.carryYd]));
-  const pat = new Map(patterns.map(p => [p.name, p]));
-  const note = ctx.view === 'clubs' ? takeClubsNote() : null;
-  // 42.0.2 (fix 4): the "+N shots" badge counts only the added shots that are now in the club's distances.
-  const added = note ? addedShots(note, ctx.entries, ctx.patterns) : [];
-  const gained = new Map(); for (const a of added) if (a.status === 'counted') gained.set(a.club, (gained.get(a.club) || 0) + 1);
-  const planned = new Map((ctx.carries || []).map(c => [c.name, plannedTotalYd(c)]).filter(([, v]) => Number.isFinite(v)));
-  const rows = bagOrder(carryClubs).map(c => {
-    const p = pat.get(c.name), n = p?.eligibleCount ?? tracked?.get(c.name)?.length ?? 0;
-    const total = n >= 3 && Number.isFinite(p?.courseMedian) ? p.courseMedian : null;
-    const carry = Number.isFinite(c.carryYd) ? c.carryYd : sampleCarry.get(c.name) ?? null;
-    const src = Number.isFinite(c.carryYd) ? SOURCE_WORDS[c.source] || '' : carry != null ? 'typical' : '';
-    // 45.12.50: one number per club, the one the Caddie plans with (teeplan.js plannedTotalYd). A competition round shows
-    // only what was measured or saved.
-    const plan = ctx.competitionLocked ? null : planned.get(c.name) ?? null;
-    return {c, n, total, carry, src, plan, use: plan ?? total ?? carry};
-  });
-  const shown = rows.filter(r => r.total != null || r.carry != null), empty = rows.filter(r => r.total == null && r.carry == null);
-  // J7-3 "Biggest gap in the irons". 42.0.1 (review, fix 6): worked out on CARRY for every club, never a measured total for
-  // one club against a carry for the next, and between the same neighbours the comparison behind "See" shows (Gaps between
-  // clubs, Carry gaps: every club with a carry, longest first, in the bag's own order where two are level). The widest step
-  // between two hybrids or irons; wedges are left out, their shots are mostly part swings. The words say "carry".
-  const rowOf = new Map(rows.map(r => [r.c, r]));
-  const byCarry = carryClubs.map(c => rowOf.get(c)).filter(r => r && r.carry != null).sort((a, b) => b.carry - a.carry);
-  const ironish = r => ['Hybrids', 'Irons'].includes(r.c.group);
-  const gap = byCarry.slice(1).map((to, i) => ({from: byCarry[i], to, step: u(byCarry[i].carry) - u(to.carry)}))
-    .filter(g => ironish(g.from) && ironish(g.to)).sort((a, b) => b.step - a.step)[0];
-  // 45.12.58: one line a club. What the distance is worked out from is on the club's own page, one tap away.
-  const tracks = rows.some(r => r.n);
-  const row = r => {
-    const plus = gained.get(r.c.name), value = r.use == null ? '—' : u(r.use) + ' ' + unit;
-    return '<button type="button" class="b58-row" data-club="' + esc(r.c.id) + '"><b>' + esc(longName(r.c)) + '</b>' +
-      '<span>' + (plus ? '<em class="bg-plus">+' + plural(plus, 'shot') + '</em>' : r.n ? plural(r.n, 'shot') : tracks ? 'No shots' : '') + '</span><strong>' + value + '</strong></button>';
+// One visual selection per player. Inspecting a club is not a round or shot action.
+const inspectedClub = new WeakMap();
+function selectedClub(ctx, list){
+  const previous = list.find(c=>c.id===inspectedClub.get(ctx.bag));
+  const measured = list.filter(c=>c.group!=='Putters'&&Number.isFinite(c.carryYd));
+  const prompt=!ctx.competitionLocked&&!ctx.roundActive&&list.find(c=>c.id===ctx.bagPrompt?.id);
+  return previous || prompt || measured.find(c=>c.name==='7i') || measured[0] || list.find(c=>c.name==='7i') || list[0] || null;
+}
+function clubTileName(c) {
+  if(c.name==='Driver')return 'D';
+  if(c.name==='Putter')return 'P';
+  if(c.name==='Utility iron')return 'UT';
+  const standard=/^(\d+)\s*[- ]?\s*(wood|hybrid|iron)$/i.exec(c.name);
+  return standard ? standard[1]+({wood:'W',hybrid:'H',iron:'i'})[standard[2].toLowerCase()] : c.name;
+}
+function clubFocus(ctx,c){
+  const {unit,competitionLocked:locked}=ctx;
+  const putter=c.group==='Putters',hasCarry=!putter&&Number.isFinite(c.carryYd);
+  const pattern=ctx.patterns?.find(p=>p.name===c.name);
+  const num=hasCarry?yardsIn(c.carryYd,unit):null;
+  const measure=putter?'Putting':hasCarry?(c.source==='trackman'?'TrackMan carry':'Your carry'):'Carry';
+  const yardage=hasCarry?num+' <small>'+unit+'</small>':putter?'No carry needed':'Not entered';
+  const total=!locked&&pattern?.eligibleCount>=3&&Number.isFinite(pattern.courseMedian)?
+    'Total '+yardsIn(pattern.courseMedian,unit)+' '+unit+' · ':'';
+  const edit=putter?'Edit club':hasCarry?'Edit carry':'Add carry';
+  const progress=locked?'Club details':total+learningLabel(pattern);
+  return '<div class="b17-focus-top">'+
+    '<div class="b17-focused"><span class="b17-eyebrow">'+esc(longName(c))+' <i>/</i> '+measure+'</span>'+
+    '<strong'+(hasCarry?'':' class="b17-missing"')+'>'+yardage+'</strong></div>'+
+    (locked?'':'<button type="button" class="b17-edit" data-edit="'+esc(c.id)+'">'+edit+'</button>')+'</div>'+
+    (putter?'<div class="b17-progress">Counts towards the 14-club limit</div>':'<button type="button" class="b17-progress" data-club="'+esc(c.id)+'"><span>'+esc(progress)+'</span>'+
+      '<b>'+(locked?'Open':pattern?.reviewCount?'Review':'Details')+icon('right')+'</b></button>');
+}
+function setTiles(list,selected,unit){
+  // If a player gives a custom club the same shorthand as another, use the
+  // full names instead. Never collapse multiple clubs into one by type or loft.
+  const shorthands=list.map(clubTileName);
+  const tile=c=>{
+    const alias=clubTileName(c);
+    const short=shorthands.indexOf(alias)===shorthands.lastIndexOf(alias)?alias:c.name;
+    const value=c.group==='Putters'?'Putt':Number.isFinite(c.carryYd)?yardsIn(c.carryYd,unit):'—';
+    const spoken=c.group==='Putters'?'no carry needed':value==='—'?'no carry entered':value+' '+unit+' carry';
+    return '<button type="button" data-bag-pick="'+esc(c.id)+'" class="b17-tile'+(short.length>5?' b17-wide':'')+'"'+
+      ' aria-label="'+esc(longName(c)+', '+spoken)+'" aria-controls="b17-focus" aria-pressed="'+(c.id===selected.id)+'">'+
+      '<b>'+esc(short)+'</b><span'+(typeof value==='number'?' class="b17-number"':'')+'>'+value+'</span></button>';
   };
-  const draft = ctx.pendingCarries;
-  return (note ? clubsNoteHtml(note, ctx.entries, added) : clublessRow(ctx.entries)) +
-    (draft ? '<p class="bg-foot" role="status">' + draft + (draft===1?' unsaved carry':' unsaved carries') + ' in this tab. The list shows saved values.</p>' : '') +
-    (sample ? '<p class="bg-sample">These are sample carries. Add your own distances or track shots.</p>' : '') +
-    (shown.length ? '<div class="b58-list">' + shown.map(row).join('') + '</div>' : '<div class="card empty"><b>Start with one carry</b><p class="muted">Choose a club and enter how far it flies before it bounces. You can also track shots during a round.</p></div>') +
-    (empty.length || putters.length ? '<div class="bg-more">' + empty.map(r => '<button type="button" class="bg-more-row" data-edit="' + esc(r.c.id) + '"><b>' + esc(longName(r.c)) + '</b><span>Add a carry</span></button>').join('') +
-      putters.map(c => '<button type="button" class="bg-more-row" data-go="bag/accuracy/' + esc(encodeURIComponent(c.name)) + '"><b>' + esc(longName(c)) + '</b><span>Putting</span></button>').join('') + '</div>' : '') +
-    (shown.length > 1 ? '<button type="button" class="b58-row b58-gap" data-go="bag/gapping"><b>Gaps between clubs</b><span>' + (gap && gap.step >= 1 ? 'Largest ' + gap.step + ' ' + unit + ', ' + esc(longName(gap.from.c).replace(/^./, ch => ch.toLowerCase())) + ' to ' + esc(longName(gap.to.c).replace(/^./, ch => ch.toLowerCase())) : '') + '</span>' + icon('chevron') + '</button>' : '') +
-    (shown.length ? '<p class="bg-foot">' + (ctx.competitionLocked ? 'Your median total from 3 or more full shots, or your carry until then.' : 'The distance the Caddie plans with. Tap a club to see how it is worked out.') + '</p>' : '');
+  const group=(title,groups)=>{
+    const rows=list.filter(c=>groups.includes(c.group));
+    return rows.length?'<div class="b17-group" role="group" aria-label="'+title+'"><h3 class="b17-eyebrow">'+title+'</h3>'+
+      '<div class="b17-grid'+(rows.length===6?' b17-six':'')+'">'+rows.map(tile).join('')+'</div></div>':'';
+  };
+  const hasWedge=list.some(c=>c.group==='Wedges'),hasPutter=list.some(c=>c.group==='Putters');
+  return group('Woods &amp; hybrids',['Woods','Hybrids'])+group('Irons',['Irons'])+
+    group(hasWedge&&hasPutter?'Wedges &amp; putter':hasWedge?'Wedges':'Putting',['Wedges','Putters'])+
+    group('Specialty clubs',['Other']);
+}
+function inspectClub(root,ctx,club,button){
+  inspectedClub.set(ctx.bag,club.id);
+  for(const tile of root.querySelectorAll('[data-bag-pick]')) tile.setAttribute('aria-pressed',String(tile===button));
+  const hero=root.querySelector('#b17-focus');
+  hero.innerHTML=clubFocus(ctx,club);
+  // On small screens an off-screen hero should come back into view. Avoid
+  // moving the player's target when the selected details are already visible.
+  const clipping=root.getBoundingClientRect();
+  if(hero.getBoundingClientRect().top<clipping.top)hero.scrollIntoView({block:'nearest'});
+}
+function playingSet(ctx,list){
+  const selected=selectedClub(ctx,list);
+  const putters=list.filter(c=>c.group==='Putters').length;
+  const detail=plural(list.length,'club')+(putters===1?' including putter':putters?' including '+putters+' putters':'');
+  return '<section class="b17-set" aria-label="My playing set">'+
+    '<div class="b17-set-count"><span>'+detail+'</span><b aria-label="'+list.length+' of 14 clubs">'+list.length+' / 14</b></div>'+
+    '<div id="b17-focus" aria-live="polite" aria-atomic="true">'+clubFocus(ctx,selected)+'</div>'+
+    setTiles(list,selected,ctx.unit)+'</section>';
+}
+function distancesBody(ctx, carryClubs, putters, info) {
+  const {bag,unit,bagPrompt,competitionLocked:locked}=ctx;
+  const note=takeClubsNote(), added=note?addedShots(note,ctx.entries,ctx.patterns):[];
+  const active=bagOrder(carryClubs), list=bagOrder([...active,...putters]);
+  const size=list.length, known=active.filter(c=>Number.isFinite(c.carryYd)).length;
+  const spares=bagOrder(bag.clubs().filter(c=>c.stored&&!c.enabled));
+  const review=bag.needsSelection(), configured=bag.configured();
+  const status=review?'Choose your playing clubs':configured?'No clubs selected':unit==='m'?'No distances yet':'No personal yardages yet';
+  const detail=review?'Your saved list has more than 14 clubs. Choose which to bring. Every club keeps its history.':
+    configured?'Your saved clubs stay in Other clubs. Choose which ones to take with you.':
+    'You can play without distances. Choose your clubs or enter one carry to get started.';
+  const ask=!review&&!locked&&!ctx.roundActive&&bagPrompt&&info.skipPrompt!==String(bagPrompt.roundId)&&active.find(c=>c.id===bagPrompt.id&&c.carryYd===null);
+  const draft=ctx.pendingCarries;
+  const prompt=ask?'<section class="bag16-question"><b>Know your '+esc(longName(ask))+' carry?</b><p>You used it '+(bagPrompt.count===1?'once':bagPrompt.count+' times')+' last round. Add how far it flies before the first bounce.</p>'+
+    '<div class="pair"><button type="button" class="btn btn-main" data-edit="'+esc(ask.id)+'" data-prompt>Add carry</button>'+
+    '<button type="button" class="btn btn-line" data-skip-prompt>I’m not sure</button></div></section>':'';
+  const spareLabel=spares.length===0?'None yet':spares.length>2?plural(spares.length,'club'):spares.map(longName).join(', ');
+  const tryDisabled=locked||ctx.roundActive;
+  const available=active.length===1||!configured?carryWord(known):known+' of '+active.length+' carries';
+  const carrySummary=active.length?available+' saved'+(known<active.length?' · Missing distances are fine':' · '+(unit==='m'?'Metres':'Yards')):'';
+  const spareButton=locked?'':'<button type="button" class="b17-others" data-other><b>Other clubs</b><span>'+esc(spareLabel)+'</span>'+icon('right')+'</button>';
+  const blank='<div class="bag16-summary"><div class="bag16-between"><span class="bag16-label">'+icon('bag')+' Playing bag</span><span class="bag16-count">0 of 14</span></div>'+
+    '<h2>'+esc(status)+'</h2><p>'+esc(locked?'You can set up your playing bag after the round.':detail)+'</p>'+
+    (locked?'':'<div class="bag16-links"><button class="bag16-link" type="button" data-choose>'+icon('plus')+'Choose my clubs</button>'+
+    '<button type="button" class="bag16-link" data-other>Other clubs · '+spares.length+icon('right')+'</button></div>')+'</div>';
+  const quick=!configured&&!locked?'<button type="button" class="bag16-row" data-quick-entry><span><b>'+(unit==='m'?'Add a distance':'Add a yardage')+'</b><small>Use the distance to first bounce.</small></span>'+icon('right')+'</button>':'';
+  const editLink=locked?'':'<button type="button" class="bag16-link" data-go="bag/edit">'+(draft?'Review '+carryWord(draft)+' unsaved':active.length?'Edit all carries':'Edit carries')+'</button>';
+  return '<section class="bag16-home b17-home">'+
+    (locked?'<div class="b17-locked">'+icon('lock')+' Competition · Edit after the round</div>':reviewPrompt(ctx))+
+    (size?playingSet(ctx,list)+spareButton:blank+quick)+
+    (carrySummary?'<p class="b17-saved">'+esc(carrySummary)+'</p>':'')+
+    '<div class="b17-actions"><button type="button" class="btn btn-main" data-try-bag'+(tryDisabled?' disabled':'')+'>Try this bag at Roscommon</button>'+
+    (tryDisabled?'<small>Practice is available after the round.</small>':'')+editLink+'</div>'+
+    prompt+
+    (size?quick:'')+
+    (note?clubsNoteHtml(note,ctx.entries,added):clublessRow(ctx.entries))+
+    (known>1?'<button type="button" class="bag16-row" data-go="bag/gapping"><span><b>Gaps between clubs</b><small>Compare your saved carries</small></span>'+icon('right')+'</button>':'')+
+    (!locked&&spares.length?'<details class="bag16-spares"><summary>Edit other clubs · '+spares.length+'</summary><p>Edit a spare here. Use Manage clubs to bring one back into play.</p>'+
+      spares.map(c=>'<button type="button" class="bag16-row" data-edit="'+esc(c.id)+'"><span><b>'+esc(longName(c))+'</b><small>'+(Number.isFinite(c.carryYd)?yardsIn(c.carryYd,unit)+' '+unit+' carry':c.group==='Putters'?'Putter':'No carry yet')+'</small></span><em>Edit</em>'+icon('right')+'</button>').join('')+'</details>':'')+
+    (!tryDisabled?'<button type="button" class="bag16-link" data-preview-bag>Preview sample distances '+icon('right')+'</button>':'')+
+    '</section>';
+}
+
+function previewBag(unit){
+  openSheet({name:'bag-preview',label:'Sample distances',scrim:true,
+    html:'<section class="bag16-samples"><h2 class="sheet-title">Sample distances</h2><p>Examples only. These numbers stay out of your bag, rounds and statistics.</p>'+
+      sampleBagCarries().map(c=>'<div class="bag16-spare"><b>'+esc(longName(c))+'</b><span>'+yardsIn(c.carryYd,unit)+' '+unit+' carry</span></div>').join('')+
+      '<button class="btn btn-main" type="button" data-act="close">Done</button></section>',onClick:(_a,_b,s)=>s.close()});
 }
 
 // One golfer, one tab. A saved change supersedes an older draft for that club.
@@ -256,27 +314,31 @@ function carryDrafts({bag,session,unit},carry) {
     const r=edits.get(id);
     return !r || r.unit===unit || !r.text ? r?.text : String(Math.round(yards(r)*(unit==='m' ? .9144 : 1)*100)/100);
   }
-  function record(input){
+  function record(input,clear=false){
     const id=input.dataset.carryId,c=carry.find(c=>c.id===id);
     if (!c || input.validity.badInput) return;
-    if(input.value===input.dataset.initial) edits.delete(id);
+    if(input.value===input.dataset.initial||(!clear&&!input.value&&input.dataset.initial)) edits.delete(id);
     else edits.set(id,{id,name:c.name,base:c.carryYd,unit,text:input.value});
   }
   return {edits,persist,record,yards,text,matches};
 }
 
 function carryImpact(pattern, yards, unit) {
-  if(!pattern || (yards!=null && (!Number.isFinite(yards)||yards<=0||yards>500)))return '';
-  const old=pattern.points.map(x=>x.total);
-  const next=old.concat((pattern.shortPoints||[]).map(x=>x.total)).filter(v=>!yards||v>=yards*.7);
-  if(old.length===next.length)return '';
-  const show=a=>a.length>=3 ? yardsIn(median(a),unit)+' '+unit : '—';
-  return 'Full shots '+old.length+' → '+next.length+'. '+(show(old)!==show(next)?'Median total '+show(old)+' → '+show(next)+'. ':'')+
-    (yards?'Full shots must travel at least 70% of carry.':'Removing carry removes the 70% cutoff.')+' Recorded shots stay unchanged.';
+  if(!pattern?.allPoints?.length || (yards!=null && (!Number.isFinite(yards)||yards<=0||yards>500)))return '';
+  const next=previewCarry(pattern,yards);
+  const show=p=>p.eligibleCount>=3&&Number.isFinite(p.courseMedian)?yardsIn(p.courseMedian,unit)+' '+unit:'—';
+  const changes=[];
+  if(pattern.eligibleCount!==next.eligibleCount)changes.push('Full shots '+pattern.eligibleCount+' → '+next.eligibleCount+'.');
+  if(pattern.reviewCount!==next.reviewCount)changes.push('To review '+pattern.reviewCount+' → '+next.reviewCount+'.');
+  if(show(pattern)!==show(next))changes.push('Median total '+show(pattern)+' → '+show(next)+'.');
+  if(!changes.length&&!next.allPoints.some((p,i)=>p.status!==pattern.allPoints[i].status))return '';
+  return [...changes,'Your recorded shots stay the same.'].join(' ');
 }
 
 export function renderBag(root, ctx) {
-  const {bag, unit, view = 'clubs', tracked, go, onChange} = ctx;
+  const {bag, unit, tracked, go, onChange} = ctx;
+  if(ctx.competitionLocked&&ctx.view==='edit'){go('bag',{replace:true});return;}
+  const view=ctx.view||'clubs';
   const again = () => renderBag(root, {...ctx,...ctx.refreshProfile?.()});
   root.dataset.page = 'bag';
   const clubs = bag.clubs().filter(c => c.enabled !== false), carry = clubs.filter(c => c.group !== 'Putters'), known = carry.filter(c => c.carryYd !== null), putters = clubs.filter(c => c.group === 'Putters');
@@ -285,41 +347,35 @@ export function renderBag(root, ctx) {
   const u = v => yardsIn(v, unit);
   const head = view === 'gapping'
     ? '<div class="sub-bar"><button type="button" class="back dark" data-go="bag" aria-label="Back to Your bag">' + icon('left') + 'Your bag</button><b>Gaps between clubs</b></div>'
-    : bagTabsHtml('distances', view === 'clubs' ? (draft.edits.size ? 'Review edits' : 'Edit') : '');
+    : bagTabsHtml('distances',view==='clubs'&&!ctx.competitionLocked&&clubs.length?
+      (bag.configured()?'Manage clubs':'Choose my clubs'):'',true);
   let body;
   if (view === 'gapping') {
     const mode = ctx.gapMode === 'playing' ? 'playing' : 'carry';
-    const sampleNotice = info.sample && !known.length
-      ? '<section class="card pg-sample-banner"><div><b>Sample bag distances</b><p class="muted small">Showing example carries until you enter your own clubs.</p></div><button type="button" class="btn btn-line" data-go="bag/edit">Edit carries</button></section>'
-      : '';
-    body = gapModeToggle(mode, {locked:ctx.competitionLocked}) + sampleNotice + gapLadder(ctx.patterns, {mode, unit, bag:true,locked:ctx.competitionLocked});
+    body = gapModeToggle(mode, {locked:ctx.competitionLocked}) + gapLadder(ctx.patterns, {mode, unit, bag:true,locked:ctx.competitionLocked});
     if (!ctx.competitionLocked && mode === 'carry' && known.length) body += '<details class="card pg-carry-detail"><summary>Carry ranges and gap alerts</summary>' +
-      gapping(known, tracked, unit) + '</details>';
+      gapping(known, tracked, unit, ctx.patterns) + '</details>';
   }
   else if (view === 'clubs') {
     body = distancesBody({...ctx,pendingCarries:draft.edits.size}, carry, putters, info);
   }
   else {
-    const tag = c => { const t = trustTag(c, tracked); return t ? '<span class="tag tag-' + t.kind + '">' + esc(t.text) + '</span>' : ''; };
+    const tag = c => { const t = trustTag(c, tracked, ctx.patterns); return t ? '<span class="tag tag-' + t.kind + '">' + esc(t.text) + '</span>' : ''; };
     const maxCarry = yardsIn(500, unit);
     const orderedCarry = bagOrder(carry);
     const row = c => {
       const val = c.carryYd != null ? u(c.carryYd) : '';
       return '<div class="club-row quick-carries-row">' +
         '<button type="button" class="club-name" data-edit="' + esc(c.id) + '" aria-label="Edit ' + esc(longName(c)) + ' details"><b>' + esc(longName(c)) + '</b>' + tag(c) + '</button>' +
-        '<input type="number" inputmode="decimal" step="any" min="1" max="' + maxCarry + '" class="quick-carry-input" data-carry-id="' + esc(c.id) + '" data-initial="' + val + '" value="' + esc(draft.text(c.id) ?? val) + '" placeholder="—" aria-label="' + esc(longName(c)) + ' carry in ' + (unit === 'm' ? 'metres' : 'yards') + '">' +
+        '<input type="number" inputmode="decimal" enterkeyhint="next" step="any" min="1" max="' + maxCarry + '" class="quick-carry-input" data-carry-id="' + esc(c.id) + '" data-initial="' + val + '" value="' + esc(draft.text(c.id) ?? val) + '" placeholder="—" aria-label="' + esc(longName(c)) + ' carry in ' + (unit === 'm' ? 'metres' : 'yards') + '">' +
         '<span class="quick-carries-unit">' + esc(unit) + '</span>' +
+        (val!==''?'<button type="button" class="bag16-clear" data-clear-id="'+esc(c.id)+'" aria-label="Clear '+esc(longName(c))+' carry">Clear</button>':'') +
         (c.source === 'typed' && c.seedCarryYd !== null ? '<button type="button" class="link back-seed" data-reset="' + esc(c.id) + '">TrackMan ' + u(c.seedCarryYd) + '</button>' : '') +
         '</div><div class="bg-impact" role="status" hidden></div>';
     };
-    const presetCards = Object.entries(BAG_PRESETS).map(([key, p]) =>
-      '<button type="button" class="bag-preset-btn" data-preset="' + key + '"><b>' + p.label + '</b><small>Driver ' + u(p.drYd) + ' · 7i ' + u(p.i7Yd) + ' ' + unit + '</small></button>'
-    ).join('');
-    body = '<p class="eyebrow">Set up once · ' + plural(carry.length, 'club') + (putters.length ? ' and a putter' : '') + '</p>' +
-      '<div class="title-row"><h2 class="serif">Your bag</h2>' + (carry.length && known.length === carry.length ? '<span class="pill pill-done">' + icon('check') + ' Numbers in</span>' : '<span class="pill">' + known.length + ' of ' + carry.length + ' in</span>') + '</div>' +
-      '<details class="card bag-quickfill"' + (!known.length && !draft.edits.size?' open':'') + '><summary>Use starter distances</summary><p class="muted small">Choose an example set to fill the list. Review the numbers before saving.</p><div class="bag-preset-grid">' + presetCards + '</div></details>' +
-      '<p class="muted small">Enter the distance to first landing in ' + (unit === 'm' ? 'metres' : 'yards') + '. Tap a club name to edit its details.</p>' +
-      '<div class="bg-pending" hidden><span role="status"></span> <button type="submit" form="quickCarriesForm" class="link">Save carries</button><button type="button" class="link" data-discard>Discard edits</button></div>' +
+    body = '<div class="bag16-tools"><div class="bag16-between"><b>'+plural(clubs.length,'club')+' · '+carryWord(known.length)+'</b><button type="button" class="bag16-link" data-choose>Manage clubs '+icon('right')+'</button></div>'+
+      '<p class="muted small">'+(carry.length?'Enter the distance to first bounce in '+(unit==='m'?'metres':'yards')+'. Leave unknowns blank. Use Clear to remove a saved carry.':'Choose your clubs to enter carries, or import your launch-monitor numbers below.')+'</p></div>'+
+      '<div class="bg-pending" hidden><span role="status"></span> <button type="button" class="link" data-discard>Discard edits</button></div>' +
       '<form id="quickCarriesForm" class="card club-list">' + orderedCarry.map(row).join('') + putters.map(c => '<div class="club-row"><button type="button" class="club-name" data-edit="' + esc(c.id) + '"><b>' + esc(longName(c)) + '</b></button><span class="muted club-none">No distance needed</span></div>').join('') +
       '<p class="form-error" id="quickCarriesError" role="alert"></p>' +
       '<div class="quick-carries-actions"><button type="button" class="btn btn-line" data-add>' + icon('plus') + ' Add club</button><button type="submit" class="btn btn-main">Save carries</button></div></form>' +
@@ -329,14 +385,37 @@ export function renderBag(root, ctx) {
     ? '<section class="warn bag-unsaved" role="alert"><div><b>Bag changes not saved to this phone</b><p>Storage is full. Free space or download a backup in Profile so your edited carries are kept.</p></div></section>'
     : '';
   root.innerHTML = '<div class="page bag-page' + (view === 'edit' ? ' bag-edit' : view === 'clubs' ? ' bg-page' : '') + '">' + (view === 'edit' ? '<div class="sub-bar"><button type="button" class="back dark" data-go="bag" aria-label="Back to Bag">' + icon('left') + 'Bag</button><b>Edit carries</b></div>' : head) + unsavedBanner + body + '</div>';
+  const tiles=root.querySelector('.b17-set');
+  if(tiles)tiles.onkeydown=e=>{
+    const button=e.target.closest('[data-bag-pick]');
+    if(!button||e.metaKey||e.ctrlKey||e.altKey||!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+    const buttons=[...tiles.querySelectorAll('[data-bag-pick]')];
+    const current=buttons.indexOf(button),box=button.getBoundingClientRect();
+    let next;
+    if(e.key==='Home')next=buttons[0];
+    else if(e.key==='End')next=buttons.at(-1);
+    else if(e.key==='ArrowLeft'||e.key==='ArrowRight')next=buttons[current+(e.key==='ArrowLeft'?-1:1)];
+    else {
+      const direction=e.key==='ArrowDown'?1:-1;
+      const candidates=buttons.map(b=>({b,rect:b.getBoundingClientRect()}))
+        .filter(x=>(x.rect.top-box.top)*direction>1)
+        .sort((a,b)=>(a.rect.top-b.rect.top)*direction||Math.abs(a.rect.left-box.left)-Math.abs(b.rect.left-box.left));
+      next=candidates[0]?.b;
+    }
+    e.preventDefault();
+    if(next){next.focus();next.click();}
+  };
   const quickForm = root.querySelector('#quickCarriesForm');
   function updateDraft(){
     const note=root.querySelector('.bg-pending'), n=draft.edits.size;
     note.hidden=!n;
-    note.querySelector('span').textContent=n+(n===1?' unsaved carry':' unsaved carries')+' in this tab';
+    note.querySelector('span').textContent=n+(n===1?' unsaved carry':' unsaved carries');
+    quickForm.querySelector('[type=submit]').textContent=n?'Save '+n+(n===1?' change':' changes'):'Done';
     for (const field of quickForm.querySelectorAll('[data-carry-id]')) {
       const d=draft.edits.get(field.dataset.carryId);
       field.classList.toggle('bg-dirty',!!d);
+      const clear=field.closest('.club-row').querySelector('[data-clear-id]');
+      if(clear)clear.textContent=d?.text===''?'Undo':'Clear';
       const note=field.closest('.club-row').nextElementSibling;
       const impact=d?carryImpact(ctx.patterns?.find(x=>x.name===d.name),draft.yards(d),unit):'';
       note.hidden=!impact;note.textContent=impact;
@@ -345,6 +424,17 @@ export function renderBag(root, ctx) {
   if (quickForm) {
     updateDraft();
     quickForm.oninput=e=>{draft.record(e.target); draft.persist(); updateDraft();};
+    const inputs=[...quickForm.querySelectorAll('[data-carry-id]')];
+    if(inputs.length)inputs[inputs.length-1].setAttribute('enterkeyhint','done');
+    quickForm.onkeydown=e=>{
+      if(e.key!=='Enter'||!e.target.matches('[data-carry-id]'))return;
+      const next=inputs[inputs.indexOf(e.target)+1];
+      if(next){e.preventDefault();next.focus();next.select();}
+    };
+    quickForm.onfocusout=e=>{
+      const x=e.target;
+      if(x.matches('[data-carry-id]')&&!x.value&&x.dataset.initial&&!draft.edits.has(x.dataset.carryId))x.value=x.dataset.initial;
+    };
     quickForm.onsubmit = e => {
       e.preventDefault();
       const err = root.querySelector('#quickCarriesError');
@@ -356,17 +446,11 @@ export function renderBag(root, ctx) {
           return;
         }
       }
-      for (const input of quickForm.querySelectorAll('[data-carry-id]')) {
-        const val = input.value.trim();
-        if (val === input.dataset.initial) continue;
-        const club = fresh.get(input.dataset.carryId);
-        if (!club) continue;
-        const edited = draft.edits.get(club.id);
-        const carryYd = draft.yards(edited && draft.text(club.id) === val ? edited : {text:val,unit});
-        const res = bag.save({id: club.id, name: club.name, group: club.group, carryYd});
-        if (!res.ok) { err.textContent = club.name + ': ' + res.error; input.focus(); return; }
-        draft.edits.delete(club.id);
-      }
+      const rows=Array.from(draft.edits.values(),d=>({id:d.id,carryYd:draft.yards(d)}));
+      const res=rows.length?bag.saveQuick(rows):{ok:true};
+      if(!res.ok){err.textContent=res.error;return;}
+      if(ctx.bagPrompt&&rows.some(r=>r.id===ctx.bagPrompt.id&&r.carryYd!=null))bag.skipPrompt(ctx.bagPrompt.roundId);
+      draft.edits.clear();
       draft.persist();
       onChange?.();
       go('bag');
@@ -382,8 +466,15 @@ export function renderBag(root, ctx) {
       root.querySelector('[data-gap-mode][aria-pressed=true]')?.focus({preventScroll:true});
     }
     else if (b.dataset.go) go(b.dataset.go);
-    else if (b.dataset.barClub) { selectedBagBarId = b.dataset.barClub; again(); }
+    else if (b.dataset.bagPick) {
+      const current=clubs.find(c=>c.id===b.dataset.bagPick);
+      if(current)inspectClub(root,ctx,current,b);
+    }
+    else if (b.hasAttribute('data-try-bag')) {
+      if(!ctx.competitionLocked&&!ctx.roundActive)ctx.tryBag?.(selectedClub(ctx,bagOrder(clubs)));
+    }
     else if (b.dataset.club) go('bag/club/' + b.dataset.club);
+    else if(ctx.competitionLocked)return;
     else if (b.dataset.nudge) { const [id, d] = b.dataset.nudge.split(':'); if (bag.nudge(id, Number(d))) { changed(); root.querySelector('[data-nudge="' + id + ':' + d + '"]')?.focus({preventScroll: true}); } }
     else if (b.hasAttribute('data-discard')) {
       if (confirm('Discard all unsaved carry edits in this tab?')) {draft.edits.clear();draft.persist();again();}
@@ -394,19 +485,19 @@ export function renderBag(root, ctx) {
       if (draft.edits.size && !confirm('Importing launch-monitor numbers may replace unsaved carry edits. Continue?')) return;
       loadSeed(bag, changed);
     }
-    else if (b.dataset.preset && BAG_PRESETS[b.dataset.preset]) {
-      if ((draft.edits.size || known.length) && !confirm('Replace the numbers in this form with starter distances? Your saved bag stays unchanged until you save.')) return;
-      const preset = BAG_PRESETS[b.dataset.preset];
-      for (const btn of root.querySelectorAll('[data-preset]')) btn.setAttribute('aria-pressed', String(btn === b));
-      for (const input of root.querySelectorAll('[data-carry-id]')) {
-        const club = bag.clubs().find(c => c.id === input.dataset.carryId);
-        if (!club) continue;
-        input.value = String(u(presetCarryFor(club, preset)));
-        draft.record(input);
-      }
-      draft.persist(); updateDraft();
-      const err = root.querySelector('#quickCarriesError');
-      if (err) err.textContent = '';
+    else if (b.hasAttribute('data-quick-entry')) quickEntry({bag,unit,stillMine:()=>root.contains(b),onSave:changed});
+    else if (b.hasAttribute('data-preview-bag')) previewBag(unit);
+    else if (b.hasAttribute('data-skip-prompt')) {bag.skipPrompt(ctx.bagPrompt.roundId);again();}
+    else if (b.hasAttribute('data-choose')||b.hasAttribute('data-other')||b.hasAttribute('data-add')){
+      if(draft.edits.size&&!confirm('Your carry edits are unsaved. Taking a club out will discard any unsaved edit for it. Continue?'))return;
+      chooseBag({...ctx,startOther:b.hasAttribute('data-other'),onSave:changed});
+    }
+    else if (b.dataset.clearId) {
+      const field=[...quickForm.querySelectorAll('[data-carry-id]')].find(x=>x.dataset.carryId===b.dataset.clearId);
+      if(!field)return;
+      const undo=draft.edits.get(b.dataset.clearId)?.text==='';
+      field.value=undo?field.dataset.initial:'';
+      draft.record(field,!undo);draft.persist();updateDraft();
     }
     else if (b.dataset.edit) {
       const id=b.dataset.edit,club=bag.clubs().find(c=>c.id===id);
@@ -414,18 +505,28 @@ export function renderBag(root, ctx) {
       const pending=draft.edits.get(id);
       // A sheet save commits this club only. Cancel leaves every draft intact.
       const current=pending ? {...club,carryYd:draft.yards(pending)} : club;
-      editClub(bag,current,unit,()=>{draft.edits.delete(id);draft.persist();changed();},draft.text(id),ctx.patterns?.find(x=>x.name===club.name));
+      editClub(bag,current,unit,()=>{
+        draft.edits.delete(id);
+        draft.persist();
+        if(ctx.bagPrompt?.id===id&&bag.clubs().some(c=>c.id===id&&c.carryYd!=null))bag.skipPrompt(ctx.bagPrompt.roundId);
+        changed();
+      },draft.text(id),ctx.patterns?.find(x=>x.name===club.name));
     }
-    else if (b.hasAttribute('data-add')) editClub(bag, null, unit, changed);
+
   };
 }
 // Typed numbers are never replaced without asking.
 function loadSeed(bag, done) {
+  const load=(opts={})=>{
+    const res=bag.loadSeed(seed,opts);
+    if(res.spares)toast(plural(res.spares,'club')+' in Other clubs. Your playing bag stays within 14.');
+    done();
+  };
   const conflicts = bag.seedConflicts(seed);
-  if (!conflicts.length) { bag.loadSeed(seed); done(); return; }
+  if (!conflicts.length) {load();return;}
   openSheet({name: 'seed', scrim: true, label: 'Replace typed numbers?',
     html: '<h2 class="sheet-title">Replace ' + plural(conflicts.length, 'typed number') + '?</h2><p class="sheet-text">' + esc(conflicts.join(', ')) + (conflicts.length === 1 ? ' has a carry' : ' have carries') + ' you typed.</p><div class="stack"><button type="button" class="btn btn-main" data-act="yes">Replace with launch-monitor numbers</button><button type="button" class="btn btn-line" data-act="no">Not now</button></div>',
-    onClick: (act, _b, s) => { s.close(); if (act === 'yes') { bag.loadSeed(seed, {replaceTyped: true}); done(); } }});
+    onClick: (act, _b, s) => { s.close(); if (act === 'yes') { load({replaceTyped:true}); } }});
 }
 function editClub(bag, club, unit, done, draftValue, pattern) {
   const shown = draftValue ?? (club?.carryYd != null ? yardsIn(club.carryYd, unit) : '');
@@ -440,10 +541,17 @@ function editClub(bag, club, unit, done, draftValue, pattern) {
       '<div class="edit-club-group"><span class="edit-club-lbl">Type</span><input type="hidden" name="group" value="' + esc(initialGroup) + '">' +
       '<div class="club-type-pills" role="radiogroup" aria-label="Club type">' + groupPills + '</div></div>' +
       '<label data-carry>My carry (' + unit + ')<input name="carry" type="number" inputmode="decimal" step="any" min="1" max="' + yardsIn(500, unit) + '" placeholder="e.g. ' + (unit === 'm' ? '145' : '160') + '" value="' + shown + '"></label>' +
-      '<p class="form-error" role="alert"></p><div class="pair">' + (club ? '<button type="button" class="btn btn-line" data-act="remove">Remove club</button>' : '<button type="button" class="btn btn-line" data-act="cancel">Cancel</button>') + '<button type="submit" class="btn btn-main">Save club</button></div></form>',
+      (club?.carryYd!=null&&club.group!=='Putters'?'<button type="button" class="link" data-act="clear">Clear carry</button>':'')+
+      '<p class="form-error" role="alert"></p><div class="pair">' + (club?.enabled ? '<button type="button" class="btn btn-line" data-act="remove">Remove club</button>' : '<button type="button" class="btn btn-line" data-act="cancel">Cancel</button>') + '<button type="submit" class="btn btn-main">Save club</button></div></form>',
     onClick: (act, b, s) => {
       if (act === 'cancel') s.close();
-      else if (act === 'remove') { if (b.dataset.sure) { bag.remove(club.id); s.close(); done(); } else { b.dataset.sure = '1'; b.textContent = 'Confirm removal'; err.textContent = 'Past rounds keep this club.'; } }
+      else if (act === 'clear') {
+        const undo=f.elements.carry.dataset.clear==='yes';
+        f.elements.carry.value=undo?shown:'';
+        f.elements.carry.dataset.clear=undo?'':'yes';
+        b.textContent=undo?'Clear carry':'Undo clear';preview();
+      }
+      else if (act === 'remove') { if (b.dataset.sure) { bag.remove(club.id); s.close(); done(); } else { b.dataset.sure = '1'; b.textContent = 'Confirm removal'; err.textContent = 'Move to Other clubs with its yardage and history.'; } }
     }});
   const f = sheet.body.querySelector('form'), err = f.querySelector('.form-error');
   const reflect = () => { const putter = f.elements.group.value === 'Putters'; f.querySelector('[data-carry]').hidden = putter; f.elements.carry.disabled = putter; };
@@ -462,20 +570,28 @@ function editClub(bag, club, unit, done, draftValue, pattern) {
     notice.textContent=f.elements.clubName.value.trim()===club?.name?carryImpact(pattern,val?Number(val)/(unit==='m'?.9144:1):null,unit):'';
     notice.hidden=!notice.textContent;
   };
+  f.elements.carry.oninput=()=>{
+    f.elements.carry.dataset.clear='';
+    const clear=f.querySelector('[data-act=clear]');if(clear)clear.textContent='Clear carry';
+  };
   f.addEventListener('input',preview);preview();
   reflect();
   f.onsubmit = e => {
     e.preventDefault();
     const value = f.elements.carry.value.trim(), same = club?.carryYd != null && String(shown) === value;
     const carryYd = f.elements.group.value === 'Putters' ? (club?.carryYd ?? null) : same ? club.carryYd : value === '' ? null : (unit === 'm' ? Number(value) / .9144 : Number(value));
-    const result = bag.save({id: club?.id, name: f.elements.clubName.value, group: f.elements.group.value, carryYd});
+    const keep=value===''&&club?.carryYd!=null&&f.elements.carry.dataset.clear!=='yes';
+    const change={id:club?.id,name:f.elements.clubName.value,group:f.elements.group.value,enabled:club?.enabled!==false,carryYd:keep?club.carryYd:carryYd};
+    // Editing a quick carry does not mean the player has finished picking the bag.
+    const quick=club?.enabled&&!bag.configured()&&change.name.trim()===club.name&&change.group===club.group&&club.group!=='Putters';
+    const result=quick?bag.saveQuick([change]):bag.save(change);
     if (!result.ok) { err.textContent = result.error; return; }
     closeSheet(); done();
   };
 }
 
 // ---- Gapping: every club on one scale. A bar is where 8 in 10 land, short to long; the mark is the stock carry. ----
-function gapping(known, tracked, unit) {
+function gapping(known, tracked, unit, patterns) {
   if (!known.length) return '<div class="card empty"><b>No carries yet.</b><p class="muted">Add a carry to each club and the gaps show here.</p></div>';
   const clubs = known.slice().sort((a, b) => b.carryYd - a.carryYd), u = v => yardsIn(v, unit);
   const lo = Math.max(0, Math.floor((Math.min(...clubs.map(c => c.carry8in10?.[0] ?? c.carryYd)) - 12) / 50) * 50), hi = Math.ceil((Math.max(...clubs.map(c => c.carry8in10?.[1] ?? c.carryYd)) + 5) / 50) * 50;
@@ -487,7 +603,7 @@ function gapping(known, tracked, unit) {
   for (let i = 0; i < clubs.length - 2 && !bunch; i++) { let j = i; while (j + 1 < clubs.length && clubs[i].carryYd - clubs[j + 1].carryYd <= 12) j++; if (j - i >= 2) bunch = clubs.slice(i, j + 1); }
   const note = c => gaps[0]?.from === c ? '<span class="gap-note">Gap: ' + gaps[0].shown + ' ' + unit + ' to the ' + esc(longName(gaps[0].to)) + '</span>' : bunch?.[0] === c ? '<span class="gap-note">' + bunch.length + ' clubs bunched inside ' + u(12) + ' ' + unit + '</span>' : '';
   const rows = clubs.map(c => {
-    const t = trustTag(c, tracked), range = c.carry8in10, n = tracked?.get(c.name)?.length || 0;
+    const t = trustTag(c, tracked, patterns), range = c.carry8in10, n = patterns?.find(p=>p.name===c.name)?.eligibleCount ?? tracked?.get(c.name)?.length ?? 0;
     const bar = range ? '<i class="gap-bar' + (c.spreadOwn === false ? ' borrowed' : '') + '" style="left:' + pct(range[0]) + '%;width:' + (pct(range[1]) - pct(range[0])).toFixed(2) + '%"></i>' : '';
     return '<div class="gap-row' + (bunch?.includes(c) ? ' bunched' : '') + '"><div class="gap-name"><b>' + esc(longName(c)) + '</b>' + (t ? '<span class="tag tag-' + t.kind + '">' + esc(t.text) + (n >= 10 ? ' · ' + n : c.shots ? ' · ' + c.shots : '') + '</span>' : '') + '</div>' +
       '<div class="gap-plot">' + ticks.map(v => '<i class="gap-tick" style="left:' + pct(v) + '%"></i>').join('') + bar + '<i class="gap-stock" style="left:' + pct(c.carryYd) + '%"></i>' + '</div><output>' + u(c.carryYd) + '</output>' + note(c) + '</div>';
@@ -497,7 +613,7 @@ function gapping(known, tracked, unit) {
     '<div class="gap-scale"><span>' + (unit === 'm' ? 'metres' : 'yards') + ' of carry</span><div class="gap-plot">' + ticks.map(v => '<em style="left:' + pct(v) + '%">' + u(v) + '</em>').join('') + '</div><output></output></div>' + rows + '</div>' +
     (bunch ? '<p class="bunch-card"><i class="look-dot" aria-hidden="true"></i><span>' + esc(bunch.map(longName).slice(0, -1).join(', ') + ' and ' + longName(bunch.at(-1))) + ' carry within ' + (u(bunch[0].carryYd) - u(bunch.at(-1).carryYd)) + ' ' + unit + ' of each other.</span></p>' : '') +
     (also.length ? '<p class="muted small"><b>Also:</b> ' + also.join(', ') + '.</p>' : '') +
-    '<p class="ladder-line"><span class="muted">Trust ladder</span> <b>My carry</b> › <b>TrackMan</b> › <b>Building</b> › <b>Trusted</b></p><p class="muted small">A dashed bar borrows its range from similar clubs. Building is 10 shots tracked on the course; Trusted is 30.</p>';
+    '<p class="muted small">A dashed bar borrows its range from similar clubs. Building starts at 10 full shots on the course. Established needs at least 30 full shots with consistent distances.</p>';
 }
 
 function clubGapSection(c, list, unit) {
@@ -547,41 +663,21 @@ export function renderClub(root, ctx) {
       '<p class="muted small">The oval shows the estimated landing area, from ' + u(oval.lo) + ' to ' + u(oval.hi) + ' ' + unit + ' of carry.' + (shots.length ? ' Each dot is a recorded range shot.' : '') + '</p><p><b>' + observed + '</b></p>' +
       '<p class="note-chip"><b>Left or right lean not known yet.</b> Centred on your aim line.</p>';
   }
-  // J11-4: the club's number, where it comes from, and how far it can be trusted (the rule written out). D22: no
-  // "use my own number" and no "leave it out of the caddie" (new caddie inputs); the page explains its number instead.
   const n = course.length, p = (ctx.patterns || []).find(x => x.name === c.name);
   const total = n >= 3 ? (Number.isFinite(p?.courseMedian) ? p.courseMedian : median(course)) : null;
-  const sample = bag.seedState?.().sample && !Number.isFinite(c.carryYd);
-  const carry = Number.isFinite(c.carryYd) ? c.carryYd : sample ? (ctx.carries || []).find(x => x.name === c.name)?.carryYd ?? null : null;
-  const carrySrc = Number.isFinite(c.carryYd) ? ({trackman: 'TrackMan', typed: 'you typed'})[c.source] || '' : carry != null ? 'typical' : '';
-  const estimate=!ctx.competitionLocked&&Number.isFinite(p?.playingTotal)&&p.eligibleCount ? p.playingTotal : null;
   const measured=total!=null;
-  const includeRange=p?.distanceRange?.length===2;
-  const carryLabel=sample?'Sample carry':'Saved carry';
   const display=v=>Number.isFinite(v)?u(v)+' '+unit:'—';
-  const diff=!sample&&carry!=null&&((measured&&carry>total*1.1)||(estimate!=null&&carry>estimate));
   const last=course.slice(-10);
   const marker=v=>Math.max(3,Math.min(97,3+94*(v-low)/(high-low||1)));
   const low=Math.min(total,...last)-1, high=Math.max(total,...last)+1;
-  const distribution=measured?'<div class="bc-trend"><div class="bc-between"><b>Last '+last.length+' finishes</b><span>'+display(Math.min(...last))+' – '+display(Math.max(...last))+'</span></div>'+
+  const distribution=measured?'<div class="bc-trend"><div class="bc-between"><b>Last '+last.length+', calm-day distance</b><span>'+display(Math.min(...last))+' – '+display(Math.max(...last))+'</span></div>'+
     '<div class="cl-strip" aria-hidden="true"><i class="cl-line"></i>'+last.map(v=>'<i class="cl-dot" style="left:'+marker(v)+'%"></i>').join('')+'<i class="cl-usual" style="left:'+marker(total)+'%"></i></div></div>':'';
-  const source=sample?'Example distance':carrySrc==='TrackMan'?'TrackMan':carry!=null?'Entered in Bag':'Add a carry';
-  const stats='<section class="bc-profile">'+
-    '<div class="bc-between"><b>Median total</b><span>'+plural(n,'full swing')+'</span></div>'+
-    (measured?'<div class="bc-between bc-number"><strong>'+u(total)+' <small>'+unit+'</small></strong>'+
-       (includeRange?'<div>Middle 80%<b>'+u(p.distanceRange[0])+'–'+display(p.distanceRange[1])+'</b></div>':'<div>'+plural(10-n,'more shot')+' for a total range</div>')+'</div>':
-       '<p>Confirm '+plural(3-n,'more full swing')+' to see your measured total.</p>')+
-    '<div class="bc-values"><div>'+carryLabel+'<strong>'+display(carry)+'</strong><span>'+source+'</span></div>'+
-    (estimate!=null?'<div>Caddie estimate<strong>'+display(estimate)+'</strong><span>Playing total</span></div>':'')+'</div>'+
-    (diff?'<p class="bc-check">Saved carry is higher than the '+(estimate!=null&&carry>estimate?'Caddie estimate':'recorded median')+'. Course shots may reflect different conditions. Check the carry and units.</p>':'')+
-    '<details><summary>How these distances work</summary><p>Total includes roll. The median uses full swings with a confirmed club and no penalty or drop. Carry ends at first landing. Changing carry updates the 70% cutoff for full shots, so past counts and medians can change.</p>'+
-    (estimate!=null?'<p>The Caddie '+(p.courseWeight<1?'blends your measured total with the reference total. Course shots currently account for '+Math.round(p.courseWeight*100)+'%.':'uses your course median.')+'</p>':'')+
-    '<p>The middle 80% appears at 10 shots. At 30 shots the sample is more reliable.</p></details></section>';
+  const stats='<section class="evidence16"></section>';
   root.innerHTML = '<div class="page club-page cl-page"><div class="sub-bar"><button type="button" class="back dark" data-go="bag" aria-label="Back to Your bag">' + icon('left') + 'Bag</button><b>' + esc(longName(c)) + '</b>' +
     '<span class="pager"><button type="button" class="sq" data-go="' + (list[i - 1] ? 'bag/club/' + esc(list[i - 1].id) : '') + '" ' + (list[i - 1] ? '' : 'disabled') + ' aria-label="Previous club">' + icon('up') + '</button><button type="button" class="sq" data-go="' + (list[i + 1] ? 'bag/club/' + esc(list[i + 1].id) : '') + '" ' + (list[i + 1] ? '' : 'disabled') + ' aria-label="Next club">' + icon('down') + '</button></span></div>' +
     '<div class="page-body cl-body">'+stats+
-      (n?'<button type="button" class="btn btn-gold bc-action" data-go="bag/accuracy/'+esc(encodeURIComponent(c.name))+'">Pattern &amp; consistency '+icon('arrowRight')+'</button>':'')+
-      '<div class="pair"><button type="button" class="btn btn-line" data-edit>Edit club</button>' + (c.source === 'typed' && c.seedCarryYd !== null ? '<button type="button" class="btn btn-line" data-reset>Back to TrackMan ' + display(c.seedCarryYd) + '</button>' : '') + '</div>'+
+      (p?.points?.length?'<button type="button" class="btn btn-gold bc-action" data-go="bag/accuracy/'+esc(encodeURIComponent(c.name))+'">Pattern &amp; consistency '+icon('arrowRight')+'</button>':'')+
+      (ctx.competitionLocked?'':'<div class="pair"><button type="button" class="btn btn-line" data-edit>Edit club</button>' + (c.source === 'typed' && c.seedCarryYd !== null ? '<button type="button" class="btn btn-line" data-reset>Back to TrackMan ' + display(c.seedCarryYd) + '</button>' : '') + '</div>')+
       distribution+clubGapSection(c,list,unit)+
       (note?'<p class="note-chip">'+esc(note)+'</p>':'')+
       (!ctx.competitionLocked && plot.startsWith('<svg')?'<details class="bc-extra"><summary>Range estimate and launch data</summary>'+plot+'</details>':'')+
@@ -589,9 +685,11 @@ export function renderClub(root, ctx) {
   root.onclick = e => {
     const b = e.target.closest('button'); if (!b || !root.contains(b) || b.disabled) return;
     if (b.dataset.go) go(b.dataset.go);
+    else if (ctx.competitionLocked)return;
     else if (b.hasAttribute('data-edit')) editClub(bag, c, unit, () => { onChange?.(); again(); }, undefined, p);
     else if (b.hasAttribute('data-reset') && row && bag.resetToSeed(c.id, row)) { onChange?.(); again(); }
   };
+  renderEvidence(root,ctx,c,p,again);
 }
 
 // The plain card a golfer may read in a round that counts: numbers from before the round, nothing worked out.
@@ -600,4 +698,212 @@ export function yardagesHtml(rows, {frozen, unit}) {
   return '<div class="sheet-head"><div><h2 class="sheet-title sans">Your yardages</h2><p class="muted small">' + (frozen ? 'Fixed at the start · range shots at 25 °C' : 'From your bag · range shots at 25 °C') + '</p></div><button type="button" class="btn btn-line" data-act="close">Close</button></div>' +
     (rows.length ? '<table class="yard-table"><thead><tr><th>Club</th><th>Stock carry</th><th>Carry + roll</th></tr></thead><tbody>' + rows.map(r => '<tr><th>' + esc(longName(r)) + '</th><td><b>' + u(r.carryYd) + '</b></td><td>' + u(r.totalSoftYd) + '</td></tr>').join('') + '</tbody></table>' : '<p class="muted">No carries in your bag yet.</p>') +
     (frozen ? '<p class="note-chip">' + icon('lock') + '<span><b>Numbers from before this round.</b> Advice is off (Rule 4.3).</span></p>' : '');
+}
+
+// The same picker serves first setup, the saved-round draft and My bag.
+// Until the player confirms, every choice (even a custom club) is local.
+const BAG_LIMIT = 14;
+const suggestedSet = ['Driver','3W','4H','4i','5i','6i','7i','8i','9i','PW','GW','SW','LW','Putter'];
+const carryWord = n => n===1?'1 carry':n+' carries';
+const shortClub = c => /^(PW|GW|SW|LW)$/.test(c.name)?c.name:longName(c);
+const counts = list => {
+  const putters=list.filter(c=>c.group==='Putters').length;
+  const carry=list.filter(c=>c.group!=='Putters');
+  return {putters, carry:carry.length,known:carry.filter(c=>Number.isFinite(c.carryYd)).length};
+};
+const selectionText = list => {
+  const {putters,known}=counts(list);
+  return plural(list.length,'club')+(putters===1?' including putter':putters?' including '+putters+' putters':'')+' · '+carryWord(known)+' saved';
+};
+const choiceBtn=(act,label,opts='')=>'<button type="button" class="bag16-link" data-act="'+act+'" '+opts+'>'+label+'</button>';
+function bagPreview(active,leave,enter,unit){
+  if(![leave,enter].every(c=>c?.group!=='Putters'&&Number.isFinite(c?.carryYd)))return '';
+  const shown=c=>yardsIn(c.carryYd,unit);
+  // Only compare like-for-like carries, never inferred totals. Re-sort after the swap.
+  const band=(club,title)=>{
+    const rows=[...active.filter(c=>c.id!==leave.id&&Number.isFinite(c.carryYd)&&c.group!=='Putters'),club]
+      .sort((a,b)=>b.carryYd-a.carryYd);
+    if(rows.length<2)return '';
+    const mid=rows.indexOf(club);
+    const nearby=rows.slice(Math.max(0,mid-1),mid+2);
+    return '<div class="bag16-band"><div class="bag16-between"><b>'+title+'</b><small>Carry · '+unit+'</small></div><div class="bag16-ladder">'+
+      nearby.map((c,i)=>(i?'<div class="bag16-gap"><small>Gap</small><span>'+ (shown(nearby[i-1])-shown(c)) +'</span></div>':'')+
+        '<div'+(c===club?' class="bag16-focus"':'')+'><small>'+esc(shortClub(c))+'</small><strong>'+shown(c)+'</strong></div>').join('')+'</div></div>';
+  };
+  const sets=band(leave,'Current bag')+band(enter,'After swap');
+  return sets?'<h3 class="bag16-label">Gaps between known carries</h3>'+sets:'';
+}
+
+export function chooseBag({bag,unit='yd',competitionLocked=false,roundActive=false,initialIds,onSave,onCancel,startOther=false}) {
+  const all=bag.clubs(), index=new Map(all.map(c=>[c.id,c]));
+  const known=id=>index.has(id);
+  const old=all.filter(c=>c.enabled).map(c=>c.id);
+  const initial=Array.from(new Set(initialIds??old)).filter(known);
+  // A large draft can be narrowed down. Never choose on behalf of the golfer.
+  const review=bag.needsSelection()||initial.length>BAG_LIMIT;
+  const picked=new Set(initial.length>BAG_LIMIT?[]:initial);
+  const additions=[], carryUpdates=new Map(), kept=new Set(initialIds?initial:[]);
+  const owned=c=>c.stored||kept.has(c.id)||additions.includes(c);
+  const list=()=>Array.from(picked,id=>index.get(id));
+  const others=()=>bagOrder(all.filter(c=>!picked.has(c.id)&&owned(c)));
+  let pendingCustomId=null;
+  let page=startOther?'other':'choose', parent='choose', incoming=null, outgoing=null, customSource='choose', showMore=false;
+  const selected=id=>picked.has(id);
+  const header=(name,back=false)=>'<div class="bag16-head">'+choiceBtn(back?'back':'cancel',icon(back?'left':'close'),'aria-label="'+(back?'Back':'Cancel')+'"')+
+    '<h2>'+esc(name)+'</h2><span class="bag16-count">'+picked.size+' of 14</span></div>';
+  const lower=(text,action,detail='',extra='')=>'<div class="bag16-bottom">'+
+    '<p role="alert" class="bag16-error" hidden></p>'+(detail?'<p class="bag16-caption">'+detail+'</p>':'')+
+    '<button type="button" class="btn btn-main" data-act="'+action+'">'+esc(text)+'</button>'+extra+'</div>';
+  const charBtn=c=>{
+    const checked=selected(c.id);
+    return '<button class="bag16-choice" type="button" aria-pressed="'+checked+'" data-act="club" data-id="'+esc(c.id)+'">'+icon(checked?'check':'plus')+'<span>'+esc(shortClub(c))+'</span></button>';
+  };
+  const grid=rows=>'<div class="bag16-grid">'+rows.map(charBtn).join('')+'</div>';
+  const group=(title,rows,extra='')=>!rows.length?'':'<div class="bag16-group"><div class="bag16-between"><h3 class="bag16-label">'+title+'</h3>'+extra+'</div>'+grid(rows)+'</div>';
+  const footer=()=>!picked.size&&!old.length&&!kept.size&&!review&&!bag.configured()?lower('Done','cancel','Choose clubs above or come back later.'):lower(picked.size?'Use '+(picked.size===1?'this club':'these '+picked.size+' clubs'):'Save empty bag','save',
+    picked.size?esc(selectionText(list())):'The clubs you own stay in Other clubs.');
+  function choose(){
+    const visible=all.filter(c=>showMore||picked.has(c.id)||owned(c)||!['2i','3i','Utility iron','48°','50°','52°','54°','56°','58°','60°'].includes(c.name));
+    const ordered=visible.sort((a,b)=>byRank(a)-byRank(b));
+    const groups=(...names)=>ordered.filter(c=>names.includes(c.group));
+    const withPutter=groups('Putters');
+    return header('Choose my clubs')+'<div class="bag16-scroll">'+
+      '<div class="bag16-between"><h3 class="bag16-title">In the bag today</h3>'+choiceBtn(picked.size?'clear':'suggest',picked.size?'Clear all':'Suggested set')+'</div>'+
+      '<p class="bag16-info">'+(review?'Choose up to 14 to take. The rest will stay in Other clubs with their history.':'Pick up to 14, including your putter. You can play with fewer and add yardages later.')+'</p>'+
+      '<div class="bag16-links">'+choiceBtn('custom',icon('plus')+' Add a club')+choiceBtn('other','Other clubs · '+others().length+icon('right'))+'</div>'+
+      group('Woods &amp; hybrids',groups('Woods','Hybrids'))+
+      group('Irons',groups('Irons'),choiceBtn('iron-set','Select 5–9 irons'))+
+      group('Wedges &amp; putter',[...groups('Wedges'),...withPutter])+
+      group('More',groups('Other'))+
+      choiceBtn('more',showMore?'Show fewer options':'More irons &amp; wedge lofts '+icon('down'))+
+      '</div>'+footer();
+  }
+  function other(){
+    const rest=others();
+    return header('Other clubs',true)+'<div class="bag16-scroll"><h3 class="bag16-title">Saved for another day</h3>'+
+      '<p class="bag16-info">Keep as many clubs here as you like. Only the ones you bring count towards 14.</p>'+
+      choiceBtn('custom',icon('plus')+' Add a spare club')+
+      (rest.length?rest.map(c=>'<div class="bag16-spare"><div><b>'+esc(longName(c))+'</b><small>'+
+        (c.group==='Putters'?'Putter':Number.isFinite(c.carryYd)?yardsIn(c.carryYd,unit)+' '+unit+' carry':'No carry yet')+
+        '</small></div>'+choiceBtn('club',picked.size>=BAG_LIMIT?'Swap':'Add to bag','data-id="'+esc(c.id)+'"')+'</div>').join(''):
+        '<p class="bag16-note">When you leave a club out, you’ll find it here with its yardage and history.</p>')+
+      '</div>'+lower('Save my bag','save',esc(selectionText(list())));
+  }
+  function custom(){
+    return header('Add a club',true)+'<div class="bag16-scroll"><h3 class="bag16-title">Give it a name</h3>'+
+      '<p class="bag16-info">Use a loft or model to tell similar clubs apart. You can add a carry later.</p>'+
+      '<form class="bag16-form" id="b16-custom"><label>Club name<input name="clubName" required maxlength="40" autocomplete="off" placeholder="e.g. 54° Tour"></label>'+
+      '<label>Club type<select name="group">'+BAG_GROUPS.map(g=>'<option>'+esc(g)+'</option>').join('')+'</select></label>'+
+      '<label data-carry>Carry to first bounce ('+unit+')<input name="carry" type="number" step="any" min="1" max="'+yardsIn(500,unit)+'" inputmode="decimal" placeholder="Optional"></label></form></div>'+
+      lower(customSource==='other'?'Save in Other clubs':picked.size>=BAG_LIMIT?'Choose a swap':'Add to bag','create','',customSource==='other'?'':choiceBtn('keep-custom','Save in Other clubs'));
+  }
+  function swap(){
+    const active=list();
+    const compare=outgoing&&!competitionLocked&&!roundActive?bagPreview(active,outgoing,incoming,unit):'';
+    const options=bagOrder(active).map(c=>'<option value="'+esc(c.id)+'"'+(outgoing?.id===c.id?' selected':'')+'>'+esc(longName(c))+'</option>').join('');
+    return header('Swap clubs',true)+'<div class="bag16-scroll"><h3 class="bag16-title">Make room for '+esc(longName(incoming))+'</h3>'+
+      '<p class="bag16-info">The club you leave out keeps its yardage and shot history in Other clubs.</p>'+
+      '<label class="bag16-form">Leave out today<select data-out><option value="">Choose one of your 14 clubs</option>'+options+'</select></label>'+
+      '<div class="bag16-comparison">'+compare+'</div></div>'+
+      lower('Confirm swap · 14 clubs','swap','',choiceBtn('keep','Keep '+esc(shortClub(incoming))+' in Other clubs'));
+  }
+  function error(message){
+    const p=sheet.body.querySelector('.bag16-error');p.hidden=false;p.textContent=message;
+  }
+  function finish(){
+    if(JSON.stringify(bag.clubs().filter(c=>c.enabled).map(c=>c.id))!==JSON.stringify(old)){
+      error('Your playing bag changed elsewhere. Reopen it to review the current clubs.');return;
+    }
+    const res=bag.select([...picked],{keepIds:[...kept],additions,carryUpdates});
+    if(!res.ok){error(res.error);return;}
+    sheet.close('saved');
+    onSave?.(res);
+  }
+  function include(c,from){
+    if(!c)return;
+    if(selected(c.id)){picked.delete(c.id);render(true,c.id);}
+    else if(picked.size>=BAG_LIMIT){incoming=c;outgoing=null;parent=from;page='swap';render();}
+    else{picked.add(c.id);render(true,c.id);}
+  }
+  function create(keep){
+    const f=sheet.body.querySelector('#b16-custom');
+    if(!f.reportValidity())return;
+    const name=f.elements.clubName.value.trim().replace(/\s+/g,' '),group=f.elements.group.value;
+    if(!name){error('Enter a club name.');return;}
+    const same=all.find(c=>[c.name,...c.aliases].some(n=>n.toLowerCase()===name.toLowerCase()));
+    if(same){
+      if(selected(same.id)||same.stored||kept.has(same.id)){
+        error('That club is already listed. Choose it in the list or add a loft or model to the name.');return;
+      }
+    }
+    const c=same||{id:globalThis.crypto?.randomUUID?.()||'custom-'+Date.now()+'-'+Math.random(),name,group,
+      aliases:[],carryYd:group==='Putters'||!f.elements.carry.value?null:Number(f.elements.carry.value)/(unit==='m'?.9144:1)};
+    if(same&&same.group!=='Putters'&&group!=='Putters'&&f.elements.carry.value){
+      c.carryYd=Number(f.elements.carry.value)/(unit==='m'?.9144:1);
+      carryUpdates.set(c.id,c.carryYd);
+    }
+    if(!same){all.push(c);index.set(c.id,c);additions.push(c);}
+    kept.add(c.id);page=customSource;
+    if(keep){finish();return;}
+    if(picked.size<BAG_LIMIT){picked.add(c.id);finish();return;}
+    pendingCustomId=c.id;include(c,customSource);
+  }
+  function render(stay=false,focus){
+    const prior=stay?sheet.body.querySelector('.bag16-scroll')?.scrollTop||0:0;
+    sheet.set('<div class="bag16-picker">'+({choose,custom,other,swap}[page]())+'</div>');
+    const scroll=sheet.body.querySelector('.bag16-scroll');
+    scroll.scrollTop=prior;
+    if(focus){
+      const target=[...scroll.querySelectorAll('[data-id]')].find(x=>x.dataset.id===focus);
+      target?.focus({preventScroll:true});
+    }
+    const field=sheet.body.querySelector('[data-out]');
+    if(field)field.onchange=()=>{
+      outgoing=index.get(field.value);
+      sheet.body.querySelector('.bag16-error').hidden=true;
+      sheet.body.querySelector('.bag16-comparison').innerHTML=outgoing&&!competitionLocked&&!roundActive?bagPreview(list(),outgoing,incoming,unit):'';
+    };
+    const f=sheet.body.querySelector('#b16-custom');
+    if(f){
+      f.onsubmit=e=>{e.preventDefault();create(customSource==='other');};
+      f.elements.group.onchange=()=>{const putter=f.elements.group.value==='Putters';f.querySelector('[data-carry]').hidden=putter;f.elements.carry.disabled=putter;};
+    }
+  }
+  const sheet=openSheet({name:'bag-select',label:'Choose my clubs',full:true,scrim:true,html:'',
+    onClose:reason=>{if(reason!=='saved'&&reason!=='replaced')onCancel?.();},
+    onClick:(act,b)=>{
+      switch(act){
+        case 'cancel':sheet.close('cancel');return;
+        case 'back':
+          if(page==='swap'&&pendingCustomId){
+            kept.delete(pendingCustomId);
+            if(carryUpdates.delete(pendingCustomId))index.get(pendingCustomId).carryYd=null;
+            if(additions.at(-1)?.id===pendingCustomId){index.delete(pendingCustomId);additions.pop();all.pop();}
+            pendingCustomId=null;
+          }
+          page=page==='swap'?parent:page==='custom'?customSource:'choose';break;
+        case 'more':showMore=!showMore;render(true);return;
+        case 'other':page='other';break;
+        case 'custom':customSource=page;page='custom';break;
+        case 'create':create(customSource==='other');return;
+        case 'keep-custom':create(true);return;
+        case 'clear':picked.clear();break;
+        case 'suggest':for(const name of suggestedSet){const c=all.find(c=>c.name===name);if(c)picked.add(c.id);}break;
+        case 'iron-set':{
+          const irons=all.filter(c=>/^[5-9]i$/.test(c.name)&&!selected(c.id));
+          if(picked.size+irons.length>BAG_LIMIT){error('Leave out '+plural(picked.size+irons.length-BAG_LIMIT,'club')+' before adding the set.');return;}
+          for(const c of irons)picked.add(c.id);
+          render(true);return;
+        }
+        case 'club':include(index.get(b.dataset.id),page);return;
+        case 'keep':kept.add(incoming.id);finish();return;
+        case 'swap':
+          if(!outgoing){error('Choose a club to leave out.');return;}
+          picked.delete(outgoing.id);kept.add(outgoing.id);picked.add(incoming.id);finish();return;
+        case 'save':finish();return;
+      }
+      render();
+    }});
+  render();
+  return sheet;
 }

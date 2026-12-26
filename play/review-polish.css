@@ -153,6 +153,14 @@
   & .sc-tg-head th:has(button), & .sc-tg-score td:has(button) { padding-block:0; }
   & .sc-tg-score { background:var(--raised); }
   & .cp-play-dock { margin-top:auto; border-color:var(--edge); box-shadow:0 -6px 12px var(--page); }
+  & .cp-play-dock > .sc-legend { grid-column:1 / -1; margin:0; padding-block:5px; }
+  /* Use the completed card's row size to leave room for the competition note. */
+  @media (max-height:875px) {
+    &:has(.cp-comp-foot) button.cp-row { min-height:var(--cp-row-height,44px); }
+  }
+  @media (max-height:420px) {
+    & .cp-play-dock:has(.sc-legend) { position:static; }
+  }
   /* Keep the same bottom row height for corrections, including on short phones. */
   & .cp-play-dock.cp-with-fix:not(.cp-ready) {
     grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.22fr);
@@ -220,6 +228,7 @@
 #sr20 .srhero>div:first-child {align-self:stretch;display:grid;align-items:center;background:var(--sr-mark)}
 #sr20 .srhero>div+div {padding:12px;overflow-wrap:anywhere}
 #sr20 .srhero strong {display:block;font-size:clamp(23px,7vw,32px);line-height:1.15;letter-spacing:-.025em}
+#sr20 .srhero .srheight {margin-top:2px;font-size:20px}
 #sr20 .srhero h2 {color:inherit;margin:2px 0;font:750 22px/1.15 var(--font-ui)}
 #sr20 .srhero small:not(:first-child) {margin-top:11px}
 #sr20 [data-do=edit] {margin-top:14px;width:100%}
@@ -231,6 +240,7 @@
 #sr20 .srfactors b {display:block;font-size:19px}
 #sr20 small,#sr20 p,#sr20 details {display:block;color:var(--ink2);font:500 14px/1.4 var(--font-ui)}
 #sr20 p,#sr20 details {margin:12px 0}
+#sr20 .srweather {margin:0;padding:9px 0 14px;line-height:1.35;border-bottom:1px solid var(--line)}
 #sr20 summary {cursor:pointer;padding:14px 0}
 #sr20 b:is(.gain,.loss) {background:none;border:0}
 #sr20 .gain {color:var(--fair)}
@@ -242,6 +252,7 @@
  background:none;overflow-wrap:anywhere
 }
 #sr20.simple20 .srgrid {grid-template-columns:1.5fr 1fr 1fr}
+#sr20 .srgrid.sractual {grid-template-columns:1.75fr .9fr .7fr}
 #sr20 .srgrid span:first-child {text-align:left}
 #sr20 .srgrid.sr20row {min-height:50px}
 #sr20 .srgrid:not(button) {color:var(--ink2);font-weight:650;border-bottom-color:var(--line)}
@@ -446,3 +457,10 @@
 :root:is([data-look=daylight],[data-look=sun]) #app #pageRoot .g88-card .is-up { color:#12693f; }
 :root:is([data-look=daylight],[data-look=sun]) #app #pageRoot .g88-line { stroke:#1a6b91; }
 #glance .sheet-layer.ge-quick .pg-missed:not([hidden]) { margin-top:14px; }
+
+/* 45.13.07: "Did you miss a shot?" is answered by one of two equal buttons where the gold one usually is. */
+#glance .sheet-layer .ge-footer.missed-asking { display:block; }
+#glance .sheet-layer .pg-missed-pair:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+#glance .sheet-layer .pg-missed-pair .btn { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:100%; min-height:62px; padding:8px 6px; border:1.5px solid var(--ink2); background:var(--card); color:var(--ink); }
+#glance .sheet-layer .pg-missed-pair b { font:680 19px/1.15 var(--font-ui); }
+#glance .sheet-layer .pg-missed-pair small { color:var(--ink2); font:500 15px/1.15 var(--font-ui); }

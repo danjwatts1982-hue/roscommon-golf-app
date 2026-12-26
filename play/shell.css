@@ -1,8 +1,8 @@
 /* Roscommon Play Shell · Unified Stylesheet (Release 45.12.47 — Slice 1: Night default, Daylight, Violet, Hanken Grotesk) */
-@font-face{font-family:"Hanken Grotesk";src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Body;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Fraunces;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:Figures;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451317r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Body;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451317r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Fraunces;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451317r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Figures;src:url('../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451317r1') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 /* === ../tokens.css === */
 /* Roscommon design tokens: one place for what both sites share. Loaded before every other stylesheet.
    Slice 1 (Release 45.12.47): Night (default), Daylight, and Sun themes with Hanken Grotesk typography.
@@ -1006,7 +1006,7 @@ body[data-route=play] .sheet-layer[data-sheet=bag] .sheet {
 .round-row-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--night);color:#fff;padding:6px 10px 2px 14px;min-height:52px;font-size:14px;font-weight:600;position:relative;z-index:31}
 .round-row-bar>span{display:flex;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .round-row-bar button{min-height:48px;border-radius:999px;background:#fff;color:var(--deep);font-weight:700;font-size:14px;padding:6px 10px 6px 16px;display:inline-flex;align-items:center;gap:2px;border:0;flex:none}.round-row-bar button .ic{width:16px;height:16px}
-.bar-tabs button{position:relative}.tab-dot{position:absolute;top:8px;left:calc(50% + 6px);width:10px;height:10px;border-radius:50%;background:var(--live);border:2px solid var(--night)}
+.bar-tabs button{position:relative}
 .bar-tabs button[aria-current=page]:before{content:"";position:absolute;top:0;left:26%;right:26%;height:3px;border-radius:2px;background:#fff}
 /* Home on the round sheet, beside Finish round */
 .rs-foot{display:flex;gap:10px;align-items:flex-start;margin-top:4px}.rs-foot>span{flex:1;display:grid;justify-items:center;gap:2px}.rs-foot>span .btn{width:100%;min-height:52px}.rs-foot>span .ic{width:18px;height:18px}
@@ -3174,15 +3174,15 @@ body[data-skin=light] .hud-wind { display:none!important; }
    press feedback and the tee disc. The rules for the tee disc are the only ones that set a size. */
 
 /* Older family names pointed at Hanken Grotesk so legacy rules and canvas calls never fetch retired font files. */
-@font-face { font-family:"DM Sans"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
-@font-face { font-family:DM; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
-@font-face { font-family:DM; font-weight:600; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
-@font-face { font-family:DM; font-weight:700; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
-@font-face { font-family:Instrument; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
-@font-face { font-family:Instrument; font-weight:401 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
-@font-face { font-family:"Instrument Serif"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
-@font-face { font-family:"Gelasio"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
-@font-face { font-family:"Atkinson Hyperlegible Next"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451290r1) format("woff2"); }
+@font-face { font-family:"DM Sans"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451317r1) format("woff2"); }
+@font-face { font-family:DM; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451317r1) format("woff2"); }
+@font-face { font-family:DM; font-weight:600; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451317r1) format("woff2"); }
+@font-face { font-family:DM; font-weight:700; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451317r1) format("woff2"); }
+@font-face { font-family:Instrument; font-weight:400; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451317r1) format("woff2"); }
+@font-face { font-family:Instrument; font-weight:401 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451317r1) format("woff2"); }
+@font-face { font-family:"Instrument Serif"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451317r1) format("woff2"); }
+@font-face { font-family:"Gelasio"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451317r1) format("woff2"); }
+@font-face { font-family:"Atkinson Hyperlegible Next"; font-weight:100 900; font-display:swap; src:url(../fonts/hanken-grotesk-latin-wght-normal.woff2?v=ux-r451317r1) format("woff2"); }
 
 :root { --rg-focus:var(--ink); --rg-focus-gap:var(--raised); }
 html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
@@ -3268,7 +3268,6 @@ a, button, summary, label, input, select, textarea, [role=button], [role=switch]
 .bar-tabs button::before { scale:0 1; opacity:0; transition:scale var(--rg-dur-base) var(--rg-ease-out), opacity var(--rg-dur-fast) linear; }
 .bar-tabs button[aria-current=page]::before { scale:1 1; opacity:1; }
 .bar-tabs button:focus-visible { outline-offset:-3px; }
-.tab-dot { top:7px; left:calc(50% + 7px); }
 
 /* The "round in play" row above the tabs: same 52 px, and the way back is the screen's one gold action. */
 .round-row-bar { width:100%; padding:6px var(--gutter); color:var(--rg-on-ink); font:var(--t-label); box-shadow:inset 0 1px 0 #ffffff14; }
@@ -7201,265 +7200,187 @@ html body[data-skin] .shot-review-panel .sr-putts-green {
 #playPage.rangefinder-open #gpsStrip {
   z-index: 8;
 }
-.rf-stage {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  background: #fbf9f1;
-  color: #163a2e;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 10px 14px 14px;
+/* Clubhouse. Use the same measured distances, pin and bag controls in both
+   the dedicated Numbers view and the rangefinder inside the play page. */
+@font-face { font-family:RFText; font-weight:400; font-display:swap; src:url('../fonts/dm-sans-latin-400-normal.woff2?v=ux-r451317r1') format('woff2'); }
+@font-face { font-family:RFText; font-weight:600; font-display:swap; src:url('../fonts/dm-sans-latin-600-normal.woff2?v=ux-r451317r1') format('woff2'); }
+@font-face { font-family:RFText; font-weight:700; font-display:swap; src:url('../fonts/dm-sans-latin-700-normal.woff2?v=ux-r451317r1') format('woff2'); }
+#playPage[data-task91=numbers] #taskHead91, #rangefinderStage {
+  --rf-bg:#081b16; --rf-base:#071a15; --rf-surface:#102820; --rf-glow:#103429;
+  --rf-ink:#fffdf3; --rf-copy:#e0eae3; --rf-muted:#aec4b9; --rf-line:#d1f6d427;
+  --rf-accent:#ebce87; --rf-active:#efcf89; --rf-on:#132719; --rf-plays:#c1b6ff; --rf-hint:#a2e3bf;
+  --rf-pad:clamp(16px,5.1vw,30px);
+  font:400 16px/normal RFText,"Hanken Grotesk",sans-serif;
+  font-variant-numeric:tabular-nums; font-synthesis:none; color:var(--rf-ink); background:var(--rf-base);
 }
-.rf-stage[hidden] {
-  display: none !important;
+[data-look=daylight] #playPage[data-task91=numbers] #taskHead91, [data-look=daylight] #rangefinderStage {
+  --rf-bg:#f4f3ea; --rf-base:#f8f8f1; --rf-surface:#e9eee5; --rf-glow:#fafbf5;
+  --rf-ink:#082e25; --rf-copy:#16483b; --rf-muted:#445e55; --rf-line:#16483031;
+  --rf-accent:#755318; --rf-active:#0f523d; --rf-on:#fff9e7; --rf-plays:#58439b; --rf-hint:#155a39;
 }
-.rf-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
+[data-look=sun] #playPage[data-task91=numbers] #taskHead91, [data-look=sun] #rangefinderStage {
+  --rf-bg:#fff; --rf-base:#fff; --rf-surface:#f1f3f1; --rf-glow:#fff;
+  --rf-ink:#070d09; --rf-copy:#061c0f; --rf-muted:#273e32; --rf-line:#14271965;
+  --rf-accent:#033d28; --rf-active:#0a2b1d; --rf-on:white; --rf-plays:#402399; --rf-hint:#153d2a;
 }
-.rf-switcher {
-  display: inline-grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
-  padding: 3px;
-  border-radius: 12px;
-  background: #eaece3;
-  flex: 1 1 200px;
+#playPage[data-task91=numbers] #taskHead91 {
+  min-height:calc(clamp(64px,8.85dvh,82px) + env(safe-area-inset-top));
+  padding:env(safe-area-inset-top) max(env(safe-area-inset-right),var(--rf-pad)) 0 max(env(safe-area-inset-left),calc(var(--rf-pad) - 9px));
+  border:0;
 }
-.rf-switcher button {
-  min-height: 48px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: #2f4d40;
-  font: 700 14px/1 var(--font-ui);
-  cursor: pointer;
+#playPage[data-task91=numbers] #taskHead91 button, #rangefinderStage button {
+  color:inherit; border:0; padding:0; margin:0; background:none; box-shadow:none; font:inherit;
 }
-.rf-switcher button[aria-pressed=true] {
-  background: #163a2e;
-  color: #fbf9f1;
-  box-shadow: 0 2px 6px rgba(16, 40, 30, .18);
-}
+#playPage[data-task91=numbers] #taskHead91 button { justify-content:center; width:44px; height:44px; }
+#playPage[data-task91=numbers] #taskHead91 button svg { width:26px; height:26px; }
+#playPage[data-task91=numbers] #taskHead91 strong { display:block; font-size:21px; letter-spacing:-.7px; line-height:1.13; }
+#playPage[data-task91=numbers] #taskHead91 small { font-size:14px; letter-spacing:.1px; color:var(--rf-muted); font-weight:600; }
 .rf-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: #eaece3;
-  color: #163a2e;
-  font: 700 14px/1 var(--font-ui);
-  white-space: nowrap;
+  display:flex; gap:5px; align-items:center; font-size:13px; font-weight:600; letter-spacing:.1px;
+  padding:6px 11px; min-height:31px; border:1px solid color-mix(in srgb,var(--rf-hint) 31%,transparent);
+  border-radius:24px; color:var(--rf-hint); background:color-mix(in srgb,var(--rf-hint) 5%,transparent);
 }
-.rf-badge.is-comp {
-  background: #163a2e;
-  color: #fbf9f1;
+.rf-badge:not(.is-comp)::before { content:''; width:6px; height:6px; border-radius:100%; background:currentColor; }
+.rf-badge.is-comp { color:var(--rf-accent); border-color:color-mix(in srgb,var(--rf-accent) 56%,transparent); background:color-mix(in srgb,var(--rf-accent) 5%,transparent); }
+.rf-badge svg { width:15px; height:15px; }
+.rf-stage {
+  --rf-hero:clamp(102px,min(37vw,17.4dvh),164px); --rf-edge:clamp(32px,5.1dvh,52px);
+  position:absolute; inset:0; z-index:5; display:flex; flex-direction:column;
+  overflow:auto; overscroll-behavior:contain;
+  padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-.rf-badge .ic {
-  width: 13px;
-  height: 13px;
+.rf-stage[hidden] { display:none!important; }
+.rf-top,.rf-body { flex:none; margin-inline:auto; width:100%; max-width:620px; }
+.rf-top > .rf-badge { width:fit-content; margin:8px var(--rf-pad) 0 auto; }
+/* These two segmented controls have dedicated selection treatments in Clubhouse. */
+#glance #app #playPage #mapWrap #rangefinderStage .rf-switcher {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); height:clamp(45px,6.1dvh,56px);
+  gap:0; padding:0 12px; border:0; border-bottom:1px solid var(--rf-line); border-radius:0;
 }
-.rf-body {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  flex: 1;
-  justify-content: center;
-  max-width: 440px;
-  width: 100%;
-  margin: 0 auto;
+#rangefinderStage .rf-switcher button {
+  display:flex; align-items:center; justify-content:center; gap:7px; position:relative;
+  font-size:15px; letter-spacing:-.25px; font-weight:600; color:var(--rf-muted);
 }
-.rf-edge {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 16px;
-  border-radius: 16px;
-  background: #eef1e8;
-  border: 1px solid #d9dfd3;
+#rangefinderStage .rf-switcher svg { width:18px; height:18px; }
+#playPage #rangefinderStage .rf-switcher button[aria-pressed=true] {
+  background:none!important; box-shadow:none!important; color:var(--rf-accent)!important; font-weight:700;
 }
-.rf-edge-lbl {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font: 700 14px/1 var(--font-ui);
-  text-transform:none;
-  letter-spacing: .06em;
-  color: #2d4c3e;
+.rf-switcher button[aria-pressed=true]::after {
+  content:''; position:absolute; bottom:-1px; width:81%; height:3px; background:var(--rf-accent); border-radius:2px 2px 0 0;
 }
-.rf-dot {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  border-radius: 50%;
+.rf-body { display:flex; flex-direction:column; flex:1 0 auto; }
+.rf-readings {
+  display:flex; flex-direction:column; flex:1 0 auto; position:relative; isolation:isolate; padding:0 var(--rf-pad);
+  background:radial-gradient(ellipse at 48% 47%,var(--rf-glow),transparent 82%),var(--rf-bg);
 }
-.rf-dot.is-back { background: #c59d3b; }
-.rf-dot.is-front { background: #4c9c6e; }
-.rf-edge-nums {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
+.rf-readings::before {
+  content:''; position:absolute; inset:0; z-index:-1;
+  background:url('first/contour.svg?v=ux-r451317r1') center 46% / 221% auto no-repeat; opacity:.92;
+  mask-image:linear-gradient(to right,#000,transparent 40%,transparent 60%,#000);
 }
-.rf-edge-nums b {
-  font: 800 1.85rem/1 var(--font-ui);
-  font-variant-numeric: tabular-nums;
-  color: #163a2e;
-}
-.rf-edge-nums small {
-  font: 600 14px/1 var(--font-ui);
-  font-variant-numeric: tabular-nums;
-  color: #466052;
-}
+[data-look=daylight] .rf-readings::before { filter:brightness(.36); opacity:.85; }
+[data-look=sun] .rf-readings::before { display:none; }
 .rf-hero {
-  border-radius: 24px;
-  background: #163a2e;
-  color: #fbf9f1;
-  padding: 18px 16px 16px;
-  text-align: center;
-  box-shadow: 0 10px 26px rgba(16, 42, 31, .2);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  display:flex; flex:1 0 auto; align-items:center; justify-content:center; flex-direction:column;
+  padding-block:8px; text-align:center;
 }
-.rf-hero-lbl {
-  font: 700 14px/1.1 var(--font-ui);
-  text-transform:none;
-  letter-spacing: .09em;
-  color: rgba(251, 249, 241, .8);
-}
+.rf-hero-lbl { display:flex; align-items:center; justify-content:center; gap:8px; text-transform:uppercase; letter-spacing:2.1px; font-size:14px; font-weight:700; color:var(--rf-accent); }
+.rf-unit { color:var(--rf-copy); font-weight:600; word-spacing:3px; }
+.rf-hero-lbl svg { width:23px; height:23px; margin-top:-3px; }
 .rf-hero-num {
-  font: 800 4rem/1 var(--font-ui);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.03em;
-  color: #fbf9f1;
+  font:740 var(--rf-hero)/.98 "Hanken Grotesk",sans-serif; font-feature-settings:"tnum" 1;
+  letter-spacing:-.042em; padding-inline-end:.042em; color:var(--rf-ink); max-width:100%;
 }
-.rf-hero-sub {
-  font: 600 .9rem/1.2 var(--font-ui);
-  font-variant-numeric: tabular-nums;
-  color: #d9e7dc;
+.rf-hero-num.rf-word { font-size:clamp(36px,10.6vw,65px); line-height:1.12; padding-block:10px; overflow-wrap:anywhere; }
+.rf-hero-sub { font-size:16px; font-weight:600; line-height:1.35; color:var(--rf-copy); }
+.rf-adjusted { font-size:21px; color:var(--rf-plays); letter-spacing:-.4px; word-spacing:1px; }
+.rf-adjusted b { font-size:23px; font-weight:700; }
+.rf-adjusted span { font-size:17px; }
+.rf-edge { min-height:clamp(54px,9dvh,95px); display:grid; align-items:center; grid-template-columns:1fr 1fr 1fr; }
+.rf-edge-nums { display:contents; }
+.rf-edge-nums > b { font:730 var(--rf-edge)/1 "Hanken Grotesk",sans-serif; letter-spacing:-1.55px; text-align:center; }
+.rf-edge-lbl { font-size:18px; color:var(--rf-copy); font-weight:600; display:flex; align-items:center; gap:9px; }
+.rf-edge small { font-size:15px; font-weight:600; text-align:right; color:var(--rf-muted); letter-spacing:-.25px; }
+.rf-edge small b { font-size:18px; font-weight:600; color:var(--rf-plays); }
+.rf-edge-lbl svg { width:19px; height:19px; color:var(--rf-accent); }
+.rf-edge.rf-back { border-bottom:1px solid var(--rf-line); }
+.rf-edge.rf-front { border-top:1px solid var(--rf-line); }
+.rf-edge.rf-front svg { transform:rotate(180deg); }
+.rf-pin-wrap { padding:clamp(11px,1.9dvh,20px) var(--rf-pad) clamp(13px,2.1dvh,20px); border-top:1px solid var(--rf-line); }
+.rf-pin-cap { display:flex; align-items:center; gap:7px; font-size:14px; color:var(--rf-copy); font-weight:600; margin-bottom:10px; }
+.rf-pin-cap svg { width:17px; height:17px; color:var(--rf-accent); }
+#glance #app #playPage #mapWrap #rangefinderStage .rf-pin-seg {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:4px; gap:0;
+  border-radius:16px; background:var(--rf-surface); border:1px solid var(--rf-line);
 }
-.rf-pin-wrap {
-  margin-top: 6px;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
+#rangefinderStage .rf-pin-seg button { font-size:16px; font-weight:600; height:clamp(44px,5.8dvh,53px); color:var(--rf-copy); letter-spacing:-.3px; }
+#playPage #rangefinderStage .rf-pin-seg button[aria-pressed=true] {
+  background:var(--rf-active)!important; box-shadow:none!important; color:var(--rf-on)!important; font-weight:700;
 }
-.rf-pin-cap {
-  font: 600 14px/1.15 var(--font-ui);
-  color: rgba(251, 249, 241, .78);
+#rangefinderStage .rf-hero-cta {
+  margin:12px var(--rf-pad); border-radius:12px; min-height:48px; color:var(--rf-on); background:var(--rf-active); font-weight:700;
 }
-.rf-pin-seg {
-  display: inline-grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 3px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .12);
-  width: 100%;
-  max-width: 260px;
-}
-.rf-pin-seg button {
-  min-height: 48px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: #fbf9f1;
-  font: 700 14px/1 var(--font-ui);
-  cursor: pointer;
-}
-.rf-pin-seg button[aria-pressed=true] {
-  background: #fbf9f1;
-  color: #163a2e;
-}
-.rf-strip {
-  margin-top: 2px;
-}
+.rf-strip { padding:0 var(--rf-pad) clamp(16px,2.5dvh,28px); }
 .rf-strip-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-  padding: 0 2px;
-  font: 700 14px/1.2 var(--font-ui);
-  color: #244537;
+  display:flex; justify-content:space-between; font-size:14px; font-weight:600; letter-spacing:-.25px;
+  color:var(--rf-copy); align-items:baseline; border-top:1px solid var(--rf-line); padding:clamp(10px,1.75dvh,18px) 0 8px; gap:6px;
 }
-.rf-strip-head small {
-  font-size: 14px;
-  font-weight: 600;
-  color: #51695b;
-}
-.rf-link {
-  border: 0;
-  background: transparent;
-  color: #163a2e;
-  font: 700 14px/1 var(--font-ui);
-  text-decoration: underline;
-  min-height: 48px;
-  padding: 0 6px;
-}
-.rf-clubs {
-  display: flex;
-  gap: 7px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.rf-clubs::-webkit-scrollbar {
-  display: none;
-}
-.rf-hero-cta {
-  margin-top: 8px;
-  min-height: 48px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 12px;
-  background: #fbf9f1;
-  color: #163a2e;
-  font: 700 .88rem/1 var(--font-ui);
-  cursor: pointer;
-}
+.rf-strip-head small { color:var(--rf-muted); font-size:13px; letter-spacing:-.2px; font-weight:400; text-align:right; }
+.rf-strip-head small.rf-best { font-weight:600; color:var(--rf-accent); }
+#rangefinderStage .rf-link { min-height:44px; color:var(--rf-accent); text-decoration:underline; }
+.rf-clubs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(3px,.54dvh,6px) 4px; }
 .rf-club {
-  flex: none;
-  min-width: 60px;
-  padding: 9px 8px;
-  border-radius: 14px;
-  border: 1px solid #d5ddd0;
-  background: #eef1e8;
-  color: #163a2e;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.16; font-size:14px;
+  border:1px solid transparent; letter-spacing:-.4px; color:var(--rf-muted); min-height:clamp(45px,6.1dvh,59px); position:relative; gap:3px;
+  text-align:center; overflow-wrap:anywhere;
 }
-.rf-club b {
-  font: 800 14px/1.1 var(--font-ui);
+.rf-club:not(:nth-child(5n+1)):not(.is-match)::before { content:''; position:absolute; background:var(--rf-line); height:62%; width:1px; left:-3px; top:19%; }
+.rf-club.is-match + .rf-club::before { display:none; }
+.rf-club b { font-weight:400; max-width:100%; }
+.rf-club span { font:690 19px/1.16 "Hanken Grotesk",sans-serif; color:var(--rf-ink); }
+#glance #app #playPage #rangefinderStage .rf-club.is-match {
+  color:var(--rf-accent); background:color-mix(in srgb,var(--rf-accent) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--rf-accent) 56%,transparent); border-radius:10px; box-shadow:none;
 }
-.rf-club span {
-  font: 700 14px/1.1 var(--font-ui);
-  font-variant-numeric: tabular-nums;
-  opacity: .9;
+.rf-club.is-match b { font-weight:700; }
+.rf-club.is-match span { color:var(--rf-accent); }
+/* Use the empty Competition bag space for the readings. Existing pre-round carries stay visible. */
+.rf-lock { display:flex; justify-content:center; align-items:center; gap:7px; font-size:14px; color:var(--rf-muted); padding:4px 0 clamp(22px,4.2dvh,42px); }
+.rf-lock svg { width:16px; height:16px; color:var(--rf-accent); }
+.rf-competition .rf-edge { grid-template-columns:1fr max-content 1fr; }
+.rf-competition .rf-edge-nums > b { min-width:1.75em; }
+.rf-competition .rf-edge small { text-align:left; margin-left:10px; transform:translateY(.45em); font-size:17px; }
+.rf-roomy { --rf-hero:clamp(117px,min(40vw,20.6dvh),180px); --rf-edge:clamp(39px,6.8dvh,63px); }
+.rf-roomy .rf-strip { padding-bottom:0; }
+.rf-roomy .rf-edge { min-height:clamp(72px,12.4dvh,119px); }
+.rf-roomy .rf-edge-lbl { font-size:19px; }
+.rf-roomy .rf-hero { gap:7px; }
+.rf-roomy .rf-pin-wrap { padding-block:clamp(16px,3.8dvh,39px) clamp(15px,2.8dvh,25px); }
+#rangefinderStage.rf-roomy .rf-pin-seg button { height:clamp(46px,6.2dvh,58px); }
+@media (max-width:360px) {
+  #playPage[data-task91=numbers] #taskHead91, #rangefinderStage { --rf-pad:14px; }
+  #playPage[data-task91=numbers] #taskHead91 strong { font-size:18px; }
+  #playPage[data-task91=numbers] #taskHead91 small { font-size:13px; }
+  #playPage[data-task91=numbers] #taskHead91 { gap:2px; padding-left:max(3px,env(safe-area-inset-left)); }
+  .rf-badge { font-size:12px; padding:6px 8px; }
+  #rangefinderStage .rf-switcher button { font-size:14px; gap:5px; }
+  .rf-strip-head { font-size:13px; }
+  .rf-strip-head small { font-size:12px; }
+  .rf-edge small { font-size:14px; }
+  .rf-edge small b { font-size:16px; }
+  .rf-edge .rf-edge-lbl { font-size:16px; gap:5px; }
+  .rf-club { font-size:13px; }
+  .rf-club span { font-size:17px; }
 }
-.rf-club.is-match {
-  background: #163a2e;
-  color: #fbf9f1;
-  border: 2px solid #2d6a4f;
-  box-shadow: 0 4px 10px rgba(22, 58, 46, .2);
+@media (max-height:710px) {
+  .rf-stage:not(.rf-roomy) { --rf-hero:clamp(86px,14.4dvh,100px); }
+  .rf-pin-cap { margin-bottom:5px; font-size:13px; }
+  .rf-pin-wrap { padding-block:9px; }
+  .rf-hero-lbl { font-size:13px; gap:6px; }
+  .rf-adjusted,.rf-adjusted b { font-size:18px; }
+  .rf-strip { padding-bottom:10px; }
+  .rf-club { gap:1px; }
+  .rf-strip-head { padding:8px 0 3px; }
 }
 
 /* ==========================================================================
@@ -7915,9 +7836,6 @@ html body[data-skin] .shot-review-panel .sr-sync-btn {
    Release 39.9.82 — Design Rules Polish (S1–S7: 1 gold CTA, >=12px text,
    >=44px taps, solid saved banner, SVG icons in settings chips)
    ========================================================================== */
-.rf-dot.is-back {
-  background: #4e6f5d !important;
-}
 .set-preview-cap {
   font-size: 14px !important;
 }
@@ -8882,6 +8800,8 @@ html body[data-skin] .shot-review-panel .sr-sync-btn {
 #app #pageRoot .clx-words span { color:var(--muted); font:400 14px/1.3 var(--font-ui); }
 #app #pageRoot .clx-status { flex:none; display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:5px 10px; border:1.5px dashed var(--edge); border-radius:999px; background:transparent; color:var(--muted); font:500 14px/1 var(--font-ui); white-space:nowrap; }
 #app #pageRoot .clx-status.is-set { border:1.5px solid var(--blue); background:var(--blue-soft); color:var(--blue); font-weight:600; }
+#app #pageRoot .clx-status.clx-edit { min-height:48px; padding:0 12px; border:1px solid var(--edge); color:var(--ink); font:600 16px/1.1 var(--font-ui); cursor:pointer; }
+#app #pageRoot .clx-edit .ic { width:16px; height:16px; color:var(--muted); }
 #app #pageRoot .clx-tick { display:inline-grid; }
 #app #pageRoot .clx-tick .ic { width:18px; height:18px; stroke-width:2.5; }
 #app #pageRoot .clx-picker { display:grid; gap:8px; padding:10px 12px 12px; border-top:1px solid var(--line); }
@@ -9094,8 +9014,6 @@ html body[data-skin] .shot-review-panel .sr-sync-btn {
 #glance[data-look="sun"] #app #tabBar > button:is([aria-current="page"],.is-on) { background:var(--ink); color:#ffffff; }
 #app #tabBar button:active { background:var(--rg-wash-night); }
 #app #tabBar button::before { content:none; }
-#app #tabBar .tab-dot { top:8px; left:calc(50% + 8px); width:12px; height:12px; background:var(--gold); border:2px solid var(--ink); }
-#app #tabBar button[aria-current=page] .tab-dot { border-color:var(--raised); background:var(--gold-edge); }
 
 /* ---------- 12. Clubhouse top bar ---------- */
 #app #siteHead, #app #topBar, #app .site-head { min-height:60px; padding:max(6px,env(safe-area-inset-top,0px)) 16px 6px; gap:12px; background:var(--page); border-bottom:0; }
@@ -10815,7 +10733,6 @@ html#glance:not([data-look="daylight"]):not([data-look="sun"]) .brass { color:va
 /* ---------- 9. Weather ---------- */
 #glance .sheet-layer .wx-v2 { gap:12px; }
 #glance .sheet-layer .wx-v2 .wx-hero { padding:14px 16px; border:1px solid var(--line); border-radius:var(--r-card); background:var(--raised); color:var(--ink); box-shadow:none; }
-#glance .sheet-layer .wx-v2 :is(.wx-emoji,.wx-ico,.wx-ft-head i) { display:none; }      /* emoji draw differently on every phone; the words carry it */
 #glance .sheet-layer .wx-v2 .wx-hero-left strong { font:var(--t-h); color:var(--ink); }
 #glance .sheet-layer .wx-v2 .wx-hero-left small { font:var(--t-label); font-weight:400; color:var(--muted); }
 #glance .sheet-layer .wx-v2 .wx-hero-right b { font:var(--t-num-m); color:var(--ink); }
@@ -11897,30 +11814,6 @@ body[data-route=play] { --bar-h:104px; --dock-pad-top:10px; --dock-pad-bottom:14
   #glance body.sheet-open #app #playPage #hud #hudNums .num small { margin-top:2px; }
 }
 
-/* ---------- 10. Big numbers view: paper and ink, the same 76 px number ---------- */
-#app #playPage #rangefinderStage { background:var(--paper); color:var(--ink); }
-#app #playPage #rangefinderStage .rf-switcher { padding:0; gap:0; background:var(--raised); border:2px solid var(--ink); border-radius:14px; overflow:hidden; }
-#app #playPage #rangefinderStage .rf-switcher button { min-height:48px; margin:0; background:none; color:var(--ink); border:0; border-radius:0; box-shadow:none; font:700 15px/1.2 var(--font-ui); }
-#app #playPage #rangefinderStage .rf-switcher button + button { border-left:2px solid var(--ink); }
-#app #playPage #rangefinderStage .rf-switcher button:is([aria-pressed=true],[aria-selected=true],.is-on,.on) { background:var(--ink); color:var(--on-ink); }
-#app #playPage #rangefinderStage .rf-badge { background:var(--raised); color:var(--ink); border:1.5px solid var(--edge); border-radius:999px; font:600 14px/1.2 var(--font-ui); }
-#app #playPage #rangefinderStage .rf-hero { background:var(--raised); color:var(--ink); border:2px solid var(--ink); border-radius:18px; box-shadow:none; }
-#app #playPage #rangefinderStage .rf-hero-lbl { font:var(--t-caps); letter-spacing:var(--ls-caps); text-transform:none; color:var(--muted); }
-#app #playPage #rangefinderStage .rf-hero-num { font:var(--t-num-hero); letter-spacing:-.02em; color:var(--ink); }
-#app #playPage #rangefinderStage .rf-hero-sub { font:700 16px/1.3 var(--font-ui); color:var(--ink2); }
-#app #playPage #rangefinderStage .rf-pin-cap { font:600 15px/1.3 var(--font-ui); color:var(--muted); }
-#app #playPage #rangefinderStage .rf-pin-seg { padding:0; gap:0; background:var(--raised); border:2px solid var(--ink); border-radius:14px; overflow:hidden; }
-#app #playPage #rangefinderStage .rf-pin-seg button { min-height:52px; margin:0; background:none; color:var(--ink); border:0; border-radius:0; box-shadow:none; font:700 16px/1.2 var(--font-ui); }
-#app #playPage #rangefinderStage .rf-pin-seg button + button { border-left:2px solid var(--ink); }
-#app #playPage #rangefinderStage .rf-pin-seg button:is([aria-pressed=true],[aria-checked=true],[aria-selected=true],.is-on,.on) { background:var(--ink); color:var(--on-ink); }
-#app #playPage #rangefinderStage .rf-edge { background:var(--raised); color:var(--ink); border:1.5px solid var(--card-edge); border-radius:16px; }
-#app #playPage #rangefinderStage .rf-edge-lbl { font:var(--t-caps); letter-spacing:var(--ls-caps); text-transform:none; color:var(--muted); }
-#app #playPage #rangefinderStage .rf-edge b { font:var(--t-num-l); color:var(--ink); }
-#app #playPage #rangefinderStage .rf-edge small { font:600 15px/1.3 var(--font-ui); color:var(--ink2); }
-#app #playPage #rangefinderStage .rf-dot { display:none; }
-#app #playPage #rangefinderStage .rf-club { background:var(--raised); color:var(--ink); border:1.5px solid var(--edge); border-radius:12px; }
-#app #playPage #rangefinderStage .rf-club :is(b,span) { color:inherit; font-weight:700; font-size:15px; }
-#app #playPage #rangefinderStage .rf-club.is-match { background:var(--ink); color:var(--on-ink); border-color:var(--ink); }
 /* The rail's caddie button: the club in full, then the word */
 #app #playPage #mapWrap #focusNav > #focusCaddie .fc-top { display:flex; align-items:center; justify-content:center; gap:4px; max-width:100%; min-width:0; }
 #app #playPage #mapWrap #focusNav > #focusCaddie .fc-top b { min-width:0; overflow:hidden; text-overflow:clip; white-space:nowrap; font:700 14px/1.15 var(--font-ui); color:inherit; }
@@ -12232,7 +12125,9 @@ html[data-look="dusk"] #first43Curtain{background:#0a110f;color:#f3f0e6}
 #first43Curtain img{width:46px;height:58px;object-fit:contain;opacity:.92}
 #first43Curtain strong{font-size:20px;font-weight:700;letter-spacing:-.01em}
 #first43Curtain span{font-size:14px;opacity:.72}
-#first43SwitchPill{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:102;padding:7px 14px;border-radius:999px;background:#103528e6;color:#fff;font-size:14px;font-weight:600;box-shadow:0 4px 14px #0003;pointer-events:none;white-space:nowrap}
+/* Keep the transient hole switch status in the map, clear of the distances
+   and the weather/GPS strip on the previous hole. */
+#first43SwitchPill{position:fixed;top:calc(max(142px,42dvh) + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-50%);z-index:102;padding:7px 14px;border-radius:999px;background:#103528e6;color:#fff;font-size:14px;font-weight:600;box-shadow:0 4px 14px #0003;pointer-events:none;white-space:nowrap}
 #first43[hidden],#first43Old[hidden],#first43Curtain[hidden],#first43SwitchPill[hidden],#retryMap91[hidden]{display:none!important}
 /* The dock already has Card. Keep the original strip for Track another,
    penalty choices, corrections, saved scores and all legacy screens. */
@@ -12722,8 +12617,6 @@ html[data-look="sun"] #app :is(.ch-cta, .rs2-start) { border:2px solid var(--ink
 #taskHead91 button {display:flex;align-items:center;gap:3px;min-height:44px;background:var(--raised);border:1px solid var(--edge);color:var(--ink);padding:6px 10px;border-radius:12px;font:600 15px var(--font-ui)}
 #taskHead91 .ic {width:18px;height:18px}
 #glance body #app #playPage[data-task91] #flyoverControl {display:none!important}
-#playPage[data-task91] .rf-strip-head,#playPage[data-task91] .rf-link {color:var(--ink)}
-#playPage[data-task91] .rf-strip-head small {color:var(--ink2)}
 #playPage[data-task91] .rf-stage {overflow-y:auto}
 
 /* Keep setup switches and the start action in separate scroll regions. */
@@ -13277,3 +13170,38 @@ html[data-look="sun"] #app :is(.ch-cta, .rs2-start) { border:2px solid var(--ink
   #glance [data-sheet="restore81"] .restore81-summary,#glance [data-sheet="restore81"] .restore81-warn {padding:9px;font-size:15px}
   #glance [data-sheet="restore81"] .btn {min-height:48px}
 }
+
+/* === 45.12.96: pictures for wind, elevation and temperature === */
+.fx97 { display:block; width:52px; height:52px; --fx-wind:#7cc7f5; --fx-hill:#63c58c; --fx-flag:#ff6b5c; --fx-cold:#6cbcf5; --fx-mild:#73d3c1; --fx-hot:#ff8659; --fx-ground:.3; }
+:root:is([data-look="daylight"],[data-look="sun"]) .fx97 { --fx-wind:#125f93; --fx-hill:#1d7848; --fx-flag:#cc3425; --fx-cold:#156fae; --fx-mild:#13766a; --fx-hot:#c4421a; --fx-ground:.24; }
+.fx97 .d { fill:var(--card,var(--paper)); stroke:var(--edge,var(--line)); stroke-width:1.2; }
+.fx97 .t { stroke:var(--ink2); stroke-width:1.2; opacity:.7; }
+.fx97 .f { fill:var(--fx-flag); }
+.fx97 .w { fill:var(--fx-wind); }
+.fx97 .c { stroke:var(--fx-wind); stroke-width:2.4; }
+.fx97 .g { fill:var(--fx-hill); opacity:var(--fx-ground); }
+.fx97 .l { stroke:var(--fx-hill); stroke-width:2; stroke-linecap:butt; }
+.fx97 .b { fill:var(--ink); }
+.fx97 .p { stroke:var(--ink); stroke-width:1.5; }
+.fx97 .s { stroke:var(--ink2); stroke-width:2.8; opacity:.28; }
+.fx97 .v { stroke:var(--fx-cold); stroke-width:3.2; }
+.fx97.mild .v { stroke:var(--fx-mild); }
+.fx97.hot .v { stroke:var(--fx-hot); }
+.fx97 text { fill:var(--ink); font:650 14.500px var(--font-ui); letter-spacing:-.02em; }
+:root:is([data-look="daylight"],[data-look="sun"]) .weather-glyph { --wx-sun:#e09a12; --wx-moon:#6d6fa8; --wx-cloud:#8fa5b2; --wx-cloud-back:#c3d0d8; --wx-rain:#1c7fbd; --wx-snow:#4fa3cf; }
+.fx96-mark { width:12px; height:12px; margin-right:6px; vertical-align:.02em; }
+#glance .pd-row { gap:14px; padding:11px 2px; }
+#glance .pd-row .pd-icon { width:52px; height:52px; flex:none; font-size:0; }
+#glance .pd-row b { font-size:18px; }
+#glance .pd-row small { font-size:15px; margin-top:2px; }
+#glance .pd-row strong { font-size:20px; }
+#glance .pd-row.is-missing .fx97 { filter:grayscale(1); opacity:.5; }
+#glance .pd-note .fx96-mark { color:var(--violet); }
+#glance .pd-actions .weather-glyph { width:26px; height:26px; margin-right:8px; flex:none; }
+#glance .sheet-layer .wx-v2 .wx-emoji:empty { display:none; }
+#glance .sheet-layer .wx-v2 .wx-emoji { display:grid; place-items:center; width:46px; height:46px; font-size:0; }
+#glance .sheet-layer .wx-v2 .wx-emoji .weather-glyph { width:42px; height:42px; }
+#glance .sheet-layer .wx-v2 .wx-ft-head { display:grid; justify-items:center; gap:6px; }
+#glance .sheet-layer .wx-v2 .wx-ftile .fx97 { width:44px; height:44px; }
+#glance .sheet-layer .wx-v2 .wx-ftile b { display:inline-flex; align-items:center; justify-content:center; margin-top:2px; }
+#glance .sheet-layer .wx-v2 .wx-ftile .fx96-mark { width:10px; height:10px; margin-right:4px; color:var(--violet); }

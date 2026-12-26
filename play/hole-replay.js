@@ -1,8 +1,8 @@
-import {HOLE_NUMBERS, PILOT_HOLES, isPilotHole, teeReference} from './course.js?v=ux-r451290r1';
-import {HOLES, distanceYards} from './map.js?v=ux-r451290r1';
-import {TEE_COLORS, holeInfo, teeName} from './tee-cards.js?v=ux-r451290r1';
-import {esc, icon} from './ui.js?v=ux-r451290r1';
-import {PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451290r1';
+import {HOLE_NUMBERS, PILOT_HOLES, isPilotHole, onHoleMap, teeReference} from './course.js?v=ux-r451317r1';
+import {HOLES, distanceYards} from './map.js?v=ux-r451317r1';
+import {TEE_COLORS, holeInfo, teeName} from './tee-cards.js?v=ux-r451317r1';
+import {esc, icon} from './ui.js?v=ux-r451317r1';
+import {PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451317r1';
 // The plan map's daylight colours (the --m-* tokens in tokens.css; keep in step).
 const PLAN={rough:'#dfe6cd',trees:'#b4c69d',fair:'#a5cd7f',tee:'#8dbb68',green:'#62a552',sand:'#f2dba8',water:'#7fb9de',ink:'#0f2d23',plate:'#fffdf6',flag:'#a80f3a'};
 
@@ -10,7 +10,7 @@ const LIMIT = 20;
 const MIN = 4;
 const DRIVER_WOOD = [['driver','Driver'],['3-wood','3-wood']];
 const replayDay = new Intl.DateTimeFormat('en-IE',{day:'numeric', month:'short',year:'numeric'});
-const finitePoint = p => [p?.x,p?.y].every(v => Number.isFinite(v) && v >= 0 && v <= 1);
+const finitePoint = p => onHoleMap(p);
 const samePoint = (a,b) => finitePoint(a) && finitePoint(b) && a.x === b.x && a.y === b.y;
 const mean = xs => xs.reduce((sum,x)=>sum+x,0)/xs.length;
 const median = xs => {

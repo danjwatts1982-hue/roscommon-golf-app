@@ -1,14 +1,14 @@
 // The round in play, seen whole: the round sheet, the card on one page, and the finish check.
-import {esc, icon, dayText, toPar, plural, ordinal, scoreName, signed, yardsIn} from './ui.js?v=ux-r451290r1';
-import {roundFacts, statsFor, pointsFor} from './facts.js?v=ux-r451290r1';
-import {holeCountText, holeStatus} from './rounds-book.js?v=ux-r451290r1';
-import {scoringCard} from './tee-cards.js?v=ux-r451290r1';
-import {roundCardHole, roundModeLabel, teeText, handicapText} from './round-card.js?v=ux-r451290r1';
-import {carryGaps} from './bag.js?v=ux-r451290r1';
-import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451290r1';
-import {scoreAfterPuttEdit} from './round.js?v=ux-r451290r1';
-import {roundChecks} from './story-facts.js?v=ux-r451290r1';
-import {puttCountHtml} from './green-editor.js?v=ux-r451290r1';
+import {esc, icon, dayText, toPar, plural, ordinal, scoreName, signed, yardsIn} from './ui.js?v=ux-r451317r1';
+import {roundFacts, statsFor, pointsFor} from './facts.js?v=ux-r451317r1';
+import {holeCountText, holeStatus} from './rounds-book.js?v=ux-r451317r1';
+import {scoringCard} from './tee-cards.js?v=ux-r451317r1';
+import {roundCardHole, roundModeLabel, teeText, handicapText, playedOn} from './round-card.js?v=ux-r451317r1';
+import {carryGaps} from './bag.js?v=ux-r451317r1';
+import {gapModeToggle, gapLadder} from './playing-gaps.js?v=ux-r451317r1';
+import {scoreAfterPuttEdit} from './round.js?v=ux-r451317r1';
+import {roundChecks} from './story-facts.js?v=ux-r451317r1';
+import {puttCountHtml} from './green-editor.js?v=ux-r451317r1';
 export {roundChecks};
 
 const FRONT9 = [1, 2, 3, 4, 5, 6, 7, 8, 9], BACK9 = [10, 11, 12, 13, 14, 15, 16, 17, 18], HOLES18 = [...FRONT9, ...BACK9];
@@ -29,6 +29,12 @@ if (typeof document !== 'undefined') document.addEventListener('click', event =>
     const sheet = layoutBtn.closest('.sheet-body') || document;
     for (const b of sheet.querySelectorAll('[data-card-layout]')) b.setAttribute('aria-pressed', String(b.dataset.cardLayout === mode));
     for (const p of sheet.querySelectorAll('[data-card-panel]')) p.hidden = p.dataset.cardPanel !== mode;
+    // Keep the live list key and actions together as the scores scroll.
+    const dock = sheet.querySelector('.cp-play-dock'), key = sheet.querySelector('.sc-legend');
+    if (dock && key) {
+      if (mode === 'list') dock.prepend(key);
+      else dock.before(key);
+    }
     return;
   }
   const nineButton = event.target.closest?.('[data-nine]');
@@ -560,7 +566,7 @@ export function cardPageHtml(entry, {nine = null, now = null, changed = new Set(
   const row = n => {
     const h = f.holes[n], isNow = n === playing && !h.done && !editing, isChanged = marks.has(n);
     const kind = h.gross !== null ? scoreKindOf(h.gross, h.par) : '';
-    const score = isNow ? '<b class="cp-now">Now</b>' : h.gross !== null ? marked(h.gross, h.par) : h.pickedUp ? '<span class="cp-pu">PU</span>' : saved ? '–' : '';
+    const score = isNow ? '<b class="cp-now">Now</b>' : h.gross !== null ? marked(h.gross, h.par) : h.pickedUp ? '<span class="cp-pu">PU</span>' : '–';
     const ptsHi = rated && h.points !== null && (kind === 'eagle' || kind === 'birdie' || h.points >= 4) ? ' is-hi' : '';
     const cells = [
       '<b class="cp-hole"><span>' + n + '</span>' + (rated ? hcpDotsInline(h.strokes) : '') + '</b>',
@@ -638,16 +644,18 @@ export function cardPageHtml(entry, {nine = null, now = null, changed = new Set(
     '<div class="cp-foot' + (competition ? ' cp-comp-foot' : '') + '">' + footerContent + '</div>';
   const receipt = correction && !choosing ? '<div class="cp-fix-result"><span role="status">' + esc(correction.message) + '</span>' +
     '<button type="button" class="btn btn-line" data-act="undo-fix" aria-label="Undo change to Hole ' + correction.hole + '">Undo</button></div>' : '';
+  const dockKey = layout === 'list' && !look && !editing ? legend : '';
   const dock = look || editing ? '' : choosing
-    ? '<div class="cp-play-dock"><button type="button" class="btn btn-line" data-act="cancel-fix">Cancel</button>' +
+    ? '<div class="cp-play-dock">' + dockKey + '<button type="button" class="btn btn-line" data-act="cancel-fix">Cancel</button>' +
       '<button type="button" class="btn btn-main" data-act="close">Resume Hole ' + playing + '</button></div>'
     : ready
-    ? '<div class="cp-play-dock cp-ready cp-with-fix">' + receipt + exit + fix +
+    ? '<div class="cp-play-dock cp-ready cp-with-fix">' + dockKey + receipt + exit + fix +
       '<button type="button" class="btn btn-line" data-act="close">Back to Hole ' + playing + '</button>' +
       '<button type="button" class="btn btn-main" data-act="finish">Review &amp; finish</button></div>'
-    : '<div class="cp-play-dock cp-with-fix">' + receipt + exit + fix +
+    : '<div class="cp-play-dock cp-with-fix">' + dockKey + receipt + exit + fix +
       '<button type="button" class="btn btn-main" data-act="close">Resume Hole ' + playing + '</button></div>';
-  return head + seg + pickNote + listTable + gridTable + (competition ? foot + legend : legend + foot) + dock;
+  const bodyKey = dockKey ? '' : legend;
+  return head + seg + pickNote + listTable + gridTable + (competition ? foot + bodyKey : bodyKey + foot) + dock;
 }
 
 // The summary and the saved scorecard share the same scope, even for partial cards and pick-ups.
@@ -712,7 +720,7 @@ function savedCorrectionHtml(entry, f, draft, clubTotal) {
   const {editingHole:n, draftGross:g, draftPutts:putts, draftPickup:pickup} = draft;
   const h = f.holes[n], par = h.par, rated = f.rated && f.hcp !== null;
   const changed = pickup !== !!h.pickedUp || g !== h.gross;
-  const recorded = Number.isInteger(g), valid = pickup || (recorded && g >= 1 && g <= 20);
+  const recorded = Number.isInteger(g), valid = pickup || (recorded && g >= 1 && g <= 99);
   const conflict = !pickup && recorded && putts !== null && putts >= g;
   const metadata = [par && 'Par ' + par, h.index && 'SI ' + h.index,
     rated && h.strokes && plural(Math.abs(h.strokes), 'stroke') + (h.strokes < 0 ? ' given' : ' received')].filter(Boolean).join(' · ');
@@ -734,7 +742,7 @@ function savedCorrectionHtml(entry, f, draft, clubTotal) {
     (low ? ' disabled' : '') + '>−</button><b class="' + className + '" tabindex="-1" aria-live="polite">' + (value ?? '–') + '</b>' +
     '<button type="button" data-act="' + key + ':1" aria-label="Increase ' + label + '"' + (high ? ' disabled' : '') + '>+</button></div>';
   const other = draft.other ? '<div class="saved-step-row"><span>Gross score</span>' +
-    step('quick-step', 'gross score', g, recorded && g <= 1, g >= 20, 'quick-ed-val') + '</div>' : '';
+    step('quick-step', 'gross score', g, recorded && g <= 1, g >= 99, 'quick-ed-val') + '</div>' : '';
   const puttsOpen = draft.editingPutts || conflict;
   const puttRow = puttsOpen ? '<div class="saved-step-row"><div><span>Putts</span>' +
     (putts === null ? '<button type="button" data-act="quick-putt-zero">Set to 0</button>' :
@@ -954,7 +962,7 @@ function fullCard(f, entry, saved = null) {
 export function fullCardHtml(entry, {clubTotal, saved = null} = {}) {
   const f = roundFacts(entry, 'h18', clubTotal);
   if (saved?.editingHole) return savedCorrectionHtml(entry, f, saved, clubTotal);
-  const head = '<div class="sheet-head' + (saved ? ' saved-head saved-casual' : '') + '"><div><h2 class="sheet-title">Full scorecard</h2><p class="muted small">' + esc(dayText(entry.finishedAt || entry.startedAt || Date.now())) + ' · ' + cardDescription(entry.state) + ' · ' + kindWord(entry) + (f.hcp !== null ? ' · HCP ' + handicapText(f.hcp) : '') + '</p></div><button type="button" class="sheet-x" data-act="close" aria-label="Close">' + icon('close') + '</button></div>';
+  const head = '<div class="sheet-head' + (saved ? ' saved-head saved-casual' : '') + '"><div><h2 class="sheet-title">Full scorecard</h2><p class="muted small">' + esc(dayText(playedOn(entry) || Date.now())) + ' · ' + cardDescription(entry.state) + ' · ' + kindWord(entry) + (f.hcp !== null ? ' · HCP ' + handicapText(f.hcp) : '') + '</p></div><button type="button" class="sheet-x" data-act="close" aria-label="Close">' + icon('close') + '</button></div>';
   const card = fullCard(f, entry, saved);
   return saved ? head + '<div class="saved-scroll">' + card + '</div>' : head + card;
 }
@@ -1045,7 +1053,7 @@ export function tidyHtml({miniMap, step, club, choosing, number, total, unit, fm
     '<h3 class="tidy-title">' + esc(title) + '</h3><p class="tidy-sub">' + esc(sub) + '</p>' + body +
     '<div class="tidy-actions">' + main + rest + '<div class="tidy-links">' + (type === 'open' ? '' : '<button type="button" class="link" data-act="open">Open the hole</button>') +
     '<button type="button" class="link" data-act="skip">Skip</button>' + (undo ? '<button type="button" class="link" data-act="undo">Undo last</button>' : '') + '</div>' +
-    '<p class="tidy-note">Your score stays ' + step.gross + '.' + (type === 'shot' ? ' Guessed shots stay out of your club distances.' : '') + '</p></div>';
+    '<p class="tidy-note">Your score stays ' + (step.gross ?? h.gross ?? 'the same') + '.' + (type === 'shot' ? ' Guessed shots stay out of your club distances.' : '') + '</p></div>';
 }
 
 export function finishHtml(entry, {clubTotal, unit = 'yd', saveFailed = false, saveConflict = false, tidy = []}) {

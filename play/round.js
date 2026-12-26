@@ -1,11 +1,11 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451290r1';
+import {deviceStorage} from './device-storage.js?v=ux-r451317r1';
 // Private prototype rounds are stored independently of the course guide's scorecard.
-import {HOLE_NUMBERS, FIRST_HOLE, isPilotHole} from './course.js?v=ux-r451290r1';
-import {normalizeWeather, bearingDeg} from './wind.js?v=ux-r451290r1';
-import {onGreen, recordedPuttStart} from './map.js?v=ux-r451290r1';
-import {restoreCard, snapshotHandicap} from './round-card.js?v=ux-r451290r1';
-import {TEE_COLORS, teeName} from './tee-cards.js?v=ux-r451290r1';
-export {roundCardHole} from './round-card.js?v=ux-r451290r1';
+import {HOLE_NUMBERS, FIRST_HOLE, isPilotHole} from './course.js?v=ux-r451317r1';
+import {normalizeWeather, bearingDeg} from './wind.js?v=ux-r451317r1';
+import {onGreen, recordedPuttStart} from './map.js?v=ux-r451317r1';
+import {restoreCard, snapshotHandicap} from './round-card.js?v=ux-r451317r1';
+import {TEE_COLORS, teeName} from './tee-cards.js?v=ux-r451317r1';
+export {roundCardHole} from './round-card.js?v=ux-r451317r1';
 const LIES = new Set(['tee', 'fairway', 'rough', 'sand', 'recovery', 'fringe', 'green', 'water', 'unknown']);
 const DEFAULT_STORAGE_KEY = 'roscommon.shot-tracking.prototype.v1';
 const FIRST_PUTT = 'first-putt';
@@ -223,15 +223,19 @@ export function isClubShotEligible(hole,index) {
 
 // Signed mph relative to the actual recorded line. Positive = headwind / from right.
 // Always derive after edits. GPS finishes describe total distance, never measured carry.
+// The reading that was live when a shot was hit (at most 45 minutes old), or null.
+export function weatherOfShot(state, s) {
+  if (!s) return null;
+  const time = positiveTime(s.time) ? s.time : null;
+  const source = positiveTime(s.wx) && Array.isArray(state?.weatherHistory) ? state.weatherHistory.find(w=>w?.at===s.wx) : null;
+  return source && time && source.at<=time && time-source.at<=45*MINUTE ? mergeWeather([],[source])[0] ?? null : cleanShotWeather(s.weather);
+}
 export function shotEvidence(state,number,index) {
   const h = state?.holes?.[number], s = h?.shots?.[index];
   if (!s) return null;
   const time = positiveTime(s.time) ? s.time : null;
   const timing = !time ? 'unknown' : s.inserted ? 'estimated' : 'live';
-  const source = positiveTime(s.wx) && Array.isArray(state.weatherHistory)
-    ? state.weatherHistory.find(w=>w?.at===s.wx) : null;
-  const weather = source && time && source.at<=time && time-source.at<=45*MINUTE
-    ? mergeWeather([],[source])[0] ?? null : cleanShotWeather(s.weather);
+  const weather = weatherOfShot(state,s);
   const age = weather?.at && time ? time - weather.at : null;
   const next = h.shots[index+1];
   const end = shotFinish(s,next,puttStartForDistance(+number,h.puttStart));

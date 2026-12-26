@@ -3,16 +3,16 @@
 // The rules, in our words: know your pattern; aim the pattern, not the ball; the middle of the safe strip;
 // the centre or the fat side of a green, the pin only when the pattern round it is safe; full swing, safe target;
 // lay up when it scores better.
-import {HOLES, distanceYards, greenEdgesOnLine, lieAt, onGreen} from './map.js?v=ux-r451290r1';
-import {playLine} from './golf-location.js?v=ux-r451290r1';
-import {expected, holeFacts} from './facts.js?v=ux-r451290r1';
-import {createRound, holeAudit, scoreAfterPuttEdit} from './round.js?v=ux-r451290r1';
-import {playsLike, crosswind, groundState} from './wind.js?v=ux-r451290r1';
-import {boundaries, offset, bearingOf, YD, Z80, plannedTotalYd, hazardOnRoll, missSet, finishRule, PLAN_MODEL, distanceBasis, TIE_MARGIN, STRATEGY_MARGIN, teeShotAt, tenths, classify, courseChoice, courseReason} from './teeplan.js?v=ux-r451290r1';
-import {decadeFromPlan} from './decade-tee.js?v=ux-r451290r1';
+import {HOLES, distanceYards, greenEdgesOnLine, lieAt, onGreen} from './map.js?v=ux-r451317r1';
+import {playLine} from './golf-location.js?v=ux-r451317r1';
+import {expected, holeFacts} from './facts.js?v=ux-r451317r1';
+import {createRound, holeAudit, scoreAfterPuttEdit} from './round.js?v=ux-r451317r1';
+import {playsLike, crosswind, groundState} from './wind.js?v=ux-r451317r1';
+import {boundaries, offset, bearingOf, YD, Z80, plannedTotalYd, hazardOnRoll, missSet, finishRule, PLAN_MODEL, distanceBasis, TIE_MARGIN, STRATEGY_MARGIN, teeShotAt, tenths, classify, courseChoice, courseReason, cachedLineScores} from './teeplan.js?v=ux-r451317r1';
+import {decadeFromPlan} from './decade-tee.js?v=ux-r451317r1';
 
-import {reviewedCrowns, flightRise, firstCanopyContact, approachBlocked} from './tree-clearance.js?v=ux-r451290r1';
-import {clubWords, crosswindText, closeCallText, distanceBasisText} from './caddie-card.js?v=ux-r451290r1';
+import {reviewedCrowns, flightRise, firstCanopyContact, approachBlocked} from './tree-clearance.js?v=ux-r451317r1';
+import {clubWords, crosswindText, closeCallText, distanceBasisText} from './caddie-card.js?v=ux-r451317r1';
 
 const R80 = 1.794, TIE = TIE_MARGIN;
 // 42.0.7 (item 10): a shot is "between clubs" when it plays more than this many yards from the stock distance of both
@@ -176,6 +176,11 @@ function plans(ctx, clubs, k, wanted) {
   const {number, h, from, goal} = ctx, out = [];
   const front = distanceYards(number, from, h.front), back = distanceYards(number, from, h.back), goalM = metres(h, from, goal), b0 = bearingOf(h, from, goal);
   const reach = c => plannedTotalYd(c) / (1 + k), carryM = c => c.carryYd * YD / (1 + k);
+  const score = cachedLineScores(ctx);
+  function scoreLine(club, bearing, centreM) {
+    const carry = carryM(club);
+    return score(club, carry, [bearing, centreM], () => simulate(ctx, club, bearing, centreM, carry));
+  }
   const nearGreen = clubs.filter(c => reach(c) >= front - 20 && reach(c) <= back + 20)
     .sort((a, b) => Math.abs(reach(a) - goalM / YD) - Math.abs(reach(b) - goalM / YD));
   const toGreen = nearGreen.filter((c, i) => i < 4 || c.name === wanted);
@@ -198,7 +203,7 @@ function plans(ctx, clubs, k, wanted) {
       const centreM = reach(c) * YD, centre = offset(h, from, bearing, centreM);
       const short = edges && centreM < metres(h, from, edges.front);
       const long = edges && centreM > metres(h, from, edges.back);
-      out.push({club:c, mode:'green', safe:safe.has(target), bearing, centreM, centre, short, long, ...simulate(ctx, c, bearing, centreM, carryM(c))});
+      out.push({club:c, mode:'green', safe:safe.has(target), bearing, centreM, centre, short, long, ...scoreLine(c, bearing, centreM)});
     }
   }
   // Short of the green: a lay-up, or the longest club when nothing gets there.
@@ -208,7 +213,7 @@ function plans(ctx, clubs, k, wanted) {
   if (selectedShort && !pick.includes(selectedShort)) pick.push(selectedShort);
   for (const c of pick) for (const aim of stripAims(ctx, reach(c) * YD)) {
     const centreM = reach(c) * YD;
-    out.push({club: c, mode: 'strip', aim: aim.key, bearing: aim.bearing, centreM, centre: offset(h, from, aim.bearing, centreM), ...simulate(ctx, c, aim.bearing, centreM, carryM(c))});
+    out.push({club: c, mode: 'strip', aim: aim.key, bearing: aim.bearing, centreM, centre: offset(h, from, aim.bearing, centreM), ...scoreLine(c, aim.bearing, centreM)});
   }
   return out;
 }
@@ -439,7 +444,7 @@ export function caddie({hole: number, from, lie = 'fairway', carries = [], pin =
     alongM: best.sa * R80, acrossM: best.sc * R80, from, plays: brass, reasons: reasons.slice(0, 3), others, crosswind: cw, ...basis, ...(between ? {between} : {}),
     // 44.1 (item 1): every club's own best plan from here (the answer's first), as scored above: the new hole screen's tiles.
     clubPlans: [best, ...rivals].map(p => ({name: p.club.name, label: nameOf(p.club), basis: p === best ? (provisional ? {...pickBasis, provisional: true} : pickBasis) : distanceBasis(p.club),
-      mode: p.mode, aim: p.aim || null, aimText: describe(p).long, centre: p.centre, bearing: p.bearing, centreM: p.centreM, score: p.score, shares: p.shares, sa: p.sa, sc: p.sc, penalty: p.penalty}))};
+      mode: p.mode, aim: p.aim || null, aimText: describe(p).long, centre: p.centre, bearing: p.bearing, centreM: p.centreM, score: p.score, shares: {...p.shares}, sa: p.sa, sc: p.sc, penalty: p.penalty}))};
 }
 
 // ---- 42.0.7 (item 10): "You're between clubs" ----
@@ -659,12 +664,13 @@ export function firstScreenEngine(ctx) {
     centre: r.centre, aimLabel: extra.aimLabel || r.aimLabel || r.aimText || 'Green', score: r.score, tenths: r.tenths || tenthsOf(sim.shares),
     plan: Number.isFinite(r.plan) ? r.plan : yardsTo(from, r.centre), leaves: Number.isFinite(r.leaves) ? r.leaves : yardsTo(r.centre, h.green),
     front: Number.isFinite(r.front) ? r.front : yardsTo(r.centre, h.front), back: Number.isFinite(r.back) ? r.back : yardsTo(r.centre, h.back),
-    penalty: r.penalty ?? (sim.shares.water || 0) + (sim.shares.out || 0), then: r.then || (yardsTo(r.centre, goal) < 12 ? 'Putt' : 'Chip'), alongM: r.alongM, acrossM: r.acrossM, stops: sim.stops,
+    // A manually adjusted aim may have no next-club plan. The remaining distance alone cannot imply a chip.
+    penalty: r.penalty ?? (sim.shares.water || 0) + (sim.shares.out || 0), then: r.then || (onGreen(number, r.centre) ? 'Putt' : ''), alongM: r.alongM, acrossM: r.acrossM, stops: sim.stops,
     ...clubFacts(club), ...crossOf(from, r.centre), ...extra});
-  const roomOf = (from, plan, rows, name) => {
+  const roomOf = (from, plan, rows, name, rowCache) => {
     const pickRows = rows.slice(0, 3);
     if (!pickRows.some(r => r.name === name)) pickRows.push(rows.find(r => r.name === name));
-    return decadeFromPlan({holeNumber: number, from, plan, selectedClub: name, unit, rows: pickRows.filter(Boolean)});
+    return decadeFromPlan({holeNumber: number, from, plan, selectedClub: name, unit, rows: pickRows.filter(Boolean), rowCache});
   };
   // lie: where the ball lies ('tee' on the tee); pick: the golfer's own {club, aim}, as the hole screen passes it.
   function answer(from, pick = {}, lie = 'tee') {
@@ -696,7 +702,10 @@ export function firstScreenEngine(ctx) {
         alongM: advice.alongM, acrossM: advice.acrossM, aimLabel: advice.aimText}, carries.find(c => c.name === advice.club.name), {stops: [], shares: {}}, {chosen: true})];
       plan = {main: rows[0], others: rows};
     }
-    for (const r of rows) r.room = roomOf(at, plan, rows, r.name);
+    // Each club compares with the same leading rows. Share their measurements
+    // only within this answer so new conditions or a new origin always start fresh.
+    const rowCache = new Map();
+    for (const r of rows) r.room = roomOf(at, plan, rows, r.name, rowCache);
     return {at, rec: advice.club.name, kind: advice.kind, k, played, bag, rows,
       close: advice.close || null, supportedClose: advice.supportedClose || null, offGreen: advice.offGreen || null,
       closeText: closeCallText(advice.close), betterText: closeCallText(advice.supportedClose), offGreenText: advice.offGreen?.text || '',

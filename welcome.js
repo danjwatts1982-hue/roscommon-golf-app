@@ -1,14 +1,14 @@
-import {mapCredits} from './map-credits.js?v=ux-r451290r1';
-import {teeTotal, courseDefaults, TEE_COLORS} from './play/tee-cards.js?v=ux-r451290r1';
-import {holes, guideScorecard} from './course-guide.js?v=ux-r451290r1';
-import {mountHoleGuide} from './guest-viewer.js?v=ux-r451290r1';
-import {createSponsorBoard} from './sponsor-board.js?v=ux-r451290r1';
-import {roundProgress} from './play/rounds-book.js?v=ux-r451290r1';
-import {icon as tileIcon} from './play/ui.js?v=ux-r451290r1';
-import {ordinal} from './play/course.js?v=ux-r451290r1';
-import {activePlayer, beginGuest, GUEST_KEY, BOOK_KEY, listSavedPlayers, MEMBER_KEY, playerStorage, PREFS_KEY, PROFILE_KEY, readPlayerProfile, signInPlayer, withProfileChange} from './play/player-store.js?v=ux-r451290r1';
-import {deviceStorage} from './play/device-storage.js?v=ux-r451290r1';
-import {readTextSize, setTextSize, zoomSupported} from './play/looks.js?v=ux-r451290r1';
+import {mapCredits} from './map-credits.js?v=ux-r451317r1';
+import {teeTotal, courseDefaults, TEE_COLORS} from './play/tee-cards.js?v=ux-r451317r1';
+import {holes, guideScorecard} from './course-guide.js?v=ux-r451317r1';
+import {mountHoleGuide} from './guest-viewer.js?v=ux-r451317r1';
+import {createSponsorBoard} from './sponsor-board.js?v=ux-r451317r1';
+import {roundProgress} from './play/rounds-book.js?v=ux-r451317r1';
+import {icon as tileIcon} from './play/ui.js?v=ux-r451317r1';
+import {ordinal} from './play/course.js?v=ux-r451317r1';
+import {activePlayer, beginGuest, GUEST_KEY, BOOK_KEY, listSavedPlayers, MEMBER_KEY, playerStorage, PREFS_KEY, PROFILE_KEY, readPlayerProfile, signInPlayer, withProfileChange} from './play/player-store.js?v=ux-r451317r1';
+import {deviceStorage} from './play/device-storage.js?v=ux-r451317r1';
+import {readTextSize, setTextSize, zoomSupported} from './play/looks.js?v=ux-r451317r1';
 // A browser Back from setup can bypass the in-app Cancel button.
 // Retire only this tab’s draft. Real players and their books live separately.
 try { sessionStorage.removeItem(GUEST_KEY); } catch {}
@@ -36,8 +36,8 @@ function enterTracker(start = false) {
   dest.hash = active ? 'play' : start ? 'round-setup' : 'home';
   location.assign(dest);
 }
-import './first-hole-motion.js?v=ux-r451290r1';
-import {fetchCourseWeather, isCurrent, refreshInterval} from './course-weather.js?v=ux-r451290r1';
+import './first-hole-motion.js?v=ux-r451317r1';
+import {fetchCourseWeather, isCurrent, refreshInterval} from './course-weather.js?v=ux-r451317r1';
 
 const content = document.querySelector('#content');
 const dialog = document.querySelector('#sheet');
@@ -288,9 +288,9 @@ function showWelcome() {
   const playerLabel = activeRound ? ' aria-label="' + esc(startLabel + ', ' + profile.name) + '"' : '';
   const startAction = '<button type="button" class="btn gold wl-h-cta" data-round="1"' + playerLabel + '>' + startLabel + '</button>';
   const modeName = activeRound?.state?.mode === 'distances' ? 'Competition' : 'Casual';
-  const scoreMode = activeRound?.state?.tracking ? 'Track shots' : 'Score only';
+  const scoreMode = activeRound?.state?.tracking ? '' : ' · Just the score';
   const statusPill = activeRound
-    ? '<p class="wl-h-status">' + esc(modeName + ' · ' + capitalise(activeRound.state.tee || 'white') + ' tees · ' + scoreMode) + '</p>'
+    ? '<p class="wl-h-status">' + esc(modeName + ' · ' + capitalise(activeRound.state.tee || 'white') + ' tees' + scoreMode) + '</p>'
     : '';
   const exploreAction = '<button type="button" class="wl-h-explore" data-guide><span class="wl-h-explore-l">' +
     icon('map') + 'Explore holes</span></button>';
@@ -356,7 +356,7 @@ function showRestore() {
     const valid = () => input.isConnected && currentHash()==='restore' && input.files?.[0]===file;
     for (const b of content.querySelectorAll('button:not([data-restore-back])')) b.disabled = true;
     try {
-      const {readPlayerBackup,reviewBackup,reviewContents} = await import('./play/player-backup.js?v=ux-r451290r1');
+      const {readPlayerBackup,reviewBackup,reviewContents} = await import('./play/player-backup.js?v=ux-r451317r1');
       const backup = readPlayerBackup(await file.text());
       if (!valid()) return;
       if (!backup.personal) throw new Error('This older file can contain several golfers. Choose a player, then use Back up & restore in Profile & settings.');
@@ -381,7 +381,7 @@ async function restoreFromCopy() {
   d.busy = true;
   for (const b of content.querySelectorAll('button')) b.disabled = true;
   try {
-    const {restorePlayerBackup} = await import('./play/player-backup.js?v=ux-r451290r1');
+    const {restorePlayerBackup} = await import('./play/player-backup.js?v=ux-r451317r1');
     await restorePlayerBackup(d.backup, {device,review:d.summary,stillOpen});
     try { sessionStorage.setItem(RESTORED_NOTE_KEY, JSON.stringify({rounds:d.summary.rounds,bag:d.summary.bag,handicap:d.summary.handicap})); } catch {}
     restoreDraft = null;
@@ -638,7 +638,7 @@ async function openFlight(number) {
     status.textContent = message;
   }
   try {
-    const {mountFlyover} = await import('./flyover.js?v=ux-r451290r1');
+    const {mountFlyover} = await import('./flyover.js?v=ux-r451317r1');
     if (!current()) return;
     flight = mountFlyover(stage, {
       holeNumber:number,

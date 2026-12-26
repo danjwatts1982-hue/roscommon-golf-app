@@ -1,8 +1,8 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451290r1';
+import {deviceStorage} from './device-storage.js?v=ux-r451317r1';
 // One place for the hole list, hole names and the golfer's own tee marks.
 // The course file is never changed. Tee marks are kept on this device and laid over it on load.
-import course, {about} from './maps/hole-2-shared-course.js?v=ux-r451290r1';
-import {TEE_COLORS, teeName} from './tee-cards.js?v=ux-r451290r1';
+import course, {about} from './maps/hole-2-shared-course.js?v=ux-r451317r1';
+import {TEE_COLORS, teeName} from './tee-cards.js?v=ux-r451317r1';
 
 export const COURSE = course;
 export const ABOUT = about;
@@ -41,7 +41,11 @@ export const parOf = n => course[n]?.par ?? null;
 export const nextHole = n => HOLE_NUMBERS[HOLE_NUMBERS.indexOf(Number(n)) + 1] ?? null;
 export const isHole = n => HOLE_NUMBERS.includes(Number(n));
 
-const validPoint = p => !!p && [p.x, p.y].every(v => Number.isFinite(v) && v >= 0 && v <= 1);
+// 45.12.93: the picture of a short hole ends 19 to 26 m behind the middle of the green. A ball over the back is still on the
+// hole and measured the same way, so positions run a fifth of the picture's height further there.
+export const PAST_GREEN = .2;
+export const onHoleMap = p => !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.x <= 1 && p.y >= -PAST_GREEN && p.y <= 1;
+const validPoint = onHoleMap;
 function yardsOn(hole, a, b) {
   return Math.hypot((a.x - b.x) * hole.widthM, (a.y - b.y) * hole.heightM) / METRES_PER_YARD;
 }

@@ -1,9 +1,9 @@
-import {esc, icon, openSheet, plural, ordinal, scoreName} from './ui.js?v=ux-r451290r1';
-import {HOLES, nudgeGreenMarker, onGreen, renderMap} from './map.js?v=ux-r451290r1';
-import {scoreAfterPuttEdit, cleanFirstPuttFt, cleanPuttDistancesFt, firstPuttMetres} from './round.js?v=ux-r451290r1';
-import {openPuttLengths} from './putt-lengths.js?v=ux-r451290r1';
-import {pointsFor} from './facts.js?v=ux-r451290r1';
-import {presetPuttLength, isPuttBound, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451290r1';
+import {esc, icon, openSheet, plural, ordinal, scoreName} from './ui.js?v=ux-r451317r1';
+import {HOLES, nudgeGreenMarker, onGreen, renderMap} from './map.js?v=ux-r451317r1';
+import {scoreAfterPuttEdit, cleanFirstPuttFt, cleanPuttDistancesFt, firstPuttMetres} from './round.js?v=ux-r451317r1';
+import {openPuttLengths} from './putt-lengths.js?v=ux-r451317r1';
+import {pointsFor} from './facts.js?v=ux-r451317r1';
+import {presetPuttLength, isPuttBound, PIN_ESTIMATE_WORDS, PIN_ESTIMATE_GLYPH} from './story-facts.js?v=ux-r451317r1';
 
 const samePoint = (a, b) => a === b || (!!a && !!b && a.x === b.x && a.y === b.y);
 
@@ -49,7 +49,7 @@ function puttLengthsButton(draft, unit) {
 const lengthsAfterScore = '<div class="pc" data-after-score></div>';
 
 // Shared by the tracked green, manual editor and the hole details on the live card.
-export function puttCountHtml(draft, {unit, optional = false, card = false, showLengths = true} = {}) {
+export function puttCountHtml(draft, {unit, optional = false, card = false, showLengths = true, keepHint = false} = {}) {
   const count = draft.putts, many = count >= 4;
   const number = n => {
     const on = n === 4 ? many : count === n;
@@ -63,21 +63,22 @@ export function puttCountHtml(draft, {unit, optional = false, card = false, show
     '<button type="button" data-act="puttstep:1" aria-label="One more putt"' + (count >= 98 ? ' disabled' : '') + '>' + icon('plus') + '</button></div>' : '';
   const optionalLabel = optional ? ' <small>(optional)</small>' : '';
   const hint = count === 0 ? 'Holed out without a putt' : 'Choose 0 if you holed out off the green.';
-  const edit = count > 0 && showLengths ? puttLengthsButton(draft, unit) :
-    showLengths || card ? '<p class="pc-help">' + (showLengths ? hint : '') + '</p>' : '';
+  const lengths = count > 0 && showLengths ? puttLengthsButton(draft, unit) : '';
+  const help = (showLengths || card) && (!lengths || keepHint)
+    ? '<p class="pc-help' + (count === 0 ? ' pc-holed' : '') + '">' + (showLengths ? hint : '') + '</p>' : '';
   return '<div class="pc' + (card ? ' pc-card' : '') + '">' +
     '<h3 class="pc-label">How many putts?' + optionalLabel + '</h3>' + adjust +
-    '<div class="pc-numbers" role="group" aria-label="How many putts?">' + [0,1,2,3,4].map(number).join('') + '</div>' + edit + '</div>';
+    '<div class="pc-numbers" role="group" aria-label="How many putts?">' + [0,1,2,3,4].map(number).join('') + '</div>' + help + lengths + '</div>';
 }
 
-function puttPicker(root, {draft, unit, optional = false, changed, saveDetails}) {
+function puttPicker(root, {draft, unit, optional = false, keepHint = false, changed, saveDetails}) {
   const host = root.querySelector('[data-pc]');
   const afterScore = root.querySelector('[data-after-score]');
   function draw(hidden) {
     host.hidden = hidden;
     if (hidden) return;
     const active = host.contains(document.activeElement) && document.activeElement.dataset.act;
-    const html = puttCountHtml(draft, {unit, optional, showLengths:!afterScore || draft.putts === null});
+    const html = puttCountHtml(draft, {unit, optional, keepHint, showLengths:!afterScore || draft.putts === null});
     if (html !== host.innerHTML) {
       host.innerHTML = html;
       if (active) {
@@ -165,28 +166,33 @@ function puttSaveMarkup(gross, par, received, nextLabel, pickedUp = false) {
 }
 
 // 45.12.88: "Did you miss a shot?", the same question on both putting screens. forgot: {club, clubs:[{name, label}], why}.
+// 45.13.07: gold always means "save what you played", so while this is open there is none: two equal buttons, neither the habit.
 function missedAskHtml(forgot) {
   return '<div class="pg-missed" hidden><p class="pg-missed-q"><b>Did you miss a shot?</b><span data-missed-why></span></p>' +
-    '<div class="pg-missed-row">' + (forgot.clubs?.length ? '<button type="button" class="btn btn-line" data-act="missed-clubs" aria-expanded="false" aria-controls="pgMissedClubs">Different club</button>' : '') +
-    '<button type="button" class="btn btn-line" data-act="missed-no"></button></div>' +
+    (forgot.clubs?.length ? '<div class="pg-missed-row"><button type="button" class="btn btn-line" data-act="missed-clubs" aria-expanded="false" aria-controls="pgMissedClubs"></button></div>' : '') +
     '<div class="pg-missed-clubs" id="pgMissedClubs" role="group" aria-label="Which club?" hidden></div>' +
     '<button type="button" class="link" data-act="missed-other">Enter a different score</button></div>';
 }
-function drawMissedAsk(ask, {show, forgot, before, putts, tracked, club, open}) {
-  ask.hidden = !show;
+const missedPairHtml = '<div class="pg-missed-pair" role="group" aria-label="Did you miss a shot?" hidden><button type="button" class="btn btn-line" data-act="missed-save"></button><button type="button" class="btn btn-line" data-act="missed-add"></button></div>';
+function drawMissedAsk(sheet, save, {show, forgot, before, putts, tracked, club, open, par}) {
+  const ask = sheet.body.querySelector('.pg-missed'), pair = sheet.body.querySelector('.pg-missed-pair');
+  ask.hidden = pair.hidden = !show;
+  save.closest('.ge-footer').classList.toggle('missed-asking', show);
   if (!show) return;
+  save.hidden = true;
   const part = selector => ask.querySelector(selector), toggle = part('[data-act="missed-clubs"]'), list = part('.pg-missed-clubs');
   part('[data-missed-why]').textContent = before.replace(/^./, c => c.toUpperCase()) + (putts ? ' and ' + plural(putts, 'putt') : '') +
     ' ' + (tracked === 1 ? 'is' : 'makes') + ' ' + tracked + '. ' + forgot.why;
-  part('[data-act="missed-no"]').textContent = 'No, it was ' + tracked;
-  toggle?.setAttribute('aria-expanded', String(open));
+  const word = gross => Number.isInteger(par) ? scoreName(gross, par).replace(/^(Double|Triple) bogey$/, '$1') : '';
+  const button = (act, main, small) => { pair.querySelector('[data-act="' + act + '"]').innerHTML = '<b>' + esc(main) + '</b><small>' + esc(small) + '</small>'; };
+  button('missed-save', 'Save ' + tracked, word(tracked) || 'No missed shot');
+  button('missed-add', 'Add a shot', 'Save ' + (tracked + 1) + (word(tracked + 1) ? ' · ' + word(tracked + 1) : ''));
+  if (toggle) {
+    toggle.textContent = 'If I missed one: ' + (forgot.clubs.find(c => c.name === club)?.label || 'choose the club');
+    toggle.setAttribute('aria-expanded', String(open));
+  }
   list.hidden = !open;
   list.innerHTML = open ? forgot.clubs.map(c => '<button type="button" data-act="missed-club:' + esc(c.name) + '" aria-pressed="' + (c.name === club) + '">' + esc(c.label) + '</button>').join('') : '';
-}
-function missedSaveMarkup(forgot, name, gross, par) {
-  const club = forgot.clubs?.find(c => c.name === name);
-  return '<span class="pt-value">' + esc('Yes, add ' + (club ? 'the ' + club.label : 'the shot')) + '</span><span class="pt-next">' +
-    esc(gross + (Number.isInteger(par) ? ' · ' + scoreName(gross, par).replace(/^(Double|Triple) bogey$/, '$1') : '')) + '</span>';
 }
 
 // A stale save becomes one review action, in the same thumb position. Keep the
@@ -302,7 +308,7 @@ export function openGreenEditor({
     <button type="button" data-act="pin" aria-describedby="geHint">${icon('flag')}Move pin</button></div>
     <div class="ge-help"><p id="geHint"></p></div>`;
   const gpsButton = offerGpsMark ? '<button type="button" class="btn btn-line ge-locate" data-act="gps">Mark first putt here</button>' : '';
-  const saveFooter = `<div class="ge-footer"><p class="ge-note" aria-live="polite" hidden></p><p class="ge-error" role="alert" hidden></p>
+  const saveFooter = `<div class="ge-footer"><p class="ge-note" aria-live="polite" hidden></p><p class="ge-error" role="alert" hidden></p>${requiresScore && quickPutting && forgot && strokes ? missedPairHtml : ''}
     <button type="button" class="btn btn-main wide" data-act="save"></button></div>`;
   // Without a known landing the same picker works without a map or GPS estimate.
   const quickLeave = onNotOnGreen ? '<button type="button" class="btn btn-line pt-leave" data-act="not-on-green">Not on the green yet</button>' :
@@ -387,11 +393,12 @@ export function openGreenEditor({
       }
       if (action === 'missed-clubs') { clubsOpen = !clubsOpen; draw(); return; }
       if (action.startsWith('missed-club:')) { missedClub = action.slice(12); clubsOpen = false; draw(); buttons('missed-clubs')?.focus({preventScroll:true}); return; }
-      if (action === 'missed-no' || action === 'missed-other') {
+      if (action === 'missed-add') { save.click(); return; }
+      if (action === 'missed-save' || action === 'missed-other') {
         missed = 'answered';
-        if (action === 'missed-no') { draft.gross = trackedTotal(); grossExplicit = acceptedTrackedTotal = true; }
+        if (action === 'missed-save') { draft.gross = trackedTotal(); grossExplicit = acceptedTrackedTotal = true; }
         draw();
-        (action === 'missed-no' ? save : buttons('other-score'))?.focus({preventScroll:true});
+        if (action === 'missed-save') { save.focus({preventScroll:true}); save.click(); } else buttons('other-score')?.focus({preventScroll:true});
         return;
       }
       if (flow.act(action)) return;
@@ -631,15 +638,14 @@ export function openGreenEditor({
     }
     if (missed) {
       const ask = asking();
-      drawMissedAsk(find('.pg-missed'), {show:ask, forgot, before:plural(strokes, 'shot'), putts:draft.putts, tracked:trackedTotal(), club:missedClub, open:clubsOpen});
+      
       if (find('.ge-missed-btn')) find('.ge-missed-btn').hidden = ask;
       if (ask) {
         find('.ge-score-review').hidden = find('.ge-score-preview').hidden = true;
         note.hidden = error.hidden = true;
-        save.disabled = save.hidden = false;
-        save.classList.add('pt-ready');
-        save.innerHTML = missedSaveMarkup(forgot, missedClub, strokes + 1 + draft.putts, scoringPar);
+        save.disabled = false;
       }
+      drawMissedAsk(sheet, save, {show:ask, forgot, before:plural(strokes, 'shot'), putts:draft.putts, tracked:trackedTotal(), club:missedClub, open:clubsOpen, par:scoringPar});
     }
     if (quickPutting || !map) return;
     renderMap(map, {hole:holeNumber, mode:mode.includes('satellite') ? 'satellite' : 'map', unit, greenView:true, pin:draft.pin,
@@ -702,6 +708,8 @@ export function openPuttingGreen({
     onPickedUp ? more('picked-up', 'Picked up', ' aria-pressed="false"') : '',
     onNotOnGreen ? more('not-on-green', 'Not on the green yet') : more('close', 'Close')
   ].join('');
+  // 45.12.93: the screen opens by itself as he walks over the green, so the way out is in sight until a count is chosen.
+  const offGreen = onNotOnGreen ? '<button type="button" class="pt-off-green" data-act="not-on-green">Not on the green yet</button>' : '';
   const html = `<div class="pg-scroll pt-strip-body">
     <h2 class="sheet-title pf-hide" tabindex="-1">${title}</h2>
     <div class="pt-summary">
@@ -712,11 +720,13 @@ export function openPuttingGreen({
     <div class="pt-more-tray" id="ptMoreTray" hidden>${moreItems}</div>
     ${puttEndHtml}
     <div class="pg-scoring">${review}<div data-pc></div>${scoreCheck ? lengthsAfterScore : ''}</div>
+    ${offGreen}
   </div>
-  <div class="ge-footer pt-strip-footer"><p class="ge-error" role="alert" hidden></p>
+  <div class="ge-footer pt-strip-footer"><p class="ge-error" role="alert" hidden></p>${missed ? missedPairHtml : ''}
     <div class="pt-save-row"><button type="button" class="btn btn-main wide" data-act="save"></button></div>
   </div>`;
   let leaving = null;
+  let releaseMapSpace;
   function setExpanded(value) {
     expanded = value;
     sheet.layer.classList.toggle('pt-expanded', expanded);
@@ -786,11 +796,12 @@ export function openPuttingGreen({
       error.hidden = true;
       if (action === 'missed-clubs') { clubsOpen = !clubsOpen; draw(); return; }
       if (action.startsWith('missed-club:')) { missedClub = action.slice(12); clubsOpen = false; draw(); control('missed-clubs')?.focus({preventScroll:true}); return; }
-      if (action === 'missed-no' || action === 'missed-other') {
+      if (action === 'missed-add') { control('save').click(); return; }
+      if (action === 'missed-save' || action === 'missed-other') {
         missed = 'answered';
-        if (action === 'missed-no') actual.value = String(strokes + draft.putts);
+        if (action === 'missed-save') actual.value = String(strokes + draft.putts);
         draw();
-        (action === 'missed-no' ? control('save') : actual).focus({preventScroll:true});
+        if (action === 'missed-save') { control('save').focus({preventScroll:true}); control('save').click(); } else actual.focus({preventScroll:true});
         return;
       }
       if (flow.act(action)) return;
@@ -807,17 +818,39 @@ export function openPuttingGreen({
       draw();
     },
     onClose(reason) {
+      releaseMapSpace?.();
       if (expanded) onExpand?.(false);
       if (reason !== 'replaced' && !leaving && opener?.isConnected) opener.focus({preventScroll:true});
       onClose?.(reason);
     }
   });
   sheet.layer.classList.add('pt-sheet', 'pt-strip-sheet');
+  // On a tracked green the exit and optional lengths can share a row.
+  // A missed-shot or score check still needs its separate confirmation.
+  const keepHint = !!onNotOnGreen && !scoreCheck;
+  if (keepHint) sheet.layer.classList.add('pt-steady');
   if (focusPutting) sheet.layer.classList.add('focus-putting');
+  // The phone map and the sheet live in separate trees. Reserve just their
+  // overlap, including the safe-area inset and any changes to the putt form.
+  const map = document.getElementById('first43');
+  const frame = map?.shadowRoot?.getElementById('box');
+  if (frame) {
+    const panel = sheet.body.parentElement;
+    const observer = new ResizeObserver(() => {
+      const cover = Math.max(0, Math.ceil(frame.getBoundingClientRect().bottom - panel.getBoundingClientRect().top));
+      map.style.setProperty('--putting-cover', cover + 'px');
+    });
+    observer.observe(panel, {box:'border-box'});
+    observer.observe(sheet.layer);
+    releaseMapSpace = () => {
+      observer.disconnect();
+      map.style.removeProperty('--putting-cover');
+    };
+  }
   const find = selector => sheet.body.querySelector(selector);
   const control = action => find('[data-act="' + action + '"]');
   const actual = find('[data-actual]'), error = find('.ge-error');
-  const flow = puttPicker(sheet.body, {draft, unit,
+  const flow = puttPicker(sheet.body, {draft, unit, keepHint,
     saveDetails:() => nextLabel ? {saveButton:control('save'), breakdown:find('[data-breakdown]').textContent} : null,
     changed(countChanged) {
     if (countChanged && actual) actual.value = '';
@@ -846,6 +879,8 @@ export function openPuttingGreen({
     drawPuttEnd(sheet.body, pickedUp ? 'Picked up' : '', Number.isInteger(received) ? '0 points' : 'No score');
     find('.pg-scoring').hidden = !onSurface || pickedUp;
     flow.draw(pickedUp);
+    const offGreenBtn = find('.pt-off-green');
+    if (offGreenBtn) offGreenBtn.hidden = moreOpen || pickedUp || draft.putts !== null;
     control('picked-up')?.setAttribute('aria-pressed', String(pickedUp));
     const status = find('[data-breakdown]');
     status.textContent = draft.putts === null ? beforePutts + ' tracked' :
@@ -857,7 +892,8 @@ export function openPuttingGreen({
       const tracked = strokes + (draft.putts ?? 0);
       const ask = find('.pg-missed');
       if (ask) {
-        drawMissedAsk(ask, {show:asking(), forgot, before:beforePutts, putts:draft.putts, tracked, club:missedClub, open:clubsOpen});
+        control('save').hidden = false;
+        drawMissedAsk(sheet, control('save'), {show:asking(), forgot, before:beforePutts, putts:draft.putts, tracked, club:missedClub, open:clubsOpen, par:scoringPar});
       }
       find('[data-check-why]').textContent = strokes ? 'Check the score. You tracked ' + beforePutts + ' before the green.' : 'No shots were tracked. Enter the score you played.';
       control('tracked').hidden = !strokes || tracked > 99;
@@ -876,10 +912,7 @@ export function openPuttingGreen({
         pinChanged ? 'Set pin' : 'Choose your putts';
       return;
     }
-    if (asking()) {
-      save.innerHTML = missedSaveMarkup(forgot, missedClub, gross, scoringPar);
-      return;
-    }
+    if (asking()) return;
     save.innerHTML = puttSaveMarkup(gross, scoringPar, received, nextLabel, pickedUp);
   }
   if (actual) actual.addEventListener('input', draw);

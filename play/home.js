@@ -1,15 +1,16 @@
-import {mapCredits} from '../map-credits.js?v=ux-r451290r1';
+import {mapCredits} from '../map-credits.js?v=ux-r451317r1';
 // Option B Clubhouse Home (Release 45.12.49): full-bleed Roscommon hero, 6-tile clubhouse grid,
 // in-progress resume card, "Your game" strip for players with rounds, and single gold Start/Resume CTA.
-import {esc, icon, dayText, ordinal, toPar, plural} from './ui.js?v=ux-r451290r1';
-import {roundProgress} from './rounds-book.js?v=ux-r451290r1';
-import {HOLE_NUMBERS, hasPlayViews} from './course.js?v=ux-r451290r1';
-import {HOLES} from './map.js?v=ux-r451290r1';
-import {holeInfo, teeName} from './tee-cards.js?v=ux-r451290r1';
-import {homeAtmosphere} from './home-atmosphere.js?v=ux-r451290r1';
-import {weatherAppearance} from './weather-icons.js?v=ux-r451290r1';
+import {esc, icon, dayText, ordinal, toPar, plural} from './ui.js?v=ux-r451317r1';
+import {roundProgress} from './rounds-book.js?v=ux-r451317r1';
+import {HOLE_NUMBERS, hasPlayViews} from './course.js?v=ux-r451317r1';
+import {HOLES} from './map.js?v=ux-r451317r1';
+import {holeInfo, teeName} from './tee-cards.js?v=ux-r451317r1';
+import {homeAtmosphere} from './home-atmosphere.js?v=ux-r451317r1';
+import {weatherAppearance} from './weather-icons.js?v=ux-r451317r1';
+import {readLook, setLook} from './looks.js?v=ux-r451317r1';
 
-export const VERSION = 'Roscommon Golf Club · Release 45.12.90 · All 18 holes';
+export const VERSION = 'Roscommon Golf Club · Release 45.13.17 · All 18 holes';
 
 // A small drawing of the hole from its own outlines: fairway, green, sand and water, and the line from the tee.
 export function holeThumb(n) {
@@ -39,47 +40,56 @@ function windWords(w) {
   return (mph < 13 ? 'Light ' : mph < 25 ? 'Fresh ' : 'Strong ') + (from ? from + ' ' : '') + 'wind';
 }
 function initialsOf(name) {
-  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  // 45.12.95: whole characters, and only words with a letter or number in them, so an emoji is never cut in half.
+  const parts = String(name || '').trim().split(/\s+/).map(word => Array.from(word).filter(c => /[\p{L}\p{N}]/u.test(c))).filter(word => word.length);
   if (!parts.length) return '';
-  return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : (parts[0][0] + parts.at(-1)[0]).toUpperCase();
+  return (parts.length === 1 ? parts[0].slice(0, 2).join('') : parts[0][0] + parts.at(-1)[0]).toUpperCase();
 }
 
-function activeQuickRow(hole, progress, savedAt, trial) {
-  const done = (progress.scored || 0) + (progress.pickedUp || 0);
-  const at = !trial && savedAt ? clock(savedAt) : '';
-  return '<div class="ch-quick-row">' +
-    '<div class="ch-quick-links">' +
-      (done === 18 && !trial
-        ? '<button type="button" class="ch-live-link" data-home="resume">Back to Hole ' + hole + '</button>'
-        : '<button type="button" class="ch-live-link" data-home="card">' + icon('card') + 'See card</button>') +
-      '<span class="ch-quick-sep" aria-hidden="true">·</span>' +
-      '<button type="button" class="ch-live-link" data-home="finish">Save or exit</button>' +
-    '</div>' +
-    (at ? '<span class="ch-live-saved">Saved ' + esc(at) + '</span>' : '') +
-  '</div>';
+const lookIcon = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500a8.500 8.500 0 0 1 0 17z" fill="currentColor"/></svg>';
+const LOOK_NAMES = [['dusk', 'Night'], ['daylight', 'Day'], ['sun', 'Sun']];
+// 45.13.00: the three looks from the top of Home. The same setting as Display & controls.
+function lookButton() {
+  const now = readLook();
+  return '<div class="hc-look"><button type="button" class="ch-avatar hc-look-btn" data-look-menu aria-expanded="false" aria-controls="hcLooks" aria-label="Screen look: ' + LOOK_NAMES.find(l => l[0] === now)[1] + '">' + lookIcon + '</button>' +
+    '<div class="hc-look-menu" id="hcLooks" role="group" aria-label="Screen look" hidden>' +
+      LOOK_NAMES.map(([id, name]) => '<button type="button" data-look-pick="' + id + '" aria-pressed="' + (id === now) + '">' + name + '</button>').join('') +
+    '</div></div>';
 }
+const teeDot = tee => '<i class="ch-tee-dot ch-tee-dot-' + esc(tee) + '" aria-hidden="true"></i>';
+const tick = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>';
+// Each part stays whole when the line wraps; its dot stays with it.
+const dots = bits => bits.map((b, i) => '<span class="hc-bit">' + esc(b) + (i < bits.length - 1 ? ' <i class="ch-meta-sep" aria-hidden="true">·</i>' : '') + '</span>').join(' ');
 
-function setupSummaryStrip(setup, tee, comp, styleLabel) {
-  const hcpBit = Number.isFinite(setup.handicap)
-    ? 'Playing ' + (setup.handicap < 0 ? '+' + Math.abs(setup.handicap) : setup.handicap)
-    : '';
-  const line2 = [styleLabel, hcpBit].filter(Boolean);
-  return '<div class="ch-setup-bar">' +
-    '<div class="ch-setup-meta">' +
-      '<div class="ch-setup-line">' +
-        '<i class="ch-tee-dot ch-tee-dot-' + esc(tee) + '" aria-hidden="true"></i>' +
-        '<span>' + esc(teeName(tee) + ' tees') + '</span>' +
-        '<span class="ch-meta-sep" aria-hidden="true">·</span>' +
-        (comp
-          ? '<span class="ch-meta-comp">' + icon('lock') + 'Competition</span>'
-          : '<span>Casual</span>') +
-      '</div>' +
-      (line2.length
-        ? '<div class="ch-setup-sub">' + line2.map(esc).join('<span class="ch-meta-sep" aria-hidden="true">·</span>') + '</div>'
-        : '') +
-    '</div>' +
-    '<button type="button" class="ch-setup-change" data-home="round-setup-page">Change ›</button>' +
-  '</div>';
+// 45.13.00: the round about to start, in one card: which kind, how it is set up, and Start.
+function startCard(setup, caddieOn) {
+  const comp = (setup.typeChosen || setup.type) === 'competition', tee = setup.tee || 'white';
+  const hole = HOLE_NUMBERS.includes(setup.startHole) ? setup.startHole : 1;
+  const bits = [teeName(tee) + ' tees', setup.tracking === false ? 'Just the score' : '',
+    comp ? 'Advice off' : caddieOn ? 'Caddie on' : 'Caddie off',
+    Number.isFinite(setup.handicap) ? 'Playing ' + (setup.handicap < 0 ? '+' + Math.abs(setup.handicap) : setup.handicap) : ''].filter(Boolean);
+  const choice = (id, name, on) => '<button type="button" data-set-type="' + id + '" aria-pressed="' + on + '">' +
+    (on ? (id === 'competition' ? icon('lock') : tick) : '') + name + '</button>';
+  return '<section class="hc-round" aria-label="Your next round">' +
+    '<div class="hc-type" role="group" aria-label="Type of round">' + choice('casual', 'Casual', !comp) + choice('competition', 'Competition', comp) + '</div>' +
+    '<div class="hc-line"><p>' + teeDot(tee) + dots(bits) + '</p>' +
+      '<button type="button" class="ch-setup-change" data-home="round-setup-page" aria-label="Change round setup">Change ›</button></div>' +
+    '<button type="button" class="ch-cta" data-home="start">Start ' + (comp ? 'Competition' : 'Casual') + ' · Hole ' + hole + '</button>' +
+  '</section>';
+}
+// The round being played: what it is, how far along, and Resume.
+function playingCard({type, state, tee, hole, done, pct, at, trial}) {
+  const comp = type === 'competition', name = comp ? 'Competition' : type === 'practice' ? 'Practice' : 'Casual', all = done === 18 && !trial;
+  return '<section class="hc-round" aria-label="Round in play">' +
+    '<div class="hc-now"><b>' + (comp ? icon('lock') : '<i class="ch-play-dot" aria-hidden="true"></i>') + (comp ? 'Competition' : name + ' round in play') + '</b>' + (at ? '<span>Saved ' + esc(at) + '</span>' : '') + '</div>' +
+    '<p class="hc-sub">' + teeDot(tee) + dots([teeName(tee) + ' tees', comp ? state.tracking === false ? 'Score and distances only' : 'Shots tracked · No advice' : state.tracking === false ? 'Just the score' : ''].filter(Boolean)) + '</p>' +
+    '<div class="ch-bar" role="progressbar" aria-label="Holes played" aria-valuenow="' + done + '" aria-valuemin="0" aria-valuemax="18"><i style="width:' + pct + '%"></i></div>' +
+    (all ? '<button type="button" class="ch-cta" data-home="card">Review scorecard</button>'
+      : '<button type="button" class="ch-cta" data-home="resume">Resume ' + (type === 'practice' ? 'practice' : name) + ' · Hole ' + hole + '</button>') +
+    '<div class="hc-two">' +
+      (all ? '<button type="button" data-home="resume">Back to Hole ' + hole + '</button>' : '<button type="button" data-home="card">See card</button>') +
+      '<button type="button" data-home="finish">Save or exit</button></div>' +
+  '</section>';
 }
 
 function sparklineSvg(totals) {
@@ -127,8 +137,8 @@ function yourGameStrip(stats) {
     '</button>' +
     '<button type="button" class="ch-you-cell" data-home="improve">' +
       '<span class="ch-you-lbl">' + (focusName ? 'Work on' : 'Practice') + '</span>' +
-      '<span class="ch-you-caddie" aria-hidden="true">' + icon('caddie') + '</span>' +
       '<strong class="ch-you-focus">' + esc(focusName || 'See drills') + '</strong>' +
+      '<small>' + (focusName ? 'Most to gain' : 'Pick one to try') + '</small>' +
     '</button>' +
   '</section>';
 }
@@ -151,8 +161,8 @@ function restoredBanner(r) {
   return '<p class="hm-restored ch-banner" role="status"><span class="hm-saved-tick" aria-hidden="true">' + icon('check') + '</span><b>' + esc(text) + '</b></p>';
 }
 
-function tile(act, ic, label, violet = false) {
-  return '<button type="button" class="ch-tile' + (violet ? ' ch-tile-violet' : '') + '" data-home="' + act + '">' +
+function tile(act, ic, label) {
+  return '<button type="button" class="ch-tile" data-home="' + act + '">' +
     '<span class="ch-tile-ic" aria-hidden="true">' + icon(ic) + '</span>' +
     '<span class="ch-tile-lbl">' + esc(label) + '</span></button>';
 }
@@ -180,7 +190,6 @@ export function renderHome(root, ctx) {
   const restored = restoredNote;
   const type = playing ? (state.mode === 'distances' ? 'competition' : active.source === 'practice' ? 'practice' : 'casual') : (setup.typeChosen || setup.type || 'casual');
   const compPlaying = playing && type === 'competition';
-  const compSetup = !playing && type === 'competition';
   const coverHole = playing && HOLE_NUMBERS.includes(state?.hole) ? state.hole : (HOLE_NUMBERS.includes(setup.startHole) ? setup.startHole : 1);
   const tee = playing ? (state.tee || 'white') : (setup.tee || 'white');
   const card = playing ? (state.card || setup.card || 'men') : (setup.card || 'men');
@@ -192,26 +201,12 @@ export function renderHome(root, ctx) {
   const activeHoleInfo = playing ? holeInfo(coverHole, tee, card) : null;
   const thruPar = playing && done > 0 && !progress.pickedUp && Number.isFinite(progress.toPar)
     ? ' · ' + (progress.toPar === 0 ? 'E' : (progress.toPar > 0 ? '+' + progress.toPar : progress.toPar)) + ' thru ' + done : '';
-  const styleLabel = setup.tracking === false ? (!compSetup && ctx.caddieOn ? 'Score only + Caddie' : 'Score only') : (!compSetup && ctx.caddieOn ? 'Caddie' : 'Track shots');
-  const heroMiddle = playing
-    ? '<div class="ch-hero-status-row">' +
-        '<span class="ch-play-badge' + (compPlaying ? ' is-comp' : '') + '">' +
-          (compPlaying ? icon('lock') + 'COMPETITION' : '<i class="ch-play-dot" aria-hidden="true"></i>ROUND IN PLAY') +
-        '</span>' +
-        '<span class="hm-weather ch-weather-pill" hidden></span>' +
-      '</div>' +
-      '<div class="ch-title-wrap ch-title-playing">' +
-        '<h1 class="ch-title ch-title-hole">Hole ' + coverHole + (activeHoleInfo?.par ? ' · Par ' + activeHoleInfo.par : '') + '</h1>' +
-        '<p class="ch-sub"><span>' + done + ' of 18 holes played' + esc(thruPar) + (progress.pickedUp ? ' · ' + progress.pickedUp + ' picked up' : '') + '</span></p>' +
-        '<div class="ch-bar ch-hero-bar" role="progressbar" aria-label="Holes played" aria-valuenow="' + done + '" aria-valuemin="0" aria-valuemax="18"><i style="width:' + pct + '%"></i></div>' +
-      '</div>'
-    : '<div class="ch-hero-status-row ch-hero-weather-only">' +
-        '<span class="hm-weather ch-weather-pill" hidden></span>' +
-      '</div>' +
-      '<div class="ch-title-wrap">' +
-        '<h1 class="ch-title">Roscommon<br>Golf Club</h1>' +
-        '<p class="ch-sub"><span>' + esc(firstName ? 'Welcome back, ' + firstName : '18 holes · Co. Roscommon') + '</span></p>' +
-      '</div>';
+  // The hero has room for the weather already, so the buttons never move when it arrives. None at all in a competition round.
+  const weatherLine = compPlaying ? '' : '<p class="hm-weather hc-weather" hidden></p>';
+  const heroMiddle = '<div class="ch-title-wrap">' + (playing
+    ? '<h1 class="ch-title">Hole ' + coverHole + (activeHoleInfo?.par ? ' · Par ' + activeHoleInfo.par : '') + '</h1>' +
+      '<p class="ch-sub"><span>' + done + ' of 18 holes played' + esc(thruPar) + (progress.pickedUp ? ' · ' + progress.pickedUp + ' picked up' : '') + '</span></p>'
+    : '<h1 class="ch-title">' + esc(firstName ? 'Welcome back, ' + firstName : 'Welcome') + '</h1>') + weatherLine + '</div>';
 
   root.dataset.page = 'home';
   root.innerHTML = '<div class="player-home rh-scene ch-home' + (compPlaying ? ' ch-comp' : '') + (playing ? ' ch-is-playing' : '') + '">' +
@@ -219,11 +214,11 @@ export function renderHome(root, ctx) {
       '<img class="ch-hero-img" alt="" width="720" height="740" src="' + coverOf(coverHole) + '">' +
       '<div class="ch-hero-scrim" aria-hidden="true"></div>' +
       '<header class="ch-top">' +
-        '<span class="ch-brand"><img class="ch-crest" src="icons/crest.webp" alt="" width="28" height="28"><span>Roscommon</span></span>' +
+        '<span class="ch-brand"><img class="ch-crest" src="icons/crest.webp" alt="" width="28" height="28"><span>Roscommon Golf Club</span></span><span class="hc-top-btns">' + lookButton() +
         (initials
           ? '<button type="button" class="ch-avatar" data-home="settings" aria-label="' + esc(playerName + ' · Profile and settings') + '">' + esc(initials) + '</button>'
           : '<button type="button" class="ch-signin" data-home="settings" aria-label="Profile and settings">Profile</button>') +
-      '</header>' +
+      '</span></header>' +
       heroMiddle +
     '</section>' +
     '<div class="ch-main">' +
@@ -231,31 +226,47 @@ export function renderHome(root, ctx) {
       restoredBanner(restored) +
       (playing ? '' : thrownRow(ctx.thrownAway)) +
       (ctx.earlierCount ? '<button type="button" class="set-row ch-banner" data-home="earlier"><span><b>Recover earlier rounds</b><small>Choose the rounds you played on this phone.</small></span>' + icon('chevron') + '</button>' : '') +
-      (playing ? '' : setupSummaryStrip(setup, tee, compSetup, styleLabel)) +
-      '<div class="ch-cta-wrap">' +
-        (playing
-          ? (done === 18 && !ctx.clubhouseTrial
-             ? '<button type="button" class="ch-cta" data-home="card">Review scorecard</button>'
-             : '<button type="button" class="ch-cta" data-home="resume">Resume ' + (compPlaying ? 'Competition' : type === 'practice' ? 'practice' : 'Casual') + ' · Hole ' + coverHole + ' →</button>')
-          : '<button type="button" class="ch-cta" data-home="start">Start ' + (compSetup ? 'Competition' : 'Casual') + ' · Hole ' + coverHole + '</button>') +
-      '</div>' +
-      (playing ? activeQuickRow(coverHole, progress, ctx.savedAt, ctx.clubhouseTrial) : '') +
+      (playing ? playingCard({type, state, tee, hole:coverHole, done, pct, at:!ctx.clubhouseTrial && ctx.savedAt ? clock(ctx.savedAt) : '', trial:ctx.clubhouseTrial})
+        : startCard(setup, ctx.caddieOn)) +
       (playing ? '' : yourGameStrip(ctx.stats)) +
       '<nav class="ch-grid" aria-label="Clubhouse">' +
         tile('rounds', 'rounds', 'My rounds') +
         tile('stats', 'stats', 'Statistics') +
         tile('bag', 'bag', 'My bag') +
         tile('course', 'guide', 'Course guide') +
-        tile('gain-zone', 'gain', 'Gain Zone', !compPlaying) +
-        tile('improve', 'improve', 'Improve', !compPlaying) +
+        tile('gain-zone', 'gain', 'Gain Zone') +
+        tile('improve', 'improve', 'Improve') +
       '</nav>' +
-      '<p class="ch-foot">' + (ctx.clubhouseTrial ? 'Test round only. Your own scorecard stays separate.' : ctx.designPreview ? 'This preview keeps shots only until you reload or exit.' : 'Rounds are kept on this phone. Back them up in your profile.') + '</p>' +
-      mapCredits +
+      '<div class="hc-end"><p class="ch-foot">' + (ctx.clubhouseTrial ? 'Test round only. Your own scorecard stays separate.' : ctx.designPreview ? 'This preview keeps shots only until you reload or exit.' : 'Rounds are kept on this phone. Back them up in your profile.') + '</p>' +
+      mapCredits + '</div>' +
     '</div>' +
   '</div>';
 
   updateHomeWeather(root, ctx.weather);
+  const menu = root.querySelector('.hc-look-menu'), lookBtn = root.querySelector('[data-look-menu]');
+  const showLooks = open => { menu.hidden = !open; lookBtn.setAttribute('aria-expanded', String(open)); };
+  root.onkeydown = event => { if (event.key === 'Escape' && !menu.hidden && menu.isConnected) { showLooks(false); lookBtn.focus(); } };
   root.onclick = event => {
+    if (!menu.isConnected) return;
+    const pick = event.target.closest('[data-look-pick]');
+    if (pick) {
+      const now = setLook(pick.dataset.lookPick);
+      for (const b of menu.children) b.setAttribute('aria-pressed', String(b.dataset.lookPick === now));
+      lookBtn.setAttribute('aria-label', 'Screen look: ' + LOOK_NAMES.find(l => l[0] === now)[1]);
+      showLooks(false); lookBtn.focus({preventScroll:true});
+      return;
+    }
+    if (event.target.closest('[data-look-menu]')) { showLooks(menu.hidden); return; }
+    if (!menu.hidden) { showLooks(false); if (!event.target.closest('.hc-look')) return; }
+    const kind = event.target.closest('[data-set-type]');
+    if (kind) {
+      // Only the card is drawn again, from the setup as saved. Both types share one tee and one tracking choice; the playing handicap differs.
+      if (kind.getAttribute('aria-pressed') === 'true') return;
+      const next = ctx.on('set-type', kind.dataset.setType);
+      kind.closest('.hc-round').outerHTML = startCard(next || {...setup, type:kind.dataset.setType, typeChosen:kind.dataset.setType}, ctx.caddieOn);
+      root.querySelector('[data-set-type="' + kind.dataset.setType + '"]')?.focus({preventScroll:true});
+      return;
+    }
     const b = event.target.closest('[data-home]');
     if (!b || !root.contains(b)) return;
     ctx.on(b.dataset.home, b.dataset.id);

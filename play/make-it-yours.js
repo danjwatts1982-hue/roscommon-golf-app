@@ -1,4 +1,4 @@
-import {icon} from './ui.js?v=ux-r451290r1';
+import {icon} from './ui.js?v=ux-r451317r1';
 const SIZES = [['standard', 'Standard'], ['large', 'Large'], ['largest', 'Largest']];
 const LOOKS = [['dusk', 'Night'], ['daylight', 'Day'], ['sun', 'Sun']];
 

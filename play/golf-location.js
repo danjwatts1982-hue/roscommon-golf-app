@@ -1,4 +1,5 @@
-import course from './maps/hole-2-shared-course.js?v=ux-r451290r1';
+import course from './maps/hole-2-shared-course.js?v=ux-r451317r1';
+import {onHoleMap} from './course.js?v=ux-r451317r1';
 
 const METRES_PER_DEGREE = 111195;
 export const MAX_AGE_MS = 15000;
@@ -40,6 +41,18 @@ export function fixAwayFromHole(number, s, yardsToGreen, limitYards) {
   return !!p && yardsToGreen(p) > limitYards + (Number.isFinite(s.accuracy) ? s.accuracy * 1.0936 : 0);
 }
 
+// 45.12.95: at home the screen said "GPS searching" with a perfect signal. How far this fix is from the nearest green on the
+// course, in metres, or null at the course (every hole, the practice ground and the clubhouse are well inside the limit).
+export function awayFromCourse(s, now = Date.now()) {
+  if (!s?.watching || !Number.isFinite(s.lat) || !Number.isFinite(s.lon) || !(s.accuracy > 0) || !(now - s.timestamp < 60000)) return null;
+  let nearest = Infinity;
+  for (const number of Object.keys(course).map(Number)) {
+    const p = positionOnHole(number, s.lat, s.lon), h = course[number];
+    if (p) nearest = Math.min(nearest, Math.hypot((p.x - h.green.x) * h.widthM, (p.y - h.green.y) * h.heightM));
+  }
+  return Number.isFinite(nearest) && nearest - s.accuracy > 1000 ? nearest : null;
+}
+export const farWords = metres => metres >= 9500 ? 'about ' + Math.round(metres / 1000) + ' km' : 'about ' + (metres / 1000).toFixed(1) + ' km';
 export function positionOnHole(number, latitude, longitude) {
   const hole = course[number];
   if (!hole || !Number.isFinite(latitude) || !Number.isFinite(longitude) ||
@@ -109,7 +122,7 @@ export function metresFromLine(hole, p) {
   return best;
 }
 export function withinHole(hole, p) {
-  if (!p || p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) return false;
+  if (!onHoleMap(p)) return false;
   // Include the mapped tee approach (including the near side of the first-tee car park).
   if (Math.hypot((p.x - hole.tee.x) * hole.widthM, (p.y - hole.tee.y) * hole.heightM) <= 65) return true;
   // A buffer either side of the line of play permits the rough. The line bends where the hole bends.

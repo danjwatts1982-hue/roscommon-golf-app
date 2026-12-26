@@ -1,13 +1,13 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451290r1';
+import {deviceStorage} from './device-storage.js?v=ux-r451317r1';
 // The tee plan: for each club, where 10 drives finish, what is left, and which aim scores best.
 // It uses the golfer's own spread from the bag and the mapped shapes of the hole. Casual rounds only.
-import {HOLES, distanceYards, lieAt, inGorse, onGreen} from './map.js?v=ux-r451290r1';
-import {playLine, metresFromLine} from './golf-location.js?v=ux-r451290r1';
-import {expected} from './facts.js?v=ux-r451290r1';
-import {shotRoom} from './decade-tee.js?v=ux-r451290r1';
-import {groundState} from './wind.js?v=ux-r451290r1';
+import {HOLES, distanceYards, lieAt, inGorse, onGreen} from './map.js?v=ux-r451317r1';
+import {playLine, metresFromLine} from './golf-location.js?v=ux-r451317r1';
+import {expected} from './facts.js?v=ux-r451317r1';
+import {shotRoom} from './decade-tee.js?v=ux-r451317r1';
+import {groundState} from './wind.js?v=ux-r451317r1';
 
-import {reviewedCrowns, beneathCrown, flightRise, firstCanopyContact, approachBlocked} from './tree-clearance.js?v=ux-r451290r1';
+import {reviewedCrowns, beneathCrown, flightRise, firstCanopyContact, approachBlocked} from './tree-clearance.js?v=ux-r451317r1';
 
 const YD = .9144, Z80 = 1.2816;
 export const plannedTotalYd = c => Number.isFinite(c.playingTotalYd) && c.playingTotalYd > 0
@@ -121,7 +121,11 @@ function classify(number, h, p, lines) {
   // redrawn crowns and the open grass between them use their surveyed axes.
   for (const t of h.trees || []) {
     const radius = t.roughRecoveryRadius ?? (t.radiusAlong ? 0 : (t.r || 3) + 1.5);
-    if (radius > 0 && Math.hypot((t.x - p.x) * h.widthM, (t.y - p.y) * h.heightM) <= radius) return 'trees';
+    if (!(radius > 0)) continue;
+    const dx = (t.x - p.x) * h.widthM;
+    if (Math.abs(dx) > radius) continue;
+    const dy = (t.y - p.y) * h.heightM;
+    if (Math.abs(dy) <= radius && Math.hypot(dx, dy) <= radius) return 'trees';
   }
   return metresFromLine(h, p) > 42 ? 'wide' : 'rough';
 }
@@ -335,16 +339,44 @@ function candidates(carries) {
   for (const step of [40, 80]) add(sorted.filter(c => !picks.includes(c)).sort((a, b) => Math.abs(reach(a) - (reach(sorted[0]) - step)) - Math.abs(reach(b) - (reach(sorted[0]) - step)))[0]);
   return picks.sort((a, b) => reach(b) - reach(a));
 }
+// A redraw can ask for the same 240 finishes again. Keep only the scores of
+// recent lines, never the chosen club or any golfer's bag. A moved tee also
+// moves the start of the play line used to score rough. Boundary edits and
+// the arrival of the ground survey must each start a new comparison.
+const recentScores = new Map();
+export function cachedLineScores({number, h, from, lines, ref, goal, fromLie}) {
+  const context = JSON.stringify([number, groundState(number), h.tee.x, h.tee.y, h.green.x, h.green.y,
+    from.x, from.y, goal?.x, goal?.y, fromLie, ref, lines]);
+  let scores = recentScores.get(context);
+  if (!scores) {
+    if (recentScores.size >= 6) recentScores.delete(recentScores.keys().next().value);
+    recentScores.set(context, scores = new Map());
+  }
+  // Carry and line already include the effects of the weather and learned
+  // distances. Use the actual numbers without rounding or proximity tests.
+  return (club, carry, line, calculate) => {
+    const key = JSON.stringify([line, carry, flightRise(club), club.carry8in10, club.side8in10]);
+    if (scores.has(key)) return scores.get(key);
+    const result = calculate();
+    if (scores.size >= 128) scores.delete(scores.keys().next().value);
+    scores.set(key, result);
+    return result;
+  };
+}
 export function teePlan({hole: number, from, carries, club: wanted, aim: wantedAim, oval, ref = PLAN_MODEL}) {
   const h = HOLES[number];
   if (!h || !carries?.length) return null;
   const lines = boundaries(number), holeYards = distanceYards(number, from, h.green);
+  const score = cachedLineScores({number, h, from, lines, ref});
   const rows = candidates(carries).map(c => {
     const plan = plannedTotalYd(c), radial = c.playingTotalYd > 0;
     const points = aimPoints(number, h, from, (radial ? plan : Math.min(plan, holeYards)) * YD, true);
     const all = Object.entries(points).filter(([k]) => AIMS[k.replace('2', '')]).map(([k, point]) => {
-      const t = evaluate(number, h, from, c, point, lines, holeYards, null, ref), penalty = t.shares.water + t.shares.out;
-      return {key: k.replace('2', ''), point, ...t, penalty, room: shotRoom(number, from, point, Math.max(10, t.sc * Z80 * 1.4), penalty, lines)};
+      const costs = score(c, c.carryYd, [point.x, point.y], () => {
+        const t = evaluate(number, h, from, c, point, lines, holeYards, null, ref), penalty = t.shares.water + t.shares.out;
+        return {...t, penalty, room: shotRoom(number, from, point, Math.max(10, t.sc * Z80 * 1.4), penalty, lines)};
+      });
+      return {key: k.replace('2', ''), point, ...costs};
     });
     // One line for each half of the fairway: the better of its two points.
     const tries = Object.keys(AIMS).map(key => all.filter(t => t.key === key)).filter(l => l.length).map(bestLine);

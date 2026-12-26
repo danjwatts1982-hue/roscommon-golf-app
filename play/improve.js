@@ -1,8 +1,8 @@
 // Improve. 45.12.60: the road he is on, one job, one goal, one drill, and whether it worked. Gain Zone picks the job, so every page
 // names the same one. A job is pinned when he starts practising it, and its count comes from the rounds he saves, never from the drill.
-import {esc, icon, one, ordinal, plural, openSheet} from './ui.js?v=ux-r451290r1';
-import {jobArea, jobGoal, jobRate, jobRounds, jobWords, jobInRound, practiceJobs, threePuttCause, clubName} from './gain-zone.js?v=ux-r451290r1';
-import {ELITE_PRACTICE_KEY} from './player-store.js?v=ux-r451290r1';
+import {esc, icon, one, ordinal, plural, openSheet} from './ui.js?v=ux-r451317r1';
+import {jobArea, jobGoal, jobRate, jobRounds, jobWords, jobInRound, practiceJobs, threePuttCause, clubName} from './gain-zone.js?v=ux-r451317r1';
+import {ELITE_PRACTICE_KEY} from './player-store.js?v=ux-r451317r1';
 
 export const ROAD = [100, 90, 80, 75, 72];
 const BEFORE = 10, ENOUGH = 5, BALLS = 10;
@@ -53,12 +53,12 @@ function writeImprove(storage, state) {
 // Gain Zone's search runs over every round, so its answer is kept until a round, the range or the unit changes.
 let memo = null;
 function offerOf(ctx) {
-  const key = (ctx.range || '') + (ctx.unit || '') + '|' + (ctx.entries || []).filter(e => e.finishedAt).map(e => e.id + ':' + (e.updatedAt || e.finishedAt)).join();
+  const key = (ctx.range || '') + (ctx.unit || '') + '|' + (ctx.goal ?? '') + '|' + (ctx.entries || []).filter(e => e.finishedAt).map(e => e.id + ':' + (e.updatedAt || e.finishedAt)).join();
   if (memo?.key !== key) memo = {key, offer: practiceJobs(ctx.entries, optsOf(ctx)), rows: new Map()};
   return memo;
 }
 const roundsOf = (ctx, id) => { const {rows} = offerOf(ctx); if (!rows.has(id)) rows.set(id, jobRounds(id, ctx.entries, optsOf(ctx))); return rows.get(id); };
-const optsOf = ctx => ({range: ctx.range || '20', clubTotal: ctx.clubTotal, unit: ctx.unit || 'yd'});
+const optsOf = ctx => ({range: ctx.range || '20', clubTotal: ctx.clubTotal, unit: ctx.unit || 'yd', goal: ctx.goal ?? null});
 // The job he is on, or the one to suggest: Gain Zone's best find that practice can fix, then the area that costs most, then three-putts.
 export function jobNow(ctx, state = readImprove(ctx.storage, ctx.playerKey)) {
   const {offer} = offerOf(ctx);
@@ -94,6 +94,8 @@ export function jobOfRound(ctx, facts) {
   const text = w.bad ? (r.hit ? inWords(r.hit) + (r.hit === 1 ? ' ' + w.one : ' ' + w.one + 's') + where : 'No three-putts in this round') + '.' + (usual === null ? '' : ' You usually have ' + one(usual) + ' a round.')
     : r.of ? r.hit + ' of ' + r.of + ' ' + w.did + ' in this round.' + (usual === null ? '' : ' You usually manage ' + percent(usual) + '.') : 'Nothing to count in this round.';
   const drill = drillFor(job.id, ctx);
+  // 45.12.95: a round with no three-putts was told to halve them. Say nothing, unless it is the job he chose himself.
+  if (w.bad && !r.hit) return job.pinned ? {title: 'Your job is going well', pinned: true, text, drill: drill.how} : null;
   return {title: w.title, pinned: job.pinned, text, drill: drill.how};
 }
 

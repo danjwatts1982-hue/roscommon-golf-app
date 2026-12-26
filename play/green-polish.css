@@ -285,7 +285,18 @@
 #glance .sheet-layer:is(.pt-strip-sheet,.ge-quick) .pt-next {display:inline-flex;align-items:center;gap:5px;font:670 17px/1.08 var(--font-ui);text-align:right}
 #glance .sheet-layer:is(.pt-strip-sheet,.ge-quick) .pt-next .ic {width:21px;height:21px;flex:none}
 #glance .sheet-layer.pt-strip-sheet .pf-end {margin:8px 0 15px}
-#glance .sheet-layer.pt-strip-sheet.pt-expanded :is(.pt-strip-footer,.pt-edit,.pg-scoring,.pf-end,.pt-more-tray) {display:none!important}
+#glance .sheet-layer.pt-strip-sheet .pt-off-green {display:block; width:100%; min-height:48px; margin:-14px 0 2px; padding:0 12px; border:0; background:none; color:var(--ink); font:650 16px/1.15 var(--font-ui); text-align:center; text-decoration:underline; text-underline-offset:4px; cursor:pointer; flex:none}
+#glance .sheet-layer.pt-strip-sheet .pt-off-green[hidden] {display:none}
+/* Keep the same total space below the number row before and after the
+   first tap. With zero putts the confirmation fills both rows. */
+#glance .sheet-layer.pt-steady {--pt-action-height:44px}
+#glance .sheet-layer.pt-steady .pc .pc-help {min-height:calc(var(--pc-detail) - 8px)}
+#glance .sheet-layer.pt-steady .pc .pc-help.pc-holed {
+  min-height:calc(var(--pc-detail) - 8px + var(--pt-action-height));
+}
+#glance .sheet-layer.pt-steady .pc button.pc-lengths,
+#glance .sheet-layer.pt-steady .pt-off-green {min-height:var(--pt-action-height); margin:0}
+#glance .sheet-layer.pt-strip-sheet.pt-expanded :is(.pt-off-green,.pt-strip-footer,.pt-edit,.pg-scoring,.pf-end,.pt-more-tray) {display:none!important}
 #glance .sheet-layer.pt-strip-sheet.pt-expanded .pt-map-size {margin-left:auto}
 #glance .sheet-layer.pt-strip-sheet.pt-expanded .pt-strip-body {padding-bottom:max(9px,env(safe-area-inset-bottom,0px))}
 .pf-hide{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -354,8 +365,22 @@
   #glance body[data-first43] .sheet-layer:is(.pt-strip-sheet,.ge-first) dialog.pl-dialog {max-width:403px}
 }
 
-/* On an iPad the sheet takes the empty side of the screen and leaves the green clear. */
-@media(min-width:1000px){#glance .sheet-layer.pt-strip-sheet{left:auto;right:max(30px,calc(50vw - 590px));width:min(500px,calc(42.5vw - 26px));max-width:none;transform:none;translate:none}#glance .sheet-layer.pt-strip-sheet .sheet{border-radius:var(--r-4,20px) var(--r-4,20px) 0 0}}
+/* Match the rotated phone map and the 880px desktop split in first/hole-ui.css. */
+@media (min-width:568px) and (max-width:879px) and (max-height:560px) {
+  #glance body[data-first43] .sheet-layer.pt-strip-sheet {
+    left:calc(50vw + 5px); right:max(2.5vw,env(safe-area-inset-right,0px)); margin-inline:0;
+  }
+}
+@media (min-width:568px) and (max-width:740px) and (max-height:560px) {
+  #glance .sheet-layer.pt-strip-sheet :is(.pt-breakdown,.pt-edit) .ic {display:none}
+  #glance .sheet-layer.pt-strip-sheet :is(.pt-strip-body,.pt-strip-footer) {padding-inline:8px}
+  #glance .sheet-layer.pt-strip-sheet .pt-summary {gap:4px}
+}
+@media (min-width:568px) and (max-height:340px) {
+  #glance .sheet-layer.pt-strip-sheet .pc {--pc-height:48px;--pc-detail:44px}
+  #glance .sheet-layer.pt-strip-sheet .pt-save-row .btn-main {min-height:50px}
+}
+@media(min-width:880px){#glance .sheet-layer.pt-strip-sheet{left:auto;right:max(30px,calc(50vw - 590px));width:min(500px,calc(42.5vw - 26px));max-width:none;transform:none;translate:none}#glance .sheet-layer.pt-strip-sheet .sheet{border-radius:var(--r-4,20px) var(--r-4,20px) 0 0}}
 
 /* No extra prompt for normal scoring. Only the last Back with unsaved edits
    can ask for discard, and Keep editing is the initial focus. */
