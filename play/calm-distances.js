@@ -1,19 +1,10 @@
 // Calm-day distances: normalises on-course club distances back to calm air,
 // then projects what each club will play into the wind and downwind in today's weather.
 // Advice — stays hidden during Competition rounds.
-import {esc, icon, yardsIn} from './ui.js?v=ux-r451290r1';
-import {HOLES, distanceYards} from './map.js?v=ux-r451290r1';
-import {playsLike, REFERENCE_TEMP_C} from './wind.js?v=ux-r451290r1';
-import {shotEvidence, shotFinish, puttStartForDistance} from './round.js?v=ux-r451290r1';
-import {courseShare} from './iron-pattern-data.js?v=ux-r451290r1';
+import {esc, icon, yardsIn} from './ui.js?v=ux-r451317r1';
+import {REFERENCE_TEMP_C} from './wind.js?v=ux-r451317r1';
 
 const CARRY_CHANGE_PER_C = 0.00135;
-
-const median = arr => {
-  if (!arr.length) return null;
-  const s = arr.slice().sort((a, b) => a - b), m = s.length >> 1;
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-};
 
 // Project a club's calm-day distance into straight headwind or tailwind in today's weather.
 function projectClub(calmYd, weather, headSign) {
@@ -33,104 +24,18 @@ function projectClub(calmYd, weather, headSign) {
   return Math.max(10, Math.round(calmYd + windDelta + tempDelta));
 }
 
-// Compute calm-day baseline per club from finished rounds (normalising weather-tagged shots),
-// falling back cleanly to playingTotal / stockCarry from patterns when no weather-tagged shots exist yet.
-export function computeCalmDistances(entries, patterns, {fullShot = () => true, todayWeather = null} = {}) {
-  const finished = (entries || []).filter(e => e.finishedAt && (!e.source || e.source === 'course'));
-  const byClub = new Map();
-  let weatherShotCount = 0;
-  let totalShotCount = 0;
-
-  for (const e of finished) {
-    for (const key of Object.keys(e.state?.holes || {})) {
-      const holeNum = Number(key);
-      if (!HOLES[holeNum]) continue;
-      const h = e.state.holes[key];
-      const shots = Array.isArray(h?.shots) ? h.shots : [];
-      const puttStart = puttStartForDistance(holeNum, h?.puttStart);
-      shots.forEach((s, i) => {
-        const next = shots[i + 1];
-        if (!s?.club || s.clubSource !== 'confirmed' || next?.drop || s.penalty > 0 || s.reviewDistance || s.approx || s.lie === 'green') return;
-        const end = shotFinish(s, next, puttStart);
-        if (!end || !s.pos) return;
-        const yds = distanceYards(holeNum, s.pos, end);
-        if (!Number.isFinite(yds) || yds < 20 || !fullShot(s.club, yds)) return;
-        const ev = shotEvidence(e.state,holeNum,i);
-        if (!ev.eligible) return;
-        totalShotCount++;
-        // A round's current forecast says nothing about an earlier shot.
-        // Never mix unknown or reconstructed conditions into adjusted totals.
-        const wx = ev.weather;
-        if (!['good','high'].includes(ev.confidence) || !Number.isFinite(ev.headwind) || !Number.isFinite(wx?.tempC)) return;
-        let calmYd = yds;
-        if (wx && (Number.isFinite(wx.mph) || Number.isFinite(wx.tempC))) {
-          weatherShotCount++;
-          const pl = playsLike(holeNum, s.pos, wx, end);
-          // If into wind (+windYd) or cold (+tempYd), calm distance is actual + effect
-          calmYd = yds + (pl.windYd || 0) + (pl.tempYd || 0);
-        }
-        const k = s.club.toLowerCase();
-        if (!byClub.has(k)) byClub.set(k, {name: s.club, calmVals: [], rawVals: [], wxCount: 0});
-        const rec = byClub.get(k);
-        rec.calmVals.push(calmYd);
-        rec.rawVals.push(yds);
-        if (Number.isFinite(wx?.mph)||Number.isFinite(wx?.tempC)) rec.wxCount++;
-      });
-    }
-  }
-
-  const activeWeather = todayWeather && (Number.isFinite(todayWeather.mph) || Number.isFinite(todayWeather.tempC))
-    ? todayWeather
-    : null;
-
-  const normClubKey = v => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
-  const stdClubKey = k => k.replace(/^dr$/, 'driver').replace(/^(\d+)\s*-?\s*(i|iron)$/, '$1-iron').replace(/^(\d+)\s*-?\s*(w|wood)$/, '$1-wood').replace(/^(\d+)\s*-?\s*(h|hy|hybrid)$/, '$1-hybrid');
-
-  const rows = (patterns || [])
-    .filter(c => c.group !== 'Putters')
-    .map(c => {
-      const keys = new Set();
-      for (const raw of [c.name, c.label, ...(c.aliases || [])]) {
-        const k = normClubKey(raw);
-        if (!k) continue;
-        keys.add(k);
-        keys.add(stdClubKey(k));
-      }
-      const calmVals = [], rawVals = [];
-      let wxCount = 0;
-      for (const [k, rec] of byClub.entries()) {
-        if (!keys.has(k) && !keys.has(stdClubKey(k))) continue;
-        calmVals.push(...rec.calmVals);
-        rawVals.push(...rec.rawVals);
-        wxCount += rec.wxCount;
-      }
-      const rawCalm = calmVals.length >= 3 && wxCount > 0 ? median(calmVals) : null;
-      const prior = Number.isFinite(c.referenceTotal) ? c.referenceTotal
-        : Number.isFinite(c.stockCarry) ? c.stockCarry
-        : Number.isFinite(c.carry) ? c.carry : null;
-      const fallback = Number.isFinite(c.playingTotal) ? Math.round(c.playingTotal)
-        : prior != null ? Math.round(prior) : null;
-      // Only override playingTotal when recorded weather adjustments exist, blending once against the raw prior (never double-counting course shots).
-      const n = calmVals.length, share = Number.isFinite(c.referenceTotal) ? courseShare(n) : n / (n + 6);
-      const calmFromShots = rawCalm !== null
-        ? (prior != null ? Math.round(rawCalm * share + prior * (1 - share)) : Math.round(rawCalm))
-        : null;
-      const calmYd = calmFromShots ?? fallback;
-      return {
-        name: c.name,
-        label: c.label || c.name,
-        group: c.group,
-        calmYd,
-        source: calmFromShots !== null ? (wxCount > 0 ? 'weather' : 'course') : 'bag',
-        basis: calmFromShots !== null ? (wxCount ? 'Adjusted total' : 'Shot total') :
-          Number.isFinite(c.playingTotal) ? 'Playing total' : c.source==='sample' ? 'Sample carry' : 'Saved carry',
-        shots: calmVals.length,
-        intoYd: activeWeather && calmYd != null ? projectClub(calmYd, activeWeather, +1) : null,
-        downYd: activeWeather && calmYd != null ? projectClub(calmYd, activeWeather, -1) : null
-      };
-    })
-    .filter(r => r.calmYd != null)
-    .sort((a, b) => b.calmYd - a.calmYd);
+// Each club's calm-day distance beside today's. 45.12.99: this page used to work out its own; the wind, temperature and slope now come
+// out where the distance is learned (iron-pattern-data.js normalTotal), so the Bag, this page and the Caddie share one number.
+export function computeCalmDistances(entries, patterns, {todayWeather = null} = {}) {
+  const activeWeather = todayWeather && (Number.isFinite(todayWeather.mph) || Number.isFinite(todayWeather.tempC)) ? todayWeather : null;
+  const rows = (patterns || []).filter(c => c.group !== 'Putters').map(c => {
+    const learned = Number.isFinite(c.playingTotal), saved = Number.isFinite(c.stockCarry) ? c.stockCarry : Number.isFinite(c.carry) ? c.carry : null;
+    const calmYd = learned ? Math.round(c.playingTotal) : saved === null ? null : Math.round(saved);
+    return {name: c.name, label: c.label || c.name, group: c.group, calmYd, shots: c.eligibleCount || 0,
+      basis: learned ? 'Playing total' : c.source === 'sample' ? 'Sample carry' : 'Saved carry',
+      intoYd: activeWeather && calmYd != null ? projectClub(calmYd, activeWeather, +1) : null,
+      downYd: activeWeather && calmYd != null ? projectClub(calmYd, activeWeather, -1) : null};
+  }).filter(r => r.calmYd != null).sort((a, b) => b.calmYd - a.calmYd);
 
   // Build one plain-English club tip for today's wind
   let tip = null;
@@ -143,7 +48,7 @@ export function computeCalmDistances(entries, patterns, {fullShot = () => true, 
     }
   }
 
-  return {rows, activeWeather, weatherShotCount, totalShotCount, tip};
+  return {rows, activeWeather, tip};
 }
 
 // ---- Release 3 (J11-5): Today's wind. Two plain choices, view only: Calm | Light | Fresh | Strong (0, 5, 15, 25 mph, D20)
@@ -166,7 +71,7 @@ function bagTabs(current) {
 }
 
 export function renderCalmDistances(root, ctx) {
-  const {entries, patterns, unit = 'yd', todayWeather = null, locked = false, sample = false, go, fullShot, onExitSample} = ctx;
+  const {entries, patterns, unit = 'yd', todayWeather = null, locked = false, sample = false, go, onExitSample} = ctx;
   const u = unit === 'm' ? 'm' : 'yd';
   const n = yd => yardsIn(yd, u);
   root.dataset.page = 'calm-distances';
@@ -194,7 +99,7 @@ export function renderCalmDistances(root, ctx) {
     return;
   }
   const wx = todayWeather || (sample ? {mph: 15, deg: 225, tempC: 8} : null);
-  const data = computeCalmDistances(entries, patterns, {fullShot, todayWeather: wx});
+  const data = computeCalmDistances(entries, patterns, {todayWeather: wx});
   if (!windChoice) windChoice = {speed: nearestSpeed(wx?.mph), dir: 'against'};
   const speed = SPEEDS.find(x => x[0] === windChoice.speed) || SPEEDS[1], dir = windChoice.dir === 'helping' ? 'helping' : 'against';
   const hasTemp = Number.isFinite(wx?.tempC);
@@ -210,8 +115,7 @@ export function renderCalmDistances(root, ctx) {
   // Use one caption only for like-for-like distances. A mixed bag keeps
   // per-club sources so a stock carry never reads as a measured total.
   const uniform = rows.length && rows.every(r => r.basis === rows[0].basis);
-  const title = uniform ? ({'Playing total':'Playing totals','Adjusted total':'Adjusted totals',
-    'Shot total':'Shot totals','Saved carry':'Saved carries','Sample carry':'Sample carries'})[rows[0].basis] : 'Wind estimates';
+  const title = uniform ? ({'Playing total':'Playing totals','Saved carry':'Saved carries','Sample carry':'Sample carries'})[rows[0].basis] : 'Wind estimates';
   const line = r => {
     const d = n(r.todayYd) - n(r.calmYd);
     const delta = '<span class="cw-delta ' + (d > 0 ? 'gain' : d < 0 ? 'loss' : '') + '">' + (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + '</span>';
@@ -225,9 +129,7 @@ export function renderCalmDistances(root, ctx) {
   const controls = '<div class="cw-manual"><b>Manual wind</b><span>'+(hasTemp ? 'Temperature '+temp : temp)+'</span></div>';
   const caption = '<caption><div class="cw-caption" aria-live="polite" aria-atomic="true"><b>'+title+' · '+u+'</b><span>'+condition+'</span></div></caption>';
   const hints = [
-    ['Shot total','Median finish distance from at least three recorded full shots, including roll.'],
-    ['Adjusted total','Median finish distance with wind and temperature effects removed where recorded.'],
-    ['Playing total','Estimated finish including roll, based on the club’s reference total and available course shots.'],
+    ['Playing total','The distance in your Bag, including roll. Each course shot has its own wind, temperature and slope taken out first.'],
     ['Saved carry','Your saved distance through the air. Roll is excluded.'],
     ['Sample carry','An example distance through the air, excluding roll.']
   ].filter(([key])=>rows.some(r=>r.basis===key));

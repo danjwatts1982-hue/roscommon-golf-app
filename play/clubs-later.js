@@ -7,11 +7,12 @@
 //   shots     [{hole, shotId, number, lie, pos, end, yards, penalty, drop}]: every shot of the round with no club
 //   families  [{name:'Woods'|'Hybrids'|'Irons'|'Wedges', clubs:[bag names in bag order]}]
 //   on('save', [{hole, shotId, club}]) -> false when the book refused; on('back')
-import {esc, icon, dayText, plural, ordinal, yardsIn} from './ui.js?v=ux-r451290r1';
-import {roundFacts} from './facts.js?v=ux-r451290r1';
-import {teeEstimateLabel} from './round.js?v=ux-r451290r1';
-import {holeMiniSvg} from './round-story.js?v=ux-r451290r1';
-import {clubText} from './fix-sheet.js?v=ux-r451290r1';
+import {esc, icon, dayText, plural, ordinal, yardsIn} from './ui.js?v=ux-r451317r1';
+import {playedOn} from './round-card.js?v=ux-r451317r1';
+import {roundFacts} from './facts.js?v=ux-r451317r1';
+import {teeEstimateLabel} from './round.js?v=ux-r451317r1';
+import {holeMiniSvg} from './round-story.js?v=ux-r451317r1';
+import {clubText} from './fix-sheet.js?v=ux-r451317r1';
 
 const FAMILY_WORD = {Woods: 'Wood', Hybrids: 'Hybrid', Irons: 'Iron', Wedges: 'Wedge'};
 const STROKE_WORD = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
@@ -46,15 +47,20 @@ export function renderClubsLater(root, ctx = {}) {
   const id = entry?.id || '';
   const st = STATE.get(id) || {picks: new Map(), family: new Map(), error: ''};
   STATE.set(id, st);
+  // Legacy guesses are deliberately left open. Saving one answer may never
+  // silently confirm the other clubs suggested in a previous app version.
+  st.open ??= new Set();
+  const suggested = shots.filter(s => s.suggested).length, blank = shots.length - suggested;
   const known = new Set(shots.map(s => s.shotId));
-  for (const k of [...st.picks.keys()]) if (!known.has(k)) st.picks.delete(k);
   const fams = (families || []).filter(f => f && f.name && Array.isArray(f.clubs) && f.clubs.length);
-  const date = entry ? dayText(entry.finishedAt || entry.startedAt) : '';
+  const allowed = new Set(fams.flatMap(f => f.clubs));
+  for (const [k,v] of st.picks) if (!known.has(k) || !allowed.has(v)) st.picks.delete(k);
+  const date = entry ? dayText(playedOn(entry)) : '';
   const head = '<div class="sub-bar clx-bar"><button type="button" class="back dark" data-clx-back aria-label="Back">' + icon('left') + 'Back</button>' +
-    '<h1 class="clx-title">Add your clubs</h1><img class="clx-crest" src="icons/crest.webp" alt="" width="36" height="42"></div>';
+    '<h1 class="clx-title">' + (suggested ? 'Check' : 'Add') + ' your clubs</h1><img class="clx-crest" src="icons/crest.webp" alt="" width="36" height="42"></div>';
   if (!entry || !shots.length) {
     root.innerHTML = '<div class="page round-page clx-page">' + head + '<div class="page-body clx-body"><p class="clx-intro">' +
-      (entry ? 'Every shot in this round has a club.' : 'This round is not on this phone.') + '</p>' +
+      (entry ? 'Every club in this round is confirmed.' : 'This round is not on this phone.') + '</p>' +
       '<button type="button" class="btn btn-line wide" data-clx-back>Back</button></div></div>';
     bind();
     return;
@@ -67,10 +73,12 @@ export function renderClubsLater(root, ctx = {}) {
     const origin = teeEstimateLabel(entry.state?.holes?.[s.hole]?.shots?.find(shot => shot.id === sid));
     const dist = [Number.isFinite(s.yards) ? yardsIn(s.yards, u) + ' ' + u : '', origin].filter(Boolean).join(' · ');
     const what = 'The ' + ordinal(s.hole) + ', ' + shotWords(s).toLowerCase() + (dist ? ', ' + dist : '');
-    const status = club ? '<span class="clx-status is-set"><span class="clx-tick">' + icon('check') + '</span>' + esc(clubText(club)) + '</span>'
+    const long = s.suggested && s.far && !club ? '<span>Too far for ' + (/^[aeiou8]/i.test(clubText(s.suggested)) ? 'an ' : 'a ') + esc(clubText(s.suggested).toLowerCase()) + '</span>' : '';
+    const status = club && !st.open.has(sid) ? '<button type="button" class="clx-status clx-edit" data-clx-open="' + esc(sid) + '" aria-label="' + esc(clubText(club) + '. Change the club') + '">' + esc(clubText(club)) + icon('edit') + '</button>'
+      : club ? '<span class="clx-status is-set"><span class="clx-tick">' + icon('check') + '</span>' + esc(clubText(club)) + '</span>'
       : '<span class="clx-status">No club yet</span>';
     const unsure = '<button type="button" class="btn btn-line clx-choice clx-unsure" data-clx-unsure="' + esc(sid) + '" aria-pressed="' + !club + '">Not sure</button>';
-    const picker = fam
+    const picker = club && !st.open.has(sid) ? '' : fam
       ? '<div class="clx-picker" role="group" aria-label="' + esc(what + ': ' + familyName(fam.name)) + '"><div class="clx-choices clx-clubs">' +
         fam.clubs.map(c => '<button type="button" class="btn btn-line clx-choice" data-clx-club="' + esc(c) + '" data-clx-shot="' + esc(sid) + '" aria-pressed="' + (club === c) + '">' + esc(clubText(c)) + '</button>').join('') + '</div>' +
         '<div class="clx-pair"><button type="button" class="link clx-again" data-clx-families="' + esc(sid) + '">' + icon('left') + 'Another family</button>' + unsure + '</div></div>'
@@ -78,22 +86,22 @@ export function renderClubsLater(root, ctx = {}) {
         fams.map(f => '<button type="button" class="btn btn-line clx-choice" data-clx-family="' + esc(f.name) + '" data-clx-shot="' + esc(sid) + '">' + esc(familyName(f.name)) + '</button>').join('') + '</div>' +
         unsure + '</div>';
     return '<li class="clx-row' + (club ? ' is-set' : '') + '" aria-label="' + esc(what) + '"><div class="clx-shot"><div class="clx-plan">' + planOf(s) + '</div>' +
-      '<p class="clx-words"><b>The ' + ordinal(s.hole) + '</b><span>' + esc(shotWords(s)) + '</span>' + (dist ? '<span>' + esc(dist) + '</span>' : '') + '</p>' + status + '</div>' + picker + '</li>';
+      '<p class="clx-words"><b>The ' + ordinal(s.hole) + '</b><span>' + esc(shotWords(s)) + '</span>' + (dist ? '<span>' + esc(dist) + '</span>' : '') + long + '</p>' + status + '</div>' + picker + '</li>';
   }).join('');
   const f = roundFacts(entry);
   const scoreText = (f.pickedUp ? plural(f.scored, 'hole') + ' scored' : f.total != null ? String(f.total) : '') + (f.points !== null ? (f.pickedUp || f.total != null ? ' · ' : '') + plural(f.points, 'point') : '');
   const chosen = shots.filter(s => st.picks.get(s.shotId)).length;
   root.innerHTML = '<div class="page round-page clx-page">' + head +
     '<div class="page-body clx-body">' +
-      '<p class="clx-intro">' + esc((shots.length === 1 ? 'One shot' : shots.length + ' shots') + ' from ' + date + (shots.length === 1 ? ' has' : ' have') + ' no club. Add what you remember.') + '</p>' +
+      '<p class="clx-intro">' + (suggested ? esc((suggested === 1 ? 'The app suggested one of these.' : 'The app suggested ' + (blank ? suggested + ' of these' : 'these ' + suggested) + ' while you walked.') + ' Pick the clubs you remember. Guesses stay unconfirmed.') : esc((shots.length === 1 ? 'One shot' : shots.length + ' shots') + ' from ' + date + (shots.length === 1 ? ' has' : ' have') + ' no club. Add what you remember.')) + '</p>' +
       '<ul class="clx-list">' + rows + '</ul>' +
-      '<p class="clx-order">Your bag is always in the same order: the families, then their clubs.</p>' +
+      '<p class="clx-order">Choose the club type, then the club you played.</p>' +
     '</div>' +
     '<div class="clx-foot">' +
       (scoreText ? '<p class="clx-same"><b>' + (f.points !== null ? 'Your score and points do not change: ' : 'Your score does not change: ') + '<span class="clx-nowrap">' + esc(scoreText) + '.</span></b></p>' : '') +
       (st.error ? '<p class="clx-error" role="alert">' + esc(st.error) + '</p>' : '') +
       '<button type="button" class="btn ' + (chosen ? 'btn-gold' : 'btn-line') + ' wide clx-save" data-clx-save' + (chosen ? '' : ' disabled aria-disabled="true"') + '>' + (chosen ? icon('check') : '') +
-      (chosen ? 'Save ' + plural(chosen, 'club') : 'Choose a club to save') + '</button>' +
+      (chosen ? (suggested ? 'Confirm ' : 'Save ') + plural(chosen, 'club') : 'Choose a club to save') + '</button>' +
     '</div></div>';
   bind();
 
@@ -106,11 +114,12 @@ export function renderClubsLater(root, ctx = {}) {
       const b = e.target.closest('button');
       if (!b || !root.contains(b) || b.disabled) return;
       if (b.hasAttribute('data-clx-back')) { on('back'); return; }
+      if (b.dataset.clxOpen) { const open = b.dataset.clxOpen; st.open.add(open); redraw('[data-clx-shot="' + CSS.escape(open) + '"]'); return; }
       const sid = b.dataset.clxShot || b.dataset.clxUnsure || b.dataset.clxFamilies;
       const row = sel => '[data-clx-shot="' + CSS.escape(sid) + '"]' + sel;
       if (b.dataset.clxFamily) { st.family.set(sid, b.dataset.clxFamily); st.error = ''; redraw(row('[data-clx-club]')); return; }
       if (b.hasAttribute('data-clx-families')) { st.family.delete(sid); redraw(row('[data-clx-family]')); return; }
-      if (b.dataset.clxClub) { st.picks.set(sid, b.dataset.clxClub); st.family.delete(sid); st.error = ''; redraw(row('[data-clx-family]')); return; }
+      if (b.dataset.clxClub) { st.picks.set(sid, b.dataset.clxClub); st.family.delete(sid); st.open.delete(sid); st.error = ''; redraw('[data-clx-open="' + CSS.escape(sid) + '"]'); return; }
       if (b.hasAttribute('data-clx-unsure')) { st.picks.delete(sid); st.family.delete(sid); redraw('[data-clx-unsure="' + CSS.escape(sid) + '"]'); return; }
       if (b.hasAttribute('data-clx-save')) {
         const edits = shots.filter(s => st.picks.get(s.shotId)).map(s => ({hole: s.hole, shotId: s.shotId, club: st.picks.get(s.shotId)}));

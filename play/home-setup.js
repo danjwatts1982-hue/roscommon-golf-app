@@ -1,9 +1,10 @@
 // The Home setup choices are drafts until the golfer picks a tee/hole or saves.
-import {esc, icon, openSheet, ordinal, plural} from './ui.js?v=ux-r451290r1';
-import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451290r1';
-import {TEE_COLORS, teeName, teeTotal, scoringCard, defaultCardForTee, resolveRoundCard, teeChoices, teeOffCardNote} from './tee-cards.js?v=ux-r451290r1';
+import {OFFER_SCORE_ONLY} from './comfort.js?v=ux-r451317r1';
+import {esc, icon, openSheet, ordinal, plural} from './ui.js?v=ux-r451317r1';
+import {HOLE_NUMBERS, teeReference} from './course.js?v=ux-r451317r1';
+import {TEE_COLORS, teeName, teeTotal, scoringCard, defaultCardForTee, resolveRoundCard, teeChoices, teeOffCardNote} from './tee-cards.js?v=ux-r451317r1';
 
-import {calculateHandicap, formatIndex, parseIndex, teeRating} from './whs.js?v=ux-r451290r1';
+import {calculateHandicap, formatIndex, parseIndex, teeRating} from './whs.js?v=ux-r451317r1';
 
 const TITLES = {tees: 'Pick your tees', scorecard: 'Scorecard for this round', 'start-hole': 'Starting hole', 'round-setup': 'Your round', handicap: 'Handicap'};
 const ROUND_TYPES = [
@@ -87,9 +88,9 @@ function roundSheet(type, tracking, saveLabel) {
       title, detail, 'type', id, type === id)).join('') + '</div>' +
     (type === 'competition' ? '<p class="hs-mode-note">' + icon('lock') +
       '<span>Satellite &amp; plan maps show flat measured distances. Caddie, plays-like, 3D and Ground are locked off.</span></p>' : '') +
-    '<fieldset class="hs-field"><legend>Record</legend><div class="hs-segments">' +
-    segment('record', 'score', 'Score only', !tracking) + segment('record', 'shots', 'Track shots', tracking) +
-    '</div></fieldset>' + saveButton(saveLabel, !type);
+    (OFFER_SCORE_ONLY ? '<fieldset class="hs-field"><legend>Record</legend><div class="hs-segments">' +
+    segment('record', 'score', 'Just the score', !tracking) + segment('record', 'shots', 'Every shot', tracking) +
+    '</div></fieldset>' : '') + saveButton(saveLabel, !type);
 }
 
 function handicapText(n) { return n == null ? '' : n < 0 ? '+' + Math.abs(n) : String(n); }
@@ -149,9 +150,9 @@ function handicapSheet(setup, method, text, scope, allowance, automatic, typical
     '<button type="button" class="hs-skip" data-act="gross">Play without a handicap</button>';
 }
 
-// A recorded choice belongs to the player. Both casual and competition default to tracking shots.
+// Both casual and competition track shots (comfort.js OFFER_SCORE_ONLY).
 export function setupTracking(type, choice) {
-  return typeof choice === 'boolean' ? choice : true;
+  return OFFER_SCORE_ONLY && typeof choice === 'boolean' ? choice : true;
 }
 
 export function openHomeSetup(kind, ctx) {

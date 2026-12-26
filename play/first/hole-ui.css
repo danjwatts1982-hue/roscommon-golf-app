@@ -41,12 +41,12 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-.hole-body{margin:0;color:var(--ink);font:400 16px/1.25 var(--font-ui);background:var(--ground);display:flex;justify-content:center;align-items:center;min-height:100vh;min-height:100dvh;font-variant-numeric:tabular-nums}
+.hole-body{margin:0;color:var(--ink);font:400 16px/1.25 var(--font-ui);background:var(--ground);display:flex;justify-content:center;align-items:center;min-height:100vh;min-height:calc(100dvh - var(--save-panel-height,0px));font-variant-numeric:tabular-nums}
 button{color:inherit;border:none;cursor:pointer;font:600 15px/1 var(--font-ui);display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:transparent;padding:0 10px;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:11px}
 button:active{filter:brightness(.91)}button:hover{box-shadow:inset 0 0 0 1.5px #99733366}button:focus-visible,canvas:focus-visible{outline:3px solid #f39323;outline-offset:-3px}
 svg{display:block;flex:none}span,b,small{font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
-main{width:100%;height:100vh;height:100dvh;min-height:520px;background:var(--cream);overflow:hidden;position:relative;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+main{width:100%;height:100vh;height:calc(100dvh - var(--save-panel-height,0px));min-height:calc(520px - var(--save-panel-height,0px));background:var(--cream);overflow:hidden;position:relative;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 h1,h2,h3,p{margin:0}
 header{flex:none;padding:5px 12px 8px;display:grid;grid-template-columns:1fr;grid-template-areas:"head" "yd";border-bottom:1px solid #768467;position:relative;z-index:2;box-shadow:0 3px 6px #1437260b}
 .row{grid-area:head;display:flex;align-items:center;gap:7px;min-width:0}
@@ -131,7 +131,7 @@ article .metric{display:flex;gap:10px;margin-bottom:16px}
 .metric div{background:#e6efdf;border-radius:12px;flex:1;padding:10px 12px;font-size:14px}
 .metric strong{display:block;font-size:24px;line-height:1.22}.stepper{display:flex;align-items:center;gap:8px;min-height:52px;margin-block:8px}.stepper label{flex:1;font-weight:690}
 .stepper b{width:32px;text-align:center;font-size:21px}.stepper button{flex:none;width:44px;font-size:22px}
-@media(min-width:570px){main{width:422px;height:min(926px,calc(100dvh - 26px));min-height:614px;border-radius:25px;box-shadow:0 19px 56px #19352327,0 1px 4px #1a402013}.hole-body{background:radial-gradient(ellipse at 50% 20%,#fdfcf4,#e3e7d8)}}
+@media(min-width:570px){main{width:422px;height:min(926px,calc(100dvh - var(--save-panel-height,0px) - 26px));min-height:614px;border-radius:25px;box-shadow:0 19px 56px #19352327,0 1px 4px #1a402013}.hole-body{background:radial-gradient(ellipse at 50% 20%,#fdfcf4,#e3e7d8)}}
 @media(max-height:775px){header{padding-block:3px 6px}.yds{margin-top:0}.yds strong{font-size:29px;line-height:34px}.yds .middle strong{font-size:37px}.yds .plays strong{font-size:26px}.yds div{min-height:50px}#options,#tabs{padding-top:5px}footer{padding-block:4px calc(4px + env(safe-area-inset-bottom))}footer button{min-height:51px}}
 @media(max-width:378px){header{padding-inline:10px}.row{gap:5px}#hole{font-size:19px;min-width:41px;padding-inline:6px}h1{font-size:19.5px}.par{font-size:14px}.demo{font-size:14px}#weather{gap:3px;font-size:14px}.yds strong{font-size:28px}.yds .middle strong{font-size:38px}.yds .plays strong{font-size:25px}.yds small{font-size:14px}#rail{right:10px;width:54px}#rail button{min-height:48px}#expand{right:10px;top:10px}#back{top:10px;left:10px}
 #options,#tabs{gap:5px;padding-left:9px}#options .choice,#tabs button{font-size:14px;gap:5px}#note,#compact,#aux{font-size:14px;padding-inline:10px}#note button,#compact button{font-size:14px}#aux small{font-size:14px}footer button{width:48px}#track strong{font-size:19px}#exit,#openCaddie{width:64px}}
@@ -251,7 +251,7 @@ html,.hole-body{height:100%;margin:0;overscroll-behavior-y:none}
 .hole-body{background:#0b3027;display:flex;flex-flow:column;justify-content:center;align-items:center;font-synthesis:none}
 .shell{width:100%;position:relative}
 .mast{display:none}
-main#box{border-radius:0;width:100%;height:100dvh;min-height:500px;max-height:none;box-shadow:none}
+main#box{border-radius:0;width:100%;height:calc(100dvh - var(--save-panel-height,0px));min-height:calc(500px - var(--save-panel-height,0px));max-height:none;box-shadow:none}
 .hole-body, button, select{font-family:var(--font-ui)}
 button{transition:background .12s,box-shadow .12s,color .12s}
 button:active{filter:brightness(.96)}
@@ -399,9 +399,9 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
  .comparing #close{display:flex!important}
 }
 @media(min-width:570px){
- .hole-body{background-color:#0a3027;background-image:url('contour.svg?v=ux-r451290r1'),radial-gradient(ellipse at 70% 8%,#22523e 0%,#0a3027 67%);background-size:cover;background-position:center}
+ .hole-body{background-color:#0a3027;background-image:url('contour.svg?v=ux-r451317r1'),radial-gradient(ellipse at 70% 8%,#22523e 0%,#0a3027 67%);background-size:cover;background-position:center}
  .shell{width:min(95vw,1180px);height:min(98dvh,996px);display:flex;flex-direction:column;align-items:center;justify-content:center}
- main#box{width:403px;flex:none;border-radius:23px;height:min(calc(100dvh - 26px),886px);box-shadow:0 2px 1px #0001,0 10px 55px #041e194f}
+ main#box{width:403px;flex:none;border-radius:23px;height:min(calc(100dvh - var(--save-panel-height,0px) - 26px),886px);box-shadow:0 2px 1px #0001,0 10px 55px #041e194f}
  #sheet.sheetMap{margin:auto;border-radius:21px}
 }
 @media(min-width:880px){
@@ -419,7 +419,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
  .phone .brand,.phone .user{visibility:hidden}
  .phone .mastActs{flex-direction:row-reverse}
  .phone .mastActs .user,.phone #storyButton{display:none}
- main#box.desk{width:100%;height:min(851px,calc(100dvh - 103px));border-radius:21px;min-height:518px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(408px,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:'hd tray' 'map tray' 'map foot';box-shadow:0 19px 65px #031a1542}
+ main#box.desk{width:100%;height:min(851px,calc(100dvh - var(--save-panel-height,0px) - 103px));border-radius:21px;min-height:518px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(408px,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:'hd tray' 'map tray' 'map foot';box-shadow:0 19px 65px #031a1542}
  main#box.desk.editing{grid-template-areas:'map edittop' 'map editbottom' 'map editbottom';grid-template-rows:auto minmax(0,1fr) auto}
  .desk #editTop{grid-area:edittop}.desk #editBottom{grid-area:editbottom;overflow:auto;display:flex;flex-direction:column}
  .desk #editBottom .footTools{margin-top:auto}
@@ -502,7 +502,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 }
 @media(min-width:880px) and (max-height:900px){
  .mast{min-height:65px}
- main#box.desk{height:calc(100dvh - 87px)}
+ main#box.desk{height:calc(100dvh - var(--save-panel-height,0px) - 87px)}
  .desk #tray{padding:16px 21px 12px}
  .desk #options .choice{min-height:74px;padding:8px 2px;gap:4px}
  .desk #options .choice b{font-size:27px}
@@ -518,7 +518,7 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 }
 @media(min-width:880px) and (max-height:790px){
  .mast{min-height:56px}.mast .brand{font-size:22px}.mast .brand svg{height:35px}
- main#box.desk{height:calc(100dvh - 71px)}
+ main#box.desk{height:calc(100dvh - var(--save-panel-height,0px) - 71px)}
  .desk #tray{padding:10px 18px 9px}
  .desk #trayHead{margin-bottom:7px}.desk .roundHeading h2{font-size:26px}
  .desk .dataRow{min-height:32px;font-size:15px}
@@ -854,11 +854,11 @@ table.vs tbody tr:last-child td:nth-child(2){border-radius:0 0 11px 11px}
 /* On a sideways phone give the map the full height and the thumb controls
    their own column. Scope this to the ninth while comparing artwork. */
 @media (min-width:630px) and (max-height:520px) {
- .shell:has(#box.pilot9){width:100%;height:100dvh}
+ .shell:has(#box.pilot9){width:100%;height:calc(100dvh - var(--save-panel-height,0px))}
  .shell:has(#box.pilot9) .mast{display:none}
  main#box.pilot9:not(.editing){
    --info9:clamp(340px,46vw,420px);
-   width:100%;min-height:0;height:100dvh;border-radius:0;display:grid;
+   width:100%;min-height:0;height:calc(100dvh - var(--save-panel-height,0px));border-radius:0;display:grid;
    grid-template-columns:minmax(0,1fr) var(--info9);
    grid-template-rows:auto minmax(0,1fr) auto;
    grid-template-areas:'map hd' 'map tray' 'map foot';
@@ -1169,10 +1169,10 @@ table.vs tbody tr:last-child td:nth-child(2){border-radius:0 0 11px 11px}
 .item43 small{font-size:14px;font-weight:520;color:#446150}
 .item43>svg:last-child{transform:rotate(-90deg)}
 .cross43{font-size:14px;padding:6px 10px;background:#fff0c8;color:#633f0c;font-weight:760;text-align:center;border-radius:7px}
-.quiet43 :is(#aimNow,#tryRuler,#missPicker,#landing,#openCaddie,#weather,#windCue,#mapinfo,#forecast,#options,#compact,#sideBody,#trayHead,#note,#toggleRow,[data-do=review],[data-do=past]){display:none!important}
+.quiet43 :is(#aimNow,#tryRuler,#missPicker,#landing,#openCaddie,#windCue,#mapinfo,#forecast,#options,#compact,#sideBody,#trayHead,#note,#toggleRow,[data-do=review],[data-do=past]){display:none!important}
 .comp43 :is([data-do=camera-ground],[data-do=camera-relief]){display:none!important}
-.quiet43:not(.comp43) .yds .plays{display:none}
-.quiet43 .yds{grid-template-columns:1fr 1.15fr 1fr}
+.quiet43:not(.conditions16):not(.comp43) .yds .plays{display:none}
+.quiet43:not(.conditions16) .yds{grid-template-columns:1fr 1.15fr 1fr}
 /* Effortless 18: keep the Competition indicator aligned with all three distances on wide screens. */
 .hole-body.quiet43.comp43 #box.desk:not(.editing):not(.greenBook) > header .yds{grid-template-columns:1fr 1.15fr 1fr .72fr;align-items:end}
 #box:not(.focus) .holeFacts{white-space:nowrap}
@@ -1206,7 +1206,8 @@ table.vs tbody tr:last-child td:nth-child(2){border-radius:0 0 11px 11px}
 #roundTools .pick432{color:#153958;box-shadow:inset 0 0 0 1px #b1c5d6;background:#f7fbff}
 #roundTools .back432{text-decoration:underline;text-underline-offset:3px}
 #roundTools .unsaved432{width:100%;font-size:14px;font-weight:700;color:#9e321b}
-.bag432{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.bag432{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.bag432 button{white-space:normal;overflow-wrap:anywhere;min-width:0}
 .bag432 button{padding:7px;min-height:48px;border-radius:12px;border:1px solid #9cad9d;background:#fffdf6;font-size:15px;font-weight:720}
 .bag432 button[aria-pressed=true]{color:white;background:#133e31}
 #shots[data-total]{position:relative}
@@ -1560,7 +1561,7 @@ footer .off44{opacity:.45;cursor:default}
 @media(max-height:520px){
  main#box:not(.desk){min-height:0}
  #box:not(.desk) #stage{min-height:120px}
- #box:not(.desk) #tray{max-height:calc(100dvh - 305px);overflow-y:auto;overscroll-behavior:contain}
+ #box:not(.desk) #tray{max-height:calc(100dvh - var(--save-panel-height,0px) - 305px);overflow-y:auto;overscroll-behavior:contain}
 }
 
 #box #stage.lowRail44 #rail{
@@ -1824,14 +1825,14 @@ footer .off44{opacity:.45;cursor:default}
 #box:not(.editing):not(.desk):not(.greenBook) > header .yds small {
   font-size:14px; line-height:1; font-weight:400; color:var(--grey); letter-spacing:0; white-space:nowrap;
 }
-.hole-body:not(.quiet43) #box:not(.editing):not(.desk):not(.greenBook) > header .yds .plays {
+.hole-body.conditions16 #box:not(.editing):not(.desk):not(.greenBook) > header .yds .plays {
   align-self:center; margin:0; padding:5px 8px; border-radius:11px; gap:2px;
   background:var(--violet-soft); border:1px solid color-mix(in srgb, var(--violet) 28%, transparent);
 }
-.hole-body:not(.quiet43) #box:not(.editing):not(.desk):not(.greenBook) > header .yds .plays strong {
+.hole-body.conditions16 #box:not(.editing):not(.desk):not(.greenBook) > header .yds .plays strong {
   font-size:20px; color:var(--violet);
 }
-.hole-body:not(.quiet43) #box:not(.editing):not(.desk):not(.greenBook) > header .yds .plays small {
+.hole-body.conditions16 #box:not(.editing):not(.desk):not(.greenBook) > header .yds .plays small {
   font-size:14px; font-weight:500; color:var(--violet);
 }
 .hole-body.quiet43.comp43 #box:not(.editing):not(.greenBook) > header .yds .plays {
@@ -1853,7 +1854,7 @@ footer .off44{opacity:.45;cursor:default}
   #box:not(.editing):not(.desk):not(.greenBook) > header #hole { font-size:15.5px; min-width:74px; gap:3px; }
   #box:not(.editing):not(.desk):not(.greenBook) > header .yds strong { font-size:17px; }
   #box:not(.editing):not(.desk):not(.greenBook) > header .yds .middle strong { font-size:26px; }
-  .hole-body:not(.quiet43) #box:not(.editing):not(.desk):not(.greenBook) > header .yds .plays { padding:4px 6px; margin-bottom:0; }
+  .hole-body.conditions16 #box:not(.editing):not(.desk):not(.greenBook) > header .yds .plays { padding:4px 6px; margin-bottom:0; }
 }
 
 /* Floating chips strip below map bar + focus button */
@@ -2414,7 +2415,7 @@ footer .off44{opacity:.45;cursor:default}
   #box.teeSummary #options .estimateCaption {gap:4px}
 }
 /* Preview and scoring-only screens must never expose the default Plays placeholder. */
-.hole-body.quiet43:not(.comp43) #box > header .yds > .plays {display:none!important}
+.hole-body.quiet43:not(.conditions16):not(.comp43) #box > header .yds > .plays {display:none!important}
 #box #mapChips > button:not([hidden]) {min-height:44px}
 #box #teeCaption {height:36px; line-height:1.1; padding:0 13px}
 @media(max-width:365px){
@@ -2837,6 +2838,14 @@ footer .off44{opacity:.45;cursor:default}
 .tool91 .ico:is(.ico-flag,.ico-tee) {color:var(--green);--icon-accent:var(--green)}
 .tool91 .ico:is(.ico-caddie,.ico-ruler) {color:var(--violet);--icon-accent:var(--violet)}
 .tool91 .ico-next {color:var(--ink2)}
+/* Hole previews shares its sheet and row components with the round tools. */
+.hole-body #sheet:has(.previewTools11) {scroll-padding-top:60px}
+.hole-body #sheet:has(.previewTools11) .top {padding-block:6px 2px;gap:8px}
+.hole-body #sheet:has(.previewTools11) .top #done {flex:none}
+.hole-body #sheet #content:has(.previewTools11) {padding-block:4px 14px}
+.previewTools11 .tool91 .ico,
+#box #stage .views80 #viewMenu .vmGroup80 button[data-do="extras91"] .ico {color:var(--petrol);--icon-accent:currentColor}
+.hole-body #sheet #content .previewTools11 .tool91:focus-visible {outline:2px solid var(--ink);outline-offset:-4px;box-shadow:none}
 .hole-body #sheet #content .toolNotice91 {display:flex;align-items:center;gap:8px;margin:0;color:var(--ink2);font:500 14px/1.25 var(--font-ui)}
 .toolNotice91 .ico {color:var(--amber);--icon-accent:var(--amber);flex:none}
 .hole-body #sheet #content .action.toolFoot91 {
@@ -3044,9 +3053,38 @@ footer .off44{opacity:.45;cursor:default}
 
 #box.await432 #roundTools .pending48 button.pick432{max-width:none;min-width:0}
 #box.putting48 :is(#landHint44,#roundTools,#mapChips,#expand,#green,#landing,#placeTee,#mode,#windCue,#track,#back,#tray,footer){visibility:hidden!important}
-/* In the expanded green the putt sheet shrinks to a single row. Give the
-   map the space otherwise reserved for the hidden shot and navigation bars. */
-:host([data-putting-expanded]) #box.putting48:not(.desk) :is(#tray,footer){display:none!important}
+/* Fit the green, including its legend and controls, to the area above the
+   putting sheet. Its height changes with text size, edits and Expand green. */
+@media (max-width:999px) {
+ #box.greenBook.putting48:not(.desk) {padding-bottom:var(--putting-cover,0px)}
+ #box.greenBook.putting48:not(.desk) :is(#tray,footer){display:none!important}
+}
+/* Rotated phones have room beside the putts, but little above them.
+   The matching sheet starts just right of centre in green-polish.css. */
+@media (min-width:568px) and (max-width:879px) and (max-height:560px) {
+ main#box.greenBook.putting48:not(.desk) {
+  --green-edge:max(2.5vw,env(safe-area-inset-left,0px));
+  align-self:flex-start; margin-left:calc(var(--green-edge) - 2.5vw);
+  width:min(403px,calc(50vw - var(--green-edge) - 5px)); padding-bottom:0;
+  height:calc(100dvh - var(--save-panel-height,0px) - 12px); min-height:0;
+ }
+ #box.greenBook.putting48 #bkLegend i {width:clamp(26px,5vw,40px)}
+ #box.greenBook.putting48 #bkDistance {flex-wrap:wrap;white-space:normal}
+}
+@media (min-width:568px) and (max-width:740px) and (max-height:560px) {
+ #box.greenBook.putting48 #bookHead {gap:1px;padding-inline:0}
+ #box.greenBook.putting48 #bookHead h1 {font-size:17px}
+ #box.greenBook.putting48 .bkName {display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 4px}
+ #box.greenBook.putting48 .bkName small {display:contents}
+ #box.greenBook.putting48 .bkSep89 {display:none}
+ #box.greenBook.putting48 #bkDistance {flex-basis:100%;gap:2px;font-size:13px}
+ #box.greenBook.putting48 #bookMap {padding:6px}
+ #box.greenBook.putting48 #bookMap :is(.bkGroup button,#bkFlow,#bkGain) {padding-inline:5px}
+ #box.greenBook.putting48 #bkLegend {padding:7px;gap:4px}
+}
+@media (min-width:880px) and (max-height:560px) {
+ main#box.greenBook.putting48.desk {min-height:0}
+}
 #box.putting48 header .yds>*{visibility:hidden!important}
 #box.putting48 header .yds{position:relative}
 #box.putting48 header .yds:after{content:'On the green';position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);font:730 17px/1.2 var(--font-ui)}
@@ -3141,11 +3179,14 @@ footer .off44{opacity:.45;cursor:default}
 #plan52 .c52s .fit52 { background:var(--tile52); border-radius:6px; max-width:calc(100% - 8px); height:auto; }
 :host(:not([data-look="daylight"]):not([data-look="sun"])) #plan52 .c52s button[aria-pressed="true"] { background:#134c3a; color:#f8f5e8; box-shadow:inset 0 0 0 2px #e4c780; }
 :host(:is([data-look="daylight"],[data-look="sun"])) #plan52 .c52s button[aria-pressed="true"] { background:var(--ink); color:var(--surface); box-shadow:none; }
-.a52 { display:grid; grid-template-columns:78px minmax(0,1fr) 78px; gap:8px; align-items:center; }
+.a52 { display:grid; grid-template-columns:78px minmax(0,1fr) 78px; gap:8px; align-items:center; position:sticky; bottom:0; z-index:1; background:var(--ground); }
 #plan52 .a52 > button { min-height:48px; padding:0; border-radius:14px; background:var(--surface); box-shadow:inset 0 0 0 1px var(--line); gap:3px; }
 .a52 > div { min-height:48px; display:grid; align-content:center; justify-items:center; text-align:center; line-height:1.25; }
 .a52 b { font-weight:640; } .a52 span { font-size:calc(14px*var(--t52)); color:var(--ink2); }
 #plan52 .a52 .link52 { min-height:44px; margin:0; padding:2px 8px; font-weight:500; font-size:calc(14px*var(--t52)); text-decoration:underline; text-underline-offset:3px; white-space:normal; }
+#plan52 .a52 .reset52 { width:100%; min-height:48px; display:grid; align-content:center; justify-items:center; gap:3px; padding:0; text-decoration:none; }
+#plan52 .reset52 b { color:var(--ink); font-size:calc(15px*var(--t52)); }
+#plan52 .reset52 span { color:var(--violet); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 .w52 { display:flex; align-items:center; gap:12px; min-height:46px; line-height:1.32; }
 .w52 p { flex:1; text-wrap:pretty; }
 @media (max-width:374px) { #plan52 { padding-inline:12px; } .c52s { gap:6px; } #plan52 .c52s button { font-size:calc(15px*var(--t52)); } }
@@ -3202,10 +3243,19 @@ footer .off44{opacity:.45;cursor:default}
 /* At the ball with live GPS: the strip, then one row for the shot just hit. */
 #box.await432 #roundTools:has(.last54) { display:block; }
 #box.await432 #roundTools .pending48.last54 { display:flex; gap:8px; padding:8px 12px; border-top:1px solid var(--edge); }
+/* Match the compact Caddie strip when Track swaps it for the walking row.
+   The controls keep their full touch area and taller text can still wrap.
+   A six-pixel change here used to force a new camera and terrain image. */
+.hole-body:not(.quiet43) #box.await432:not(.desk):not(.putting48):not(.greenBook) #roundTools .pending48.last54 {padding-block:5px}
 #box.await432 #roundTools .last54 .tracked432 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 #box.await432 #roundTools .last54 button { flex:1 1 0; width:auto; min-width:0; padding:0 8px; background:var(--surface); border-color:var(--edge); white-space:nowrap; font-weight:600; }
 #box.await432 #roundTools .last54 .back432 { order:3; flex:0 0 auto; padding-inline:16px; }
-.badge54 { width:22px; height:22px; margin-right:7px; border-radius:22px; display:inline-grid; place-items:center; background:#1563af; color:#fffef2; font:700 14px/1 var(--font-ui); }
+.badge54 { width:22px; height:22px; border-radius:22px; display:inline-grid; place-items:center; background:#1563af; color:#fffef2; font:700 14px/1 var(--font-ui); }
+#box.await432 #roundTools .last54 .pick432 span { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+@media (max-width:374px) {
+ #box.await432 #roundTools .last54 :is(button.pick432,button.pick432 + .fix43) { padding-inline:4px; }
+ #roundTools .last54 .pick432 svg { display:none; }
+}
 .hole-body #box.await432:not(.desk):has(.last54) #tray { padding:0; }
 .hole-body #box.await432 #roundTools:has(.last54) { margin:0; padding:0; border:0; background:var(--ground); }
 .hole-body #box.await432 #roundTools:has(.near54) { border-top:1.5px solid var(--violet); }
@@ -3337,7 +3387,7 @@ footer .off44{opacity:.45;cursor:default}
   top:calc(70px + env(safe-area-inset-top, 0px));
 }
 #box #conditions69 {
-  position:relative; isolation:isolate; display:inline-flex; flex:none;
+  position:relative; isolation:isolate; display:inline-flex; flex:0 1 auto;
   align-items:center; --conditions-size:14px; --conditions-pad:11px;
 }
 #box #conditions69::before {
@@ -3349,6 +3399,7 @@ footer .off44{opacity:.45;cursor:default}
   position:relative; inset:auto; pointer-events:auto; margin:0;
   display:inline-flex; align-items:center; justify-content:center;
   gap:6px; min-height:44px; height:auto; min-width:44px;
+  flex-shrink:1; white-space:normal; text-wrap:balance;
   padding:0 var(--conditions-pad); background:transparent;
   border:0; border-radius:14px; box-shadow:none;
   color:var(--ink); font:620 var(--conditions-size)/1.08 var(--font-ui);
@@ -3380,11 +3431,19 @@ footer .off44{opacity:.45;cursor:default}
 @media (max-width:375px) {
   #box #conditions69 {--conditions-pad:7px}
 }
+/* On an approach or in Landing view, trade the icon and extra spacing
+   for room to read the wind. Keep both weather and GPS taps at least 44px. */
 @media (max-width:355px) {
-  #box #mapChips:not(:has(:is(#back,#aimNow,#measureBadge,#resetMeasure93):not([hidden]))) #conditions69 #weather.hasWind svg {display:none}
+  #box #mapChips #conditions69 #weather.hasWind svg {display:none}
 }
-@media (max-width:410px) {
-  #box #mapChips:has(:is(#back,#aimNow,#measureBadge,#resetMeasure93):not([hidden])) #conditions69 #weather span {display:none}
+@media (max-width:375px) {
+  #box #mapChips #aimNow:not([hidden]) {flex-shrink:1;white-space:normal;text-wrap:balance}
+}
+@media (max-width:480px) {
+  #box #mapChips #conditions69 #weather span {min-width:5ch}
+  #box #mapChips:has(:is(#back,#aimNow,#measureBadge,#resetMeasure93):not([hidden])) #conditions69 {--conditions-pad:5px}
+  #box #mapChips:has(:is(#back,#aimNow,#measureBadge,#resetMeasure93):not([hidden])) #conditions69:has(#playMode:not(.ok))::before {inset-block:2px}
+  #box #mapChips:has(:is(#back,#aimNow,#measureBadge,#resetMeasure93):not([hidden])) #conditions69 #weather svg {display:none}
 }
 /* Quiet outline until a score is selected. The enabled gold action keeps
    the same shape, size and position. */
@@ -3422,11 +3481,14 @@ footer .off44{opacity:.45;cursor:default}
 .strip52.compact69 .fit52 { width:48px; height:21px; }
 .strip52.compact69 > svg { width:19px; }
 #plan52 .bag69 {
- display:flex; align-items:center; gap:4px 12px; flex-wrap:wrap;
+ display:flex; align-items:center; justify-content:space-between; gap:4px 12px; flex-wrap:wrap;
  border-top:1px solid var(--line); padding-top:7px; color:var(--ink2);
  font:500 calc(14px * var(--t52))/1.22 var(--font-ui);
 }
 #plan52 .bag69 b { display:flex; align-items:center; color:var(--ink); }
+#plan52 .bag69 .x63 { display:flex; align-items:center; gap:6px; }
+#plan52 .bag69 .x63 b { font-size:calc(21px*var(--t52)); line-height:1; letter-spacing:-.03em; }
+#plan52 .bag69 + .v52 > div:first-child span { font-size:calc(15px*var(--t52)); line-height:1.25; }
 @media (max-width:374px) {
  #box :is(#quickCaddie88,.score63,.near54) button.strip52.compact69 { padding-inline:8px; column-gap:5px; }
  .strip52.compact69 .s52a, .strip52.compact69 .s52l, .strip52.compact69 .s52w { gap:4px; }
@@ -3451,7 +3513,7 @@ footer .off44{opacity:.45;cursor:default}
 #box #stage dialog.views80::backdrop {background:rgb(2 15 12 / 32%)}
 #box #stage.menuOpen .views80[open] #viewMenu {
  position:relative!important;display:flex;flex-direction:column;inset:auto!important;margin:0;
- width:100%;max-width:none;box-sizing:border-box;max-height:calc(100dvh - 60px - env(safe-area-inset-top,0px));
+ width:100%;max-width:none;box-sizing:border-box;max-height:calc(100dvh - var(--save-panel-height,0px) - 60px - env(safe-area-inset-top,0px));
  overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
  padding:0 16px calc(10px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;
  background:var(--ground);color:var(--ink);border:0;border-top:1px solid var(--edge);
@@ -3489,7 +3551,7 @@ footer .off44{opacity:.45;cursor:default}
 #box #stage .views80 #viewMenu button[aria-pressed=true]:focus-visible {outline-color:#fff}
 #box #stage:not(.menuOpen) #viewMenu :is(.vmGroup80,.vmField80,.vmLock80) {display:none}
 @media (max-height:650px) {
- #box #stage.menuOpen .views80[open] #viewMenu {gap:10px;padding-inline:12px;max-height:calc(100dvh - 28px - env(safe-area-inset-top,0px))}
+ #box #stage.menuOpen .views80[open] #viewMenu {gap:10px;padding-inline:12px;max-height:calc(100dvh - var(--save-panel-height,0px) - 28px - env(safe-area-inset-top,0px))}
  #box #stage .views80 #viewMenu .vmCameras80 button {min-height:49px}
  #box #stage .views80 #viewMenu .vmGroup80 button {padding:8px 10px}
 }
@@ -3517,8 +3579,9 @@ footer .off44{opacity:.45;cursor:default}
 #box.exploring87 :is(#quickCaddie88,.near54>.strip52,.score63>.strip52) { display:none !important; }
 #explore87 { box-sizing:border-box; display:flex; align-items:center; gap:8px; width:100%; min-height:56px; padding:4px 10px 4px 14px; background:var(--ground); border-top:1.5px solid #f7f4ea; color:var(--ink); }
 #explore87 .e87 { flex:1; min-width:0; }
-#explore87 p { margin:0; display:flex; align-items:baseline; gap:8px; font:500 15px/1.25 var(--font-ui); color:var(--ink2); white-space:nowrap; }
-#explore87 p+p { display:block; overflow:hidden; text-overflow:ellipsis; }
+#explore87 p { margin:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:0 8px; font:500 15px/1.25 var(--font-ui); color:var(--ink2); white-space:nowrap; }
+#explore87 p+p { display:block; white-space:normal; overflow-wrap:anywhere; }
+#explore87 .mapLeft87 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 #explore87 b { font:700 20px/1.2 var(--font-ui); color:var(--ink); }
 #explore87 strong { font-weight:650; color:var(--ink); }
 #explore87 .p87 { color:var(--violet); font-weight:600; }
@@ -3526,3 +3589,31 @@ footer .off44{opacity:.45;cursor:default}
 #explore87 .b87 { border-color:transparent; padding:0 6px; color:var(--violet); }
 @media (max-width:350px) { #explore87 { gap:4px; padding-inline:10px 4px; } #explore87 button { padding:0 8px; font-size:14px; } }
 #box.exploring87 #roundTools:has(>.near54:only-child) { display:none !important; }
+
+/* 45.12.91: what the distances are measured from, in amber, on the tee button and beside the GPS state. */
+#placeTee .est91 { color:var(--amber); }
+@media(max-width:355px){ #placeTee .est91set { display:none; } }
+
+/* 45.12.95: a tap well short of the ball asks once, in gold. */
+.hole-body #box.await432.ask95 footer #track { background:var(--gold); border:0; color:var(--on-gold); }
+.hole-body #box.await432.ask95 footer #track :is(strong,small) { color:var(--on-gold); letter-spacing:0; }
+.hole-body #box.await432.ask95 footer #track strong { font-size:17px; }
+
+/* 45.13.01: Undo asks in its own row. */
+#box #feedback.low101 { left:8px; right:auto; width:auto; max-width:var(--room101); }
+#box.await432 #roundTools .remove101 { align-items:center; }
+#box.await432 #roundTools .remove101 b { flex:1 1 auto; font:650 16px/1.2 var(--font-ui); color:var(--ink); }
+#box.await432 #roundTools .remove101 button { flex:0 0 auto; padding-inline:16px; }
+
+/* Keep the plan and its projection stable while the standard shot row
+   appears. Its full touch area replaces the bottom strip of map. */
+.hole-body #box.trackRow13:not(.desk) #tray { margin-top:calc(-1 * var(--shot-row-height)); }
+#box.trackRow13:not(.desk) #stage :is(#rail,#credits) { margin-bottom:var(--shot-row-height); }
+
+/* After a rotation keep the map tools beside each other and clear of
+   Expand and the bottom control row. */
+@media (orientation:landscape) and (max-height:460px){
+ #box.trackPlan13:not(.desk) #stage #rail { flex-direction:row; width:auto; right:8px; bottom:8px; gap:6px; }
+ #box.trackPlan13:not(.desk) #stage #rail button { width:58px; height:52px; min-height:52px; }
+ #box:not(.comparing,.desk,.editing) #stage:not(.onGround) #credits { left:8px; right:auto; bottom:8px; transform:none; }
+}

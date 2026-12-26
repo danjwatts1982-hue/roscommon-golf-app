@@ -4,12 +4,12 @@
 // Truth (plan rule 1.4): the phone only knows the rounds kept on it. Every record names that scope: the qualifier
 // ("Of the 21 rounds on this phone") goes under any headline that claims one, and the short line for the Rounds
 // list carries "on this phone" itself. "This year" is the calendar year of the round, among rounds on this phone.
-import {story, pointsStory, roundFacts, holeFacts} from './facts.js?v=ux-r451290r1';
-import {recordRounds, firstsIn, roundFactsOf} from './honours.js?v=ux-r451290r1';
-import {HOLES} from './map.js?v=ux-r451290r1';
-import {puttStartForDistance, shotFinish, firstPuttMetres, roundCardHole} from './round.js?v=ux-r451290r1';
-import {ordinal, holeWord} from './course.js?v=ux-r451290r1';
-import {clubText} from './fix-sheet.js?v=ux-r451290r1';
+import {story, pointsStory, roundFacts, holeFacts} from './facts.js?v=ux-r451317r1';
+import {recordRounds, firstsIn, roundFactsOf} from './honours.js?v=ux-r451317r1';
+import {HOLES} from './map.js?v=ux-r451317r1';
+import {puttStartForDistance, shotFinish, firstPuttMetres, roundCardHole} from './round.js?v=ux-r451317r1';
+import {ordinal, holeWord} from './course.js?v=ux-r451317r1';
+import {clubText} from './fix-sheet.js?v=ux-r451317r1';
 
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const word = n => WORDS[n] ?? String(n);
@@ -94,6 +94,32 @@ function splitSentence(text) {
 //   4 a points round: the best three-hole stretch in play order (6 points or more)
 //   5 story(rf).sentence (points rounds: pointsStory(rf).sentence)
 // qualifier is set whenever rules 1-3 claim a record; rule 4 is about this round only.
+// 45.12.95: a level-par 72 read "No doubles". The plain headline is now the proudest thing that is true of the round.
+function proudFact(rf) {
+  const holes = rf.order.map(n => rf.holes[n]).filter(h => h.gross != null && h.par != null), over = h => h.gross - h.par;
+  const on = h => 'the ' + ordinal(h.number), count = (n, one, many) => cap(word(n)) + ' ' + (n === 1 ? one : many), whole = rf.complete && !rf.pickedUp;
+  const ace = holes.find(h => h.gross === 1);
+  if (ace) return {top: true, title: 'A hole in one on ' + on(ace)};
+  if (whole && rf.toPar < 0) return {top: true, title: 'You beat par by ' + word(-rf.toPar)};
+  if (whole && rf.toPar === 0) return {top: true, title: 'You matched par, shot for shot'};
+  if (rf.hcp !== null && rf.rated && rf.pointHoles === 18 && rf.points >= 36) {
+    return {top: true, title: rf.points === 36 ? 'You played right to your handicap' : 'You beat your handicap by ' + word(rf.points - 36)};
+  }
+  const eagle = holes.find(h => over(h) <= -2), birdies = holes.filter(h => over(h) === -1);
+  if (eagle) return {title: (over(eagle) === -2 ? 'An eagle on ' : 'An albatross on ') + on(eagle)};
+  if (birdies.length) return {title: birdies.length === 1 ? 'A birdie on ' + on(birdies[0]) : birdies.length === 2 ? 'Birdies on ' + on(birdies[0]) + ' and ' + on(birdies[1]) : count(birdies.length, 'birdie', 'birdies')};
+  let run = [], best = [];
+  for (const n of rf.order) { const h = rf.holes[n]; if (h.gross != null && h.par != null && over(h) <= 0) { run.push(h); if (run.length > best.length) best = [...run]; } else run = []; }
+  if (best.length >= 3) return {title: cap(word(best.length)) + ' pars in a row, from ' + on(best[0])};
+  if (holes.length >= 9 && !rf.pickedUp && holes.every(h => over(h) <= 1)) return {title: 'Nothing worse than a bogey'};
+  const pars = holes.filter(h => over(h) === 0);
+  if (pars.length) return {title: pars.length === 1 ? 'A par on ' + on(pars[0]) : count(pars.length, 'par', 'pars') + (holes.length === 18 ? ' on the card' : '')};
+  const putted = Object.values(rf.holes).filter(h => h.putts != null && !h.pickedUp);
+  if (putted.length >= 9 && putted.length === rf.scored && putted.every(h => h.putts < 3)) return {title: 'No three-putts'};
+  if (whole && rf.out.gross !== rf.in.gross) return {title: rf.in.gross < rf.out.gross ? 'You finished stronger, home in ' + rf.in.gross : 'A better front nine, out in ' + rf.out.gross};
+  if (whole) return {title: 'All 18 holes on the card'};
+  return rf.scored > 1 ? {title: count(rf.scored, 'hole', 'holes') + ' on the card'} : null;
+}
 export function headlineFor(rf, earlier = [], {year = null, clubTotal = () => null, now = new Date()} = {}) {
   rf = factsOf(rf, clubTotal);
   if (rf.scored === 1 && !rf.pickedUp) {
@@ -105,6 +131,11 @@ export function headlineFor(rf, earlier = [], {year = null, clubTotal = () => nu
     return {rule: 5, title, sub, short: title + ' · ' + sub, qualifier: ''};
   }
   const {pool, counts} = earlierPool(rf, earlier, clubTotal);
+  const proud = proudFact(rf);
+  const plain = () => {
+    const sentence = pointsRound(rf) ? pointsStory(rf)?.sentence : story(rf).sentence;
+    return {rule: 5, title: proud.title + '.', sub: sentence || '', short: proud.title, qualifier: ''};
+  };
   const roundYear = yearOf(rf.date) ?? yearOf(now);
   const thisYear = year ?? roundYear;
   const yearWords = thisYear === yearOf(now) ? 'this year' : 'of ' + thisYear;
@@ -121,6 +152,7 @@ export function headlineFor(rf, earlier = [], {year = null, clubTotal = () => nu
           short: 'Best round on this phone', qualifier: qualifierFor(n)};
       }
     }
+    if (proud?.top) return plain();
     // 2. Best front or back nine this calendar year.
     const sameYear = pool.filter(r => yearOf(r.date) === thisYear);
     let pick = null;
@@ -153,6 +185,7 @@ export function headlineFor(rf, earlier = [], {year = null, clubTotal = () => nu
         short: 'First ' + kind + ' on the ' + ordinal(top.hole) + ' on this phone', qualifier: qualifierFor(n)};
     }
   }
+  if (proud?.top) return plain();
   // 4. A points round: the best stretch.
   if (pointsRound(rf)) {
     const s = bestStretch(rf);
@@ -162,7 +195,8 @@ export function headlineFor(rf, earlier = [], {year = null, clubTotal = () => nu
         short: s.points + ' points from the ' + ordinal(s.from) + ' to the ' + ordinal(s.to), qualifier: ''};
     }
   }
-  // 5. The plain sentence.
+  // 5. The proudest true thing, then the plain sentence.
+  if (proud) return plain();
   const sentence = pointsRound(rf) ? pointsStory(rf)?.sentence : story(rf).sentence;
   const {title, sub} = splitSentence(sentence || 'No scores on this round yet.');
   return {rule: 5, title, sub, short: title.replace(/[.:]$/, ''), qualifier: ''};
@@ -213,6 +247,10 @@ export function firstPuttOf(n, h) {
 }
 const puttWords = p => p === 0 ? 'holed it' : p === 1 ? 'one putt' : word(p) + ' putts';
 
+// Keep the club key for confirmation. A suggestion must never read as the club played.
+export const reviewedClub = (shot, label = shot?.club) =>
+  shot?.club && shot.clubSource === 'suggested' ? 'Club unconfirmed' : label;
+
 // "7 iron, one putt. First putt 3.5 m · measured." for a tracked hole: the club of the shot that reached the green, the
 // putts, and the first putt as holeFacts gives it (out.firstPutt), with its source. D11 holds: the story never guesses where
 // the hole was, so a length worked out to the middle of the green is left out here (the replay shows it, labelled). Empty
@@ -221,7 +259,7 @@ export function shotLineFor(rf, n, {unit = 'm'} = {}) {
   const f = rf.holes?.[n], raw = rf.state?.holes?.[n];
   if (!f || !raw?.shots?.length || f.gross === null) return '';
   const last = raw.shots.at(-1);
-  const club = last?.club ? clubText(last.club) : '';
+  const club = last?.club ? reviewedClub(last, clubText(last.club)) : '';
   const first = f.putts !== null && f.putts > 0 && f.firstPutt?.source !== 'middle' ? firstPuttWords(f.firstPutt, unit) : null;
   const parts = [];
   if (club) parts.push(club);

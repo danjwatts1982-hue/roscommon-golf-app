@@ -1,5 +1,5 @@
-import {createRoundBook, roundProgress} from './rounds-book.js?v=ux-r451290r1';
-import {activePlayer, BAG_KEY, BOOK_KEY, PREFS_KEY} from './player-store.js?v=ux-r451290r1';
+import {createRoundBook, roundProgress} from './rounds-book.js?v=ux-r451317r1';
+import {activePlayer, BAG_KEY, BOOK_KEY, PREFS_KEY} from './player-store.js?v=ux-r451317r1';
 
 const prototypeKey = 'roscommon.shot-tracking.prototype.v1';
 export const earlierRoundOwnerKey = id => 'roscommon.earlier-round-owner.' + id;

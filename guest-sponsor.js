@@ -1,7 +1,7 @@
-import {mountGuestGround} from './guest-ground.js?v=ux-r451290r1';
-import {createSponsorBoard} from './sponsor-board.js?v=ux-r451290r1';
-import {meshOccludesBoard} from './sponsor-visibility.js?v=ux-r451290r1';
-import {standingLens} from './ground-models/ground-engine.js?v=ux-r451290r1';
+import {mountGuestGround} from './guest-ground.js?v=ux-r451317r1';
+import {createSponsorBoard} from './sponsor-board.js?v=ux-r451317r1';
+import {meshOccludesBoard} from './sponsor-visibility.js?v=ux-r451317r1';
+import {standingLens} from './ground-models/ground-engine.js?v=ux-r451317r1';
 
 const boardWidth = 560, boardHeight = 430;
 const metresPerPixel = 3.45 / boardWidth;

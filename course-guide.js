@@ -1,5 +1,5 @@
-import {roundCardHole} from './play/round-card.js?v=ux-r451290r1';
-import {resolveRoundCard, scoringCard} from './play/tee-cards.js?v=ux-r451290r1';
+import {roundCardHole} from './play/round-card.js?v=ux-r451317r1';
+import {resolveRoundCard, scoringCard} from './play/tee-cards.js?v=ux-r451317r1';
 
 // Tee distances and pars from Roscommon Golf Club’s printed course card.
 export const holes = [

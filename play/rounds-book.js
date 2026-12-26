@@ -1,13 +1,13 @@
-import {deviceStorage} from './device-storage.js?v=ux-r451290r1';
-import {alignGreenLanding, createRound, estimatedTee, holeAudit, recoverDeletedLanding} from './round.js?v=ux-r451290r1';
+import {deviceStorage} from './device-storage.js?v=ux-r451317r1';
+import {alignGreenLanding, createRound, estimatedTee, holeAudit, recoverDeletedLanding} from './round.js?v=ux-r451317r1';
 
 const BOOK_KEY = 'roscommon.shot-tracking.rounds.v2';
 const LEGACY_KEY = 'roscommon.shot-tracking.prototype.v1';
 const SELECTION_KEY = 'roscommon.shot-tracking.review.v2';
 // Release 3 (D14): the last round thrown away, kept in one slot until the next round starts. Not in backups.
 export const THROWN_AWAY_KEY = 'roscommon.shot-tracking.thrown-away.v1';
-import {HOLE_NUMBERS as HOLES} from './course.js?v=ux-r451290r1';
-import {restoreCard, roundCardHole, snapshotCard, snapshotHandicap} from './round-card.js?v=ux-r451290r1';
+import {HOLE_NUMBERS as HOLES} from './course.js?v=ux-r451317r1';
+import {restoreCard, roundCardHole, snapshotCard, snapshotHandicap} from './round-card.js?v=ux-r451317r1';
 
 
 export function holeStatus(h) {
@@ -89,8 +89,15 @@ export function createRoundBook(options = {}) {
     } catch { corruptBackupSaved = false; }
     report();
   }
+  // 45.12.94: one tap read the whole book from the phone over 1,700 times, so the hole screen slowed with every saved round.
+  // Another tab's change can only be seen between turns, so one look per turn is enough. write() still checks the phone itself.
+  let looked = false, checkedState = null;
+  const stale = () => { looked = false; checkedState = null; };
   function read() {
+    if (looked && snapshot) return;
     if (!storage || dirty || (snapshot && holdSync())) return;
+    looked = true;
+    queueMicrotask(stale);
     try {
       const raw = storage.getItem(key);
       storedRaw = raw;
@@ -162,6 +169,7 @@ export function createRoundBook(options = {}) {
     }
   }
   function write(next = snapshot) {
+    stale();
     const value = JSON.stringify(next);
     if (!storage) {saveFailureReason = 'storage'; unsaved(); return false;}
     if (corruptRaw !== null) {saveFailureReason = 'storage'; unsaved(); return false;}
@@ -246,7 +254,8 @@ export function createRoundBook(options = {}) {
     if (HOLES.includes(Number(config.startHole))) state.startHole=Number(config.startHole);
     state.hole=HOLES.includes(Number(config.hole)) ? Number(config.hole) : state.startHole;
     if (startedExplicitly) Object.assign(state, snapshotCard(config));
-    return {id:makeId(),startedAt:now(),finishedAt:null,startedExplicitly,source:config.source==='course'?'course':'practice',state};
+    // New rounds have explicit club assignment. Leave legacy confirmations untouched.
+    return {id:makeId(),startedAt:now(),finishedAt:null,startedExplicitly,explicitClubTags:true,source:config.source==='course'?'course':'practice',state};
   }
   read();
   if (!snapshot) {
@@ -275,8 +284,13 @@ export function createRoundBook(options = {}) {
     if (!mutate) read();
     const entry=getCurrent();
     if (!entry) throw new Error('Select a round to continue.');
+    if (!mutate && controller?.id===entry.id && checkedState===entry.state) return controller.instance;
     const base=JSON.stringify(entry.state);
-    if (controller && controller.id===entry.id && (mutate || controllerBase===base)) return controller.instance;
+    if (controller && controller.id===entry.id && (mutate || controllerBase===base)) {
+      if (mutate) stale();
+      else { checkedState=entry.state; queueMicrotask(stale); }
+      return controller.instance;
+    }
     const adapter={
       getItem:()=>JSON.stringify({v:1,round:entry.state}),
       setItem:(_key,value)=>{
@@ -471,6 +485,7 @@ export function createRoundBook(options = {}) {
     if (!entry) return false;
     const update = snapshotHandicap({...details, playingHandicap:value}, entry.state);
     if (!update) return false;
+    stale();
     Object.assign(entry.state, update);
     write();
     return true;
@@ -491,6 +506,7 @@ export function createRoundBook(options = {}) {
     const next = {...snapshot, rounds, activeId:entry.finishedAt ? snapshot.activeId : entry.id};
     const nextRaw = JSON.stringify(next);
     storage.setItem(key, nextRaw);
+    stale();
     controller = null;
     controllerBase = null;
     dirty = false;
@@ -546,7 +562,7 @@ export function createRoundBook(options = {}) {
   function editSavedScore(id, holeNum, gross, putts, {pickedUp = false} = {}) {
     const hNum = Number(holeNum), g = Number(gross);
     if (holePreview || !HOLES.includes(hNum) || (pickedUp ? pickedUp !== true || gross !== null :
-        !Number.isInteger(g) || g < 1 || g > 20)) return {status:'changed'};
+        !Number.isInteger(g) || g < 1 || g > 99)) return {status:'changed'};
     read();
     const entry = byId(id);
     if (!entry || !entry.finishedAt || entry.id === snapshot.activeId) return {status:'changed'};

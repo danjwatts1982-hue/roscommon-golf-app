@@ -3,7 +3,7 @@
   if (!('serviceWorker' in navigator) || !window.isSecureContext ||
       new URLSearchParams(location.search).get('walk') === '1') return;
   const root = new URL('./', document.currentScript.src);
-  const build = 'ux-r451290r1';
+  const build = 'ux-r451317r1';
   const sw = navigator.serviceWorker;
   const scripts = ['sw.js','play/sw.js'];
   let full = false;
@@ -135,11 +135,55 @@
         core:!!(home?.core && home.build === build && current?.core && current.build === build)};
     }
     if (![home,play].every(result => result?.core && result.build === build)) return {state:'unverified'};
+    // Scoring is ready. The hole maps are still arriving.
+    if (play.maps < play.total && (play.busy || topping && !stuck) && navigator.onLine !== false) return {state:'saving', maps:play.maps, core:true, scoring:true};
     return {state:play.maps === play.total && play.total === 18 ? 'ready' : 'partial', maps:play.maps};
   };
-  // Repair incomplete map pairs on reconnect, including in an existing round.
-  window.addEventListener('online', async () => {
-    const [, play] = await registrations;
-    await ask(play, true);
+  // 45.12.94: scoring is saved first. While the app is open with signal this asks for what is still missing: every hole
+  // map, then the pictures and 3D models. It also starts a first save again if the browser or the signal cut it short.
+  const pause = ms => new Promise(done => setTimeout(done, ms));
+  let topping = false, stuck = false;
+  async function topUp() {
+    if (topping) return;
+    topping = true;
+    stuck = false;
+    try {
+      let idle = 0, before = '';
+      for (let turn = 0; turn < 240 && idle < 6; turn++) {
+        if (navigator.onLine === false) return;
+        const regs = await registrations;
+        if (regs.some(reg => !reg?.active)) {
+          if (regs.some(reg => reg?.installing || reg?.waiting)) { await pause(3000); continue; }
+          if (turn) idle++;
+          await pause(Math.min(120000, 10000 * 2 ** idle));
+          if (navigator.onLine === false) return;
+          registrations = Promise.all(scripts.map(register));
+          continue;
+        }
+        const [home, play] = regs;
+        const maps = await ask(play, true);
+        let left = maps && maps.maps < maps.total ? 'maps ' + maps.maps : '';
+        if (maps && !left) {
+          const pictures = await ask(home, 'all');
+          if (pictures?.rest) left = 'pictures ' + pictures.rest;
+          else {
+            const models = await ask(play, 'all');
+            if (models && !models.rest) return;
+            left = 'models ' + models?.rest;
+          }
+        }
+        idle = left && left === before ? idle + 1 : 0;
+        before = left;
+        stuck = idle > 0;
+        await pause(idle ? 5000 * 2 ** idle : 3000);
+      }
+    } catch { /* The offline row still reports what is saved, and offers Retry. */ }
+    finally { topping = false; }
+  }
+  // Opening Play alone never refreshed Home's copy, so the two could sit on different releases. Ask for both, once a visit.
+  registrations.then(async regs => {
+    await Promise.all(regs.map(reg => reg?.active && navigator.onLine !== false ? reg.update().catch(() => {}) : null));
+    topUp();
   });
+  window.addEventListener('online', topUp);
 })();

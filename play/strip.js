@@ -8,7 +8,7 @@
 //   hooks  optional: beforeShow(spec), afterShow(spec), afterHide(), leave(): app.js places the element, records
 //          what the strip belongs to and hides it. A tapped strip button calls leave() first (unless the button
 //          says stay:true), then its own action, the same order as release 1's showBar().
-import {esc, icon} from './ui.js?v=ux-r451290r1';
+import {esc, icon} from './ui.js?v=ux-r451317r1';
 
 const ordinalOf = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'})[n % 10] || 'th');
 const FAMILY_WORD = {Woods: 'Wood', Hybrids: 'Hybrid', Irons: 'Iron', Wedges: 'Wedge'};

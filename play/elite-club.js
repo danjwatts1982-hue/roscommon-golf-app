@@ -1,10 +1,10 @@
 // Saved course data only. Share the Bag's confirmation and full-swing filters.
-import {clubPatterns} from './iron-pattern-data.js?v=ux-r451290r1';
-import {roundFacts} from './facts.js?v=ux-r451290r1';
-import {onGreen,distanceYards} from './map.js?v=ux-r451290r1';
-import {shotFinish} from './round.js?v=ux-r451290r1';
-import {esc,icon,plural,yardsIn} from './ui.js?v=ux-r451290r1';
-import {demoCard} from './elite-sample.js?v=ux-r451290r1';
+import {clubPatterns, distanceExclusionKey} from './iron-pattern-data.js?v=ux-r451317r1';
+import {roundFacts} from './facts.js?v=ux-r451317r1';
+import {onGreen,distanceYards} from './map.js?v=ux-r451317r1';
+import {shotFinish} from './round.js?v=ux-r451317r1';
+import {esc,icon,plural,yardsIn} from './ui.js?v=ux-r451317r1';
+import {demoCard} from './elite-sample.js?v=ux-r451317r1';
 
 // A fictional practice history, kept separate from the selected round.
 // The original 7-iron sample has 25 approaches and five lay-ups in its last 30.
@@ -68,18 +68,20 @@ function courseShots(ctx,ref) {
   const rounds = ctx.entries.filter(e=>e.finishedAt && e.source==='course')
     .sort((a,b)=>Date.parse(a.finishedAt)-Date.parse(b.finishedAt))
     .map(e=>roundFacts(e,'h18',ctx.clubTotal));
+  // Classify over the same saved history as My bag, before slicing by
+  // shot count. A single round can lack enough evidence to spot an outlier.
+  const [model] = clubPatterns(rounds,[ref],ctx.fullShot);
+  const lookup = new Map(model.points.map(p=>[distanceExclusionKey(p),p]));
   const result = [];
   for (const r of rounds) {
     // Preserve playing order for starts other than the first hole.
-    const [model] = clubPatterns([r],[ref],ctx.fullShot);
-    const lookup = new Map(model.points.map(p=>[p.id,p]));
     for (const n of r.order) {
       const h = r.state.holes[n], shots = h?.shots || [];
       shots.forEach((s,i)=>{
-        const p = lookup.get(s.id);
-        if (!p || p.hole!==n) return;
+        const p = lookup.get(distanceExclusionKey({id:s.id,roundId:r.id,hole:n}));
+        if (!p) return;
         const end = shotFinish(s,shots[i+1],h.puttStart);
-        const point = {total:p.total,side:p.side,forward:p.forward};
+        const point = {total:p.total,normal:p.normal,side:p.side,forward:p.forward,excluded:p.excluded};
         // Default pins, superseded aims and unrecorded aims cannot establish
         // intent. An aim outside the green doesn't count as a missed green.
         if (p.hasAim && ['chosen','accepted'].includes(s.aimSource) && onGreen(n,s.aim) && Number.isFinite(p.aimSide)) {
@@ -175,9 +177,9 @@ export function render(root,ctx) {
   const all = sample?.history ?? courseShots(ctx,ref);
   function paint(windowSize) {
     const shots = windowSize ? all.slice(-windowSize) : all;
-    const values = shots.map(p=>p.total).sort((a,b)=>a-b);
+    const values = shots.filter(p=>!p.excluded).map(p=>p.normal??p.total).sort((a,b)=>a-b);
     const distance = q => yardsIn(percentile(values,q),unit);
-    const med = values.length ? percentile(values,.5) : 0;
+    const med = values.length ? percentile(values,.5) : shots.length ? percentile(shots.map(p=>p.total).sort((a,b)=>a-b),.5) : 0;
     const approaches = shots.filter(p=>p.hit!==undefined);
     const hits = approaches.filter(p=>p.hit).length;
     const count = approaches.length;
@@ -208,9 +210,10 @@ export function render(root,ctx) {
       '<div class="e-tabs" role="group" aria-label="Shots to include">'+tabs+'</div>'+
       (shots.length?
       '<section class="e-card ec-distance">'+(sample?.context||'')+
-      '<div class="e-row ec-figures"><div><p class="e-muted">Median distance</p><div class="e-big">'+distance(.5)+' <small class="e-muted">'+unit+'</small></div></div>'+
-      '<div class="ec-range"><small class="e-muted">'+plural(shots.length,'full swing')+'</small>'+
-      (shots.length>=10?'<b>'+distance(.1)+'–'+distance(.9)+' '+unit+'</b><small class="e-muted">Middle 80%</small>':'<p class="e-muted">'+plural(10-shots.length,'more shot')+' for a range</p>')+'</div></div></section>'+
+      '<div class="e-row ec-figures"><div><p class="e-muted">Median distance</p><div class="e-big">'+(values.length>=3?distance(.5)+' <small class="e-muted">'+unit+'</small>':'—')+'</div></div>'+
+      '<div class="ec-range"><small class="e-muted">'+plural(values.length,'full swing')+'</small>'+
+      (values.length>=10?'<b>'+distance(.1)+'–'+distance(.9)+' '+unit+'</b><small class="e-muted">Middle 80%</small>':'<p class="e-muted">'+(values.length<3?plural(3-values.length,'more shot')+' for a median':plural(10-values.length,'more shot')+' for a range')+'</p>')+'</div></div>'+
+      (values.length<shots.length?'<p class="e-muted">'+plural(shots.length-values.length,'shot')+' left out of this distance.</p>':'')+'</section>'+
       '<section class="e-card"><div class="e-row ec-heading"><h2>'+heading+'</h2>'+(count?'<b class="e-blue">'+Math.round(100*hits/count)+'% hit</b>':'')+'</div>'+
       (count?'<small class="e-muted ec-legend">'+hits+' of '+count+(sample?.tee?' fairways hit':' finished on the green')+'</small>':'')+
       pattern(plotted,count>0,unit,sample)+

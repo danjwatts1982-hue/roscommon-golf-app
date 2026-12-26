@@ -1,10 +1,10 @@
-import {isPuttBound} from './story-facts.js?v=ux-r451290r1';
-import {holeFacts,expected} from './facts.js?v=ux-r451290r1';
-import {shotEvidence,shotFinish,puttStartForDistance,roundCardHole,createRound,teeEstimateLabel} from './round.js?v=ux-r451290r1';
-import {HOLES,lieAt,onGreen,planAtlasSpec} from './map.js?v=ux-r451290r1';
-import {playsLike} from './wind.js?v=ux-r451290r1';
-import {ensureSurveyGround} from './survey-ground.js?v=ux-r451290r1';
-import {esc} from './ui.js?v=ux-r451290r1';
+import {isPuttBound,reviewedClub} from './story-facts.js?v=ux-r451317r1';
+import {holeFacts,expected} from './facts.js?v=ux-r451317r1';
+import {shotEvidence,shotFinish,puttStartForDistance,roundCardHole,createRound,teeEstimateLabel} from './round.js?v=ux-r451317r1';
+import {HOLES,lieAt,onGreen,planAtlasSpec} from './map.js?v=ux-r451317r1';
+import {playsLike} from './wind.js?v=ux-r451317r1';
+import {ensureSurveyGround} from './survey-ground.js?v=ux-r451317r1';
+import {esc} from './ui.js?v=ux-r451317r1';
 
 const num=Number.isFinite, signed=(x,d=0)=>!num(x)?'—':(x>0?'+':'')+x.toFixed(d);
 function sg(x){return '<b class="'+(x>0?'gain':x<0?'loss':'')+'">'+signed(x,2)+'</b>'}
@@ -147,9 +147,9 @@ function green(n,h,v){
  const caption=pin===hole.green?'Green centre':'Recorded pin'
  return svg+'<rect x="25" y="291" width="150" height="28" rx="14" fill="'+dark+'"/><text x="100" y="310" text-anchor="middle" fill="'+ink+'" font-size="15" font-weight="700">'+caption+'</text></svg>'
 }
-export function openReview20({book,number,start=0,unit,clubTotal,locked,refresh,tools}){
+export function openReview20({book,number,start=0,unit,clubTotal,yardstick='h18',initialRef=yardstick,onDone,locked,refresh,tools}){
  const round=book.round,id=book.current?.id
- let n=number,index=start,ref='scratch',analysis=true,compare=true,rows,snapshot,pending,stack=[],generation=0
+ let n=number,index=start,ref=initialRef,analysis=true,compare=true,rows,snapshot,pending,stack=[],generation=0
  const current=()=>book.current?.id===id&&book.isEditing&&book.current?.source==='course'&&round.state.tracking&&!locked()
  if(!current()||document.getElementById('sr20'))return
  const dlg=document.createElement('dialog')
@@ -181,23 +181,33 @@ export function openReview20({book,number,start=0,unit,clubTotal,locked,refresh,
   '<section><div class="srline"><b>Par '+f.par+' · '+(f.pickedUp?'Picked up':f.gross?'Score '+f.gross:'Incomplete')+'</b>'+btn('analysis','Analysis '+(analysis?'on':'off'),'role="switch" aria-checked="'+analysis+'"')+'</div>'
   if(v){
    const ev=v.ev,w=ev?.weather,a=v.adj
+   const elevation=num(a?.dz)?(unit==='yd'?signed(Math.round(a.dz/.3048))+' ft':signed(a.dz,1)+' m'):''
+   const secondary=!analysis?'':w?'<small>Neutral total · est.</small><strong class="neutral">'+fmt(v.neutral)+'</strong>':
+    elevation?'<small>Elevation change</small><strong class="srheight">'+elevation.replace('-', '−')+'</strong>':''
    const detail=isP?'<small>'+(num(v.start)?v.measured?'Measured':'Estimated':'Putt')+' start</small><strong>'+length(v)+'</strong><small>'+(v.leave===0&&!f.pickedUp&&result.ok?'Holed':v.leave?'Left '+putt(v.leave,v.leaveBound):'Leave unknown')+'</small>':
-   '<small>'+esc(v.origin||'Actual total')+'</small><strong>'+length(v)+'</strong>'+(analysis?'<small>Neutral total · est.</small><strong class="neutral">'+fmt(v.neutral)+'</strong>':'')
-   body+='<div class="srhero"><div>'+(isP?green(n,h,v):courseMap(n,rows,v,analysis&&compare,fmt,false))+'</div><div aria-live="polite"><small>Shot '+(index+1)+' of '+rows.length+'</small><h2>'+esc(v.club)+'</h2>'+(analysis?sg(v.sg)+' SG':'')+detail+btn('edit',isP?'Edit putts':'Edit shot')+'</div></div>'+
+   '<small>'+esc(v.origin||'Actual total')+'</small><strong>'+length(v)+'</strong>'+secondary
+   body+='<div class="srhero"><div>'+(isP?green(n,h,v):courseMap(n,rows,v,analysis&&compare,fmt,false))+'</div><div aria-live="polite"><small>Shot '+(index+1)+' of '+rows.length+'</small><h2>'+esc(reviewedClub(v))+'</h2>'+(analysis?sg(v.sg)+' SG':'')+detail+btn('edit',isP?'Edit putts':'Edit shot')+'</div></div>'+
     '<div class="srline">'+btn('prev','‹ Prev',index?'':'disabled')+(analysis&&num(v.neutral)?btn('compare','Compare','aria-pressed="'+compare+'"'):'')+btn('next','Next ›',index<rows.length-1?'':'disabled')+'</div>'
    if(analysis){
-    if(!isP){
+    if(!isP&&!w){
+     // Keep any independent position or scoring warning with the single weather note.
+     const issue=v.reason&&v.reason!=='Weather unavailable'?esc(v.reason)+'. ':''
+     body+='<p class="srweather">'+issue+'No weather recorded. Neutral distance unavailable.</p>'
+    }else if(!isP){
      const effect=(title,value,sub)=>'<div>'+title+'<b>'+value+'</b><small>'+sub+'</small></div>'
      const head=ev.headwind,cross=ev.crosswind
      body+='<div class="srfactors">'+effect('Wind',v.reason?'—':fmt(a.windYd,true),num(head)?(head?Math.abs(head)+' mph '+(head>0?'into':'helping'):w.mph?'Across':'Calm'):'Unknown')+
-      effect('Temp',v.reason?'—':fmt(a.tempYd,true),num(w?.tempC)?w.tempC+'°C':'Unknown')+effect('Elevation',v.reason?'—':fmt(a.heightYd,true),num(a?.dz)?(unit==='yd'?signed(Math.round(a.dz/.3048))+' ft':signed(a.dz,1)+' m'):'Unknown')+'</div>'+
-      '<small>'+(w?esc(String(w.source||'Recorded').replace(/^./,c=>c.toUpperCase()))+' · '+(num(w.mph)?w.mph+' mph':'Wind unknown')+(cross?' · '+Math.abs(cross)+' mph from '+(cross>0?'right':'left'):''):'No weather record')+(v.reason?' · Excluded':' · '+esc(ev.confidence)+' confidence')+'</small>'+
+      effect('Temp',v.reason?'—':fmt(a.tempYd,true),num(w.tempC)?w.tempC+'°C':'Unknown')+effect('Elevation',v.reason?'—':fmt(a.heightYd,true),elevation||'Unknown')+'</div>'+
+      '<small>'+esc(String(w.source||'Recorded').replace(/^./,c=>c.toUpperCase()))+' · '+(num(w.mph)?w.mph+' mph':'Wind unknown')+(cross?' · '+Math.abs(cross)+' mph from '+(cross>0?'right':'left'):'')+(v.reason?' · Excluded':' · '+esc(ev.confidence)+' confidence')+'</small>'+
       '<p>'+(v.reason?esc(v.reason)+' · Neutral estimate withheld.':a.total?'Conditions '+(a.total>0?'cost':'added')+' about '+fmt(Math.abs(a.total))+'.':'Estimated effects balanced out.')+'</p>'
     }
-    body+='<div class="srline"><b>'+(num(v.sg)?(Math.abs(v.sg)<.005?'Level':(v.sg>0?'Gained ':'Lost ')+Math.abs(v.sg).toFixed(2)+' strokes'):'SG unavailable')+'</b><select aria-label="Benchmark" data-do="ref">'+Object.entries({scratch:'Scratch',tour:'Tour',h18:'18 HCP'}).map(([k,t])=>'<option value="'+k+'" '+(ref===k?'selected':'')+'>vs '+t+'</option>').join('')+'</select></div>'
+    body+='<div class="srline"><b>'+(num(v.sg)?(Math.abs(v.sg)<.005?'Level':(v.sg>0?'Gained ':'Lost ')+Math.abs(v.sg).toFixed(2)+' strokes'):'SG unavailable')+'</b><select aria-label="Benchmark" data-do="ref">'+Object.entries({...(/^hcp-/.test(yardstick)?{[yardstick]:yardstick.slice(4)+' HCP'}:{}),scratch:'Scratch',tour:'Tour',h18:'18 HCP'}).map(([k,t])=>'<option value="'+k+'" '+(ref===k?'selected':'')+'>vs '+t+'</option>').join('')+'</select></div>'
    }
-   body+='<div class="srgrid"><span>Shot</span><span>'+(rows.some(s=>s.origin)?'Distance':'Actual')+'</span>'+(analysis?'<span>Neutral</span><span>SG</span>':'<span>Finish</span>')+'</div>'
-   rows.forEach((s,i)=>{body+='<button type="button" class="srgrid sr20row" data-do="pick" data-i="'+i+'" aria-pressed="'+(i===index)+'"><span>'+(i+1)+' · '+esc(s.club)+(s.penalty?' +'+s.penalty:'')+(s.origin?'<small>'+esc(s.origin)+'</small>':'')+'</span><span>'+length(s)+'</span>'+(analysis?'<span class="neutral">'+fmt(s.neutral)+'</span>'+sg(s.sg):'<span>'+esc(s.j!=null?(s.leave===0&&result.ok?'Holed':s.leave?putt(s.leave,s.leaveBound)+' left':'Unknown'):s.endLie||'Unknown')+'</span>')+'</button>'})
+   // Keep the column stable across a hole with mixed weather coverage.
+   const showNeutral=analysis&&rows.some(s=>num(s.neutral))
+   const grid=analysis&&!showNeutral?'srgrid sractual':'srgrid'
+   body+='<div class="'+grid+'"><span>Shot</span><span>'+(rows.some(s=>s.origin)?'Distance':'Actual')+'</span>'+(showNeutral?'<span>Neutral</span>':'')+(analysis?'<span>SG</span>':'<span>Finish</span>')+'</div>'
+   rows.forEach((s,i)=>{body+='<button type="button" class="'+grid+' sr20row" data-do="pick" data-i="'+i+'" aria-pressed="'+(i===index)+'"><span>'+(i+1)+' · '+esc(reviewedClub(s))+(s.penalty?' +'+s.penalty:'')+(s.origin?'<small>'+esc(s.origin)+'</small>':'')+'</span><span>'+length(s)+'</span>'+(showNeutral?'<span class="neutral">'+fmt(s.neutral)+'</span>':'')+(analysis?sg(s.sg):'<span>'+esc(s.j!=null?(s.leave===0&&result.ok?'Holed':s.leave?putt(s.leave,s.leaveBound)+' left':'Unknown'):s.endLie||'Unknown')+'</span>')+'</button>'})
    if(analysis)body+='<p>Hole SG '+sg(result.ok?f.sg:null)+' · '+(f.mismatch?'Check stroke count':result.ok?'Based on actual score':'Check hole details')+'</p>'
   }else body+='<p>No strokes recorded here. Open the shot log to correct this hole.</p>'
   body+='<div role="status">'+esc(message)+'</div><div class="srline">'+btn('log','Shot log')+btn('green','Green Studio')+btn('undo','Undo',stack.at(-1)?.n===n?'':'disabled')+'</div>'+
@@ -213,7 +223,7 @@ export function openReview20({book,number,start=0,unit,clubTotal,locked,refresh,
   if(!v.q||v.penalty||v.dropped){launch('log');return}
   const metric=unit==='m'
   pending={}
-  dlg.innerHTML='<header>'+btn('back','Cancel')+'<b>Shot '+(index+1)+' · '+esc(v.club)+'</b>'+btn('save','Save','disabled')+'</header><section>'+
+  dlg.innerHTML='<header>'+btn('back','Cancel')+'<b>Shot '+(index+1)+(v.clubSource==='suggested'?'<small>Suggested '+esc(v.club)+'</small>':' · '+esc(v.club))+'</b>'+btn('save','Save','disabled')+'</header><section>'+
     (v.origin?'<p>'+esc(v.origin)+'. Use Shot log to move the start.</p>':'')+
     ('<p>Drag the gold finish or tap the map. A manually moved finish is excluded from neutral estimates.</p><div class="srpad"></div><div class="srline">'+btn('up','↑ 1 '+unit)+btn('down','↓ 1 '+unit)+btn('left','← 1 '+unit)+btn('right','→ 1 '+unit)+'</div>')+
     '<div class="srpreview" aria-live="polite">Move the finish to preview changes.</div><div class="srline">'+btn('log','Shot log')+btn('green','Green Studio')+'</div></section>'
@@ -244,7 +254,7 @@ export function openReview20({book,number,start=0,unit,clubTotal,locked,refresh,
    const changed=reviewData(trial.state,n,ref,clubTotal).rows
    if((changed[index]?.yards<1||changed[index+1]?.yards===0))return error('Move the finish away from the start.')
    const lines=changed.map((s,i)=>{let a=rows[i];if(!a||i!==index&&a.sg===s.sg&&length(a)===length(s)&&a.neutral===s.neutral)return ''
-    return '<p><b>'+(i+1)+' · '+esc(s.club)+'</b> '+length(a)+' → '+length(s)+(analysis?'<br>SG '+sg(a.sg)+' → '+sg(s.sg):'')+'</p>'}).join('')
+    return '<p><b>'+(i+1)+' · '+esc(reviewedClub(s))+'</b> '+length(a)+' → '+length(s)+(analysis?'<br>SG '+sg(a.sg)+' → '+sg(s.sg):'')+'</p>'}).join('')
    $('.srpreview').innerHTML=lines+(changed[index]?.bound?'<p>This preset is a minimum distance. Individual SG is withheld.</p>':'')
    pending={apply};$('[data-do=save]').disabled=false
   }
@@ -256,7 +266,7 @@ export function openReview20({book,number,start=0,unit,clubTotal,locked,refresh,
    for(const [k,x,y] of [['up',0,-1],['down',0,1],['left',-1,0],['right',1,0]])$('[data-do='+k+']').onclick=()=>update({x:q.x+x*(metric?1:.9144)/HOLES[n].widthM,y:q.y+y*(metric?1:.9144)/HOLES[n].heightM})
   }
  }
- function launch(k){dlg.close();tools(k,n,index)}
+ function launch(k){dlg.close('tools');tools(k,n,index,ref)}
  dlg.onchange=e=>{
   if(!fresh())return
   const key=e.target.dataset.do
@@ -305,6 +315,9 @@ export function openReview20({book,number,start=0,unit,clubTotal,locked,refresh,
  window.addEventListener('pageshow',recheck)
  document.addEventListener('visibilitychange',recheck)
  window.addEventListener('hashchange',exit)
- dlg.onclose=()=>{art.clear();window.removeEventListener('storage',recheck);window.removeEventListener('pageshow',recheck);document.removeEventListener('visibilitychange',recheck);window.removeEventListener('hashchange',exit);dlg.remove();stack=[]}
+ dlg.onclose=()=>{
+  art.clear();window.removeEventListener('storage',recheck);window.removeEventListener('pageshow',recheck);document.removeEventListener('visibilitychange',recheck);window.removeEventListener('hashchange',exit);dlg.remove();stack=[]
+  if(onDone&&dlg.returnValue!=='tools'&&current())onDone(n,ref)
+ }
  load();dlg.showModal()
 }

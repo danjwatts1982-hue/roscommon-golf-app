@@ -1,10 +1,10 @@
 // DECADE Golf-inspired Tee-Shot Safe Corridor & Shotgun Cone overlay.
 // Computes the real trouble-to-trouble playable corridor at each tee club's landing
 // distance from surveyed rings, OB boundaries, and OPW LiDAR tree crowns.
-import {HOLES, distanceYards, onGreen, lieAt, greenEdgesOnLine} from './map.js?v=ux-r451290r1';
-import {teePlan, boundaries, classify, offset, bearingOf, missSet, YD, Z80} from './teeplan.js?v=ux-r451290r1';
-import {expected} from './facts.js?v=ux-r451290r1';
-import {reviewedCrowns, approachBlocked} from './tree-clearance.js?v=ux-r451290r1';
+import {HOLES, distanceYards, onGreen, lieAt, greenEdgesOnLine} from './map.js?v=ux-r451317r1';
+import {teePlan, boundaries, classify, offset, bearingOf, missSet, YD, Z80} from './teeplan.js?v=ux-r451317r1';
+import {expected} from './facts.js?v=ux-r451317r1';
+import {reviewedCrowns, approachBlocked} from './tree-clearance.js?v=ux-r451317r1';
 
 const DANGER_LABELS = {
   out: 'OB',
@@ -127,7 +127,7 @@ export function computeDecadeTee({holeNumber, from, carries, selectedClub = null
 // 44.1 (item 1): the same corridor-vs-cone reading for a plan already worked out (the Caddie's own teePlan, or a par-3
 // answer's club rows), so the new hole screen reads each club's room from the app's plan, not from a copy. rows: the rows
 // to compare (default: the first three of plan.others, as computeDecadeTee always did).
-export function decadeFromPlan({holeNumber, from, plan, selectedClub = null, unit = 'yd', rows = null}) {
+export function decadeFromPlan({holeNumber, from, plan, selectedClub = null, unit = 'yd', rows = null, rowCache = null}) {
   const h = HOLES[holeNumber];
   if (!h || !from || !plan?.main) return null;
   const lines = boundaries(holeNumber);
@@ -136,19 +136,22 @@ export function decadeFromPlan({holeNumber, from, plan, selectedClub = null, uni
   const unitLabel = unit === 'm' ? 'm' : 'yd';
 
   const evaluateRow = row => {
+    if (rowCache?.has(row)) return rowCache.get(row);
     const bearing = bearingOf(h, from, row.centre);
     const distM = Math.hypot((row.centre.x - from.x) * h.widthM, (row.centre.y - from.y) * h.heightM);
     const acrossM = Math.max(10, row.acrossM || distM * 0.11);
     const alongM = Math.max(12, row.alongM || distM * 0.08);
     const sigmaM = acrossM / 1.79;
     const {midSlice, clearPct, corridorWidthM, coneWidthM, spill, verdict, open} = shotRoom(holeNumber, from, row.centre, acrossM, row.penalty || 0, lines, crowns);
-    return {
+    const measured = {
       row, bearing, distM, acrossM, alongM, sigmaM, midSlice, clearPct, spill, open,
       corridorWidthM, coneWidthM, verdict,
       distText: toUnit(distM) + ' ' + unitLabel,
       corridorText: toUnit(corridorWidthM) + ' ' + unitLabel,
       coneText: toUnit(coneWidthM) + ' ' + unitLabel
     };
+    rowCache?.set(row, measured);
+    return measured;
   };
 
   const candidates = rows || (plan.others || [plan.main]).slice(0, 3);
@@ -160,9 +163,13 @@ export function decadeFromPlan({holeNumber, from, plan, selectedClub = null, uni
 
   // Build a smooth 5-slice corridor polygon spanning the landing depth zone.
   const depthFracs = [-0.75, -0.38, 0, 0.38, 0.75];
-  const slices = depthFracs
-    .map(f => scanSlice(holeNumber, h, from, bearing, Math.max(35, distM + f * alongM), lines, crowns))
-    .filter(Boolean);
+  const slices = depthFracs.map(f => {
+    const depth = Math.max(35, distM + f * alongM);
+    // shotRoom already scanned the centre. Close to the green the drawing
+    // starts at 35 metres, which can differ from the actual shot distance.
+    if (depth !== distM) return scanSlice(holeNumber, h, from, bearing, depth, lines, crowns);
+    return midSlice && {...midSlice, leftPt:{...midSlice.leftPt}, rightPt:{...midSlice.rightPt}};
+  }).filter(Boolean);
 
   const corridorPoly = slices.length >= 2
     ? [...slices.map(s => s.leftPt), ...slices.slice().reverse().map(s => s.rightPt)]

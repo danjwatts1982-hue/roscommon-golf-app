@@ -9,12 +9,12 @@
 // renderYardagePage(root, ctx): ctx = {hole, tee, card, unit, go, back, entries, competition, canFly, flyover(n)}
 //   card: 'men' | 'women' (the golfer's card); when absent the card printed with that tee. competition: true while a
 //   competition round is in play (no local knowledge, no fly-over). flyover(n): opens "Fly over the hole" (app.js).
-import {esc, icon, scoreName} from './ui.js?v=ux-r451290r1';
-import {HOLE_NUMBERS, FRONT_NINE, BACK_NINE, holeWord} from './course.js?v=ux-r451290r1';
-import {TEE_COLORS, teeName, holeInfo, teeTotal, scoringCard, defaultCardForTee} from './tee-cards.js?v=ux-r451290r1';
-import {holeThumb} from './home.js?v=ux-r451290r1';
-import {holeMiniSvg} from './round-story.js?v=ux-r451290r1';
-import {holeBest} from './honours.js?v=ux-r451290r1';
+import {esc, icon, scoreName} from './ui.js?v=ux-r451317r1';
+import {HOLE_NUMBERS, FRONT_NINE, BACK_NINE, holeWord} from './course.js?v=ux-r451317r1';
+import {TEE_COLORS, teeName, holeInfo, teeTotal, scoringCard, defaultCardForTee} from './tee-cards.js?v=ux-r451317r1';
+import {holeThumb} from './home.js?v=ux-r451317r1';
+import {holeMiniSvg} from './round-story.js?v=ux-r451317r1';
+import {holeBest} from './honours.js?v=ux-r451317r1';
 
 const cap = text => text.replace(/^./, c => c.toUpperCase());
 const holeName = n => 'The ' + cap(holeWord(n));
@@ -136,7 +136,7 @@ export function renderYardagePage(root, ctx = {}) {
       const warn = msg => { notice.hidden=false; notice.textContent=msg; };
       notice.hidden=true;
       b.setAttribute('aria-busy','true');
-      import('./green-study.js?v=ux-r451290r1').then(({openGreenStudy})=>{
+      import('./green-study.js?v=ux-r451317r1').then(({openGreenStudy})=>{
         if (!b.isConnected) return;
         if (ctx.isCompetitionActive?.()) { warn('Green study is off during competitions.'); return; }
         return openGreenStudy({hole:n,tee,unit,trigger:b});

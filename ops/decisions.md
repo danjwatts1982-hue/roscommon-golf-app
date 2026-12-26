@@ -120,3 +120,4 @@ To change a decision: propose it in the backlog, Daniel decides, and the program
 | D-099 | 19 Dec 2026 | Hardening exit bar: 3 full 18-hole rounds by 2 human testers, one of them in bright sun | Locked |
 | D-100 | 22 Dec 2026 | Release 45.12.60 is the latest version on `main`. Updates the baseline in D-090 | Locked |
 | D-101 | 23 Dec 2026 | Release 45.12.81 is the latest version on `main`. Updates D-100 | Locked |
+| D-102 | 26 Dec 2026 | Release 45.13.17 is the latest version on `main`, replacing 45.12.90 (merged 24 Dec 2026). Updates D-101 | Locked |

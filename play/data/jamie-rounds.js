@@ -1829,6 +1829,7 @@ function makeRound(card, index) {
       ...(shotIndex && wet(shotIndex - 1) ? {drop: true} : {}),
       club: shot.club,
       clubSource: 'confirmed',
+      fix: {src:'placed'},
       penalty: shot.penalty ?? (wet(shotIndex) ? 1 : 0)
     }));
     holes[number] = {
@@ -1846,6 +1847,7 @@ function makeRound(card, index) {
     startedAt: card.date,
     finishedAt: card.date,
     source: 'course',
+    explicitClubTags: true,
     startedExplicitly: true,
     playingHandicap: 12,
     state: {hole: 18, startHole: 1, tracking: true, mode: 'distances', holes}

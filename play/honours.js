@@ -1,7 +1,7 @@
 // Release 2, package B: the numbers on Home's honours board (item 8). Derived only; stores nothing.
 // One source with the Stats page: best and average come from statsFor() over the last 5 rounds, so the
 // board and Stats can never disagree. The longest drive reads the same shot facts the bag uses.
-import {statsFor, roundFacts, handicapFor} from './facts.js?v=ux-r451290r1';
+import {statsFor, roundFacts, handicapFor} from './facts.js?v=ux-r451317r1';
 
 const METRES_PER_YARD = 0.9144;
 
